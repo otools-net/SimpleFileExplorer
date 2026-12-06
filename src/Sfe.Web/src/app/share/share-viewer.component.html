@@ -1,0 +1,129 @@
+<dialog
+    #dialog
+    class="viewer share-viewer"
+    aria-label="Viewer"
+    i18n-aria-label
+    tabindex="-1"
+    [class.has-video]="shown()?.kind === 'video'"
+    (close)="onClose()"
+    (keydown)="onKeydown($event)"
+>
+    <header class="viewer-bar">
+        <div class="viewer-title">
+            <strong>{{ shown()?.name }}</strong>
+            <span>{{ meta() }}</span>
+        </div>
+        <div class="viewer-actions">
+            @if (downloadUrl(); as url) {
+                <a
+                    class="icon-button"
+                    download
+                    title="Download this file to your device."
+                    i18n-title
+                    aria-label="Download"
+                    i18n-aria-label
+                    data-share-download
+                    [href]="url"
+                    (click)="markDownloaded()"
+                ><svg sfeIcon="download"></svg></a>
+            }
+            <button
+                type="button"
+                class="icon-button"
+                title="Close the viewer (Esc)."
+                i18n-title
+                aria-label="Close"
+                i18n-aria-label
+                (click)="close()"
+            ><svg sfeIcon="close"></svg></button>
+        </div>
+    </header>
+    <div
+        #stage
+        class="viewer-stage"
+        data-context-menu="own"
+        [class.zoomed]="zoomed()"
+        [class.document]="!builtin()"
+        (touchstart)="onTouchStart($event)"
+        (touchend)="onTouchEnd($event)"
+        (wheel)="onWheel($event)"
+    >
+        @for (item of shownItem(); track item.path) {
+            @if (unsupported()) {
+                <div class="viewer-message">
+                    <p>{{ downloadUrl() ? texts.noPreviewDownload() : texts.cannotPlay() }}</p>
+                </div>
+            } @else {
+                @switch (builtin()) {
+                    @case ('image') {
+                        <img
+                            #picture
+                            decoding="async"
+                            [src]="fileUrl()"
+                            [alt]="item.name"
+                            [class.zoomable]="zoomable()"
+                            [class.actual-size]="zoomed()"
+                            [class.dragging]="dragging()"
+                            [style.width.px]="zoomed() ? actualSize().width : null"
+                            [style.height.px]="zoomed() ? actualSize().height : null"
+                            [style.transform]="pictureTransform()"
+                            (load)="measure()"
+                            (error)="markUnsupported()"
+                            (dragstart)="$event.preventDefault()"
+                            (pointerdown)="onPicturePointerDown($event)"
+                            (pointermove)="onPicturePointerMove($event)"
+                            (pointerup)="onPicturePointerUp($event)"
+                            (pointercancel)="endDrag()"
+                        >
+                    }
+                    @case ('video') {
+                        <sfe-video-player
+                            [src]="fileUrl()"
+                            [name]="item.name"
+                            [poster]="posterUrl()"
+                            [cinemaButton]="true"
+                            (unsupported)="markUnsupported()"
+                        />
+                    }
+                    @case ('audio') {
+                        <sfe-audio-player [src]="fileUrl()" [name]="item.name" (unsupported)="markUnsupported()" />
+                    }
+                    @default {
+                        @if (viewComponent(); as component) {
+                            <ng-container
+                                *ngComponentOutlet="
+                                    component;
+                                    inputs: { item: item, format: format() };
+                                    injector: viewInjector()
+                                "
+                            />
+                        } @else if (viewFailed()) {
+                            <div class="viewer-message"><p i18n>Could not load the viewer of this file. Reload the
+                            page to try again.</p></div>
+                        }
+                    }
+                }
+            }
+        }
+    </div>
+    <button
+        type="button"
+        class="viewer-nav prev"
+        aria-label="Previous file"
+        i18n-aria-label
+        title="Show the previous file (← or the wheel up)."
+        i18n-title
+        [disabled]="!hasPrevious()"
+        (click)="go(-1)"
+    ><svg sfeIcon="left"></svg></button>
+    <button
+        type="button"
+        class="viewer-nav next"
+        aria-label="Next file"
+        i18n-aria-label
+        title="Show the next file (→ or the wheel down)."
+        i18n-title
+        [disabled]="!hasNext()"
+        (click)="go(1)"
+    ><svg sfeIcon="right"></svg></button>
+</dialog>

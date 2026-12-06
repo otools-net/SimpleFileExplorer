@@ -1,0 +1,167 @@
+@switch (state()) {
+    @case ('opening') {
+        <div class="share-opening" aria-busy="true"><span class="spinner"></span></div>
+    }
+    @case ('password') {
+        <section class="account-card share-card" data-share-password>
+            <header class="account-head">
+                <h1>{{ texts.passwordHeading() }}</h1>
+            </header>
+            <form class="account-form" novalidate (submit)="submitPassword($event)">
+                @switch (session.passwordReason()) {
+                    @case ('wrong') {
+                        <p class="form-error" role="alert">{{ texts.wrongPassword() }}</p>
+                    }
+                    @case ('again') {
+                        <p>{{ texts.passwordAgain() }}</p>
+                    }
+                    @default {
+                        <p>{{ texts.passwordText() }}</p>
+                    }
+                }
+                <div class="field">
+                    <label class="field-label" for="share-password" i18n>Password</label>
+                    <input
+                        id="share-password"
+                        type="password"
+                        autocomplete="current-password"
+                        required
+                        [value]="password()"
+                        (input)="typePassword($event)"
+                    >
+                </div>
+                <button
+                    type="submit"
+                    class="button primary account-submit"
+                    title="Open the shared files with this password."
+                    i18n-title
+                    [disabled]="session.checking() || !password()"
+                    i18n
+                >Open</button>
+            </form>
+        </section>
+    }
+    @case ('gone') {
+        <sfe-empty-state icon="lock" data-share-gone [heading]="texts.goneHeading()" [text]="texts.goneText()" />
+    }
+    @case ('busy') {
+        <sfe-empty-state icon="clock" data-share-busy [heading]="texts.busyHeading()" [text]="texts.busyText()" />
+    }
+    @case ('error') {
+        <sfe-empty-state icon="close" data-share-error [heading]="texts.errorHeading()" [text]="texts.errorText()">
+            <button
+                type="button"
+                class="button"
+                title="Open the link again."
+                i18n-title
+                (click)="retry()"
+                i18n
+            >Try again</button>
+        </sfe-empty-state>
+    }
+    @case ('ready') {
+        @if (share(); as share) {
+            <header class="share-head">
+                <div class="share-title">
+                    <h1>{{ share.name }}</h1>
+                    @if (downloadNote(); as note) {
+                        <p data-share-download-note>{{ note }}</p>
+                    }
+                    @if (expiryNote(); as note) {
+                        <p>{{ note }}</p>
+                    }
+                </div>
+                @if (share.kind !== 'file') {
+                    <div class="share-tools">
+                        <button
+                            type="button"
+                            class="icon-button"
+                            title="Show the files as tiles with their pictures."
+                            i18n-title
+                            aria-label="Tiles"
+                            i18n-aria-label
+                            [class.active]="layout() === 'grid'"
+                            [attr.aria-pressed]="layout() === 'grid'"
+                            (click)="setLayout('grid')"
+                        ><svg sfeIcon="grid"></svg></button>
+                        <button
+                            type="button"
+                            class="icon-button"
+                            title="Show the files as a list with their details."
+                            i18n-title
+                            aria-label="List"
+                            i18n-aria-label
+                            [class.active]="layout() === 'list'"
+                            [attr.aria-pressed]="layout() === 'list'"
+                            (click)="setLayout('list')"
+                        ><svg sfeIcon="list"></svg></button>
+                    </div>
+                }
+            </header>
+            @if (folder.trail().length) {
+                <nav class="share-crumbs" aria-label="Folders" i18n-aria-label>
+                    <button type="button" class="share-crumb" (click)="openCrumb(-1)">{{ share.name }}</button>
+                    @for (crumb of folder.trail(); track crumb.path; let index = $index; let last = $last) {
+                        <span class="share-crumb-sep" aria-hidden="true">›</span>
+                        @if (last) {
+                            <span class="share-crumb current" aria-current="page">{{ crumb.name }}</span>
+                        } @else {
+                            <button type="button" class="share-crumb" (click)="openCrumb(index)">{{ crumb.name }}</button>
+                        }
+                    }
+                </nav>
+            }
+            <main class="share-content" [attr.aria-busy]="folder.loading()">
+                <sfe-share-items
+                    [folders]="folders()"
+                    [items]="listed()"
+                    [layout]="layout()"
+                    [files]="files"
+                    [viewable]="viewable"
+                    (openFolder)="openFolder($event)"
+                    (openFile)="openFile($event)"
+                    (downloaded)="countDownload()"
+                />
+                @if (share.kind !== 'file' && empty()) {
+                    <sfe-empty-state icon="folder" [heading]="texts.emptyFolder()" />
+                }
+                @if (folder.failed()) {
+                    <sfe-empty-state icon="close" [heading]="texts.errorHeading()" [text]="texts.errorText()">
+                        <button
+                            type="button"
+                            class="button"
+                            title="Open the link again."
+                            i18n-title
+                            (click)="retry()"
+                            i18n
+                        >Try again</button>
+                    </sfe-empty-state>
+                }
+                @if (folder.hasMore()) {
+                    <div class="sentinel" (sfeWhenSeen)="loadMore()"><span class="spinner"></span></div>
+                } @else if (folder.loading()) {
+                    <div class="share-opening"><span class="spinner"></span></div>
+                }
+            </main>
+            @if (zipUrl(); as url) {
+                <footer class="share-foot">
+                    <a
+                        class="button primary share-zip"
+                        download
+                        data-share-zip
+                        [title]="zipHint()"
+                        [href]="url"
+                        (click)="countDownload()"
+                    ><svg sfeIcon="download"></svg><span i18n>Download all</span></a>
+                </footer>
+            }
+            <sfe-share-viewer
+                [files]="files"
+                [items]="listedItems()"
+                [allowDownload]="share.allowDownload"
+                (wantsMore)="loadMore()"
+                (downloaded)="countDownload()"
+            />
+        }
+    }
+}

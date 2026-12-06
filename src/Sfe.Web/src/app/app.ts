@@ -10,6 +10,7 @@ import { KeySheetComponent } from './keys/sheet/key-sheet.component';
 import { Shortcuts } from './keys/shortcuts.service';
 import { ContextMenuComponent } from './menus/context-menu';
 import { IconSpriteComponent } from './shared/icon-sprite.component';
+import { isSharePage } from './share/share-address';
 import { ToastsComponent } from './shared/toasts.component';
 
 /** Where Ctrl+Z is the field's or the dialog's own: text typed, a dialog open (the viewer and editors are dialogs). */
@@ -39,12 +40,14 @@ const OWN_UNDO =
         <sfe-toasts />
         <sfe-context-menu />
         <!-- One chunk for both, fetched soon after the start (Shortcuts.warm): the first Ctrl+K opens at once. -->
-        @defer (when shortcuts.sheet() || shortcuts.palette(); prefetch when shortcuts.warm()) {
-            @if (shortcuts.sheet()) {
-                <sfe-key-sheet />
-            }
-            @if (shortcuts.palette()) {
-                <sfe-command-palette />
+        @if (!guestPage) {
+            @defer (when shortcuts.sheet() || shortcuts.palette(); prefetch when shortcuts.warm()) {
+                @if (shortcuts.sheet()) {
+                    <sfe-key-sheet />
+                }
+                @if (shortcuts.palette()) {
+                    <sfe-command-palette />
+                }
             }
         }
     `,
@@ -52,13 +55,19 @@ const OWN_UNDO =
 export class App {
     private readonly undos = inject(UndoHistory);
     protected readonly shortcuts = inject(Shortcuts);
+    /**
+     * The page of a share link, for people without an account: none of the app's keys, palette, sheet or sign-in
+     * notices there (agents/docs/features/public-shares.md, §5).
+     */
+    protected readonly guestPage = isSharePage();
 
     constructor() {
         inject(DestroyRef).onDestroy(trackScrollbarWidth());
-        inject(NewSignInNotices).start();
+        if (!this.guestPage) inject(NewSignInNotices).start();
     }
 
     protected onKeydown(event: KeyboardEvent): void {
+        if (this.guestPage) return;
         if (this.shortcuts.run(event)) {
             event.preventDefault();
             return;

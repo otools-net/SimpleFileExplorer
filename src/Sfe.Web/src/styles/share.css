@@ -1,0 +1,166 @@
+/*
+ * The page of a share link, for people without an account (app/share/): a bundle of its own, linked by its route
+ * (`LazyStyles`, "inject": false in angular.json), so the app's first download doesn't carry it. Its tiles, lines,
+ * folders, viewer and cards are the app's own classes; this file only lays the page out.
+ */
+
+.share-page {
+    display: block;
+    max-width: 1400px;
+    min-height: 100dvh;
+    margin: 0 auto;
+    padding: 20px 24px calc(32px + env(safe-area-inset-bottom));
+}
+
+.share-page > .account-card {
+    margin: max(48px, 8vh) auto 0;
+}
+
+.share-page > .empty {
+    padding-top: max(70px, 12vh);
+}
+
+.share-opening {
+    display: grid;
+    place-items: center;
+    padding: 70px 20px;
+}
+
+.share-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.share-title {
+    flex: 1;
+    min-width: 0;
+}
+
+.share-title h1 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.share-title p {
+    margin: 0;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+.share-tools {
+    display: flex;
+    flex-shrink: 0;
+    gap: 4px;
+}
+
+.share-tools .icon-button.active {
+    background: var(--surface-3);
+    color: var(--accent);
+}
+
+.share-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 14px;
+    color: var(--text-muted);
+}
+
+.share-crumb {
+    min-height: 32px;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: var(--radius-xs);
+    background: none;
+    color: inherit;
+    font: inherit;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.share-crumb:hover {
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.share-crumb.current {
+    color: var(--text);
+    font-weight: 600;
+    cursor: default;
+}
+
+.share-crumb.current:hover {
+    background: none;
+}
+
+/* A folder is a button here (it opens in the page): the look of the library's folder links. */
+.share-folder {
+    width: 100%;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+/* No select box nor type column: the preview, the name, the size, the date and a download. */
+.row.share-row {
+    grid-template-columns: 52px minmax(0, 1fr) 90px 170px 40px;
+}
+
+.share-row .row-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.share-foot {
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
+}
+
+.share-zip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.share-zip .icon {
+    width: 18px;
+    height: 18px;
+}
+
+/* Phones: one column of details, and "Download all" kept at the bottom of the screen. */
+@media (max-width: 640px) {
+    .share-page {
+        padding: 14px 12px calc(84px + env(safe-area-inset-bottom));
+    }
+
+    .row.share-row {
+        grid-template-columns: 52px minmax(0, 1fr) 40px;
+    }
+
+    .share-row .size,
+    .share-row .date {
+        display: none;
+    }
+
+    .share-foot {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: var(--layer-floating);
+        margin: 0;
+        padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--border);
+        background: var(--surface);
+    }
+
+    .share-zip {
+        flex: 1;
+        justify-content: center;
+    }
+}

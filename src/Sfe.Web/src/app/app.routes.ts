@@ -63,8 +63,24 @@ export const routes: Routes = [
     // The user documentation shipped with the app, in the reader's styles (linked before it shows).
     {
         path: 'help',
-        canActivate: [() => inject(LazyStyles).load('reader').then(() => true)],
+        canActivate: [
+            () =>
+                inject(LazyStyles)
+                    .load('reader')
+                    .then(() => true),
+        ],
         loadComponent: () => import('./help/help-page.component').then((m) => m.HelpPageComponent),
+    },
+    // A share link (`share#<token>`), for people without an account: its own page and styles, outside the app.
+    {
+        path: 'share',
+        canActivate: [
+            () =>
+                inject(LazyStyles)
+                    .load('share')
+                    .then(() => true),
+        ],
+        loadComponent: () => import('./share/share-page.component').then((m) => m.SharePageComponent),
     },
     { path: 'login', loadComponent: () => import('./account/login-page.component').then((m) => m.LoginPageComponent) },
     // The link of a reset message (`reset#u=…&c=…`): the sign-in page, its reset filled in.

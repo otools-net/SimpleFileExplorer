@@ -1,0 +1,103 @@
+@if (folders().length) {
+    <h2 class="section-title">{{ texts.folders() }}</h2>
+    <div class="folders" [class.grid]="layout() === 'grid'" [class.list]="layout() === 'list'">
+        @for (folder of folders(); track folder.path) {
+            <button
+                type="button"
+                class="folder item kind-directory share-folder"
+                [title]="texts.openFolder(folder.name)"
+                [attr.data-share-path]="folder.path"
+                (click)="openFolder.emit(folder)"
+            ><svg [sfeIcon]="folderIcon"></svg><span class="item-name">{{ folder.name }}</span></button>
+        }
+    </div>
+}
+@if (shown().length) {
+    @if (folders().length) {
+        <h2 class="section-title">{{ texts.files() }}</h2>
+    }
+    <div class="files" [class]="layout()">
+        @for (file of shown(); track file.item.path) {
+            @if (layout() === 'list') {
+                <div class="row share-row" [class]="'kind-' + file.item.kind" [attr.data-share-path]="file.item.path">
+                    <a
+                        class="item-link"
+                        target="_blank"
+                        rel="noopener"
+                        tabindex="-1"
+                        [attr.href]="file.href"
+                        [attr.download]="file.saves"
+                        (click)="open($event, file)"
+                    >
+                        <span class="thumb">
+                            <svg [sfeIcon]="file.icon"></svg>
+                            @if (file.thumbnail; as thumbnail) {
+                                <img sfeShareThumb [src]="thumbnail">
+                            }
+                        </span>
+                    </a>
+                    <div class="row-main">
+                        <a
+                            class="item-link"
+                            target="_blank"
+                            rel="noopener"
+                            [title]="texts.openFile(file.item.name)"
+                            [attr.href]="file.href"
+                            [attr.download]="file.saves"
+                            (click)="open($event, file)"
+                        ><span class="item-name">{{ file.item.name }}</span></a>
+                        <span class="row-meta">{{ file.meta }}</span>
+                    </div>
+                    <span class="size">{{ file.size }}</span>
+                    <span class="date">{{ file.date }}</span>
+                    <span class="row-actions">
+                        @if (file.download; as download) {
+                            <a
+                                class="icon-button small"
+                                download
+                                aria-label="Download"
+                                i18n-aria-label
+                                [title]="texts.download(file.item.name)"
+                                [href]="download"
+                                (click)="markDownloaded()"
+                            ><svg sfeIcon="download"></svg></a>
+                        }
+                    </span>
+                </div>
+            } @else {
+                <article class="tile item" [class]="'kind-' + file.item.kind" [attr.data-share-path]="file.item.path">
+                    <a
+                        class="item-link"
+                        target="_blank"
+                        rel="noopener"
+                        tabindex="-1"
+                        [attr.href]="file.href"
+                        [attr.download]="file.saves"
+                        (click)="open($event, file)"
+                    >
+                        <div class="preview">
+                            <div class="placeholder">
+                                <svg [sfeIcon]="file.icon"></svg><span class="ext">{{ file.item.extension }}</span>
+                            </div>
+                            @if (file.thumbnail; as thumbnail) {
+                                <img sfeShareThumb [src]="thumbnail">
+                            }
+                        </div>
+                    </a>
+                    <div class="info">
+                        <a
+                            class="item-link"
+                            target="_blank"
+                            rel="noopener"
+                            [title]="texts.openFile(file.item.name)"
+                            [attr.href]="file.href"
+                            [attr.download]="file.saves"
+                            (click)="open($event, file)"
+                        ><span class="item-name">{{ file.item.name }}</span></a>
+                        <span class="meta">{{ file.meta }}</span>
+                    </div>
+                </article>
+            }
+        }
+    </div>
+}

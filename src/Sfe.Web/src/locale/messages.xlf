@@ -148,6 +148,7 @@
         <note category="location">src/app/formats/archive/archive-password.component.html:16</note>
         <note category="location">src/app/formats/archive/archive-password.component.html:17</note>
         <note category="location">src/app/formats/pdf/pdf-view.component.html:184,185</note>
+        <note category="location">src/app/share/share-page.component.html:23,24</note>
       </notes>
       <segment>
         <source>Password</source>
@@ -2181,6 +2182,7 @@
         <note category="location">src/app/library/folder-link-menu.ts:68</note>
         <note category="location">src/app/menus/page-menus.ts:13</note>
         <note category="location">src/app/notifications/task-notices.ts:63</note>
+        <note category="location">src/app/share/share-page.component.html:40,41</note>
       </notes>
       <segment>
         <source>Open</source>
@@ -4955,6 +4957,8 @@ Space “Holiday photos”
         <note category="location">src/app/account/setup-page.component.html:60,61</note>
         <note category="location">src/app/migration/migration-page.component.html:15,16</note>
         <note category="location">src/app/settings/settings-panel.component.html:12,13</note>
+        <note category="location">src/app/share/share-page.component.html:59,60</note>
+        <note category="location">src/app/share/share-page.component.html:137,138</note>
       </notes>
       <segment>
         <source>Try again</source>
@@ -8939,6 +8943,7 @@ Space “Holiday photos”
         <note category="location">src/app/dashboard/dashboard-widgets.ts:25</note>
         <note category="location">src/app/health/health-page.component.html:17,20</note>
         <note category="location">src/app/library/items/listing.component.html:85,86</note>
+        <note category="location">src/app/share/share-texts.ts:35</note>
         <note category="description">the button opening the library&apos;s listing</note>
       </notes>
       <segment>
@@ -10571,6 +10576,7 @@ Space “Holiday photos”
         <note category="location">src/app/library/phone-link/phone-link.dialog.ts:22,23</note>
         <note category="location">src/app/library/topbar/search-help.dialog.html:59,60</note>
         <note category="location">src/app/library/viewer/viewer.component.html:67</note>
+        <note category="location">src/app/share/share-viewer.component.html:36</note>
         <note category="location">src/app/shared/sheet.component.ts:28</note>
         <note category="location">src/app/sync/sync-dry-run.component.ts:38,39</note>
         <note category="location">src/app/tags/default-tags-badge.component.html:37</note>
@@ -11455,6 +11461,8 @@ Space “Holiday photos”
         <note category="location">src/app/library/selection-bar.component.html:145,146</note>
         <note category="location">src/app/player/player-page.component.html:38</note>
         <note category="location">src/app/player/player-page.component.ts:91</note>
+        <note category="location">src/app/share/share-items.component.html:58,59</note>
+        <note category="location">src/app/share/share-viewer.component.html:23,24</note>
         <note category="location">src/app/tracking/tracking-parts.ts:129</note>
       </notes>
       <segment>
@@ -11587,6 +11595,7 @@ Space “Holiday photos”
         <note category="location">src/app/formats/view-page.component.ts:63</note>
         <note category="location">src/app/library/folder-link-menu.ts:70</note>
         <note category="location">src/app/library/items/item-parts.ts:176</note>
+        <note category="location">src/app/share/share-texts.ts:41</note>
       </notes>
       <segment>
         <source>Open the folder “<ph id="0" equiv="name" disp="item.name"/>”.</source>
@@ -15295,6 +15304,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/formats/archive/archive-texts.ts:70</note>
         <note category="location">src/app/library/viewer/viewer.component.html:185,186</note>
+        <note category="location">src/app/share/share-viewer.component.html:112,113</note>
       </notes>
       <segment>
         <source>Previous file</source>
@@ -15312,6 +15322,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/formats/archive/archive-texts.ts:72</note>
         <note category="location">src/app/library/viewer/viewer.component.html:195,196</note>
+        <note category="location">src/app/share/share-viewer.component.html:122,123</note>
       </notes>
       <segment>
         <source>Next file</source>
@@ -15401,6 +15412,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/formats/archive/archive-texts.ts:99</note>
         <note category="location">src/app/library/viewer/viewer.component.html:174,175</note>
+        <note category="location">src/app/share/share-viewer.component.html:101,102</note>
       </notes>
       <segment>
         <source>Could not load the viewer of this file. Reload the page to try again.</source>
@@ -15536,6 +15548,8 @@ Space “Holiday photos”
         <note category="location">src/app/library/items/listing.component.html:75,76</note>
         <note category="location">src/app/library/location/tree-button.component.ts:25</note>
         <note category="location">src/app/settings/tabs/preview-settings.ts:127</note>
+        <note category="location">src/app/share/share-page.component.html:102</note>
+        <note category="location">src/app/share/share-texts.ts:36</note>
       </notes>
       <segment>
         <source>Folders</source>
@@ -18868,6 +18882,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/keys/sheet/key-sheet-texts.ts:19</note>
         <note category="location">src/app/library/viewer/viewer.component.html:5</note>
+        <note category="location">src/app/share/share-viewer.component.html:5</note>
       </notes>
       <segment>
         <source>Viewer</source>
@@ -20457,6 +20472,7 @@ Space “Holiday photos”
     <unit id="3236038141119189531">
       <notes>
         <note category="location">src/app/library/items/listing.component.html:71</note>
+        <note category="location">src/app/share/share-texts.ts:33</note>
       </notes>
       <segment>
         <source>This folder is empty</source>
@@ -24282,6 +24298,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="7906458871395232033">
       <notes>
         <note category="location">src/app/library/topbar/topbar.component.ts:13</note>
+        <note category="location">src/app/share/share-page.component.html:93</note>
       </notes>
       <segment>
         <source>List</source>
@@ -24550,6 +24567,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="275783467443334601">
       <notes>
         <note category="location">src/app/library/viewer/viewer.component.html:64,65</note>
+        <note category="location">src/app/share/share-viewer.component.html:33,34</note>
       </notes>
       <segment>
         <source>Close the viewer (Esc).</source>
@@ -24590,6 +24608,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="5623605280326151930">
       <notes>
         <note category="location">src/app/library/viewer/viewer.component.html:187,188</note>
+        <note category="location">src/app/share/share-viewer.component.html:114,115</note>
       </notes>
       <segment>
         <source>Show the previous file (← or the wheel up).</source>
@@ -24598,6 +24617,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="1307653467362637812">
       <notes>
         <note category="location">src/app/library/viewer/viewer.component.html:197,198</note>
+        <note category="location">src/app/share/share-viewer.component.html:124,125</note>
       </notes>
       <segment>
         <source>Show the next file (→ or the wheel down).</source>
@@ -28869,6 +28889,256 @@ The search index is updated in the background. This can take a while on large fo
       </notes>
       <segment>
         <source>Empty the sidebar&apos;s “Last viewed” list (asks first)</source>
+      </segment>
+    </unit>
+    <unit id="3514828363823306253">
+      <notes>
+        <note category="location">src/app/share/share-file-source.ts:52</note>
+      </notes>
+      <segment>
+        <source>This file is too large to be shown here.</source>
+      </segment>
+    </unit>
+    <unit id="3399466617402413172">
+      <notes>
+        <note category="location">src/app/share/share-page.component.html:36,37</note>
+      </notes>
+      <segment>
+        <source>Open the shared files with this password.</source>
+      </segment>
+    </unit>
+    <unit id="702013738929316180">
+      <notes>
+        <note category="location">src/app/share/share-page.component.html:55,56</note>
+        <note category="location">src/app/share/share-page.component.html:133,134</note>
+      </notes>
+      <segment>
+        <source>Open the link again.</source>
+      </segment>
+    </unit>
+    <unit id="2224917501876125585">
+      <notes>
+        <note category="location">src/app/share/share-page.component.html:79,80</note>
+      </notes>
+      <segment>
+        <source>Show the files as tiles with their pictures.</source>
+      </segment>
+    </unit>
+    <unit id="9152822296750895650">
+      <notes>
+        <note category="location">src/app/share/share-page.component.html:82</note>
+      </notes>
+      <segment>
+        <source>Tiles</source>
+      </segment>
+    </unit>
+    <unit id="3561268548290946800">
+      <notes>
+        <note category="location">src/app/share/share-page.component.html:90,91</note>
+      </notes>
+      <segment>
+        <source>Show the files as a list with their details.</source>
+      </segment>
+    </unit>
+    <unit id="8469971746496030036">
+      <notes>
+        <note category="location">src/app/share/share-page.component.html:155</note>
+      </notes>
+      <segment>
+        <source>Download all</source>
+      </segment>
+    </unit>
+    <unit id="1098831285675572724">
+      <notes>
+        <note category="location">src/app/share/share-text-file.ts:19</note>
+      </notes>
+      <segment>
+        <source>This file doesn&apos;t hold text.</source>
+      </segment>
+    </unit>
+    <unit id="3171977360124527876">
+      <notes>
+        <note category="location">src/app/share/share-texts.ts:6</note>
+        <note category="description">title of the page of a share link</note>
+      </notes>
+      <segment>
+        <source>Shared files</source>
+      </segment>
+    </unit>
+    <unit id="8059103407133474102">
+      <notes>
+        <note category="location">src/app/share/share-texts.ts:7</note>
+      </notes>
+      <segment>
+        <source>Nothing to show at this link</source>
+      </segment>
+    </unit>
+    <unit id="2232482286980805172">
+      <notes>
+        <note category="location">src/app/share/share-texts.ts:9</note>
+      </notes>
+      <segment>
+        <source>This link may have ended, or its owner may have stopped sharing it. Ask the person who sent you the link for a new one.</source>
+      </segment>
+    </unit>
+    <unit id="5667460547582318279">
+      <notes>
+        <note category="location">src/app/share/share-texts.ts:11</note>
+      </notes>
+      <segment>
+        <source>Too many tries</source>
+      </segment>
+    </unit>
+    <unit id="8377843434776691970">
+      <notes>
+        <note category="location">src/app/share/share-texts.ts:13</note>
+      </notes>
+      <segment>
+        <source>Too many wrong links or passwords came from your network. Wait a few minutes, then try again.</source>
+      </segment>
+    </unit>
+    <unit id="4507277284926079945">
+      <notes>
+        <note category="location">src/app/share/share-texts.ts:14</note>
+      </notes>
+      <segment>
+        <source>The shared files can&apos;t be shown</source>
+      </segment>
+    </unit>
+    <unit id="1663250438921285464">
+      <notes>
+        <note category="location">src/app/share/share-texts.ts:16</note>
+      </notes>
+      <segment>
+        <source>The server didn&apos;t answer as expected. Check your connection, then try again in a moment.</source>
+      </segment>
+    </unit>
+    <unit id="8713625255787057929">
+      <notes>
+        <note category="location">src/app/share/share-texts.ts:17</note>
+      </notes>
+      <segment>
+        <source>This link needs a password</source>
+      </segment>
+    </unit>
+    <unit id="6906584007455518792">
+      <notes>
+        <note category="location">src/app/share/share-texts.ts:18</note>
+      </notes>
+      <segment>
+        <source>Type the password that the person who shared the files gave you.</source>
+      </segment>
+    </unit>
+    <unit id="6749781621688460623">
+      <notes>
+        <note category="location">src/app/share/share-texts.ts:20</note>
+      </notes>
+      <segment>
+        <source>The link was open for a long time, so it needs its password again. Type the password to go on.</source>
+      </segment>
+    </unit>
+    <unit id="1714014136698529323">
+      <notes>
+        <note category="location">src/app/share/share-texts.ts:21</note>
+      </notes>
+      <segment>
+        <source>The password is wrong. Check it and try again.</source>
+      </segment>
+    </unit>
+    <unit id="6683394476949587061">
+      <notes>
+        <note category="location">src/app/share/share-texts.ts:22</note>
+      </notes>
+      <segment>
+        <source>You can view these files, but the owner of this link doesn&apos;t allow downloads.</source>
+      </segment>
+    </unit>
+    <unit id="3663590257787099385">
+      <notes>
+        <note category="location">src/app/share/share-texts.ts:24</note>
+      </notes>
+      <segment>
+        <source>You can still view these files, but this link allows no more downloads, because its owner set a limit and it has been reached.</source>
+      </segment>
+    </unit>
+    <unit id="8321118151493531895">
+      <notes>
+        <note category="location">src/app/share/share-texts.ts:28</note>
+      </notes>
+      <segment>
+        <source>{count, plural, one {This link allows # more download.} other {This link allows # more downloads.}}</source>
+      </segment>
+    </unit>
+    <unit id="5609594162172953950">
+      <notes>
+        <note category="location">src/app/share/share-texts.ts:32</note>
+      </notes>
+      <segment>
+        <source>This link works until <ph id="0" equiv="date" disp="date"/>.</source>
+      </segment>
+    </unit>
+    <unit id="9035739189637752645">
+      <notes>
+        <note category="location">src/app/share/share-texts.ts:37</note>
+      </notes>
+      <segment>
+        <source>This file can&apos;t be shown here.</source>
+      </segment>
+    </unit>
+    <unit id="542459790243921366">
+      <notes>
+        <note category="location">src/app/share/share-texts.ts:38</note>
+      </notes>
+      <segment>
+        <source>This file can&apos;t be shown here. Download it to open it on your device.</source>
+      </segment>
+    </unit>
+    <unit id="8892248620654387463">
+      <notes>
+        <note category="location">src/app/share/share-texts.ts:39</note>
+      </notes>
+      <segment>
+        <source>This browser can&apos;t play this file.</source>
+      </segment>
+    </unit>
+    <unit id="5364923263732505576">
+      <notes>
+        <note category="location">src/app/share/share-texts.ts:42</note>
+      </notes>
+      <segment>
+        <source>Show “<ph id="0" equiv="name" disp="name"/>”.</source>
+      </segment>
+    </unit>
+    <unit id="7482855090216085037">
+      <notes>
+        <note category="location">src/app/share/share-texts.ts:43</note>
+      </notes>
+      <segment>
+        <source>Download “<ph id="0" equiv="name" disp="name"/>” to your device.</source>
+      </segment>
+    </unit>
+    <unit id="5062584324111387110">
+      <notes>
+        <note category="location">src/app/share/share-texts.ts:44</note>
+      </notes>
+      <segment>
+        <source>Download all the shared files as one zip file.</source>
+      </segment>
+    </unit>
+    <unit id="7943517143730321977">
+      <notes>
+        <note category="location">src/app/share/share-texts.ts:45</note>
+      </notes>
+      <segment>
+        <source>Download the files of this folder as one zip file.</source>
+      </segment>
+    </unit>
+    <unit id="3113985715266771397">
+      <notes>
+        <note category="location">src/app/share/share-viewer.component.html:21,22</note>
+      </notes>
+      <segment>
+        <source>Download this file to your device.</source>
       </segment>
     </unit>
     <unit id="1365048788902363557">
