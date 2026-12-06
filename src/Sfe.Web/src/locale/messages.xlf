@@ -27179,17 +27179,57 @@ The search index is updated in the background. This can take a while on large fo
         <source>When this is on, people can open the space&apos;s files from Windows Explorer, macOS Finder or a WebDAV app. They sign in with an access token, so access tokens must be allowed too.</source>
       </segment>
     </unit>
-    <unit id="2410653453022992343">
+    <unit id="6454750174195327748">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:138,139</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:138</note>
       </notes>
       <segment>
-        <source>Only the groups that have the right “Use the space as a network drive” can do it, and folder rules apply as in the browser. For now, the network drive can only read files. The address is shown when someone makes an access token for WebDAV (My account › Access tokens).</source>
+        <source>Only the groups that have the right “Use the space as a network drive” can do it, and folder rules apply as in the browser. The address is shown when someone makes an access token for WebDAV (My account › Access tokens).</source>
+      </segment>
+    </unit>
+    <unit id="5636522000436382650">
+      <notes>
+        <note category="location">src/app/settings/tabs/files-settings.ts:144</note>
+      </notes>
+      <segment>
+        <source>macOS Finder&apos;s own files</source>
+      </segment>
+    </unit>
+    <unit id="9214619953827166370">
+      <notes>
+        <note category="location">src/app/settings/tabs/files-settings.ts:147</note>
+      </notes>
+      <segment>
+        <source>Throw them away</source>
+      </segment>
+    </unit>
+    <unit id="1108756942070987846">
+      <notes>
+        <note category="location">src/app/settings/tabs/files-settings.ts:148</note>
+      </notes>
+      <segment>
+        <source>Keep them</source>
+      </segment>
+    </unit>
+    <unit id="1592596067163074898">
+      <notes>
+        <note category="location">src/app/settings/tabs/files-settings.ts:150</note>
+      </notes>
+      <segment>
+        <source>This decides what SFE should do with the files that Finder writes beside each file (._name) and in each folder (.DS_Store).</source>
+      </segment>
+    </unit>
+    <unit id="7319849244156112783">
+      <notes>
+        <note category="location">src/app/settings/tabs/files-settings.ts:152</note>
+      </notes>
+      <segment>
+        <source>When SFE throws them away, Finder is told that they were saved, but they never reach the space, so other apps and people don&apos;t see them. Finder tags are lost then. When SFE keeps them, they are saved and listed like any other file.</source>
       </segment>
     </unit>
     <unit id="4402257673365313847">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:145</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:159</note>
       </notes>
       <segment>
         <source>Work folder</source>
@@ -27197,7 +27237,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6800212647328599643">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:149</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:163</note>
       </notes>
       <segment>
         <source>Where SFE keeps its work files</source>
@@ -27205,7 +27245,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3908714584994423187">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:152</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:166</note>
       </notes>
       <segment>
         <source>In the library</source>
@@ -27213,7 +27253,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1042331568228799602">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:153</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:167</note>
       </notes>
       <segment>
         <source>On the server</source>
@@ -27221,7 +27261,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7379723664601997943">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:155</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:169</note>
       </notes>
       <segment>
         <source>Where the trash and unfinished uploads are kept.</source>
@@ -27229,7 +27269,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="65645295710573845">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:156</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:170</note>
       </notes>
       <segment>
         <source>In the library (a hidden .sfe folder at its top), they stay on the library&apos;s drive, so moving a file there is instant. In the server&apos;s data folder, the library holds nothing of SFE&apos;s, but large files are copied from one drive to the other. The name .sfe at the top of the library stays reserved either way.</source>
@@ -29103,7 +29143,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3514828363823306253">
       <notes>
-        <note category="location">src/app/share/share-file-source.ts:52</note>
+        <note category="location">src/app/share/share-file-source.ts:61</note>
       </notes>
       <segment>
         <source>This file is too large to be shown here.</source>
