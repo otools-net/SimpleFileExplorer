@@ -315,14 +315,15 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
   `FormatException` on a character outside its alphabet): a 500 instead of a 401. Check the alphabet first, as
   `PublicShareToken` does (found 2026-12-06).
 - [ ] **OpenAPI baseline written on Windows** turns `
-` into `
+` into `
+
 ` in raw-string descriptions (a CRLF working
   copy): every agent and merge had to restore lines by hand (2026-12-05/06). Make the writer (`OpenApiBaselineTests`
   write mode) normalise descriptions to `
 `, with a test.
 - [ ] **Remove from index counts tagged files only** (`taggedFiles`): files with a rating or favourites are kept as
   missing too since QW3.5–3.6; the dialog's count and wording should say so.
-- [ ] **Screenshot scenes failing**: `tags` (`selection-bar-phone.png`: `.selection-box input` null) and `wizards`;
+- [ ] **Screenshot scenes failing**: `tags` (`selection-bar-phone.png`: `.selection-box input` null), `wizards` and `searchBox` (`getBoundingClientRect` of null; `search-help.png` out of date);
   `selection-bar-phone.png` is out of date since QW3.
 
 ## Done

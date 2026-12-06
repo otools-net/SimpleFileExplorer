@@ -24,9 +24,17 @@ Nextcloud Memories (AGPL/GPL): **clean room**, from the EXIF, XMP and IPTC speci
   `IX_Files_Extension_DetailsVersion_Id`; the file's own rating goes to `Files.Rating` only at the first read and
   only when it is null; `PhotoDetailsWorker` starts the task by itself 2 minutes after a space starts when files are
   due (no upgrade step). No HEIC sample (ffmpeg can't write HEIF); Android's `©xyz` place not read.
-- [ ] **B1.4 Search and sort.** `taken:2024-07`, `taken:>=2024`, `camera:"X100V"`, `iso:>3200`, `gps:yes`, all
+- [x] **B1.4 Search and sort.** `taken:2024-07`, `taken:>=2024`, `camera:"X100V"`, `iso:>3200`, `gps:yes`, all
   negatable; "Date taken" sort with keyset cursors; `search-explain` mirror.
-- [ ] **B1.5 Shown.** Properties sheet (and E2 later) shows the details; docs with screenshots.
+- [x] **B1.5 Shown.** Properties sheet (and E2 later) shows the details; docs with screenshots.
+
+B1.4–B1.5 done 2026-12-06 (`a500e87e`…`01038b7b`, no migration): `taken:` a year/month/day, operators, ranges
+`a..b`; `camera:` in make or model (or "make model"); `iso:`, `gps:yes|no`; all negatable; connection files match
+none; **Date taken** sort (dated by `TakenAt` then path, undated last; cursor `{ticks}/{path}`); `GET
+files/properties/photo` reads details on demand (16 MB / 10 s), falling back to the index's columns; dates shown in
+the camera's clock with `(UTC±hh:mm)` when known; coordinates as text, no map. Left: search results don't carry
+`TakenAt` (tiles sorted by date taken show the modified date: B2); `search-help.png` not retaken (scene `searchBox`
+fails before any shot: an existing problem).
 
 ## B2. Timeline with a scrubbable date bar — M, after B1
 
