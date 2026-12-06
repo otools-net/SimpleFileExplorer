@@ -105,6 +105,10 @@ public enum SortField
 /// <param name="Rating">
 /// For an indexed file of the library, its stars (1 to 5), the same for everyone in the space; null when it has none.
 /// </param>
+/// <param name="TakenAt">
+/// For an indexed picture or video of the library, when it was taken, on the camera's clock and without a time zone
+/// (<see cref="Data.FileEntry.TakenAt"/>); null when not known.
+/// </param>
 public sealed record LibraryItem(
     string Name,
     string Path,
@@ -123,7 +127,8 @@ public sealed record LibraryItem(
     IReadOnlyList<TagSummary>? DefaultTags = null,
     bool? ReadOnly = null,
     bool? Favourite = null,
-    int? Rating = null
+    int? Rating = null,
+    DateTime? TakenAt = null
 );
 
 /// <summary>A step of the way from the library root to a folder.</summary>

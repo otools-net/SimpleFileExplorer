@@ -34,6 +34,7 @@ using Otools.Net.Sfe.Core.Streaming;
 using Otools.Net.Sfe.Core.Tagging;
 using Otools.Net.Sfe.Core.Tasks;
 using Otools.Net.Sfe.Core.Thumbnails;
+using Otools.Net.Sfe.Core.Timeline;
 using Otools.Net.Sfe.Core.Trickplay;
 
 namespace Otools.Net.Sfe.Core;
@@ -154,6 +155,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Library.Watching.FolderWatchers>();
         services.AddSingleton<SearchTermSettings>();
         services.AddSingleton<FileSearchService>();
+        services.AddSingleton<TimelineCounts>();
+        services.AddSingleton<TimelineService>();
         services.AddSingleton<MediaDimensions>();
         services.AddSingleton<Indexing.PhotoMetadata.PhotoDetailsReader>();
         services.AddSingleton<Indexing.PhotoMetadata.PhotoDetailsBackfill>();

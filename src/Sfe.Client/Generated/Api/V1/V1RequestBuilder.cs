@@ -36,6 +36,7 @@ using Otools.Net.Sfe.Client.Generated.Api.V1.Tags;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Tasks;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Tenants;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Thumbnails;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Timeline;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Trickplay;
 using System.Collections.Generic;
 using System.IO;
@@ -218,6 +219,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Thumbnails.ThumbnailsRequestBuilder Thumbnails
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Thumbnails.ThumbnailsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The timeline property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Timeline.TimelineRequestBuilder Timeline
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Timeline.TimelineRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The trickplay property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Trickplay.TrickplayRequestBuilder Trickplay

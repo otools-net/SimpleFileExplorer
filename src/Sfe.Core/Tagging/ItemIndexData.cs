@@ -82,6 +82,7 @@ internal static class ItemIndexData
                 f.Height,
                 f.Duration,
                 f.Rating,
+                f.TakenAt,
             })
             .ToListAsync(cancellationToken);
         foreach (var row in rows)
@@ -89,7 +90,7 @@ internal static class ItemIndexData
             if (byFullName.TryGetValue(row.FullName, out var index))
             {
                 var item = WithIndexData(result[index], items[index].Kind, row.Width, row.Height, row.Duration);
-                result[index] = item with { Rating = row.Rating };
+                result[index] = item with { Rating = row.Rating, TakenAt = row.TakenAt };
             }
         }
 

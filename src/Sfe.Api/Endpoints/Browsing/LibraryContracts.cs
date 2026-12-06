@@ -35,5 +35,15 @@ public sealed record LibrarySearchQuery(
     [FromQuery(Name = "after")] string? After = null,
     [FromQuery(Name = "limit")] int? Limit = null,
     [FromQuery(Name = "sort")] string? Sort = null,
-    [FromQuery(Name = "desc")] bool Desc = false
+    [FromQuery(Name = "desc")] bool Desc = false,
+    [FromQuery(Name = "picturesAndVideos")] bool PicturesAndVideos = false
 );
+
+/// <summary>The scope of a timeline (<c>GET api/timeline</c>): a folder and below, or a search there.</summary>
+public sealed record TimelineQuery(
+    [FromQuery(Name = "q")] string? Q = null,
+    [FromQuery(Name = "path")] string? Path = null
+);
+
+/// <summary>The day of "on this day" (<c>GET api/timeline/on-this-day</c>), <c>yyyy-MM-dd</c>.</summary>
+public sealed record OnThisDayQuery([FromQuery(Name = "date")] string? Date = null);

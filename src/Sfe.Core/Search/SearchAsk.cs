@@ -35,4 +35,10 @@ public sealed record SearchAsk
     /// The account whose favourites <c>fav:</c> reads; null for nobody's (a visitor).
     /// </summary>
     public int? Account { get; init; }
+
+    /// <summary>
+    /// Only the pictures and videos among the matches (by extension, as <c>type:image</c> and <c>type:video</c>): what
+    /// the timeline shows.
+    /// </summary>
+    public bool PicturesAndVideos { get; init; }
 }

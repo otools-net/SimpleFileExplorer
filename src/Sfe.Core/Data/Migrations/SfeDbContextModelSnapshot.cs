@@ -157,6 +157,11 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.Property<short?>("TakenAtOffset")
                         .HasColumnType("smallint");
 
+                    b.Property<int?>("TakenMonthDay")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("int")
+                        .HasComputedColumnSql("MONTH([TakenAt]) * 100 + DAY([TakenAt])", false);
+
                     b.Property<int?>("Width")
                         .HasColumnType("int");
 
@@ -184,6 +189,8 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.HasIndex("TakenAt");
 
                     b.HasIndex("Size", "Sha1");
+
+                    b.HasIndex("TakenMonthDay", "TakenAt");
 
                     b.HasIndex("Extension", "DetailsVersion", "Id");
 

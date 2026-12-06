@@ -20,6 +20,7 @@ internal sealed class ModelDialect
             Schema = SfeDbContext.Schema,
             IsSqlServer = true,
             PixelsSql = "CAST([Width] AS bigint) * [Height]",
+            TakenMonthDaySql = "MONTH([TakenAt]) * 100 + DAY([TakenAt])",
             BinaryCollation = "Latin1_General_BIN2",
         };
 
@@ -29,6 +30,9 @@ internal sealed class ModelDialect
             NoCase = "NOCASE",
             PathCollation = LibraryPaths.IsCaseInsensitiveFileSystem ? "NOCASE" : null,
             PixelsSql = "\"Width\" * \"Height\"",
+            // Dates are text there ("2024-07-14 10:30:15"): read from their places, which needs no date function.
+            TakenMonthDaySql =
+                "CAST(substr(\"TakenAt\", 6, 2) AS INTEGER) * 100 + CAST(substr(\"TakenAt\", 9, 2) AS INTEGER)",
         };
 
     /// <summary>
@@ -45,6 +49,8 @@ internal sealed class ModelDialect
             KeyCollation = "C",
             BinaryCollation = "C",
             PixelsSql = "CAST(\"Width\" AS bigint) * \"Height\"",
+            // date_part of a timestamp without time zone is immutable: a stored column may use it.
+            TakenMonthDaySql = "CAST(date_part('month', \"TakenAt\") * 100 + date_part('day', \"TakenAt\") AS integer)",
             StoredComputedColumns = true,
         };
 
@@ -70,6 +76,10 @@ internal sealed class ModelDialect
     public string? BinaryCollation { get; private init; }
 
     public string PixelsSql { get; private init; } = "";
+
+    /// <summary>SQL of <c>TakenMonthDay</c>: <c>month × 100 + day</c> of <c>TakenAt</c>.</summary>
+    public string TakenMonthDaySql { get; private init; } = "";
+
     public bool StoredComputedColumns { get; private init; }
 
     /// <summary>A column's name in raw SQL (check constraints): quoted on PostgreSQL, which folds others.</summary>
@@ -96,4 +106,8 @@ internal sealed class ModelDialect
     /// <summary><c>Pixels</c> = width × height, virtual where it can be (SQLite adds it to existing tables).</summary>
     public void Pixels(PropertyBuilder<long?> property) =>
         property.HasComputedColumnSql(PixelsSql, stored: StoredComputedColumns);
+
+    /// <summary><c>TakenMonthDay</c>, virtual where it can be (SQLite adds it to existing tables).</summary>
+    public void TakenMonthDay(PropertyBuilder<int?> property) =>
+        property.HasComputedColumnSql(TakenMonthDaySql, stored: StoredComputedColumns);
 }

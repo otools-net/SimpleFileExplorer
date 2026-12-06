@@ -70,6 +70,13 @@ public sealed class FileEntry : IndexEntry, ISearchableFile<FileEntry>
     /// </summary>
     public short? TakenAtOffset { get; set; }
 
+    /// <summary>
+    /// The month and day of <see cref="TakenAt"/> as <c>month × 100 + day</c> (1206 for 6 December), computed by the
+    /// database (never written): indexed with <see cref="TakenAt"/>, so "on this day" seeks the pictures of a day of
+    /// every year (agents/docs/features/timeline.md). Null when the date taken isn't known.
+    /// </summary>
+    public int? TakenMonthDay { get; private set; }
+
     /// <summary>The camera's maker, from the file's metadata.</summary>
     public string? CameraMake { get; set; }
 

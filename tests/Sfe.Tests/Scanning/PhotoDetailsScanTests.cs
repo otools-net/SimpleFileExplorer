@@ -186,7 +186,10 @@ public sealed class PhotoDetailsScanTests
         {
             await connection.OpenAsync(Token);
             await using var command = connection.CreateCommand();
+            // The month-and-day column (2.1 too, "on this day") reads TakenAt: it goes first.
             command.CommandText = """
+                DROP INDEX "IX_Files_TakenMonthDay_TakenAt";
+                ALTER TABLE "Files" DROP COLUMN "TakenMonthDay";
                 DROP INDEX "IX_Files_TakenAt";
                 DROP INDEX "IX_Files_Extension_DetailsVersion_Id";
                 ALTER TABLE "Files" DROP COLUMN "TakenAt";
@@ -204,13 +207,42 @@ public sealed class PhotoDetailsScanTests
         await _services.Get<DatabaseInitializer>().InitializeAsync(Token);
         await RunAsync(_services.Get<PhotoDetailsTask>(), TaskTrigger.Automatic);
 
-        Assert.AreEqual("Test X100", (await RowAsync("Photos/tram.jpg")).CameraModel);
+        var tram = await RowAsync("Photos/tram.jpg");
+        Assert.AreEqual("Test X100", tram.CameraModel);
+        Assert.AreEqual(714, tram.TakenMonthDay, "Computed from the date taken");
         await using var db = await CreateDbAsync();
         Assert.AreEqual(1, await db.Files.CountAsync(f => f.CameraModel == "TEST x100", Token), "Without case.");
         var indexes = await db
             .Database.SqlQuery<string>($"SELECT name AS Value FROM sqlite_master WHERE type = 'index'")
             .ToListAsync(Token);
-        CollectionAssert.IsSubsetOf((string[])["IX_Files_TakenAt", "IX_Files_Extension_DetailsVersion_Id"], indexes);
+        CollectionAssert.IsSubsetOf(
+            (string[])["IX_Files_TakenAt", "IX_Files_Extension_DetailsVersion_Id", "IX_Files_TakenMonthDay_TakenAt"],
+            indexes
+        );
+    }
+
+    [TestMethod]
+    public async Task AddsTheMonthAndDayColumnToAnIndexThatHasTheDatesTaken()
+    {
+        TestLibrary.RequireSqlite();
+        // The index as the first 2.1 builds made it: dates taken read, no month-and-day column ("on this day") yet.
+        await ScanAsync();
+        await using (var connection = new SqliteConnection(_library.ConnectionString))
+        {
+            await connection.OpenAsync(Token);
+            await using var command = connection.CreateCommand();
+            command.CommandText = """
+                DROP INDEX "IX_Files_TakenMonthDay_TakenAt";
+                ALTER TABLE "Files" DROP COLUMN "TakenMonthDay";
+                """;
+            await command.ExecuteNonQueryAsync(Token);
+        }
+
+        await _services.Get<DatabaseInitializer>().InitializeAsync(Token);
+
+        Assert.AreEqual(714, (await RowAsync("Photos/tram.jpg")).TakenMonthDay, "Filled for the rows already read");
+        Assert.AreEqual(102, (await RowAsync("Photos/harbour.jpg")).TakenMonthDay);
+        Assert.IsNull((await RowAsync("RFile1.txt")).TakenMonthDay);
     }
 
     private async Task ScanAsync()

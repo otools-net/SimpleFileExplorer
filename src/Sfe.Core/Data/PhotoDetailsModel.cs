@@ -20,6 +20,10 @@ internal static class PhotoDetailsModel
         // Search results sorted by date taken: the value alone, as the other sorts' indexes (ties by path are rare
         // and a second copy of every path would double the index).
         entity.HasIndex(f => f.TakenAt);
+        // "On this day" (migration OnThisDay): the pictures of one month and day, every year, newest first, read from
+        // the index alone. Computed: it fills itself for the rows already read, on every provider.
+        dialect.TakenMonthDay(entity.Property(f => f.TakenMonthDay));
+        entity.HasIndex(f => new { f.TakenMonthDay, f.TakenAt });
         // The files the "Read photo details" task has left: pictures and videos (by extension) not read by the current
         // reader, in id order. The task walks it one extension at a time; counting them, and telling at start whether
         // any are left, seeks here instead of reading every row. Id is spelled out: PostgreSQL's indexes don't carry

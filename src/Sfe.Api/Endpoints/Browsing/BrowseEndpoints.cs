@@ -44,8 +44,9 @@ internal static class BrowseEndpoints
         unless the search names that tag.
 
         `sort` is `path` (default, grouped by folder), `name`, `modified`, `size`, `type`, `duration`,
-        `resolution` (width × height) or `rating`; `desc` reverses it. The last three list the files whose value is
-        known first, then the others by path, in both directions.
+        `resolution` (width × height), `rating` or `taken` (date taken); `desc` reverses it. The last four list the
+        files whose value is known first, then the others by path, in both directions.
+        `picturesAndVideos=true` keeps only the pictures and videos among the matches (what the timeline lists).
         Pages follow each other by passing the previous page's `next` as `after`, with the same sort.
         The first page also gives `total`, the number of matches counted up to 10,000 (`totalCapped` when there
         are more); the next pages leave it null.
@@ -267,7 +268,7 @@ internal static class BrowseEndpoints
     )
     {
         var (_, paths, current, _, options, loggerFactory, _) = library;
-        var (q, path, after, limit, sort, desc) = query;
+        var (q, path, after, limit, sort, desc, picturesAndVideos) = query;
         var sortField = Enum.TryParse<SortField>(sort, ignoreCase: true, out var parsed) ? parsed : SortField.Path;
         var page = options.CurrentValue.Search;
         var state = await current.GetAsync();
@@ -282,6 +283,7 @@ internal static class BrowseEndpoints
             Order = new ListingOrder(sortField, desc),
             Visible = state.Visible(),
             Account = state.FavouritesAccount(),
+            PicturesAndVideos = picturesAndVideos,
         };
         var results = await search.SearchAsync(ask, cancellationToken);
         if (results is null)

@@ -90,6 +90,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public List<global::Otools.Net.Sfe.Client.Generated.Models.TagSummary> Tags { get; set; }
 #endif
+        /// <summary>The takenAt property</summary>
+        public DateTimeOffset? TakenAt { get; set; }
         /// <summary>The width property</summary>
         public int? Width { get; set; }
         /// <summary>
@@ -134,6 +136,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "readOnly", n => { ReadOnly = n.GetBoolValue(); } },
                 { "size", n => { Size = n.GetLongValue(); } },
                 { "tags", n => { Tags = n.GetCollectionOfObjectValues<global::Otools.Net.Sfe.Client.Generated.Models.TagSummary>(global::Otools.Net.Sfe.Client.Generated.Models.TagSummary.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "takenAt", n => { TakenAt = n.GetDateTimeOffsetValue(); } },
                 { "width", n => { Width = n.GetIntValue(); } },
             };
         }
@@ -161,6 +164,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteBoolValue("readOnly", ReadOnly);
             writer.WriteLongValue("size", Size);
             writer.WriteCollectionOfObjectValues<global::Otools.Net.Sfe.Client.Generated.Models.TagSummary>("tags", Tags);
+            writer.WriteDateTimeOffsetValue("takenAt", TakenAt);
             writer.WriteIntValue("width", Width);
             writer.WriteAdditionalData(AdditionalData);
         }

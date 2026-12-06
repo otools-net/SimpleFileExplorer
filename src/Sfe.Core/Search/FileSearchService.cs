@@ -59,6 +59,8 @@ public sealed class FileSearchService(
         var terms = SearchTagTerms.Of(parsed, graph);
         var files = Matches(db, parsed, terms, directory, ask.Account)
             .WhereVisible(db, ask.Visible, f => f.FullName, paths);
+        if (ask.PicturesAndVideos)
+            files = OnlyPicturesAndVideos(files);
 
         // The tags the search names (not their descendants) become the "last searched" ones. Next pages of the same
         // search don't count again, nor count the matches again.
@@ -114,6 +116,43 @@ public sealed class FileSearchService(
         return Matches(db, parsed, SearchTagTerms.Of(parsed, graph), directory, account);
     }
 
+    /// <summary>
+    /// The pictures and videos a search of <paramref name="ask"/> matches (its query, folder, folder rules and
+    /// account; not its page), unordered: what the timeline counts and lists. <paramref name="directory"/> is the
+    /// folder's full path.
+    /// </summary>
+    public IQueryable<FileEntry> PicturesAndVideos(SfeDbContext db, TagGraph graph, SearchAsk ask, string directory) =>
+        OnlyPicturesAndVideos(
+            Matches(db, graph, ask.Query, directory, ask.Account).WhereVisible(db, ask.Visible, f => f.FullName, paths)
+        );
+
+    /// <summary>
+    /// The first <paramref name="count"/> files of <paramref name="ordered"/> as listed items, with their tags; files
+    /// outside the library's folder are left out.
+    /// </summary>
+    public async Task<List<LibraryItem>> ItemsAsync(
+        IQueryable<FileEntry> ordered,
+        int count,
+        TagGraph graph,
+        CancellationToken cancellationToken
+    )
+    {
+        var rows = await ordered.Take(count).Select(ToRow).ToListAsync(cancellationToken);
+        var items = new List<LibraryItem>(rows.Count);
+        foreach (var row in rows)
+        {
+            if (paths.ToRelative(row.FullName) is { } path)
+                items.Add(ToItem(row, path, graph));
+        }
+        return items;
+    }
+
+    private IQueryable<FileEntry> OnlyPicturesAndVideos(IQueryable<FileEntry> files)
+    {
+        var kinds = settings.MediaKinds();
+        return files.Where(SearchPredicateBuilder.HasExtension<FileEntry>([.. kinds.Images, .. kinds.Videos]));
+    }
+
     private IQueryable<FileEntry> Matches(
         SfeDbContext db,
         SearchQuery parsed,
@@ -155,7 +194,8 @@ public sealed class FileSearchService(
             Width: sized ? row.Width : null,
             Height: sized ? row.Height : null,
             Duration: row.Duration > 0 ? row.Duration : null,
-            Rating: row.Rating
+            Rating: row.Rating,
+            TakenAt: row.TakenAt
         );
     }
 

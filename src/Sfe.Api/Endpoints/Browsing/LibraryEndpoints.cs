@@ -23,6 +23,7 @@ public static class LibraryEndpoints
     {
         BrowseEndpoints.MapBrowse(api);
         FolderTreeEndpoints.MapFolderTree(api);
+        TimelineEndpoints.MapTimeline(api);
 
         FileLinkEndpoints.MapFileLinks(api);
 

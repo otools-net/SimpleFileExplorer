@@ -164,6 +164,11 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                     b.Property<short?>("TakenAtOffset")
                         .HasColumnType("smallint");
 
+                    b.Property<int?>("TakenMonthDay")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("integer")
+                        .HasComputedColumnSql("CAST(date_part('month', \"TakenAt\") * 100 + date_part('day', \"TakenAt\") AS integer)", true);
+
                     b.Property<int?>("Width")
                         .HasColumnType("integer");
 
@@ -191,6 +196,8 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                     b.HasIndex("TakenAt");
 
                     b.HasIndex("Size", "Sha1");
+
+                    b.HasIndex("TakenMonthDay", "TakenAt");
 
                     b.HasIndex("Extension", "DetailsVersion", "Id");
 
