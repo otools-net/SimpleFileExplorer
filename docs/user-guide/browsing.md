@@ -5,7 +5,7 @@ file to open it in the [viewer](viewer.md).
 
 ![A folder in the grid layout](../images/library-grid.png)
 
-The top bar holds, from left to right: the sidebar's button ([quick links](#quick-links) and [tags](tags.md#the-tag-sidebar)), **SFE** (back to the library's top folder), the
+The top bar holds, from left to right: the sidebar's button ([quick links](#quick-links), the [folder tree](#folder-tree) and [tags](tags.md#the-tag-sidebar)), **SFE** (back to the library's top folder), the
 [search box](search.md), the three layouts, the [notifications](#notifications) bell and the [⋮ menu](signing-in.md#the--menu). Every button shows a hint (and
 its keyboard shortcut, if any) when you rest the mouse on it.
 
@@ -128,6 +128,34 @@ layout. Hover the number for its meaning.
   <kbd>Space</kbd> selects it and <kbd>Shift</kbd>+arrows select the items passed. Until an item has the focus, the
   arrows scroll the page as usual. Press <kbd>?</kbd> to see every key that you can use, and <kbd>Ctrl</kbd>+<kbd>K</kbd> to
   open the [command palette](keyboard.md#command-palette).
+
+## Folder tree
+
+The sidebar's **Folders** section shows the folders of the library as a tree. Click a folder to open it in the page,
+or click the arrow before it to show the folders inside it without leaving the folder you are in. The folder that you
+are in is marked, and the tree opens the folders above it so that you can see where you are. Folders that you can't
+see are never in the tree.
+
+![The Folders section of the sidebar, with the folder listed marked](../images/folder-tree.png)
+
+- The tree remembers which folders you opened, in this browser. Click the **Folders** heading to fold the tree away,
+  and click it again to show it.
+- A folder with thousands of folders inside it loads them as you scroll down the tree.
+- Drag files or folders from the page onto a folder of the tree to move them there. Hold <kbd>Ctrl</kbd> when you
+  drop them to copy them instead. SFE asks first when the move would change who can see the items, as it does for a
+  drop on a folder of the page.
+- Right-click a folder of the tree to open it in a new tab, paste into it or see its properties.
+- With the keyboard: <kbd>Tab</kbd> to the tree, then <kbd>↑</kbd> and <kbd>↓</kbd> go to the folder above or below,
+  <kbd>→</kbd> opens a folder in the tree and <kbd>←</kbd> closes it, and <kbd>Enter</kbd> opens the folder in the
+  page ([all the keys](keyboard.md#folder-tree)).
+- The tree shows the library's folders. While you browse a [connection](../administration/connections.md), it stays there so that you
+  can go back to a folder of the library, and a drop on it moves or copies the items into the library.
+
+On a phone, or in a narrow window, the sidebar is a drawer, so the tree is not in it. Tap the tree button at the start
+of the path instead: the tree opens in a sheet, and it closes when you tap a folder. To move files on a phone, select
+them and choose **Move to…**.
+
+<img src="../images/phone-folder-tree.png" alt="The folder tree in a sheet on a phone" width="300">
 
 ## An order per folder
 

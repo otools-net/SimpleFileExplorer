@@ -182,6 +182,19 @@ const scenes = {
                 { method: 'DELETE', headers: { 'X-SFE-Request': '1' } })))).then(() => 1)`);
         await b.close();
     },
+    /** The folder tree: the sidebar's Folders section, the folder listed revealed; on a phone, its sheet. */
+    async folderTree() {
+        const b = await session();
+        await b.open('?path=Photos%2F2025%20Mountains', 2500);
+        await b.shot(OUT + 'folder-tree.png', { x: 0, y: 60, width: 260, height: 560 });
+        await b.close();
+        const phone = await session({ width: 390, height: 844, mobile: true });
+        await phone.open('?path=Photos%2F2025%20Mountains', 2500);
+        await phone.clickTitle('Show the folders of the library as a tree.');
+        await sleep(1200);
+        await phone.shot(OUT + 'phone-folder-tree.png');
+        await phone.close();
+    },
     async quickLinks() {
         const b = await session();
         await b.open('?path=Photos');

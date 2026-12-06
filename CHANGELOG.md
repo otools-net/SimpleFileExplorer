@@ -7,6 +7,13 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Folder tree**: the sidebar has a new **Folders** section that shows the folders of the library as a tree. Click
+  a folder to open it, or click its arrow to see the folders inside it. The folder that you are in is marked, and
+  the tree opens the folders above it. The tree remembers the folders that you opened, in this browser, and loads
+  long lists of folders as you scroll. You can drop files and folders on a folder of the tree to move them there, or
+  hold Ctrl to copy them. The arrow keys move through the tree and Enter opens a folder. On a phone, the tree button
+  at the start of the path opens the tree in a sheet. For programs that use the API, `GET api/v1/browse/folders`
+  lists the folders of a folder, page by page.
 - **Photo details**: scans now read the date taken, the camera, the place and the ISO of photos and videos from
   their EXIF, XMP, IPTC or QuickTime metadata, and keep them in the index for the searches and the timeline to come.
   A new background task, **Read photo details**, reads them for the files that were indexed before. It starts by

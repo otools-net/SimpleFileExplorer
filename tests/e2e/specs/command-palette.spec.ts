@@ -11,8 +11,10 @@ test.describe('@desktop-only keys', () => {
         await openFolder(page, 'Photos/2025 Mountains');
         await page.keyboard.press('Shift+Slash');
         const groups = page.locator(`${sheet} [data-area]`);
-        await expect(groups).toHaveCount(2);
+        // The folder's keys, the folder tree's (the sidebar's), then those of every page.
+        await expect(groups).toHaveCount(3);
         await expect(groups.first()).toHaveAttribute('data-area', 'listing');
+        await expect(groups.nth(1)).toHaveAttribute('data-area', 'tree');
         await page.keyboard.press('Escape');
         await expect(page.locator(sheet)).toHaveCount(0);
 
@@ -21,6 +23,7 @@ test.describe('@desktop-only keys', () => {
         await page.keyboard.press('Shift+Slash');
         await expect(groups.first()).toHaveAttribute('data-area', 'viewer');
         await expect(page.locator(`${sheet} [data-area=listing]`)).toHaveCount(0);
+        await expect(page.locator(`${sheet} [data-area=tree]`)).toHaveCount(0);
         await page.keyboard.press('Escape');
         await expect(page.locator(sheet)).toHaveCount(0);
         await expect(page.locator('dialog.viewer[open]')).toBeVisible();
