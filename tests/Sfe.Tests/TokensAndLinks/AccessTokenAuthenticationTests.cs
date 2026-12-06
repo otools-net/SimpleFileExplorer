@@ -86,7 +86,10 @@ public sealed class AccessTokenAuthenticationTests
 
         var wrongSecret = valid.Secret[..^2] + (valid.Secret[^2] == 'A' ? "BA" : "AA");
         var answers = new List<HttpResponseMessage>();
-        foreach (var presented in new[] { wrongSecret, "sfe_0000000000000000_" + valid.Secret[^43..], "garbage" })
+        // A secret with a character outside base64url was a 500 (the decoder throws): the same 401 as any wrong token.
+        var malformed = valid.Secret[..^1] + "*";
+        var wrongTokens = new[] { wrongSecret, "sfe_0000000000000000_" + valid.Secret[^43..], "garbage", malformed };
+        foreach (var presented in wrongTokens)
             answers.Add(await Program(factory, presented, "192.0.2.1").GetAsync($"{V1}/config", Token));
         answers.Add(await Program(factory, expiring.Secret, "192.0.2.2").GetAsync($"{V1}/config", Token));
         answers.Add(await Program(factory, revoked.Secret, "192.0.2.2").PostAsync($"{V1}/tags", null, Token));

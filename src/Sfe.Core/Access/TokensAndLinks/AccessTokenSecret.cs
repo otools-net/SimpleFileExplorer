@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Buffers.Text;
 using System.Security.Cryptography;
 using Otools.Net.Sfe.Core.Data;
@@ -16,6 +17,9 @@ public static class AccessTokenSecret
     private const int SecretBytes = 32;
     private const int ShownSecretCharacters = 4;
     private static readonly int SecretLength = Base64Url.GetEncodedLength(SecretBytes);
+    private static readonly SearchValues<char> SecretAlphabet = SearchValues.Create(
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+    );
 
     /// <summary>The length of every token.</summary>
     public static readonly int Length = Scheme.Length + AccessToken.LookupLength + 1 + SecretLength;
@@ -44,9 +48,14 @@ public static class AccessTokenSecret
         if (!IsLowerHex(lookupPart) || presented[separator] != '_')
             return false;
 
+        // Base64Url's decoder throws on a character outside its alphabet (it doesn't answer false): refused first.
+        var secretPart = presented.AsSpan(separator + 1);
+        if (secretPart.ContainsAnyExcept(SecretAlphabet))
+            return false;
+
         var secret = new byte[SecretBytes];
         var isSecret =
-            Base64Url.TryDecodeFromChars(presented.AsSpan(separator + 1), secret, out var written)
+            Base64Url.TryDecodeFromChars(secretPart, secret, out var written)
             && written == SecretBytes;
         if (!isSecret)
             return false;

@@ -137,6 +137,9 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Fixed
 
+- **A program that sends a damaged access token is now told that the token is wrong.** If the token held a character
+  that a token never has, the server answered with an error (500) instead of saying that the token is not accepted
+  (401).
 - **The ⋮ menu fits a phone that is turned sideways.** The menu was taller than the screen, so its last entries, such
   as **Open on your phone…** and **Administration**, were out of reach. Now the menu scrolls inside itself.
 - **The audio player's volume slider is easier to drag with a finger.** On a touch screen, the slider was only 16

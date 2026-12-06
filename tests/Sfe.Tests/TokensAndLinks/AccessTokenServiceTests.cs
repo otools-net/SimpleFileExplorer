@@ -74,6 +74,11 @@ public sealed class AccessTokenServiceTests
             secret[..^1],
             secret[..^2] + lastSecretCharacter + secret[^1],
             "sfe_ffffffffffffffff" + secret[20..],
+            // Characters outside base64url, where the decoder throws instead of answering false.
+            secret[..^1] + "*",
+            secret[..^1] + "+",
+            secret[..^1] + "=",
+            secret[..^1] + "é",
             secret.ToUpperInvariant(),
             "Bearer " + secret,
         ];
