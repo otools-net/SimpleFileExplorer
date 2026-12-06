@@ -73,6 +73,7 @@ public sealed class FacadeCoverageTests
         ["DELETE /files/trash/{id}"] = "Trash.DeleteAsync",
         ["GET /files/properties"] = "Properties.GetAsync, Files.GetAsync, Files.ExistsAsync",
         ["GET /files/properties/totals"] = "Properties.GetTotalsAsync",
+        ["GET /files/properties/photo"] = "Raw: the details a picture holds (the web page's properties sheet)",
         ["POST /files/properties/count"] = "Properties.CountAsync",
         ["POST /files/properties/checksum"] = "Properties.ChecksumAsync",
         ["GET /files/properties/jobs/{id}"] = "Properties.CountAsync, Properties.ChecksumAsync",
