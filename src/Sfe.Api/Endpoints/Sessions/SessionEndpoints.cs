@@ -10,6 +10,7 @@ using Otools.Net.Sfe.Core.Access.Passwords;
 using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Access.ServerSetup;
 using Otools.Net.Sfe.Core.Options.Accounts;
+using Otools.Net.Sfe.Core.Settings.Levels;
 
 namespace Otools.Net.Sfe.Api.Endpoints.Sessions;
 
@@ -52,6 +53,7 @@ public static partial class SessionEndpoints
 
         MapRecovery(session);
         PasswordResetEndpoints.Map(session);
+        SingleSignOnEndpoints.Map(session);
 
         return api;
     }
@@ -177,8 +179,18 @@ public static partial class SessionEndpoints
             setup.Available,
             state.Has(Rights.Browse),
             PasswordResetByMail: services.GetRequiredService<MailResets>().IsOn,
-            PasswordChangeRequired: state.User?.PasswordChangeRequired == true
+            PasswordChangeRequired: state.User?.PasswordChangeRequired == true,
+            SingleSignOn: SingleSignOnButton(services)
         );
+    }
+
+    /// <summary>The provider's name for the sign-in page's button; null when single sign-on can't be used.</summary>
+    private static string? SingleSignOnButton(IServiceProvider services)
+    {
+        var server = services.GetRequiredService<SettingLayers>().ServerLevel();
+        return SingleSignOnServices.ProblemOf(server, services.GetRequiredService<IConfiguration>()) is null
+            ? server.SingleSignOn.Name.Trim()
+            : null;
     }
 
     private static SessionTenant ToSession(TenantInfo tenant) => new(tenant.Id, tenant.Slug, tenant.Name);

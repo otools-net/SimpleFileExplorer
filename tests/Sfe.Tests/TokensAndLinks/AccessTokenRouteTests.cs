@@ -42,6 +42,7 @@ public sealed class AccessTokenRouteTests
         "access/users/{id:int}/password-reset",
         "me/email",
         "mail/password",
+        "sso/secret",
     ];
 
     private TestLibrary _library = null!;

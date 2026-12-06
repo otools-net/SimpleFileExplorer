@@ -35,6 +35,7 @@ internal static class SettingsValidation
                 .Concat(s.Security.Errors())
                 .Concat(s.Mail.Errors())
                 .Concat(s.Shares.Errors())
+                .Concat(s.SingleSignOn.Errors())
         )
         {
             errors.Check(false, key, message);

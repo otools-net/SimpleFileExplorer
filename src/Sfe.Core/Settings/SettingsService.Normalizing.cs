@@ -62,6 +62,7 @@ public sealed partial class SettingsService
         settings.KeepAlive.Folders = Folders(settings.KeepAlive.Folders);
         settings.Connections.Normalize();
         settings.Mail.Normalize();
+        settings.SingleSignOn.Normalize();
         settings.Editor.OutputFolder = string.IsNullOrWhiteSpace(settings.Editor.OutputFolder)
             ? null
             : LibraryPaths.NormalizeRelative(settings.Editor.OutputFolder.Trim())

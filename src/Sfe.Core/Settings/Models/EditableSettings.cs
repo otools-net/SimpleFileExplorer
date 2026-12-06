@@ -92,6 +92,9 @@ public sealed class EditableSettings
     /// <summary>The space as a network drive (WebDAV).</summary>
     public WebDavSettings WebDav { get; set; } = new();
 
+    /// <summary>Signing in with an OpenID Connect provider: the provider, its client, accounts and groups.</summary>
+    public SingleSignOnSettings SingleSignOn { get; set; } = new();
+
     /// <summary>The values of <paramref name="options"/>.</summary>
     public static EditableSettings From(SfeOptions options) =>
         WithOutsideParts(
@@ -152,8 +155,9 @@ public sealed class EditableSettings
     }
 
     /// <summary>
-    /// The parts that reach outside the library (connections, access tokens, mail, public shares) read from
-    /// <paramref name="options"/>; apart from <see cref="From"/>, which would otherwise depend on too many types.
+    /// The parts that reach outside the library (connections, access tokens, mail, public shares, single sign-on)
+    /// read from <paramref name="options"/>; apart from <see cref="From"/>, which would otherwise depend on too many
+    /// types.
     /// </summary>
     private static EditableSettings WithOutsideParts(EditableSettings settings, SfeOptions options)
     {
@@ -162,6 +166,7 @@ public sealed class EditableSettings
         settings.Mail = MailSettings.From(options.Mail);
         settings.Shares = ShareSettings.From(options.Shares);
         settings.WebDav = WebDavSettings.From(options.WebDav);
+        settings.SingleSignOn = SingleSignOnSettings.From(options.SingleSignOn);
         return settings;
     }
 
@@ -173,5 +178,6 @@ public sealed class EditableSettings
         Mail.ApplyTo(options.Mail);
         Shares.ApplyTo(options.Shares);
         WebDav.ApplyTo(options.WebDav);
+        SingleSignOn.ApplyTo(options.SingleSignOn);
     }
 }

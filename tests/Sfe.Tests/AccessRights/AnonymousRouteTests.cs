@@ -41,6 +41,9 @@ public sealed class AnonymousRouteTests
         ["POST /api/v1/session/recovery/complete"] = "that code and a new password",
         ["POST /api/v1/session/password-reset"] = "a reset code by e-mail: same answer for any name",
         ["POST /api/v1/session/password-reset/complete"] = "that code and a new password",
+        ["GET /api/v1/session/sso/start"] = "single sign-on: sends the browser to the provider (rate-limited)",
+        ["GET /api/v1/session/sso/callback"] =
+            "the provider's answer: the state of this browser's cookie, checked tokens",
         ["POST /api/v1/session/second-step"] = "a sign-in's second step: the ticket of a right password and a code",
         ["POST /api/v1/session/tenant"] = "the space a guest or account works in, checked against its access",
         ["POST /api/v1/shared/open"] = "a public share's link: its token (throttled per address), then its password",

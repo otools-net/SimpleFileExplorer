@@ -11,8 +11,8 @@ namespace Otools.Net.Sfe.Core.Access.SigningIn;
 internal static class DirectoryGroups
 {
     /// <summary>
-    /// Brings <paramref name="user"/>'s mapped groups in line with <paramref name="external"/> (compared ignoring case);
-    /// the account must be loaded with its memberships and their groups. Nothing is saved.
+    /// Brings <paramref name="user"/>'s mapped groups in line with <paramref name="external"/> (compared ignoring
+    /// case); the account must be loaded with its memberships and their groups. Nothing is saved.
     /// </summary>
     public static async Task SyncAsync(
         AccessDbContext db,

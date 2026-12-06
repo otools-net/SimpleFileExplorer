@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Otools.Net.Sfe.Core.Options.Accounts;
 using Otools.Net.Sfe.Core.Search;
 
 namespace Otools.Net.Sfe.Core.Data;
@@ -7,8 +8,8 @@ namespace Otools.Net.Sfe.Core.Data;
 public partial class AccessDbContext
 {
     /// <summary>
-    /// Each user's quick links, home folder, folder orders and recent files, by library; sessions, second steps and
-    /// links.
+    /// Each user's quick links, home folder, folder orders and recent files, by library; sessions, second steps,
+    /// providers' accounts and links.
     /// </summary>
     private static void ConfigureUserTables(ModelBuilder modelBuilder)
     {
@@ -17,6 +18,7 @@ public partial class AccessDbContext
         ConfigureFolderOrders(modelBuilder);
         ConfigureSecondSteps(modelBuilder);
         ConfigureSessions(modelBuilder);
+        ConfigureExternalLogins(modelBuilder);
         ConfigureShareLinks(modelBuilder);
         ConfigureRecentFiles(modelBuilder);
     }
@@ -100,6 +102,23 @@ public partial class AccessDbContext
             entity.HasIndex(s => new { s.UserId, s.LastUsed });
             entity.HasIndex(s => s.LastUsed);
             entity.HasOne<UserAccount>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+    }
+
+    /// <summary>The accounts of sign-in providers linked to each account (single sign-on).</summary>
+    private static void ConfigureExternalLogins(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<ExternalLogin>(entity =>
+        {
+            entity.ToTable("ExternalLogins");
+            entity.Property(l => l.Source).HasMaxLength(32).IsUnicode(false).IsRequired();
+            entity.Property(l => l.Key).HasMaxLength(64).IsUnicode(false).IsRequired();
+            entity.Property(l => l.Issuer).HasMaxLength(SingleSignOnOptions.MaxIssuerLength).IsRequired();
+            entity.Property(l => l.Subject).HasMaxLength(ExternalLogin.MaxSubjectLength).IsRequired();
+            // A provider's person is found by its key; an account's links, to list or remove them.
+            entity.HasIndex(l => l.Key).IsUnique();
+            entity.HasIndex(l => l.UserId);
+            entity.HasOne<UserAccount>().WithMany().HasForeignKey(l => l.UserId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 

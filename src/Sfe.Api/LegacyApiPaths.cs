@@ -5,9 +5,9 @@ namespace Otools.Net.Sfe.Api;
 /// (<c>agents/docs/development/api-versioning.md</c>): the request is rewritten to <c>/api/v1/tags</c> before routing
 /// picks its endpoint, so it meets the same guard, rights and handler; the answer says the path is deprecated
 /// (<see cref="DeprecationHeader"/>, RFC 9745) with a <c>Link</c> to the v1 path, and <see cref="LegacyPathLog"/> tells
-/// the log who still calls them. The routes are mapped once (under <c>/api/v1</c>), so the OpenAPI document shows
-/// only v1. The OAuth return address (<see cref="ApiRoutes.OAuthCallback"/>) is answered the same way, without the
-/// deprecation: it is registered at the providers.
+/// the log who still calls them. The routes are mapped once (under <c>/api/v1</c>), so the OpenAPI document shows only
+/// v1. The OAuth return addresses (<see cref="ApiRoutes.OAuthCallback"/>, <see cref="ApiRoutes.SingleSignOnCallback"/>)
+/// are answered the same way, without the deprecation: they are registered at the providers.
 /// </summary>
 public sealed class LegacyApiPaths(RequestDelegate next, LegacyPathLog log)
 {

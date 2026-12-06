@@ -164,6 +164,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #endif
         /// <summary>The showHiddenItems property</summary>
         public bool? ShowHiddenItems { get; set; }
+        /// <summary>The singleSignOn property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Otools.Net.Sfe.Client.Generated.Models.SingleSignOnSettings? SingleSignOn { get; set; }
+#nullable restore
+#else
+        public global::Otools.Net.Sfe.Client.Generated.Models.SingleSignOnSettings SingleSignOn { get; set; }
+#endif
         /// <summary>The streaming property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -258,6 +266,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "security", n => { Security = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SecuritySettings>(global::Otools.Net.Sfe.Client.Generated.Models.SecuritySettings.CreateFromDiscriminatorValue); } },
                 { "shares", n => { Shares = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ShareSettings>(global::Otools.Net.Sfe.Client.Generated.Models.ShareSettings.CreateFromDiscriminatorValue); } },
                 { "showHiddenItems", n => { ShowHiddenItems = n.GetBoolValue(); } },
+                { "singleSignOn", n => { SingleSignOn = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SingleSignOnSettings>(global::Otools.Net.Sfe.Client.Generated.Models.SingleSignOnSettings.CreateFromDiscriminatorValue); } },
                 { "streaming", n => { Streaming = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.StreamingSettings>(global::Otools.Net.Sfe.Client.Generated.Models.StreamingSettings.CreateFromDiscriminatorValue); } },
                 { "tags", n => { Tags = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.TagSettings>(global::Otools.Net.Sfe.Client.Generated.Models.TagSettings.CreateFromDiscriminatorValue); } },
                 { "tasks", n => { Tasks = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.TaskSettings>(global::Otools.Net.Sfe.Client.Generated.Models.TaskSettings.CreateFromDiscriminatorValue); } },
@@ -294,6 +303,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SecuritySettings>("security", Security);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ShareSettings>("shares", Shares);
             writer.WriteBoolValue("showHiddenItems", ShowHiddenItems);
+            writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SingleSignOnSettings>("singleSignOn", SingleSignOn);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.StreamingSettings>("streaming", Streaming);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.TagSettings>("tags", Tags);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.TaskSettings>("tasks", Tasks);

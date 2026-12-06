@@ -46,6 +46,15 @@ public static class RequestLimits
     /// <summary>Test messages per minute and caller.</summary>
     public const int TestMailsPerMinute = 5;
 
+    /// <summary>
+    /// Tests of the single sign-on provider per minute and caller (Administration › System › Single sign-on): each
+    /// calls the provider, and holds the request up to a minute.
+    /// </summary>
+    public const string TestSingleSignOn = "test-sso";
+
+    /// <summary>Tests of the single sign-on provider per minute and caller.</summary>
+    public const int SingleSignOnTestsPerMinute = 5;
+
     /// <summary>Requests to connections one caller makes at once.</summary>
     public const int ConnectionConcurrency = 6;
 
@@ -87,6 +96,13 @@ public static class RequestLimits
             RateLimitPartition.GetFixedWindowLimiter(Caller(context), _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = TestMailsPerMinute,
+                Window = TimeSpan.FromMinutes(1),
+            })
+        );
+        options.AddPolicy(TestSingleSignOn, context =>
+            RateLimitPartition.GetFixedWindowLimiter(Caller(context), _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = SingleSignOnTestsPerMinute,
                 Window = TimeSpan.FromMinutes(1),
             })
         );

@@ -65,6 +65,7 @@ public static class SecurityServiceCollectionExtensions
 
         AddForwardedHeaders(services, security);
         services.AddSingleton<SignInThrottle>();
+        services.AddSingleton<PendingSingleSignOns>();
         services.AddSingleton<TokenCheck>();
         services.AddSingleton<DavSpaces>();
         services.AddSingleton<DavVersionWindows>();
@@ -111,6 +112,7 @@ public static class SecurityServiceCollectionExtensions
         services.AddDataProtection().SetApplicationName("SFE").PersistKeysToFileSystem(new DirectoryInfo(keys));
         services.AddSingleton<Otools.Net.Sfe.Core.Connections.ICredentialProtector, ConnectionCredentials>();
         services.AddSingleton<Otools.Net.Sfe.Core.Mail.IMailPasswordProtector, MailPasswordProtection>();
+        services.AddSingleton<Otools.Net.Sfe.Core.Access.SingleSignOn.IClientSecretProtector, ClientSecretProtection>();
     }
 
     /// <summary>

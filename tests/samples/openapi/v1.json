@@ -822,6 +822,104 @@
         "x-sfe-session-only": true
       }
     },
+    "/api/v1/session/sso/start": {
+      "get": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Sends the browser to the single sign-on provider to sign in.",
+        "description": "Opened by the sign-in page's button, as a navigation. `return` is a path of the app to open once signed in\n(anything else opens the app's start); `remember` keeps the session after the browser closes. A browser on\nanother address than the server's public address is sent there first. The sign-in waits\n10 minutes for the person to come back. Errors send the browser\nto `login?sso=<code>`: `failed`, `refused`, `expired`, `no-account`, `disabled`.",
+        "operationId": "StartSingleSignOn",
+        "parameters": [
+          {
+            "name": "return",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "remember",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "hop",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-session-only": true
+      }
+    },
+    "/api/v1/session/sso/callback": {
+      "get": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Where the provider sends the browser back: checks the answer and signs the person in.",
+        "description": "Registered at the provider as `<public address>/api/session/sso/callback` (unversioned for good). Only the browser that started the sign-in can end it, once.",
+        "operationId": "SingleSignOnCallback",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "error",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "error_description",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-session-only": true
+      }
+    },
     "/api/v1/access/rights": {
       "get": {
         "tags": [
@@ -11324,6 +11422,122 @@
         ]
       }
     },
+    "/api/v1/sso": {
+      "get": {
+        "tags": [
+          "Single sign-on"
+        ],
+        "summary": "Whether people can sign in with the provider, what is missing, the address to register at the provider, and where the client secret comes from (never the secret itself).",
+        "operationId": "GetSingleSignOnStatus",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SingleSignOnStatusView"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "server.settings"
+          ]
+        ]
+      }
+    },
+    "/api/v1/sso/secret": {
+      "put": {
+        "tags": [
+          "Single sign-on"
+        ],
+        "summary": "Sets the client secret; kept protected in a file readable by the server only, never sent back. A secret in the configuration (Sfe:SingleSignOn:ClientSecret) wins over it.",
+        "operationId": "SetSingleSignOnSecret",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientSecretInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "server.settings"
+          ]
+        ],
+        "x-sfe-session-only": true
+      },
+      "delete": {
+        "tags": [
+          "Single sign-on"
+        ],
+        "summary": "Removes the client secret typed on the administration page.",
+        "operationId": "RemoveSingleSignOnSecret",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "server.settings"
+          ]
+        ],
+        "x-sfe-session-only": true
+      }
+    },
+    "/api/v1/sso/test": {
+      "post": {
+        "tags": [
+          "Single sign-on"
+        ],
+        "summary": "Checks the provider with the settings saved: its discovery document fetched and checked, its keys read. 5 a minute per caller.",
+        "operationId": "TestSingleSignOn",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SingleSignOnTestView"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "server.settings"
+          ]
+        ]
+      }
+    },
     "/api/v1/connections/authorize": {
       "post": {
         "tags": [
@@ -14332,6 +14546,20 @@
           }
         }
       },
+      "ClientSecretInput": {
+        "required": [
+          "secret"
+        ],
+        "type": "object",
+        "properties": {
+          "secret": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "CompressRequest": {
         "required": [
           "paths",
@@ -15677,6 +15905,9 @@
           },
           "webDav": {
             "$ref": "#/components/schemas/WebDavSettings"
+          },
+          "singleSignOn": {
+            "$ref": "#/components/schemas/SingleSignOnSettings"
           }
         }
       },
@@ -21663,6 +21894,12 @@
           "passwordChangeRequired": {
             "type": "boolean",
             "default": false
+          },
+          "singleSignOn": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -22738,6 +22975,102 @@
               "string"
             ],
             "format": "int32"
+          }
+        }
+      },
+      "SingleSignOnSettings": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "issuer": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "clientId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "scopes": {
+            "type": "string"
+          },
+          "groupsClaim": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createAccounts": {
+            "type": "boolean"
+          },
+          "linkByEmail": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SingleSignOnStatusView": {
+        "required": [
+          "on",
+          "problem",
+          "secret",
+          "redirectUri",
+          "privateAddresses"
+        ],
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          },
+          "problem": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "secret": {
+            "type": "string"
+          },
+          "redirectUri": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "privateAddresses": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SingleSignOnTestView": {
+        "required": [
+          "ok",
+          "error",
+          "passed"
+        ],
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "passed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -26084,6 +26417,9 @@
     },
     {
       "name": "Mail"
+    },
+    {
+      "name": "Single sign-on"
     }
   ],
   "x-sfe-problem-types": [

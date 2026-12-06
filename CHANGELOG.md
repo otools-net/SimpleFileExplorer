@@ -7,6 +7,15 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Single sign-on (OpenID Connect)**: people can sign in with an account of an OpenID Connect provider, such as
+  Authentik, Authelia, Keycloak, Pocket ID, Zitadel or Google. A server administrator sets up the provider under
+  Administration › System › Single sign-on. Single sign-on is off until an administrator turns it on. SFE can create
+  an account at a person's first sign-in, or link the person to the one account that has the same confirmed e-mail
+  address, but only when the provider says that the address is verified and the administrator allows it. Groups whose
+  **Directory group** names a group of the provider follow the provider at each sign-in. The provider asks for its
+  own second step, so SFE doesn't ask for its own. The password form stays on the sign-in page, and a server
+  administrator can always sign in with a password. For programs that use the API, `GET api/v1/sso` tells where
+  single sign-on stands, and `POST api/v1/sso/test` checks the provider.
 - **Details panel**: on a computer, a panel on the right of the listing shows the details of the selected item. To
   open or close it, click the new ⓘ button in the top bar, or press I or Alt+Enter. With one item selected, the panel
   shows a preview, the item's kind, size and dates, its photo details, how many previous versions it has and how many

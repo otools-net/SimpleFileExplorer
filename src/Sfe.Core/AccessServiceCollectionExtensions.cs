@@ -11,6 +11,7 @@ using Otools.Net.Sfe.Core.Access.Passwords;
 using Otools.Net.Sfe.Core.Access.PersonalPlaces;
 using Otools.Net.Sfe.Core.Access.ServerSetup;
 using Otools.Net.Sfe.Core.Access.SigningIn;
+using Otools.Net.Sfe.Core.Access.SingleSignOn;
 using Otools.Net.Sfe.Core.Access.TokensAndLinks;
 using Otools.Net.Sfe.Core.Access.TwoStep;
 using Otools.Net.Sfe.Core.Backup;
@@ -77,6 +78,7 @@ public static class AccessServiceCollectionExtensions
         AddAccounts(services, codePath);
         AddConnections(services, section, codePath, root);
         AddMail(services, codePath, root);
+        AddSingleSignOn(services, codePath);
         // The version the install belongs to (read before anything else at start-up), and its backups.
         services.AddSingleton<InstalledVersion>();
         services.AddSingleton<BackupWriter>();
@@ -175,6 +177,22 @@ public static class AccessServiceCollectionExtensions
         services.AddSingleton<MailQueue>();
         services.AddSingleton<EmailConfirmations>();
         services.AddSingleton<MailResets>();
+    }
+
+    /// <summary>
+    /// Signing in with an OpenID Connect provider (agents/docs/features/single-sign-on.md): its calls, the flow, the
+    /// accounts it signs in as, and the client secret typed on the System page, kept beside the setup code and
+    /// protected by the Api's keys (<see cref="IClientSecretProtector"/>, AddSfeSecurity).
+    /// </summary>
+    private static void AddSingleSignOn(IServiceCollection services, string codePath)
+    {
+        services.AddSingleton(sp => new ClientSecret(
+            Path.Combine(Path.GetDirectoryName(codePath)!, "sso", "client-secret.txt"),
+            sp.GetRequiredService<IClientSecretProtector>()
+        ));
+        services.AddSingleton<OidcClient>();
+        services.AddSingleton<OidcSignIns>();
+        services.AddSingleton<SingleSignOnAccounts>();
     }
 
     /// <summary>

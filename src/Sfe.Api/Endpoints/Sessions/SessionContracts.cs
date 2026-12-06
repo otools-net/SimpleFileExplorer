@@ -46,6 +46,10 @@ public sealed record SessionTenant(int Id, string Slug, string Name);
 /// session's, the configuration and the help answers 403 <c>password-change-required</c> until
 /// <c>PUT session/password</c>.
 /// </param>
+/// <param name="SingleSignOn">
+/// The sign-in page offers to sign in with the single sign-on provider: its name for the button (empty for a generic
+/// one); null when it doesn't (<c>session/sso/start</c>).
+/// </param>
 /// <param name="PasswordResetByMail">
 /// The server mails codes to reset a forgotten password (<c>POST session/password-reset</c>): the sign-in page offers
 /// it. False: only the console recovery of a server administrator.
@@ -61,7 +65,8 @@ public sealed record SessionInfo(
     bool PasswordWeak = false,
     string? SecondStep = null,
     bool PasswordResetByMail = false,
-    bool PasswordChangeRequired = false
+    bool PasswordChangeRequired = false,
+    string? SingleSignOn = null
 );
 
 /// <summary>A sign-in with a name and a password.</summary>

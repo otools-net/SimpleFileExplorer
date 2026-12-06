@@ -26,6 +26,12 @@ public static class ApiRoutes
     /// </summary>
     public const string OAuthCallback = "/api/connections/oauth/callback";
 
+    /// <summary>
+    /// Where the single sign-on provider sends the browser back (agents/docs/features/single-sign-on.md): registered at
+    /// the provider, so unversioned for good as <see cref="OAuthCallback"/>.
+    /// </summary>
+    public const string SingleSignOnCallback = "/api/session/sso/callback";
+
     /// <summary>The unversioned base: another name of v1 until SFE 2.0 (<see cref="LegacyApiPaths"/>).</summary>
     public const string LegacyBase = "/api";
 
@@ -33,6 +39,7 @@ public static class ApiRoutes
     private static readonly PathString Root = LegacyBase;
     private static readonly PathString BasePath = Base;
     private static readonly PathString OAuthCallbackPath = OAuthCallback;
+    private static readonly PathString SingleSignOnCallbackPath = SingleSignOnCallback;
     private static readonly PathString DocsPath = Docs;
     private static readonly PathString Migration = Base + "/migration";
     private static readonly PathString HelpPath = Base + "/help";
@@ -79,8 +86,12 @@ public static class ApiRoutes
     /// </summary>
     public static PathString ToVersioned(PathString legacy) => BasePath.Add(legacy.Value![LegacyBase.Length..]);
 
-    /// <summary>The OAuth return address (<see cref="OAuthCallback"/>): unversioned for good.</summary>
-    public static bool IsOAuthCallback(PathString path) => path.Equals(OAuthCallbackPath);
+    /// <summary>
+    /// A return address registered at a provider (<see cref="OAuthCallback"/>, <see cref="SingleSignOnCallback"/>):
+    /// unversioned for good.
+    /// </summary>
+    public static bool IsOAuthCallback(PathString path) =>
+        path.Equals(OAuthCallbackPath) || path.Equals(SingleSignOnCallbackPath);
 
     // "/v2/…": a later version's path, never an alias.
     private static bool IsVersionSegment(string rest)

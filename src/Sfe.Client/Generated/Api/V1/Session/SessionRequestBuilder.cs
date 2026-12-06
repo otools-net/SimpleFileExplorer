@@ -11,6 +11,7 @@ using Otools.Net.Sfe.Client.Generated.Api.V1.Session.PasswordReset;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Session.Recovery;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Session.SecondStep;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Session.SignOutEverywhere;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Session.Sso;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Session.Start;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Session.Tenant;
 using Otools.Net.Sfe.Client.Generated.Models;
@@ -66,6 +67,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Session
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Session.SignOutEverywhere.SignOutEverywhereRequestBuilder SignOutEverywhere
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Session.SignOutEverywhere.SignOutEverywhereRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The sso property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Session.Sso.SsoRequestBuilder Sso
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Session.Sso.SsoRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The start property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Session.Start.StartRequestBuilder Start

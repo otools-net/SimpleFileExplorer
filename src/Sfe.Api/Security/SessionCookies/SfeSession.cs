@@ -36,6 +36,19 @@ public static class SfeSession
     /// <summary>The claim of the session's library.</summary>
     public const string TenantClaim = "sfe:tenant";
 
+    /// <summary>
+    /// How the session was opened, when not with a password: <see cref="SingleSignOn"/> for the provider's sign-in
+    /// (agents/docs/features/single-sign-on.md), whose own second step replaces SFE's (<c>SecondStepGuard</c>).
+    /// </summary>
+    public const string ViaClaim = "sfe:via";
+
+    /// <summary>The <see cref="ViaClaim"/> of a session opened by single sign-on.</summary>
+    public const string SingleSignOn = "sso";
+
+    /// <summary>The session was opened by single sign-on (<see cref="ViaClaim"/>).</summary>
+    public static bool IsSingleSignOn(this ClaimsPrincipal principal) =>
+        principal.FindFirstValue(ViaClaim) == SingleSignOn;
+
     /// <summary>The signed-in account's id; null for a visitor.</summary>
     public static int? UserId(this ClaimsPrincipal principal) =>
         principal.Identity?.IsAuthenticated == true
@@ -62,16 +75,19 @@ public static class SfeSession
     /// <param name="user">The account signing in.</param>
     /// <param name="tenantId">The library it works in; null for its first.</param>
     /// <param name="persistent">Keep the session after the browser closes.</param>
-    /// <param name="sessionId">The session's row when it goes on (a renewal); a new one is made otherwise.</param>
+    /// <param name="origin">
+    /// The session's row when it goes on (a renewal; a new one is made otherwise), and how it was opened.
+    /// </param>
     public static async Task SignInAsync(
         HttpContext context,
         SessionUser user,
         int? tenantId,
         bool persistent,
-        string? sessionId = null
+        SessionOrigin? origin = null
     )
     {
-        sessionId ??= await context.RequestServices.GetRequiredService<SessionRows>().StartAsync(context, user.Id);
+        var sessionId = origin?.RowId
+            ?? await context.RequestServices.GetRequiredService<SessionRows>().StartAsync(context, user.Id);
         List<Claim> claims =
         [
             new(ClaimTypes.NameIdentifier, user.Id.ToString(CultureInfo.InvariantCulture)),
@@ -81,6 +97,8 @@ public static class SfeSession
         ];
         if (tenantId is { } tenant)
             claims.Add(new Claim(TenantClaim, tenant.ToString(CultureInfo.InvariantCulture)));
+        if (origin?.Via is { } via)
+            claims.Add(new Claim(ViaClaim, via));
 
         var principal = new ClaimsPrincipal(
             new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme)
@@ -116,8 +134,14 @@ public static class SfeSession
     public static async Task RenewAsync(HttpContext context, SessionUser user, int? tenantId)
     {
         var current = await context.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-        var sessionId = current.Principal?.UserId() == user.Id ? current.Principal.SessionId() : null;
-        await SignInAsync(context, user, tenantId, current.Properties?.IsPersistent ?? false, sessionId);
+        var same = current.Principal?.UserId() == user.Id;
+        await SignInAsync(
+            context,
+            user,
+            tenantId,
+            current.Properties?.IsPersistent ?? false,
+            same ? new SessionOrigin(current.Principal!.SessionId(), current.Principal.FindFirstValue(ViaClaim)) : null
+        );
     }
 
     /// <summary>

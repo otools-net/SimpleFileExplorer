@@ -75,6 +75,9 @@ public partial class AccessDbContext(DbContextOptions<AccessDbContext> options) 
     /// <summary>The accounts' second steps at sign-in.</summary>
     public DbSet<SecondStep> SecondSteps => Set<SecondStep>();
 
+    /// <summary>The accounts of sign-in providers (single sign-on) linked to SFE accounts.</summary>
+    public DbSet<ExternalLogin> ExternalLogins => Set<ExternalLogin>();
+
     /// <summary>Access rules of folders.</summary>
     public DbSet<FolderRule> FolderRules => Set<FolderRule>();
 

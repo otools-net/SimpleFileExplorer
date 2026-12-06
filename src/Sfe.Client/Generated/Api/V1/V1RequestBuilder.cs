@@ -28,6 +28,7 @@ using Otools.Net.Sfe.Client.Generated.Api.V1.Settings;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Setup;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Shared;
 using Otools.Net.Sfe.Client.Generated.Api.V1.SimilarVideos;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Sso;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Storage;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Streaming;
 using Otools.Net.Sfe.Client.Generated.Api.V1.SyncJobs;
@@ -179,6 +180,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.SimilarVideos.SimilarVideosRequestBuilder SimilarVideos
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.SimilarVideos.SimilarVideosRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The sso property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Sso.SsoRequestBuilder Sso
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Sso.SsoRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The storage property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Storage.StorageRequestBuilder Storage
