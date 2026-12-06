@@ -6,6 +6,7 @@ import { MenuEntry } from '../menus/context-menu';
 import { OverflowItemDirective, OverflowMoreComponent, OverflowRowDirective } from '../menus/overflow-row';
 import { IconComponent } from '../shared/icon.component';
 import { ListingStore } from './listing.store';
+import { DetailsPanel } from './details/details-panel.service';
 
 /**
  * The bar at the bottom while files or folders are selected: their count, select all, adding them to the quick links
@@ -18,12 +19,20 @@ import { ListingStore } from './listing.store';
     selector: 'sfe-selection-bar',
     imports: [IconComponent, OverflowRowDirective, OverflowItemDirective, OverflowMoreComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { class: 'selection-dock', role: 'region', '[attr.aria-label]': 'label', '[hidden]': '!count()' },
+    host: {
+        class: 'selection-dock',
+        role: 'region',
+        '[attr.aria-label]': 'label',
+        '[hidden]': '!count()',
+        // Beside the details panel: centred over the listing, clear of the panel.
+        '[style.right.px]': 'details.shown() ? details.width() + 8 : null',
+    },
     templateUrl: './selection-bar.component.html',
 })
 export class SelectionBarComponent {
     protected readonly store = inject(ListingStore);
     private readonly commands = inject(ItemCommands);
+    protected readonly details = inject(DetailsPanel);
 
     protected readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     protected readonly label = $localize`Selected items`;

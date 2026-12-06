@@ -6,7 +6,7 @@ import { ChecksumAlgorithm, FolderTotals, PhotoProperties, PropertyJob } from '.
 import { ArchiveAnswer, TextFile, TextPart, TextToSave } from '../../formats/format.models';
 import { ArchiveSearchAnswer, ArchiveUnlockAnswer } from '../models/archive.models';
 import { TextVersion, SubtitleVideo, SaveTextResult, EditedImage, SaveImageResult } from '../models/config.models';
-import { ItemProperties, FileOperationResult } from '../models/models';
+import { FileDetails, ItemProperties, FileOperationResult } from '../models/models';
 import { placeRoute } from '../connection-place';
 
 /**
@@ -15,6 +15,9 @@ import { placeRoute } from '../connection-place';
  */
 export abstract class FileContentRoutes extends FileRoutes {
     readonly properties = (path: string) => this.get<ItemProperties>('files/properties', { path });
+    /** What the details panel shows of an item: its properties, versions, links and indexed photo details. */
+    readonly fileDetails = (path: string, signal?: AbortSignal) =>
+        this.get<FileDetails>('files/details', { path }, signal);
     /** What the index knows below a folder. */
     readonly folderTotals = (path: string, signal?: AbortSignal) =>
         this.get<FolderTotals>('files/properties/totals', { path }, signal);

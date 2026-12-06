@@ -1476,6 +1476,20 @@ const scenes = {
         }
         await b.close();
     },
+    /** The details panel beside the listing, a photo selected (its heart, stars, tags and photo details). */
+    async details() {
+        const b = await session();
+        await b.open('?path=Photos%2F2024%20Beach%20trip');
+        await b.eval(`localStorage.setItem('sfe.details', 'open'); localStorage.removeItem('sfe.details.width'); 1`);
+        await b.open('?path=Photos%2F2024%20Beach%20trip');
+        await b.hover('[data-path="Photos/2024 Beach trip/Dunes.jpg"]');
+        await sleep(300);
+        await b.eval(`document.querySelector('[data-path="Photos/2024 Beach trip/Dunes.jpg"] .select-box').click(); 1`);
+        await sleep(2500);
+        await b.shot(OUT + 'details-panel.png');
+        await b.eval(`localStorage.removeItem('sfe.details'); 1`);
+        await b.close();
+    },
     /**
      * The timeline of Photos (the sample photos given dates taken): months, days, the scrubber with its bubble; on a
      * phone, the thumb dragged. The view is this browser's choice (`sfe.view`), set before the page opens.

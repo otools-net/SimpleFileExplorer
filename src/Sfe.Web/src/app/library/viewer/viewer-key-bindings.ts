@@ -22,6 +22,7 @@ export const VIEWER_KEYS = {
     copy: LISTING_KEYS.copy,
     delete: LISTING_KEYS.delete,
     deleteForGood: LISTING_KEYS.deleteForGood,
-    properties: LISTING_KEYS.properties,
+    /** Alt+Enter, as in Explorer. */
+    properties: { keys: ['enter'], alt: true, shift: false },
     rename: { keys: ['f2'], shift: false },
 } as const satisfies KeyRegistry;

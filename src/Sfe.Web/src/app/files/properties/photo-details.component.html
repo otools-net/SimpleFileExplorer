@@ -35,7 +35,9 @@
                     <dt i18n>Keywords</dt><dd class="photo-keywords">{{ p.keywords.join(', ') }}</dd>
                 }
             </dl>
-            @if (!p.fromFile) {
+            @if (reading()) {
+                <p class="field-hint" role="status" i18n>Reading the rest of the details from the file…</p>
+            } @else if (!p.fromFile) {
                 <p class="field-hint" i18n>SFE couldn't open the file now, so these details come from the index.</p>
             }
         }

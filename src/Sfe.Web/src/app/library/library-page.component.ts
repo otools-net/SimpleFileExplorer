@@ -35,6 +35,7 @@ import { SidebarService } from './sidebar/sidebar.service';
 import { ListingDialogsComponent } from './listing-dialogs.component';
 import { TopbarComponent } from './topbar/topbar.component';
 import { ViewerComponent } from './viewer/viewer.component';
+import { DetailsFrameComponent } from './details/details-frame.component';
 
 /** Whether the page was shown before (see ngOnInit). */
 let created = false;
@@ -58,6 +59,7 @@ let created = false;
         ViewerComponent,
         ListingDialogsComponent,
         OperationsPanelComponent,
+        DetailsFrameComponent,
     ],
     providers: [LibraryPageKeys, ListingNavigation],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -67,39 +69,7 @@ let created = false;
         '[class.sidebar-collapsed]': '!sidebar.open()',
         '(document:keydown)': 'onKeydown($event)',
     },
-    template: `
-        @if (unreachable(); as error) {
-            <sfe-empty-state icon="close" heading="The server is not reachable" [text]="error" />
-        } @else if (ready()) {
-            <header sfeTopbar></header>
-            <sfe-scan-panel />
-            <div class="layout">
-                <sfe-sidebar />
-                <main class="page">
-                    <sfe-location-strip />
-                    <section sfeLocation></section>
-                    @if (store.timeline()) {
-                        <!-- The timeline is a chunk of its own, fetched when it is first shown. -->
-                        @defer (on immediate) {
-                            <sfe-timeline />
-                        }
-                    } @else {
-                        <sfe-listing />
-                    }
-                    <!-- Shown only once something is selected or under way: a chunk fetched right after the page. -->
-                    @defer (on immediate) {
-                        <sfe-selection-bar />
-                        <sfe-operations-panel />
-                    }
-                </main>
-            </div>
-            <sfe-viewer />
-            <!-- A chunk of their own, loaded right after the page is shown: the app's first download is smaller. -->
-            @defer (on immediate) {
-                <sfe-listing-dialogs />
-            }
-        }
-    `,
+    templateUrl: './library-page.component.html',
 })
 export class LibraryPageComponent implements OnInit {
     protected readonly store = inject(ListingStore);

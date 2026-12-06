@@ -23,8 +23,8 @@ export const LISTING_KEYS = {
     newFolder: { keys: ['n'], mod: 'any', shift: true },
     delete: { keys: ['delete'], shift: false },
     deleteForGood: { keys: ['delete'], shift: true },
-    /** Alt+Enter, as in Explorer. */
-    properties: { keys: ['enter'], alt: true, shift: false },
+    /** I, or Alt+Enter as in Explorer: the details panel; on phones, the properties sheet. */
+    details: { keys: ['i'], shift: false, or: { keys: ['enter'], alt: true, shift: false } },
     rename: { keys: ['f2'], alt: 'any' },
     search: { keys: ['/'], alt: 'any' },
     parent: { keys: ['backspace'], alt: 'any', or: { keys: ['arrowup'], alt: true } },

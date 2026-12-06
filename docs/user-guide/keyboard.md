@@ -71,7 +71,7 @@ Moving and selecting work once an item has the focus: press Tab until one has it
 | Shift+N | Make a new folder |
 | Delete | Move the selection to the trash |
 | Shift+Delete | Delete the selection for good |
-| Alt+Enter | Show the properties |
+| I or Alt+Enter | Show or hide the details panel |
 | F2 | Rename the item, or the items selected |
 | / | Go to the search box |
 | Backspace or Alt+↑ | Open the parent folder |

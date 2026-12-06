@@ -1,0 +1,57 @@
+<button
+    type="button"
+    class="icon-button ghost sidebar-toggle"
+    aria-controls="sidebar"
+    aria-label="Sidebar"
+    i18n-aria-label="the panel of quick links and tags"
+    [attr.aria-expanded]="sidebar.open()"
+    [title]="sidebar.open() ? hideSidebar : showSidebar"
+    (click)="sidebar.toggle()"
+>
+    <svg sfeIcon="sidebar"></svg>
+</button>
+<a
+    class="brand"
+    routerLink="/"
+    [queryParams]="store.libraryParams('')"
+    title="Go to the top of the library."
+    i18n-title
+>
+    <svg sfeIcon="folder"></svg>
+    <span translate="no">SFE</span>
+</a>
+
+<form sfeSearchBox></form>
+
+<div class="actions">
+    <div class="segmented" role="group" aria-label="Layout" i18n-aria-label>
+        @for (button of views; track button.view) {
+            <button
+                type="button"
+                class="icon-button"
+                [attr.aria-pressed]="store.view() === button.view"
+                [attr.aria-label]="button.label"
+                [title]="button.title"
+                (click)="switchView(button.view)"
+            >
+                <svg [sfeIcon]="button.icon"></svg>
+            </button>
+        }
+    </div>
+    @if (details.available()) {
+        <button
+            type="button"
+            class="icon-button ghost details-toggle"
+            aria-controls="details-panel"
+            aria-label="Details"
+            i18n-aria-label="the panel showing the details of the selected item"
+            [attr.aria-expanded]="details.open()"
+            [title]="details.open() ? hideDetails : showDetails"
+            (click)="details.toggle()"
+        >
+            <svg sfeIcon="info"></svg>
+        </button>
+    }
+    <sfe-notifications />
+    <sfe-main-menu />
+</div>

@@ -50,7 +50,7 @@ describe('chordTexts', () => {
 
     it('writes a Mac’s modifiers as its keyboard has them', () => {
         expect(chordTexts(GLOBAL_KEYS.palette, true)).toEqual(['⌘K']);
-        expect(chordTexts(LISTING_KEYS.properties, true)).toEqual(['⌥Enter']);
+        expect(chordTexts(LISTING_KEYS.details, true)).toEqual(['I', '⌥Enter']);
     });
 });
 

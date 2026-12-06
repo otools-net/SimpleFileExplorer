@@ -67,6 +67,7 @@ Listing and getting around:
 | [position-restore](position-restore.md) | scroll restore, same-URL reloads | `items/listing-position.ts` |
 | [folder-navigation](folder-navigation.md) | up / previous / next folder | `LibraryBrowser.Siblings` |
 | [folder-tree](folder-tree.md) | the sidebar's folder tree, its phone sheet, drops on it | `LibraryBrowser.Folders`, `FolderTree`, `FolderTreeComponent` |
+| [details-panel](details-panel.md) | the right-hand panel following the selection, `GET files/details` | `DetailsPanelComponent`, `FileDetailsEndpoints` |
 | [folder-covers](folder-covers.md) | folder cards with pictures | `LibraryBrowser.Covers`, `CoversService` |
 | [location-bar](location-bar.md) | compact sticky location bar | `app/library/location/` |
 | [scroll-progress](scroll-progress.md) | position counter in the listing | `ScrollProgressComponent` |

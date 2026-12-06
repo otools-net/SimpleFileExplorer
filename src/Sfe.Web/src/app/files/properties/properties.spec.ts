@@ -269,6 +269,6 @@ describe('Properties in the item menu', () => {
 
         expect(menu.hasActions(photo)).toBe(true);
         expect(usableIds(menu.entries(photo))).toEqual(['newTab', 'properties']);
-        expect(entryOf(menu.entries(photo), 'properties').shortcut).toBe('Alt+Enter');
+        expect(entryOf(menu.entries(photo), 'properties').shortcut).toBeUndefined();
     });
 });

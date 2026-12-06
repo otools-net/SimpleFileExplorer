@@ -7,6 +7,14 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Details panel**: on a computer, a panel on the right of the listing shows the details of the selected item. To
+  open or close it, click the new ⓘ button in the top bar, or press I or Alt+Enter. With one item selected, the panel
+  shows a preview, the item's kind, size and dates, its photo details, how many previous versions it has and how many
+  public links you made of it. You can add the file to your favourites, rate it, and add or remove its tags right in
+  the panel. With several items selected, the panel says how many there are and how much space the files take up.
+  With nothing selected, it shows the folder that you are in. The panel remembers whether it is open and how wide
+  you made it, in this browser. On a phone, Alt+Enter still opens the properties. For programs that use the API,
+  `GET api/v1/files/details` answers all of this in one request.
 - **Install SFE as an app**: on Android, and in Chrome or Edge on a computer, choose **Install SFE** in the ⋮ menu
   when the browser offers it. SFE then opens in its own window, with its own icon. On an iPhone or an iPad, the same
   entry opens the help, which shows how to add SFE to the home screen from Safari. The app keeps its own files (its

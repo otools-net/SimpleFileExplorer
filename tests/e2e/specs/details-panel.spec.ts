@@ -1,0 +1,112 @@
+// The details panel (agents/docs/features/details-panel.md): on a computer, I opens it on the right of the listing; it
+// shows the folder listed, then follows the selection (one item, several), rates and tags a file in place, keeps its
+// width when its edge is dragged, stays beside the timeline and the viewer, and closes. Phones have no panel.
+import type { Page } from '@playwright/test';
+import { expect, item, openFolder, test } from '../fixtures/test';
+
+const panel = (page: Page) => page.locator('aside.details-panel');
+const headers = { 'X-SFE-Request': '1' };
+
+/** A tag of this test's own, made through the API. */
+async function newTag(page: Page): Promise<string> {
+    const info = test.info();
+    const name = `Details ${info.project.name} ${info.repeatEachIndex} ${info.retry}`;
+    const created = await page.request.post('api/v1/tags', { data: { name }, headers });
+    expect(created.ok(), await created.text()).toBe(true);
+    return name;
+}
+
+/** Selects the item by its box (shown on hover with a mouse). */
+async function select(page: Page, path: string): Promise<void> {
+    await item(page, path).hover();
+    await item(page, path).locator('.select-box').click();
+}
+
+test.describe('@desktop-only details panel', () => {
+    test('follows the selection, rates and tags in place, and keeps its width', async ({ page, scratch }) => {
+        await openFolder(page, scratch);
+        const toggle = page.locator('button.details-toggle');
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        const listing = page.locator('main.page');
+        const before = (await listing.boundingBox())!.width;
+
+        await page.keyboard.press('i');
+        await expect(panel(page)).toBeVisible();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await expect(panel(page).locator('.details-title')).toHaveText(scratch.split('/').pop()!);
+        expect((await listing.boundingBox())!.width).toBeLessThan(before);
+
+        // One file: its details, then the heart, the stars and a tag changed in place.
+        const photo = `${scratch}/A.jpg`;
+        await select(page, photo);
+        await expect(panel(page).locator('.details-title')).toHaveText('A.jpg');
+        await expect(panel(page).locator('.details-preview img')).toBeVisible();
+        await expect(panel(page).locator('sfe-photo-details')).toBeVisible();
+        const rated = page.waitForResponse((response) => response.url().includes('file-ratings'));
+        await panel(page).locator('.rating-star').nth(3).click();
+        expect((await rated).ok()).toBe(true);
+        await expect(panel(page).locator('.rating-star.on')).toHaveCount(4);
+        await panel(page).locator('.favourite-button').click();
+        await expect(item(page, photo).locator('.favourite-button')).toHaveAttribute('aria-pressed', 'true');
+        const tag = await newTag(page);
+        const input = panel(page).getByRole('combobox', { name: 'Add a tag…' });
+        await input.fill(tag.slice(0, 14));
+        await panel(page).locator('.tag-options li[role=option]', { hasText: tag }).first().click();
+        await expect(panel(page).locator('sfe-details-tags .tag-list sfe-tag-chip', { hasText: tag })).toBeVisible();
+        await expect(item(page, photo).locator('sfe-item-tags')).toContainText(tag);
+
+        // Several: a summary.
+        await select(page, `${scratch}/B.jpg`);
+        await select(page, `${scratch}/Inside`);
+        await expect(panel(page).locator('.details-title')).toHaveText('3 items selected');
+        await expect(panel(page)).toContainText('2 files and 1 folder');
+
+        // The edge widens it, and the width stays after a reload.
+        const edge = panel(page).locator('.details-resize');
+        const box = (await edge.boundingBox())!;
+        await page.mouse.move(box.x + box.width / 2, box.y + 200);
+        await page.mouse.down();
+        await page.mouse.move(box.x - 80, box.y + 200, { steps: 4 });
+        await page.mouse.up();
+        const wider = (await panel(page).boundingBox())!.width;
+        expect(wider).toBeGreaterThan(390);
+        await openFolder(page, scratch);
+        await expect(panel(page)).toBeVisible();
+        expect(Math.abs((await panel(page).boundingBox())!.width - wider)).toBeLessThan(2);
+
+        // Alt+Enter closes it.
+        await page.keyboard.press('Alt+Enter');
+        await expect(panel(page)).toHaveCount(0);
+        expect(Math.abs((await listing.boundingBox())!.width - before)).toBeLessThan(2);
+    });
+
+    test('stays beside the viewer and the timeline', async ({ page, scratch }) => {
+        await openFolder(page, scratch);
+        await page.locator('button.details-toggle').click();
+        await expect(panel(page)).toBeVisible();
+        const photo = `${scratch}/B.jpg`;
+
+        await item(page, photo).locator('.item-link').first().click();
+        const viewer = page.locator('dialog.viewer[open]');
+        await expect(viewer).toBeVisible();
+        // I is not the panel's key in the viewer.
+        await page.keyboard.press('i');
+        await page.keyboard.press('Escape');
+        await expect(viewer).toHaveCount(0);
+        await expect(panel(page)).toBeVisible();
+
+        await page.locator('.topbar .segmented button[aria-label="Timeline"]').click();
+        await expect(page.locator('sfe-timeline')).toBeVisible();
+        await expect(panel(page)).toBeVisible();
+        const timeline = (await page.locator('sfe-timeline').boundingBox())!;
+        const aside = (await panel(page).boundingBox())!;
+        expect(timeline.x + timeline.width).toBeLessThanOrEqual(aside.x + 1);
+    });
+});
+
+test('phones have no details panel', async ({ page, scratch, isMobile }) => {
+    test.skip(!isMobile, 'phones only');
+    await openFolder(page, scratch);
+    await expect(page.locator('button.details-toggle')).toHaveCount(0);
+    await expect(panel(page)).toHaveCount(0);
+});

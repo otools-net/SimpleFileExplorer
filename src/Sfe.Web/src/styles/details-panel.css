@@ -1,0 +1,100 @@
+/* The details panel's content (DetailsPanelComponent's styleUrl: a chunk of its own). Its frame is in tag-sidebar.css. */
+
+.details-resize {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -4px;
+    z-index: 1;
+    width: 8px;
+    cursor: col-resize;
+    touch-action: none;
+}
+.details-resize:hover,
+.details-resize:focus-visible {
+    background: linear-gradient(to right, transparent 3px, var(--accent) 3px, var(--accent) 5px, transparent 5px);
+    outline: none;
+}
+
+.details-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+.details-title {
+    margin: 4px 0 0;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.details-close {
+    flex: none;
+}
+
+.details-preview {
+    display: flex;
+    justify-content: center;
+    border-radius: var(--radius-xs);
+    background: var(--surface-2);
+}
+.details-preview img {
+    display: block;
+    max-width: 100%;
+    max-height: 220px;
+    object-fit: contain;
+}
+
+.details-panel .properties {
+    margin: 0;
+}
+.details-panel .properties dd {
+    overflow-wrap: anywhere;
+}
+.details-summary {
+    margin: 0;
+}
+.details-versions,
+.details-shares {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+.details-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.details-marks .favourite-button.on {
+    color: var(--favourite);
+}
+.details-marks .rating-star {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 26px;
+    min-height: 28px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+.details-marks .rating-star.on {
+    color: var(--rating);
+}
+.details-marks .rating-stars.read-only .rating-star {
+    cursor: default;
+}
+.details-marks .rating-star .icon {
+    width: 18px;
+    height: 18px;
+}
+
+.details-tags {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}

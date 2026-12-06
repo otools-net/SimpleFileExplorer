@@ -40,7 +40,7 @@ const LISTING_LABELS: Labels<typeof LISTING_KEYS> = {
     newFolder: $localize`Make a new folder`,
     delete: $localize`Move the selection to the trash`,
     deleteForGood: $localize`Delete the selection for good`,
-    properties: $localize`Show the properties`,
+    details: $localize`Show or hide the details panel`,
     rename: $localize`Rename the item, or the items selected`,
     search: $localize`Go to the search box`,
     parent: $localize`Open the parent folder`,

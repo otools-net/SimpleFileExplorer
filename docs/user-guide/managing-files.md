@@ -38,7 +38,7 @@ apart by a line, in the order of a desktop file browser:
 | **Copy full path** | | Where it is on the server, when [copying paths](browsing.md#copying-full-paths) is on |
 | **Delete…** | Delete | Moves it to the trash ([below](#delete)); with items selected, all of them |
 | **Previous versions…** | | The versions of a file kept when it was saved over: open one, or restore it ([below](#previous-versions)) |
-| **Properties** | Alt+Enter | Its size, dates and what SFE knows of it; a folder's size; a file's checksum ([below](#properties)) |
+| **Properties** | | Its size, dates and what SFE knows of it; a folder's size; a file's checksum ([below](#properties)) |
 
 What doesn't apply to the item isn't shown (no **Edit picture…** on a video, no **Extract…** on a picture). What your
 rights don't let you do here is **greyed out**: its hint says why ("You may not delete “beach.jpg”."), and on a phone
@@ -389,7 +389,11 @@ downloaded as it is.
 
 ## Properties
 
-**Properties** in the item menu, or **Alt+Enter** on the item with the focus (or the one selected), shows:
+**Properties** in the item menu opens the properties of an item. On a computer, the
+[details panel](browsing.md#details-panel) shows most of them too, and its **All properties…** button opens them. On a
+phone with a keyboard, **Alt+Enter** opens the properties of the item that has the focus, or of the one selected.
+
+The properties show:
 
 - its name, kind, the folder it is in, its size (exact, in bytes), when it was modified, created and last opened (as
   far as the server's disk keeps it), and whether it is hidden, read-only or a link to another place;

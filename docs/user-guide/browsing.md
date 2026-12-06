@@ -6,7 +6,7 @@ file to open it in the [viewer](viewer.md).
 ![A folder in the grid layout](../images/library-grid.png)
 
 The top bar holds, from left to right: the sidebar's button ([quick links](#quick-links), the [folder tree](#folder-tree) and [tags](tags.md#the-tag-sidebar)), **SFE** (back to the library's top folder), the
-[search box](search.md), the layouts, the [notifications](#notifications) bell and the [⋮ menu](signing-in.md#the--menu). Every button shows a hint (and
+[search box](search.md), the layouts, the [details panel](#details-panel)'s button on a computer, the [notifications](#notifications) bell and the [⋮ menu](signing-in.md#the--menu). Every button shows a hint (and
 its keyboard shortcut, if any) when you rest the mouse on it.
 
 ## Dashboard
@@ -372,6 +372,35 @@ the orientation doesn't matter: by default 1500 pixels for photos and 720 for vi
 Scans read resolutions and durations ([Scanning › Indexing](../administration/scanning.md#indexing)); the three
 displays are switched in [Interface › Browsing](../administration/interface.md#browsing) and in your own preferences.
 
+## Details panel
+
+On a computer, the details panel shows what SFE knows about the selected item, on the right of the listing. To open
+or close it, click the **Details** button (the ⓘ) in the top bar, or press **I** or **Alt+Enter** while no text field
+has the focus. The panel stays open until you close it, in this browser.
+
+The panel follows the selection:
+
+- When one file or folder is selected, the panel shows a preview of a photo or a video, then the kind of the item,
+  the folder that it is in, its size and its dates. It also shows how many previous versions a file has, and how many
+  public links you made of it, with a button to see them.
+- When several items are selected, the panel says how many files and folders they are, and how much space the files
+  take up.
+- When nothing is selected, the panel shows the folder that you are in. Click **Count** to see how many files and
+  folders the index has below it. In a search, the panel shows the number of results.
+
+You can change some details in the panel itself. Click the heart to add the file to your favourites, or click a star
+to rate it. Type in the **Add a tag…** box to give the file a tag, or click the × of a tag to take it away. Each of
+these needs the same right as in the rest of SFE. For a photo or a video, the panel shows its
+[photo details](#photo-details): first what the index kept, then the rest, once SFE has read the file.
+
+**All properties…** opens the full properties of the item, with the access that you have, a checksum and a count on
+the disk. To make the panel wider or narrower, drag its left edge. You can also click the edge and use the arrow keys.
+SFE remembers the width in this browser.
+
+On a phone, there is no details panel: open an item's **Properties** from its menu instead.
+
+![The details panel beside the listing, with a photo selected](../images/details-panel.png)
+
 ## Photo details
 
 Cameras and phones save details in the photos and videos that they take: when the photo was taken, the camera and the
@@ -381,7 +410,8 @@ read these details, so that you can search by them and sort a search by **Date t
 taken**, each file shows the date that it was taken instead of the date that it was last changed. The
 [timeline](#timeline) shows photos and videos by the date they were taken.
 
-To see the details of a photo or a video, open its **Properties** (in its menu, or Alt+Enter). The **Photo details**
+To see the details of a photo or a video, open its **Properties** from its menu, or select it with the
+[details panel](#details-panel) open. The **Photo details**
 section (**Video details** for a video) shows what the file holds:
 
 - **Taken**: the date and time that the camera's clock showed. SFE never moves this time to your time zone. When the

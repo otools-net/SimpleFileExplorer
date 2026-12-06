@@ -6,6 +6,7 @@ import { FileActions } from '../files/commands/file-actions';
 import { FileTransfers } from '../files/transfers/file-transfers';
 import { ItemMenu } from '../files/commands/item-menu';
 import { Dialogs } from './dialogs.service';
+import { DetailsPanel } from './details/details-panel.service';
 import { pressed } from '../keys/key-binding';
 import { focusedListItem, focusItem, listedItems, neighbour } from './items/listing-keys';
 import { LISTING_KEYS } from './listing-key-bindings';
@@ -18,8 +19,8 @@ const CLIPBOARD_KEYS: readonly ClipboardKey[] = ['cut', 'copy', 'paste'];
 
 /**
  * The keys of the listing page (LibraryPageComponent), declared in `LISTING_KEYS`: selecting, the clipboard of items,
- * new folder, delete, properties, rename, search, the parent and sibling folders, Escape. Keys typed in
- * a field are left to it.
+ * new folder, delete, the details panel (or properties), rename, search, the parent and sibling folders, Escape. Keys
+ * typed in a field are left to it.
  */
 @Injectable()
 export class LibraryPageKeys {
@@ -29,6 +30,7 @@ export class LibraryPageKeys {
     private readonly menu = inject(ItemMenu);
     private readonly fileActions = inject(FileActions);
     private readonly transfers = inject(FileTransfers);
+    private readonly details = inject(DetailsPanel);
 
     /** A key pressed on the page; `focusSearch` puts the focus in the search box (/). */
     onKeydown(event: KeyboardEvent, focusSearch: () => void): void {
@@ -37,7 +39,7 @@ export class LibraryPageKeys {
         if (this.selectAllByKey(event) || this.onListingKey(event) || this.clipboardByKey(event)) return;
         if (this.newFolderByKey(event) || event.ctrlKey || event.metaKey) return;
         if (pressed(event, LISTING_KEYS.delete) || pressed(event, LISTING_KEYS.deleteForGood)) this.deleteByKey(event);
-        else if (pressed(event, LISTING_KEYS.properties)) this.propertiesByKey(event);
+        else if (pressed(event, LISTING_KEYS.details)) this.detailsByKey(event);
         else if (pressed(event, LISTING_KEYS.rename)) this.renameByKey(event);
         else this.onPlaceKey(event, focusSearch);
     }
@@ -154,6 +156,17 @@ export class LibraryPageKeys {
             ? this.store.selectedItems()
             : [this.focusedItem()].filter((item): item is LibraryItem => item !== null);
         if (items.length && this.fileActions.delete(items, event.shiftKey)) event.preventDefault();
+    }
+
+    /** I or Alt+Enter: the details panel opens or closes; where it can't show (phones), the properties sheet opens. */
+    private detailsByKey(event: KeyboardEvent): void {
+        if (!this.details.available()) {
+            this.propertiesByKey(event);
+            return;
+        }
+        if (!this.menu.canSeeProperties()) return;
+        event.preventDefault();
+        this.details.toggle();
     }
 
     /** The properties of the item with the focus, else of the only one selected. */

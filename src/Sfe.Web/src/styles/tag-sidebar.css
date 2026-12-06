@@ -28,7 +28,8 @@
 .sidebar-collapsed .sidebar {
     display: none;
 }
-.sidebar-toggle[aria-expanded='true'] {
+.sidebar-toggle[aria-expanded='true'],
+.details-toggle[aria-expanded='true'] {
     color: var(--accent);
 }
 
@@ -193,4 +194,31 @@
         height: auto;
         box-shadow: var(--shadow);
     }
+}
+
+/* The details panel's frame, on the right (its content is a chunk of its own: details-panel.css). Sized at once from
+   the width kept for this browser, so the listing doesn't move when the content arrives. */
+sfe-details-frame {
+    display: contents;
+}
+.details-panel {
+    position: sticky;
+    top: var(--topbar-h);
+    z-index: 10;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    height: calc(100dvh - var(--topbar-h));
+    border-left: 1px solid var(--border);
+    background: var(--surface);
+}
+/* The content scrolls, not the frame: the edge that resizes it stays in place. */
+.details-panel > * {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+    padding: 14px max(14px, env(safe-area-inset-right)) 24px 14px;
+    overflow-y: auto;
 }

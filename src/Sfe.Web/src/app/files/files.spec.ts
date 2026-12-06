@@ -20,6 +20,7 @@ import {
 } from '../../testing/fakes';
 import { setArchives } from '../formats/formats';
 import { Dialogs } from '../library/dialogs.service';
+import { DetailsPanel } from '../library/details/details-panel.service';
 import { LibraryPageComponent } from '../library/library-page.component';
 import { ListingStore } from '../library/listing.store';
 import { SidebarService } from '../library/sidebar/sidebar.service';
@@ -634,8 +635,27 @@ describe("the listing page's keys", () => {
         ]);
     });
 
-    it('Alt+Enter shows the properties of the only item selected', async () => {
+    it('I and Alt+Enter open and close the details panel on a large screen', async () => {
         await page();
+        const details = TestBed.inject(DetailsPanel);
+        details.setOpen(false);
+        const open = vi.spyOn(TestBed.inject(Dialogs).properties()!, 'open').mockResolvedValue(undefined);
+        store.select(photo, true);
+
+        const i = press('i');
+        const opened = details.open();
+        const altEnter = press('Enter', { altKey: true });
+
+        expect(i.defaultPrevented).toBe(true);
+        expect(opened).toBe(true);
+        expect(altEnter.defaultPrevented).toBe(true);
+        expect(details.open()).toBe(false);
+        expect(open).not.toHaveBeenCalled();
+    });
+
+    it('on a phone, Alt+Enter shows the properties of the only item selected', async () => {
+        await page();
+        TestBed.inject(DetailsPanel).narrowScreen.set(true);
         const open = vi.spyOn(TestBed.inject(Dialogs).properties()!, 'open').mockResolvedValue(undefined);
         store.select(photo, true);
 

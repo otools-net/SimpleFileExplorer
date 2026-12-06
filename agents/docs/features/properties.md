@@ -3,7 +3,7 @@
 Code: `src/Sfe.Core/Files/PropertyReads/Properties.cs` (`Properties`, `PropertyJobs`, `IPropertyAccess`),
 `Api/Endpoints/Browsing/PropertyEndpoints.cs`; client `app/files/properties/properties.dialog.ts` (`PropertiesDialog`,
 slot `Dialogs.properties`), the `properties` entry and `canSeeProperties` of `item-menu.ts`, Alt+Enter in
-`library-page.component.ts`. Tests: `PropertiesTests`, `PropertyRouteTests`, `properties.spec.ts`. User docs:
+`library-page-keys.ts` (phones; on a computer it toggles the [details panel](details-panel.md)). Tests: `PropertiesTests`, `PropertyRouteTests`, `properties.spec.ts`. User docs:
 `docs/user-guide/managing-files.md#properties`.
 
 ## Decisions (2026-10-17)

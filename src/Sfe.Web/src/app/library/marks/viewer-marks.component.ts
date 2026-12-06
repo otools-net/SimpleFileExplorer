@@ -20,7 +20,7 @@ import { starsLabel } from './stars-label';
     template: `
         @let file = item();
         @if (file) {
-            <button [sfeFavourite]="file" [withKey]="true"></button>
+            <button [sfeFavourite]="file" [withKey]="withKeys()"></button>
             @if (marks.canRate(file)) {
                 <span class="rating-stars" role="group" [attr.aria-label]="groupLabel">
                     @for (star of starList; track star) {
@@ -54,6 +54,8 @@ export class ViewerMarksComponent {
     protected readonly marks = inject(FileMarks);
 
     readonly item = input<LibraryItem | null>(null);
+    /** The hints name the viewer's keys (H, 0 to 5); the details panel has none. */
+    readonly withKeys = input(true);
 
     protected readonly starList = Array.from({ length: MAX_STARS }, (_, i) => i + 1);
     protected readonly groupLabel = $localize`Rating`;
@@ -68,6 +70,10 @@ export class ViewerMarksComponent {
     );
 
     protected starTitle(star: number): string {
+        if (!this.withKeys())
+            return star === this.stars()
+                ? $localize`Take the rating away.`
+                : $localize`Give this file ${star}:count: out of 5 stars. Everyone in this space sees the same rating.`;
         return star === this.stars()
             ? $localize`Take the rating away (0).`
             : $localize`Give this file ${star}:count: out of 5 stars (${star}:key:). Everyone in this space sees the \

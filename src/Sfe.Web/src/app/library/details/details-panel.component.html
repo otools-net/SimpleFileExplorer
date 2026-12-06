@@ -1,0 +1,144 @@
+<div sfeDetailsResize class="details-resize" aria-label="Width of the details panel" i18n-aria-label></div>
+<header class="details-head">
+    <h2 class="details-title" [title]="heading()">{{ heading() }}</h2>
+    <button
+        type="button"
+        class="icon-button ghost details-close"
+        aria-label="Close the details panel"
+        i18n-aria-label
+        title="Close the details panel (I)."
+        i18n-title
+        (click)="panel.setOpen(false)"
+    >
+        <svg sfeIcon="close"></svg>
+    </button>
+</header>
+
+@switch (target().kind) {
+    @case ('many') {
+        <p class="details-summary">{{ selectionHolds() }}</p>
+        @if (selectionSize()) {
+            <p class="details-summary">{{ selectionSize() }}</p>
+        }
+    }
+    @case ('listing') {
+        @if (store.searching()) {
+            <p class="details-summary">{{ results() }}</p>
+        }
+        <p class="muted" i18n>Select a file or a folder to see its details here.</p>
+    }
+    @default {
+        @if (previewSources().length && preview() < previewSources().length) {
+            <div class="details-preview">
+                <img [src]="previewSources()[preview()]" alt="" (error)="preview.set(preview() + 1)" />
+            </div>
+        }
+        @if (error(); as error) {
+            <p class="form-error" i18n>Could not read the details: {{ error }}</p>
+        } @else if (item() && !requestPath()) {
+            <!-- A file of a connection: what the listing knows of it. -->
+            @let it = item()!;
+            <dl class="properties">
+                <dt i18n>Kind</dt><dd>{{ kind() }}</dd>
+                @if (it.kind !== 'directory') {
+                    <dt i18n>Size</dt><dd>{{ size(it.size) }}</dd>
+                }
+                @if (it.modified) {
+                    <dt i18n>Modified</dt><dd>{{ date(it.modified) }}</dd>
+                }
+            </dl>
+        } @else if (details(); as d) {
+            @let file = item();
+            @if (file && isFile()) {
+                <sfe-viewer-marks class="details-marks" [item]="file" [withKeys]="false" />
+            }
+            <dl class="properties">
+                <dt i18n>Kind</dt><dd>{{ kind() }}</dd> <dt i18n>In</dt><dd>{{ folder() }}</dd>
+                @if (isFile()) {
+                    <dt i18n>Size</dt><dd>{{ size(d.details.size) }}</dd>
+                }
+                <dt i18n>Modified</dt><dd>{{ date(d.details.modified) }}</dd>
+                @if (d.details.created) {
+                    <dt i18n>Created</dt><dd>{{ date(d.details.created) }}</dd>
+                }
+                @if (media()) {
+                    <dt i18n>Media</dt><dd>{{ media() }}</dd>
+                }
+                @if (isFile() && d.item.indexed === false) {
+                    <dt i18n>Index</dt><dd i18n>Not indexed yet. No scan has seen it.</dd>
+                }
+                @if (versions(); as versions) {
+                    <dt i18n>Previous versions</dt>
+                    <dd class="details-versions">
+                        {{ versions }}
+                        <button
+                            type="button"
+                            class="button small ghost"
+                            title="See the versions kept when this file was saved over, and restore one."
+                            i18n-title
+                            (click)="openVersions()"
+                            i18n
+                            >Show…</button
+                        >
+                    </dd>
+                }
+                @if (shares(); as shares) {
+                    <dt i18n>Public links</dt>
+                    <dd class="details-shares">
+                        {{ shares }}
+                        <a
+                            routerLink="/admin"
+                            [queryParams]="{ section: 'account', page: 'links' }"
+                            title="See and change your public links in My account."
+                            i18n-title
+                            i18n
+                            >Manage</a
+                        >
+                    </dd>
+                }
+            </dl>
+            @if (file && isFile() && showTags()) {
+                <section class="properties-section" aria-label="Tags" i18n-aria-label>
+                    <h3 i18n>Tags</h3>
+                    <sfe-details-tags [item]="file" />
+                </section>
+            }
+            @if (isFile() && (d.item.kind === 'image' || d.item.kind === 'video')) {
+                <sfe-photo-details [path]="d.item.path" [video]="d.item.kind === 'video'" [initial]="d.photo" />
+            }
+            @if (!isFile()) {
+                <section class="properties-section" aria-label="What the folder holds" i18n-aria-label>
+                    <h3 i18n>What it holds</h3>
+                    @if (totalsText()) {
+                        <p class="details-totals" role="status">{{ totalsText() }}</p>
+                    } @else {
+                        <button
+                            type="button"
+                            class="button small"
+                            title="Count the files and folders that the index has below this folder."
+                            i18n-title
+                            (click)="countFolder()"
+                            i18n
+                            >Count</button
+                        >
+                    }
+                </section>
+            }
+        } @else {
+            <p class="muted" role="status" i18n>Loading…</p>
+        }
+        @if (item() || details()) {
+            <div class="details-actions">
+                <button
+                    type="button"
+                    class="button small"
+                    title="Open the item's properties: its access, a checksum, a count on the disk."
+                    i18n-title
+                    (click)="properties()"
+                    i18n
+                    >All properties…</button
+                >
+            </div>
+        }
+    }
+}

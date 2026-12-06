@@ -211,11 +211,10 @@ in the administration.`,
             id: 'properties',
             label: $localize`Properties`,
             icon: 'info',
-            shortcut: 'Alt+Enter',
             title:
                 item.kind === 'directory'
-                    ? $localize`Show its dates and what it holds (Alt+Enter).`
-                    : $localize`Show its size, its dates, what the index knows of it and its checksum (Alt+Enter).`,
+                    ? $localize`Show its dates and what it holds.`
+                    : $localize`Show its size, its dates, what the index knows of it and its checksum.`,
             run: () => void this.dialogs.properties()?.open(item),
         };
     }

@@ -1,4 +1,4 @@
-import type { AccessGain } from '../../files/file.models';
+import type { AccessGain, PhotoProperties } from '../../files/file.models';
 import type { FolderDefaults, TagSummary } from './tag.models';
 
 /*
@@ -207,6 +207,19 @@ export interface ItemProperties {
     canChecksum: boolean;
     /** What the session may do with it and what the disk allows (the Access section). */
     access?: ItemAccess | null;
+}
+
+/**
+ * What the details panel shows of an item, in one answer (`GET files/details`, agents/docs/features/details-panel.md):
+ * its properties, how many previous versions and public links it has, and the photo details the index kept.
+ */
+export interface FileDetails extends ItemProperties {
+    /** Previous versions of a file; null for a folder, or when the session may not open it. */
+    versions: number | null;
+    /** The session's own working public links of this item; null when it may not share it. */
+    shares: number | null;
+    /** What the index kept of a picture or video (no lens, exposure, title nor keywords); null until a scan read it. */
+    photo: PhotoProperties | null;
 }
 
 /** What Properties tells the session it may do with an item (agents/docs/features/item-access.md). */
