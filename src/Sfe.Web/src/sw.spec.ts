@@ -111,7 +111,7 @@ describe('service worker', () => {
             'pdfjs/pdf.worker.min.mjs',
             'main-AB_D12-4.js?path=x',
             'http://localhost/main-AB_D12-4.js',
-            'http://other.example/sfe/main-AB_D12-4.js',
+            'http://example.com/sfe/main-AB_D12-4.js',
         ];
         for (const path of never) {
             serve(path.split('?')[0], 'secret', 'image/jpeg');
