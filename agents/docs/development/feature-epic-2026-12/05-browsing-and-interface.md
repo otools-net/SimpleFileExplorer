@@ -7,12 +7,19 @@ win ([01](01-quick-wins.md)), E8 is with WebDAV ([03](03-protocols-and-sign-in.m
 
 ## E1. Folder tree pane — M
 
-- [ ] **E1.1 Endpoint.** Child folders only, paged by keyset, with a "has children" flag cheap enough per page (from
+- [x] **E1.1 Endpoint.** Child folders only, paged by keyset, with a "has children" flag cheap enough per page (from
   the index, or a disk peek capped per page).
-- [ ] **E1.2 Pane.** A collapsible tree on the left (desktop), loading on open, virtual scrolling for thousands of
+- [x] **E1.2 Pane.** A collapsible tree on the left (desktop), loading on open, virtual scrolling for thousands of
   children, the current folder revealed and highlighted, open state per browser; phones: a sheet from the location
   bar. Keyboard: arrows, Enter.
-- [ ] **E1.3 Drops.** A tree node is a drop target (`DRAG_ITEMS`, move jobs). Docs, e2e.
+- [x] **E1.3 Drops.** A tree node is a drop target (`DRAG_ITEMS`, move jobs). Docs, e2e.
+
+Done 2026-12-06 ([folder-tree](../../features/folder-tree.md); `f6e4b326`…`736a7a8a`): `GET browse/folders`
+(keyset by name, natural order then ordinal; `hasChildren` from a capped look at the first 64 entries, else the
+index, else null); a foldable **Folders** sidebar section (deferred, hand-made virtual rows, open state per space,
+last 300); phones get a sheet from a tree button in the location head; `TREE_KEYS` registry; the change feed's new
+`own: true` option; library only (not connections). Not built: dragging a folder *from* the tree. +1.2 kB first
+download.
 
 ## E2. Details panel — M
 

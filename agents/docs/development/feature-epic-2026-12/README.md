@@ -90,7 +90,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | 0 | Fixes: e2e flakes, `postgres-check/run.sh`, `NG0750` | 01 | – | |
 | 1 | A1.0–A1.5 public shares (one agent per step) | 02 | accounts | fixes |
 | 1 | F1.0–F1.4 WebDAV server (one agent per step) | 03 | – | fixes |
-| 1 | E1 folder tree | 05 | – | fixes |
+| 1 | ~~E1 folder tree~~ done | 05 | – | fixes |
 | 2 | B1.1–B1.5 photo metadata | 04 | index | QW3.6 |
 | 2 | F2 OIDC and proxy sign-in | 03 | accounts | A1 |
 | 2 | E7 PWA and share target | 05 | – | |
