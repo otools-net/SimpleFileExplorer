@@ -13,7 +13,7 @@ Access, accounts, server:
 | [folder-access](folder-access.md) | per-folder permissions | `FolderPolicy`, `FolderRuleService`, `FolderChecks` |
 | [accounts](accounts.md) | sign-in directories, space administrators | `Core/Access/`, `app/access/`, `app/account/` |
 | [access-tokens](access-tokens.md) | personal access tokens (`Bearer`) | `AccessTokens`, `AccessTokenAuthentication`, `app/tokens/` |
-| [public-shares](public-shares.md) | links for people without an account (being built (A1.1 done)) | `ShareLinkStore`, `FileLinkEndpoints`, `FolderChecks` |
+| [public-shares](public-shares.md) | links for people without an account (being built: A1.1 done) | `PublicShareStore`, `PublicShareToken`, `FolderChecks` |
 | [public-shares-security](public-shares-security.md) | public shares' threats and answers (design) | `SecurityHeaders`, `RequestLimits`, `SignInThrottle` |
 | [webdav-server](webdav-server.md) | the spaces as a network drive over WebDAV (design, not built) | `AccessTokens`, `FolderChecks`, `FileJobs` |
 | [webdav-server-security](webdav-server-security.md) | the WebDAV server's threats and answers (design) | `SignInThrottle`, `ServeFile`, `RequestLimits` |
