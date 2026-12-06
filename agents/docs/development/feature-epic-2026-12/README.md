@@ -159,6 +159,10 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 - 2026-12-05 (owner): B3 map data: a small low-detail world map bundled (public domain), plus an optional detailed
   OpenStreetMap file the administrator adds (attribution shown).
 
+- 2026-12-06 (owner): public shares as designed in [public-shares](../../features/public-shares.md): `files.share`
+  for Administrators and Users once a space turns shares on; links may have no expiry (30 days proposed) unless
+  the space sets a maximum; `share#<token>` links; no guest video conversion nor direct download address in A1.
+
 ## Open questions (for the owner)
 
 - None open.

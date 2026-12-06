@@ -204,3 +204,8 @@ takes the tenant from the row (as `files/shared` through `TenantRegistry`), not 
 4. `share#<token>` instead of the plan's `/s/<token>`? **Recommended:** yes (§2: relative base, token out of logs).
 5. A direct download address (curl, no page) for single-file shares? **Recommended:** not in A1; the token would
    sit in URLs and logs again.
+
+**Answered by the owner (2026-12-06), as recommended:** `files.share` for Administrators and Users once a space
+turns shares on (never Guests); links without expiry allowed, the dialog proposing 30 days, unless `Shares:MaxDays`
+is set; links are `<app>/share#<token>`; no video conversion for guests and no direct download address in A1 (both
+may come later).

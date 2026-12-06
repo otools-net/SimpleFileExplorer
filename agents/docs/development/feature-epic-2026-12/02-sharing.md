@@ -9,10 +9,15 @@ A1 opens SFE to people with no account: read [security](../security.md) and the
 
 ## A1. Public share links for files and folders — M/L
 
-- [ ] **A1.0 Design note** (no code): `agents/docs/features/public-shares.md` draft: data model, token format and
+- [x] **A1.0 Design note** (no code): `agents/docs/features/public-shares.md` draft: data model, token format and
   length, how rights are checked per request (the owner's *current* rights and folder rules), the anonymous route
   group and its rate limits, what the guest page shows, what follows renames, what the exposure check says, the
   setting that turns shares on (per space, off until an administrator turns them on: owner, 2026-12-04). Owner reads it.
+  Done 2026-12-06 ([public-shares](../../features/public-shares.md), threats in
+  [public-shares-security](../../features/public-shares-security.md)); the owner answered its questions the same
+  day. **The note's §8 replaces A1.1–A1.5 below where they differ**: new tables `PublicShares` + `PublicShareItems`
+  (not `ShareLinks`), links `<app>/share#<token>`, `files.share` is a Write right, `shares.manage` new, search shares
+  frozen into items, targets by path (followed by `PathMoves`; a share ends when its target goes).
 - [ ] **A1.1 Data and owner API.** Extend `ShareLinks` (target kind file/folder/selection/search, path or index file
   id, expiry, password hash, download limit and count, allow download, show sub-folders, created by, created at) with
   a migration on the three providers; existing external-player links untouched. Owner routes: create, list mine,
