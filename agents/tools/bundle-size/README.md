@@ -26,5 +26,8 @@ node agents/tools/bundle-size/css-overlap.mjs reader --was-before tags
 - An older commit's build: `git worktree add --detach <tmp>/sfe-old <commit>`, a junction of its
   `src/Sfe.Web/node_modules` to this checkout's (`mklink /J`; same `package-lock.json`), then `npx ng build
   --stats-json` there. `compare.mjs` matches files across checkouts. Remove the worktree after.
+- Never run the e2e tests or `dotnet build` of `Sfe.Api` in that worktree while the junction is there: its client
+  build runs `npm ci`, which empties the `node_modules` the junction points to (the other checkout's; `npm ci` there
+  again). Before `git worktree remove`, `rmdir` the junction (it removes the link only).
 - The CSS isn't in these numbers: `ng build` prints the `styles-*.css` size; `npx esbuild --bundle --minify
   src/styles/<partial>.css | wc -c` gives one partial's.
