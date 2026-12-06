@@ -61,10 +61,22 @@ Jellyfin code is not read ([clean-room](../clean-room.md)). Every step also foll
 
 ## F2. Single sign-on (OIDC) and proxy sign-in — M
 
-- [ ] **F2.1 OIDC.** A second `IUserDirectory` with ASP.NET Core's OpenID Connect handler; settings on the System
+- [x] **F2.1 OIDC.** A second `IUserDirectory` with ASP.NET Core's OpenID Connect handler; settings on the System
   page (issuer, client id/secret stored like connection secrets, scopes, group claim) with a Test button; accounts
   created or linked on first sign-in (linking by confirmed e-mail only when allowed); groups mapped from claims; the
   second step left to the provider. A local administrator always keeps working. Tests with a fake OIDC server.
+  Done 2026-12-06 ([single-sign-on](../../features/single-sign-on.md), threats in
+  [single-sign-on-security](../../features/single-sign-on-security.md); accounts migration `ExternalLogins`):
+  **hand-built code flow + PKCE**, not ASP.NET's handler (it is fixed at start-up, takes the Host header, own HTTP
+  client and scheme); ID tokens checked by `Microsoft.IdentityModel.JsonWebTokens` 8.23.0 (MIT), asymmetric
+  algorithms only; **not an `IUserDirectory`** (no password): accounts `Source = "oidc"`, groups through
+  `DirectoryGroups.SyncAsync` and each group's Directory group field (`ExternalName`), never server administrator;
+  links keyed by SHA-256 of issuer + subject; e-mail linking needs the setting, `email_verified`, a confirmed address,
+  exactly one account, never a server administrator; SSO sessions skip SFE's second step (`sfe:via=sso`); redirect
+  only from `publicAddress` (none → not set up); off in Local mode; private provider addresses only by configuration
+  (`Sfe:SingleSignOn:AllowPrivateAddresses`); Test reads discovery + keys only. Each SSO sign-in costs 2 of the 10
+  sign-in requests per minute per address. Left: e2e (needs a provider in Docker), an exposure item.
+  Note: `measure.mjs --check` lists over-limit files on edge not touched here (FolderTreeRouteTests, DavWorld…).
 - [ ] **F2.2 Trusted proxy header.** A header naming the user, accepted only from `TrustedProxies`; off by default;
   security audit item; docs for Authelia/Authentik.
 - [ ] **F2.3 Docs** per provider (Authentik, Authelia, Keycloak, Pocket ID, Zitadel, Google).
