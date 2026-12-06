@@ -27,10 +27,8 @@ internal static class TiffPreviews
         var places = new List<(long, long)>();
         foreach (var directory in directories.OfType<ExifDirectoryBase>())
         {
-            if (
-                directory.TryGetInt64(TagJpegOffset, out var offset)
-                && directory.TryGetInt64(TagJpegLength, out var length)
-            )
+            var hasJpeg = directory.TryGetInt64(TagJpegOffset, out var offset);
+            if (hasJpeg && directory.TryGetInt64(TagJpegLength, out var length))
                 places.Add((offset, length));
             if (
                 IsJpegStrip(directory)

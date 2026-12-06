@@ -38,6 +38,9 @@ Code: `src/Sfe.Core/Pictures/` (`PictureFormats`, `PictureDecoding`, `PictureSou
   `FormatException` (caught: no picture).
 - Checked against ffmpeg 2026's own HEIF reader on the grid sample (`TheGridLooksAsFfmpegsOwnHeifReaderShowsIt`,
   inconclusive on an ffmpeg that can't read grids).
+- Checked 2026-12-06 in the SFE Docker image (Ubuntu 24.04, ffmpeg 6.1.1): `ffmpeg -i x.heic` fails ("moov atom not
+  found"), SFE's stdin stream with the same filters gives RGB identical to ffmpeg 2026 on Windows; the RAW thumbnail
+  path (`jpeg_pipe`) works there too. WSL's Ubuntu has no ffmpeg (no sudo): the HEIC tests are inconclusive there.
 
 ## RAW: the camera's JPEG preview
 
