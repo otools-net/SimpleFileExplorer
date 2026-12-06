@@ -38,7 +38,18 @@ A1 opens SFE to people with no account: read [security](../security.md) and the
   to the token; each request re-checks the owner's rights and the link's options. Security headers and sandbox as
   library content. Audit log lines. Tests: every option, revoked/expired/limit reached, owner losing the right,
   path traversal in the token routes.
-- [ ] **A1.3 Guest page.** A lazy `share` route: stripped listing (no sidebar, no admin), the viewer, download
+- [x] **A1.3 Guest page.** Done 2026-12-06 (`47f57085`…`476186a7`): lazy `share` route + style bundle, `SharedApi`
+  (only `api/v1/shared/*`; the token only in `open`'s body), `ShareSession` re-opening from the fragment on a 404,
+  paged listing, guest viewer (pictures, players, format views through `FILE_SOURCE`), app keys/palette/notices off
+  on that page; guest chunk ~34 kB, first download +0.7 kB; screenshot scene `share-page` runs a second app in
+  External mode. e2e guests send their own `X-Forwarded-For` so the open limit isn't shared by workers.
+- [ ] **A1.3b Preview as the design says** (found by A1.3): the guest routes serve every non-inline type (PDF,
+  Markdown, CSV, JSON, text other than `.txt`) as a download, so a view-only share can't preview documents and each
+  reading counts as a download. Design §4: only `download=true` counts. Serve those types for preview (sandboxed,
+  never run as a page) whatever `AllowDownload` says, count only `download=true`, and update the guest page's notes
+  and docs. Add a guest EPUB route (`shared/{id}/epub/…` as `api/v1/files/epub/…`) so books open on the guest page;
+  archives, Flash and subtitles stay download-only (say so). Image/media 404s after the pass ends re-open too.
+  (Original A1.3 text:) A lazy `share` route: stripped listing (no sidebar, no admin), the viewer, download
   buttons by option, a password page. Phone layout and e2e.
 - [ ] **A1.4 Share dialog and "My shares".** "Share…" on a file, folder, selection and search; the options; copy
   link; QR code (reuse QW4). My account › Share links lists them with counts; administrators see every link of a
