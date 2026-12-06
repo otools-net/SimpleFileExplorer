@@ -62,7 +62,13 @@ describe('SidebarComponent', () => {
         navigate = vi.spyOn(TestBed.inject(ListingStore), 'navigate').mockImplementation(() => {});
     });
 
-    afterEach(() => vi.restoreAllMocks());
+    afterEach(() => {
+        vi.restoreAllMocks();
+        // The component's host takes the id `sidebar`, which replaces the test root's `rootN`: Angular's teardown
+        // removes only the elements whose id starts with `root`, so the sidebar and its folder tree stayed in the
+        // page for the next spec files (key-sheet.spec.ts then found the tree's keys).
+        document.querySelectorAll('#sidebar').forEach((host) => host.remove());
+    });
 
     it('lists the four sections with their counts', async () => {
         await create();
