@@ -21,12 +21,29 @@ api/v1/pictures/{**path}` (`files.view`, `media` limit) from `{cache}/pictures` 
 capped 4096 px, Safari too; nine extensions added to the defaults (installs with their own list: docs say add them);
 samples from `agents/tools/samples/make-formats.mjs`. Left: screenshot, connections' HEIC, AVIF/alpha/HDR, real
 camera files untested.
-- [ ] **B7.3 Pairs and stacks.** `IMG_1.CR2` + `IMG_1.JPG`, bursts, Live Photos (`.HEIC` + `.MOV`) shown as one tile
+- [x] **B7.3 Pairs and stacks.** `IMG_1.CR2` + `IMG_1.JPG`, bursts, Live Photos (`.HEIC` + `.MOV`) shown as one tile
   with a stack badge, grouped at listing time by name pattern on the page (setting per user); hover plays the motion
   part. Decide what a selection/delete of a stack does (all parts: say so).
-- [ ] **B7.4 Office previews.** DOCX/XLSX/PPTX/ODT: thumbnails from `docProps/thumbnail.jpeg` (zip reading exists);
+  Done 2026-12-07 ([picture-stacks](../../features/picture-stacks.md); `f02d8a1f`, no migration, no dependency):
+  grouped on the client by name over the loaded files (same folder, any case): RAW + cover picture, Live Photo
+  (cover + `.mov` not known to last over 10 s), bursts `_BURST<digits>` (iPhone/Samsung bursts have no name pattern:
+  left out); a pair split by a page joins in place when the next page comes; files being written never stack; every
+  action (select, move, copy, download as zip, share, tags, rename, delete, drag, keys) acts on **all files** and
+  says so (badge, menu hints, delete dialog's names); quick links, properties and details panel use the cover;
+  search results group, the timeline and "search everywhere" don't; per-browser switch `sfe.stacks` ("Group pairs
+  and bursts"); viewer steps over a stack once with buttons per file; Live Photo motion on hover through the
+  animated-hover setting. +8 kB first download.
+- [x] **B7.4 Office previews.** DOCX/XLSX/PPTX/ODT: thumbnails from `docProps/thumbnail.jpeg` (zip reading exists);
   client preview with docx-preview (Apache-2.0) and SheetJS CE (Apache-2.0; take it from its own registry,
   check the licence of that build), lazy chunks.
+  Done 2026-12-07 **except the spreadsheet viewer** ([office-previews](../../features/office-previews.md);
+  `e3c14174`, docx-preview 0.4.1 Apache-2.0, its jszip taken under MIT): server thumbnails for docx/docm/xlsx/xlsm/
+  pptx/pptm/odt/ods/odp through SFE's zip reader (JPEG/PNG only, ≤ 10 000 entries looked at, ≤ 4 MB held to its
+  declared size, DTDs refused; none for connections); Word documents in the viewer (lazy 76 kB chunk, pictures as
+  `data:`, no fonts or embedded HTML, sanitised, CSP; ≤ 50 MB); others show their thumbnail and Download;
+  `schemas.openxmlformats.org`/`schemas.microsoft.com` allowed in `WebClientHasNoExternalResources` (XML
+  identifiers, never fetched). **Left: SheetJS CE** for XLSX/ODS — this machine's npm has `allow-remote=none`, which
+  refuses SheetJS's CDN tarball (owner: allow it or vendor the build).
 - [ ] **B7.5 3D models** (glTF/GLB/STL/OBJ): three.js (MIT) viewer in a lazy chunk.
 - [ ] **B7.6 PSD/AI/EPS** embedded preview; **SVG** thumbnails rasterised on the server safely (no scripts, no
   external refs).

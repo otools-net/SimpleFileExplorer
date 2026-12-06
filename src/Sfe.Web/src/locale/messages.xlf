@@ -7060,7 +7060,7 @@ Space “Holiday photos”
         <note category="location">src/app/library/selection-bar.component.html:170,171</note>
         <note category="location">src/app/library/topbar/search-box.component.ts:73</note>
         <note category="location">src/app/library/topbar/search-help.dialog.ts:80</note>
-        <note category="location">src/app/library/viewer/viewer.component.html:47</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:51</note>
         <note category="location">src/app/settings/tabs/library-settings.ts:120</note>
         <note category="location">src/app/tags/file-tags.dialog.html:1</note>
         <note category="location">src/app/tags/file-tags.dialog.ts:40</note>
@@ -11474,7 +11474,7 @@ Space “Holiday photos”
         <note category="location">src/app/library/folder-tree/folder-tree-sheet.dialog.ts:21,22</note>
         <note category="location">src/app/library/phone-link/phone-link.dialog.ts:22,23</note>
         <note category="location">src/app/library/topbar/search-help.dialog.html:59,60</note>
-        <note category="location">src/app/library/viewer/viewer.component.html:72</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:76</note>
         <note category="location">src/app/share/share-viewer.component.html:36</note>
         <note category="location">src/app/shared/sheet.component.ts:28</note>
         <note category="location">src/app/sync/sync-dry-run.component.ts:38,39</note>
@@ -12434,7 +12434,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7066856889932661187">
       <notes>
-        <note category="location">src/app/files/commands/item-commands.ts:25</note>
+        <note category="location">src/app/files/commands/item-commands.ts:26</note>
       </notes>
       <segment>
         <source>Open as</source>
@@ -12442,7 +12442,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3995731242328947294">
       <notes>
-        <note category="location">src/app/files/commands/item-commands.ts:26</note>
+        <note category="location">src/app/files/commands/item-commands.ts:27</note>
       </notes>
       <segment>
         <source>Open it in the viewer as something else.</source>
@@ -12450,7 +12450,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1055686627716339120">
       <notes>
-        <note category="location">src/app/files/commands/item-commands.ts:33</note>
+        <note category="location">src/app/files/commands/item-commands.ts:34</note>
         <note category="location">src/app/formats/archive/archive-view.component.html:1</note>
         <note category="location">src/app/formats/archive/archive-view.component.html:2</note>
         <note category="location">src/app/formats/formats.ts:219</note>
@@ -12461,7 +12461,7 @@ Space “Holiday photos”
     </unit>
     <unit id="150757993892849670">
       <notes>
-        <note category="location">src/app/files/commands/item-commands.ts:34</note>
+        <note category="location">src/app/files/commands/item-commands.ts:35</note>
       </notes>
       <segment>
         <source>Put it in a zip file, or extract what an archive holds.</source>
@@ -12476,9 +12476,17 @@ Space “Holiday photos”
         <source><ph id="0" equiv="name" disp="quoted(item.name)"/> is no longer in this folder. It was moved or deleted elsewhere.</source>
       </segment>
     </unit>
+    <unit id="7339031791713432870">
+      <notes>
+        <note category="location">src/app/files/commands/item-menu.ts:91</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="name" disp="item.name"/> (a stack of <ph id="1" equiv="count" disp="count"/> files)</source>
+      </segment>
+    </unit>
     <unit id="5033580705468816227">
       <notes>
-        <note category="location">src/app/files/commands/item-menu.ts:141</note>
+        <note category="location">src/app/files/commands/item-menu.ts:150</note>
       </notes>
       <segment>
         <source>Show more actions (or right-click the item).</source>
@@ -12486,7 +12494,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7144388603380046603">
       <notes>
-        <note category="location">src/app/files/commands/item-menu.ts:144</note>
+        <note category="location">src/app/files/commands/item-menu.ts:153</note>
       </notes>
       <segment>
         <source>More actions for “<ph id="0" equiv="name" disp="this.sfeItemMenu().name"/>”</source>
@@ -12757,7 +12765,7 @@ Space “Holiday photos”
     <unit id="8834275305700439126">
       <notes>
         <note category="location">src/app/files/commands/organising-commands.ts:146</note>
-        <note category="location">src/app/library/folder-menu.ts:277</note>
+        <note category="location">src/app/library/folder-menu.ts:300</note>
         <note category="location">src/app/library/topbar/main-menu-list.component.html:118</note>
       </notes>
       <segment>
@@ -12767,7 +12775,7 @@ Space “Holiday photos”
     <unit id="672346442080462723">
       <notes>
         <note category="location">src/app/files/commands/organising-commands.ts:148,149</note>
-        <note category="location">src/app/library/folder-menu.ts:279,280</note>
+        <note category="location">src/app/library/folder-menu.ts:302,303</note>
         <note category="location">src/app/library/topbar/main-menu-list.component.html:114,115</note>
       </notes>
       <segment>
@@ -12864,6 +12872,78 @@ Space “Holiday photos”
       </notes>
       <segment>
         <source>Show its size, its dates, what the index knows of it and its checksum.</source>
+      </segment>
+    </unit>
+    <unit id="7271710054007353936">
+      <notes>
+        <note category="location">src/app/files/commands/stack-titles.ts:8</note>
+      </notes>
+      <segment>
+        <source>Keep the <ph id="0" equiv="count" disp="count"/> files of this stack, to move them into another folder with Paste (Ctrl+X).</source>
+      </segment>
+    </unit>
+    <unit id="2027153295272783425">
+      <notes>
+        <note category="location">src/app/files/commands/stack-titles.ts:10</note>
+      </notes>
+      <segment>
+        <source>Keep the <ph id="0" equiv="count" disp="count"/> files of this stack, to copy them into another folder with Paste (Ctrl+C).</source>
+      </segment>
+    </unit>
+    <unit id="5303114129278262181">
+      <notes>
+        <note category="location">src/app/files/commands/stack-titles.ts:12</note>
+      </notes>
+      <segment>
+        <source>Move the <ph id="0" equiv="count" disp="count"/> files of this stack to another folder, which you pick next.</source>
+      </segment>
+    </unit>
+    <unit id="2569096743293045504">
+      <notes>
+        <note category="location">src/app/files/commands/stack-titles.ts:14</note>
+      </notes>
+      <segment>
+        <source>Copy the <ph id="0" equiv="count" disp="count"/> files of this stack into another folder, which you pick next.</source>
+      </segment>
+    </unit>
+    <unit id="6657942993747944218">
+      <notes>
+        <note category="location">src/app/files/commands/stack-titles.ts:15</note>
+      </notes>
+      <segment>
+        <source>Rename the <ph id="0" equiv="count" disp="count"/> files of this stack together (F2).</source>
+      </segment>
+    </unit>
+    <unit id="7608277481068506963">
+      <notes>
+        <note category="location">src/app/files/commands/stack-titles.ts:16</note>
+      </notes>
+      <segment>
+        <source>Add or remove tags on the <ph id="0" equiv="count" disp="count"/> files of this stack.</source>
+      </segment>
+    </unit>
+    <unit id="6170947443042533168">
+      <notes>
+        <note category="location">src/app/files/commands/stack-titles.ts:17</note>
+      </notes>
+      <segment>
+        <source>Save the <ph id="0" equiv="count" disp="count"/> files of this stack to this device, in one zip file.</source>
+      </segment>
+    </unit>
+    <unit id="1521246266097949420">
+      <notes>
+        <note category="location">src/app/files/commands/stack-titles.ts:18</note>
+      </notes>
+      <segment>
+        <source>Make a link that lets people without an account see the <ph id="0" equiv="count" disp="count"/> files of this stack.</source>
+      </segment>
+    </unit>
+    <unit id="5581823426590425302">
+      <notes>
+        <note category="location">src/app/files/commands/stack-titles.ts:20</note>
+      </notes>
+      <segment>
+        <source>Delete the <ph id="0" equiv="count" disp="count"/> files of this stack (Delete). SFE asks you first.</source>
       </segment>
     </unit>
     <unit id="3804037606764273869">
@@ -16446,7 +16526,7 @@ Space “Holiday photos”
     <unit id="127205157250570730">
       <notes>
         <note category="location">src/app/formats/archive/archive-texts.ts:70</note>
-        <note category="location">src/app/library/viewer/viewer.component.html:192,193</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:196,197</note>
         <note category="location">src/app/share/share-viewer.component.html:112,113</note>
       </notes>
       <segment>
@@ -16464,7 +16544,7 @@ Space “Holiday photos”
     <unit id="4270149703754176648">
       <notes>
         <note category="location">src/app/formats/archive/archive-texts.ts:72</note>
-        <note category="location">src/app/library/viewer/viewer.component.html:202,203</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:206,207</note>
         <note category="location">src/app/share/share-viewer.component.html:122,123</note>
       </notes>
       <segment>
@@ -16554,7 +16634,7 @@ Space “Holiday photos”
     <unit id="884956141061978479">
       <notes>
         <note category="location">src/app/formats/archive/archive-texts.ts:99</note>
-        <note category="location">src/app/library/viewer/viewer.component.html:181,182</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:185,186</note>
         <note category="location">src/app/share/share-viewer.component.html:101,102</note>
       </notes>
       <segment>
@@ -20104,7 +20184,7 @@ Space “Holiday photos”
     <unit id="7955721177907233467">
       <notes>
         <note category="location">src/app/keys/sheet/key-sheet-texts.ts:22</note>
-        <note category="location">src/app/library/folder-menu.ts:173</note>
+        <note category="location">src/app/library/folder-menu.ts:196</note>
         <note category="location">src/app/library/viewer/slideshow/slideshow.component.html:1</note>
         <note category="location">src/app/library/viewer/viewer-menu.ts:170</note>
       </notes>
@@ -21275,9 +21355,33 @@ Space “Holiday photos”
         <source>Open this folder in a tab of its own.</source>
       </segment>
     </unit>
+    <unit id="6845092845432852194">
+      <notes>
+        <note category="location">src/app/library/folder-menu.ts:175</note>
+      </notes>
+      <segment>
+        <source>Group pairs and bursts</source>
+      </segment>
+    </unit>
+    <unit id="2054587450743059141">
+      <notes>
+        <note category="location">src/app/library/folder-menu.ts:178,179</note>
+      </notes>
+      <segment>
+        <source>A RAW file and its JPEG, a Live Photo and a burst each show as one tile. Choose this again to show every file on its own in this browser.</source>
+      </segment>
+    </unit>
+    <unit id="6742852655724839908">
+      <notes>
+        <note category="location">src/app/library/folder-menu.ts:180,181</note>
+      </notes>
+      <segment>
+        <source>Show a RAW file and its JPEG, a Live Photo and a burst each as one tile in this browser.</source>
+      </segment>
+    </unit>
     <unit id="2667872202900627832">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:176</note>
+        <note category="location">src/app/library/folder-menu.ts:199</note>
       </notes>
       <segment>
         <source>Show the pictures that this search found, one after another.</source>
@@ -21285,7 +21389,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8483055995125247327">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:177</note>
+        <note category="location">src/app/library/folder-menu.ts:200</note>
       </notes>
       <segment>
         <source>Show the pictures of this folder, one after another.</source>
@@ -21293,7 +21397,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6474193716509012892">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:191</note>
+        <note category="location">src/app/library/folder-menu.ts:214</note>
         <note category="location">src/app/library/location/location.component.ts:82</note>
       </notes>
       <segment>
@@ -21302,7 +21406,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2942223787271960977">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:194,195</note>
+        <note category="location">src/app/library/folder-menu.ts:217,218</note>
       </notes>
       <segment>
         <source>This folder keeps its own order. Choose it again to list the folder in the order of the other folders.</source>
@@ -21310,7 +21414,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2033099132712325075">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:196,197</note>
+        <note category="location">src/app/library/folder-menu.ts:219,220</note>
         <note category="location">src/app/library/location/location.component.ts:83,84</note>
       </notes>
       <segment>
@@ -21319,7 +21423,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1494518490116523821">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:210</note>
+        <note category="location">src/app/library/folder-menu.ts:233</note>
         <note category="location">src/app/library/selection-bar.component.html:38,39</note>
       </notes>
       <segment>
@@ -21328,7 +21432,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4914511472584220681">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:214</note>
+        <note category="location">src/app/library/folder-menu.ts:237</note>
       </notes>
       <segment>
         <source>Select every result loaded so far (Ctrl+A).</source>
@@ -21336,7 +21440,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1882410800718691119">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:215</note>
+        <note category="location">src/app/library/folder-menu.ts:238</note>
       </notes>
       <segment>
         <source>Select every item loaded so far (Ctrl+A).</source>
@@ -21344,7 +21448,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7006245163565872719">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:227</note>
+        <note category="location">src/app/library/folder-menu.ts:250</note>
       </notes>
       <segment>
         <source>Tag the results…</source>
@@ -21352,7 +21456,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4356314757855843027">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:229</note>
+        <note category="location">src/app/library/folder-menu.ts:252</note>
         <note category="location">src/app/library/location/location.component.ts:150</note>
       </notes>
       <segment>
@@ -21361,7 +21465,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2618101617221155143">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:240</note>
+        <note category="location">src/app/library/folder-menu.ts:263</note>
         <note category="location">src/app/sharing/share-list.component.html:59,60</note>
       </notes>
       <segment>
@@ -21370,7 +21474,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6724454157373577964">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:242</note>
+        <note category="location">src/app/library/folder-menu.ts:265</note>
       </notes>
       <segment>
         <source>Copy the address of this search.</source>
@@ -21378,7 +21482,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8890504809170904482">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:256</note>
+        <note category="location">src/app/library/folder-menu.ts:279</note>
       </notes>
       <segment>
         <source>Paste</source>
@@ -21386,7 +21490,7 @@ Space “Holiday photos”
     </unit>
     <unit id="138465436799678551">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:267</note>
+        <note category="location">src/app/library/folder-menu.ts:290</note>
       </notes>
       <segment>
         <source>Tags of this folder…</source>
@@ -21394,7 +21498,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7357914119283669284">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:269,270</note>
+        <note category="location">src/app/library/folder-menu.ts:292,293</note>
       </notes>
       <segment>
         <source>Add or remove tags on all the files of this folder, or set the tags new files get (asks first).</source>
@@ -21402,7 +21506,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4036965784318891593">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:304</note>
+        <note category="location">src/app/library/folder-menu.ts:327</note>
       </notes>
       <segment>
         <source>New folder…</source>
@@ -21410,7 +21514,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4434941750967738192">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:307</note>
+        <note category="location">src/app/library/folder-menu.ts:330</note>
         <note category="location">src/app/library/location/location.component.html:92,93</note>
       </notes>
       <segment>
@@ -21419,7 +21523,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1281261867866819667">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:314</note>
+        <note category="location">src/app/library/folder-menu.ts:337</note>
       </notes>
       <segment>
         <source>New file…</source>
@@ -21427,7 +21531,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2946216077309757238">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:316</note>
+        <note category="location">src/app/library/folder-menu.ts:339</note>
         <note category="location">src/app/library/location/location.component.html:79,80</note>
       </notes>
       <segment>
@@ -21436,7 +21540,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8603245661498689638">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:324</note>
+        <note category="location">src/app/library/folder-menu.ts:347</note>
       </notes>
       <segment>
         <source>Upload files…</source>
@@ -21444,7 +21548,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4336506568523813036">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:326</note>
+        <note category="location">src/app/library/folder-menu.ts:349</note>
       </notes>
       <segment>
         <source>Upload files into this folder (or drop them on the page).</source>
@@ -21452,7 +21556,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8073633114296124789">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:332</note>
+        <note category="location">src/app/library/folder-menu.ts:355</note>
       </notes>
       <segment>
         <source>Upload a folder…</source>
@@ -21460,7 +21564,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7961767932124790903">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:334</note>
+        <note category="location">src/app/library/folder-menu.ts:357</note>
       </notes>
       <segment>
         <source>Upload a folder and everything in it into this folder.</source>
@@ -21468,7 +21572,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7574993740889368937">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:345</note>
+        <note category="location">src/app/library/folder-menu.ts:368</note>
         <note category="location">src/app/library/viewer/viewer-menu.ts:97</note>
         <note category="location">src/app/menus/context-menu.service.ts:141</note>
         <note category="location">src/app/player/player-page.component.ts:179</note>
@@ -21481,7 +21585,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6318906429616077378">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:347</note>
+        <note category="location">src/app/library/folder-menu.ts:370</note>
         <note category="location">src/app/library/viewer/viewer-menu.ts:99</note>
         <note category="location">src/app/menus/context-menu.service.ts:143</note>
         <note category="location">src/app/player/player-page.component.ts:181</note>
@@ -21732,7 +21836,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3346091623266062200">
       <notes>
-        <note category="location">src/app/library/items/file-tile.component.ts:64</note>
+        <note category="location">src/app/library/items/file-tile.component.ts:65</note>
         <note category="description">placeholder of a file without an extension</note>
       </notes>
       <segment>
@@ -21741,7 +21845,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8907767770641690377">
       <notes>
-        <note category="location">src/app/library/items/file-tile.component.ts:189</note>
+        <note category="location">src/app/library/items/file-tile.component.ts:196</note>
       </notes>
       <segment>
         <source>It lasts <ph id="0" equiv="duration" disp="this.duration()"/>.</source>
@@ -21749,7 +21853,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3042497911504951189">
       <notes>
-        <note category="location">src/app/library/items/file-tile.component.ts:270</note>
+        <note category="location">src/app/library/items/file-tile.component.ts:278</note>
       </notes>
       <segment>
         <source>A “.<ph id="0" equiv="extension" disp="extension"/>” file.</source>
@@ -21757,7 +21861,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1473894644250652547">
       <notes>
-        <note category="location">src/app/library/items/file-tile.component.ts:270</note>
+        <note category="location">src/app/library/items/file-tile.component.ts:278</note>
       </notes>
       <segment>
         <source>This file has no extension.</source>
@@ -21991,7 +22095,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1423388579464336303">
       <notes>
-        <note category="location">src/app/library/listing.store.ts:214</note>
+        <note category="location">src/app/library/listing.store.ts:216</note>
       </notes>
       <segment>
         <source>Could not load more items: <ph id="0" equiv="reason" disp="error.message"/></source>
@@ -24990,7 +25094,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="6751725818938938053">
       <notes>
         <note category="location">src/app/library/sidebar/sidebar.component.html:47,48</note>
-        <note category="location">src/app/library/viewer/viewer.component.html:26,27</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:30,31</note>
       </notes>
       <segment>
         <source>Find the files tagged “<ph id="0" equiv="INTERPOLATION" disp="{{ usage.tag.displayName }}"/>”.</source>
@@ -25216,6 +25320,54 @@ The search index is updated in the background. This can take a while on large fo
       </notes>
       <segment>
         <source>The connection “<ph id="0" equiv="connection" disp="connection"/>” doesn&apos;t report its free space.</source>
+      </segment>
+    </unit>
+    <unit id="4181862983771514724">
+      <notes>
+        <note category="location">src/app/library/stacks/stack-mark.component.ts:25</note>
+      </notes>
+      <segment>
+        <source>What you do to this tile, such as moving or deleting it, is done to all of these files.</source>
+      </segment>
+    </unit>
+    <unit id="2976891569888526810">
+      <notes>
+        <note category="location">src/app/library/stacks/stack-mark.component.ts:31</note>
+      </notes>
+      <segment>
+        <source>A Live Photo: the picture and its short video (<ph id="0" equiv="names" disp="names"/>), shown as one tile.</source>
+      </segment>
+    </unit>
+    <unit id="5423088718550800180">
+      <notes>
+        <note category="location">src/app/library/stacks/stack-mark.component.ts:33</note>
+      </notes>
+      <segment>
+        <source>A burst of <ph id="0" equiv="count" disp="stack.parts.length"/> pictures, shown as one tile by its cover picture.</source>
+      </segment>
+    </unit>
+    <unit id="6537447374420119493">
+      <notes>
+        <note category="location">src/app/library/stacks/stack-mark.component.ts:34</note>
+      </notes>
+      <segment>
+        <source>A picture and its camera RAW file (<ph id="0" equiv="names" disp="names"/>), shown as one tile.</source>
+      </segment>
+    </unit>
+    <unit id="5297935285422367942">
+      <notes>
+        <note category="location">src/app/library/stacks/stack-parts.component.ts:34</note>
+      </notes>
+      <segment>
+        <source>Files of this stack</source>
+      </segment>
+    </unit>
+    <unit id="6301799201452028893">
+      <notes>
+        <note category="location">src/app/library/stacks/stack-parts.component.ts:42</note>
+      </notes>
+      <segment>
+        <source>Show “<ph id="0" equiv="name" disp="part.name"/>”, one of the files of this stack.</source>
       </segment>
     </unit>
     <unit id="3931280345932779372">
@@ -26417,7 +26569,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5052583664131660165">
       <notes>
-        <note category="location">src/app/library/viewer/viewer.component.html:44,45</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:48,49</note>
       </notes>
       <segment>
         <source>See or change the tags of this file (T).</source>
@@ -26425,7 +26577,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5532989582519760671">
       <notes>
-        <note category="location">src/app/library/viewer/viewer.component.html:56,57</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:60,61</note>
       </notes>
       <segment>
         <source>More things to do with this file.</source>
@@ -26433,7 +26585,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="117068237894470695">
       <notes>
-        <note category="location">src/app/library/viewer/viewer.component.html:58,59</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:62,63</note>
         <note category="location">src/app/menus/overflow-row.ts:233</note>
       </notes>
       <segment>
@@ -26442,7 +26594,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="275783467443334601">
       <notes>
-        <note category="location">src/app/library/viewer/viewer.component.html:69,70</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:73,74</note>
         <note category="location">src/app/share/share-viewer.component.html:33,34</note>
       </notes>
       <segment>
@@ -26451,7 +26603,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3126388607372280079">
       <notes>
-        <note category="location">src/app/library/viewer/viewer.component.html:92,93</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:96,97</note>
       </notes>
       <segment>
         <source>This browser can&apos;t play this format, and the server couldn&apos;t convert it. It may be converting as many videos as it can.</source>
@@ -26459,7 +26611,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5299801612867165940">
       <notes>
-        <note category="location">src/app/library/viewer/viewer.component.html:95,96</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:99,100</note>
       </notes>
       <segment>
         <source>This browser can&apos;t play this format.</source>
@@ -26467,7 +26619,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3626809208177385442">
       <notes>
-        <note category="location">src/app/library/viewer/viewer.component.html:98,99</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:102,103</note>
       </notes>
       <segment>
         <source>Use “Open in <ph id="0" equiv="INTERPOLATION" disp="{{ player }}"/>” in the ⋮ menu, or download it.</source>
@@ -26475,7 +26627,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1078480450333190557">
       <notes>
-        <note category="location">src/app/library/viewer/viewer.component.html:100,101</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:104,105</note>
       </notes>
       <segment>
         <source>Download it to play it in another app.</source>
@@ -26483,7 +26635,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5623605280326151930">
       <notes>
-        <note category="location">src/app/library/viewer/viewer.component.html:194,195</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:198,199</note>
         <note category="location">src/app/share/share-viewer.component.html:114,115</note>
       </notes>
       <segment>
@@ -26492,7 +26644,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1307653467362637812">
       <notes>
-        <note category="location">src/app/library/viewer/viewer.component.html:204,205</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:208,209</note>
         <note category="location">src/app/share/share-viewer.component.html:124,125</note>
       </notes>
       <segment>

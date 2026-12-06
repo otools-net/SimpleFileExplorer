@@ -2873,7 +2873,7 @@
         "tags": [
           "Library"
         ],
-        "summary": "JPEG preview of a video or image.",
+        "summary": "JPEG preview of a video, an image or an office document.",
         "operationId": "GetThumbnail",
         "parameters": [
           {
