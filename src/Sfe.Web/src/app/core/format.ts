@@ -1,6 +1,8 @@
 import { ItemKind } from './models/models';
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+/** Dates taken are the camera's clock without a zone: read and shown as UTC, so the browser's zone never moves them. */
+const takenFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
 const timeFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' });
 const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
 /** Size units, powers of 1024 (ui-texts), translatable ("Ko", "Mo"… in French). */
@@ -32,6 +34,14 @@ export function formatResolution(width: number | null | undefined, height: numbe
 /** A date and time in the browser's language, medium date and short time; empty for none. */
 export function formatDate(value: string | null | undefined): string {
     return value ? dateFormat.format(new Date(value)) : '';
+}
+
+/**
+ * When a picture or video was taken (`LibraryItem.takenAt`, the camera's clock without a zone) in the browser's
+ * language, as the camera showed it; empty for none.
+ */
+export function formatTaken(value: string | null | undefined): string {
+    return value ? takenFormat.format(new Date(value.endsWith('Z') ? value : `${value}Z`)) : '';
 }
 
 /** The time of day of a moment, in the browser's language ("14:05"). */

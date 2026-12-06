@@ -116,6 +116,7 @@ describe('key registries', () => {
             'menus/context-menu.service.ts',
             'library/library-page-keys.ts',
             'library/folder-tree/folder-tree-keys.ts',
+            'library/timeline/timeline.component.ts',
             'library/viewer/viewer-keys.ts',
             'library/viewer/viewer-item-keys.ts',
             'library/marks/file-marks.service.ts',

@@ -1,0 +1,168 @@
+/*
+ * The timeline view (library/timeline/, agents/docs/features/timeline.md): month headings and square cells placed
+ * by the component (absolute positions from the counts), and the scrubber at the right. Linked with the timeline's
+ * chunk (its component's styleUrl, not styles.css): nothing here is in the first download.
+ */
+
+.timeline {
+    position: relative;
+    display: block;
+    /* Room for the scrubber, which sits over the right edge. */
+    padding-right: var(--timeline-scrubber, 48px);
+}
+
+.timeline-sheet {
+    position: relative;
+}
+
+.timeline-sheet.loading {
+    display: grid;
+    place-items: center;
+    min-height: 40vh;
+}
+
+.timeline-heading {
+    position: absolute;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    height: 48px;
+    margin: 0;
+    padding: 14px 4px 0;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.timeline-count {
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.timeline-cell {
+    position: absolute;
+    width: var(--cell);
+    height: var(--cell);
+    /* A gap between the squares, kept inside the cell so that the rows stay as the layout counts them. */
+    padding: 2px;
+}
+
+.timeline-cell > .tile {
+    height: 100%;
+    border-radius: var(--radius-xs);
+}
+
+.timeline-cell > .tile:hover {
+    transform: none;
+}
+
+.timeline-cell > .tile .item-link:first-child {
+    display: block;
+    height: 100%;
+}
+
+.timeline-cell > .tile .preview {
+    height: 100%;
+    aspect-ratio: auto;
+}
+
+.timeline-cell > .tile .info {
+    display: none;
+}
+
+.timeline-placeholder {
+    height: 100%;
+    border-radius: var(--radius-xs);
+    background: var(--surface-2);
+}
+
+/* The first picture of a day says which day, over its top-left corner. */
+.timeline-day {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    padding: 1px 7px;
+    border-radius: var(--radius-pill);
+    background: var(--media-mark);
+    color: var(--on-media);
+    font-size: 11px;
+    font-weight: 600;
+    pointer-events: none;
+}
+
+.timeline-scrubber {
+    position: fixed;
+    top: calc(var(--topbar-h) + 8px);
+    right: 0;
+    bottom: 8px;
+    z-index: var(--layer-floating);
+    width: var(--timeline-scrubber, 48px);
+    cursor: ns-resize;
+    touch-action: none;
+    user-select: none;
+}
+
+.timeline-year {
+    position: absolute;
+    right: 8px;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.timeline-thumb {
+    position: absolute;
+    right: 2px;
+    width: 26px;
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    transform: translateY(-50%);
+}
+
+.timeline-bubble {
+    position: absolute;
+    right: calc(100% + 6px);
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+/* Phones: no room for the years beside the pictures. A thumb to drag; the years show while it is dragged. */
+@media (max-width: 640px) {
+    .timeline {
+        --timeline-scrubber: 0px;
+    }
+
+    .timeline-scrubber {
+        width: 40px;
+        background: none;
+    }
+
+    .timeline-scrubber:not(.dragging) .timeline-year {
+        display: none;
+    }
+
+    .timeline-scrubber.dragging {
+        width: 64px;
+        background: color-mix(in srgb, var(--surface) 80%, transparent);
+    }
+
+    .timeline-thumb {
+        right: 4px;
+        width: 30px;
+        height: 44px;
+        border: 2px solid var(--surface);
+        box-shadow: var(--shadow);
+    }
+}

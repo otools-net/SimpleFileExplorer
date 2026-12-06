@@ -12,6 +12,8 @@ export interface PagesHost {
     sort: () => SortField;
     /** The account may keep an order per folder: the folder's own is asked for. */
     folderOrders: () => boolean;
+    /** The timeline view: the pages are a search of the pictures and videos by date taken, newest first. */
+    timeline: () => boolean;
     generation: () => number;
     siblings: WritableSignal<FolderSiblings | null>;
 }
@@ -46,7 +48,7 @@ export class ListingPages {
     /** Items loaded at a time: the search and browse page sizes are separate settings. */
     pageSize(): number {
         const config = this.config.value;
-        return this.host.route().q ? config.searchPageSize : config.pageSize;
+        return this.host.route().q || this.host.timeline() ? config.searchPageSize : config.pageSize;
     }
 
     /** The first page, or the one following `previous` (the last page received). */
@@ -56,11 +58,19 @@ export class ListingPages {
         const sort = this.host.sort();
         const signal = this.requests.signal;
         const after = previous && 'next' in previous ? previous.next : null;
+        if (this.host.timeline()) return this.fetchAfter(after, limit);
         if (q) return searchPage(this.api, this.config, route, { q, path, after, limit, sort, desc }, signal);
         const offset = this.loaded.nextOffset(previous);
         return c
             ? connectionPage(this.api, this.config, c, { path, offset, limit, sort, desc }, signal)
             : this.api.browse({ path, offset, limit, sort, desc, folderOrder: this.host.folderOrders() }, signal);
+    }
+
+    /** The timeline's page that follows the cursor `after` (null: the first page). */
+    fetchAfter(after: string | null, limit = this.pageSize()): Promise<ListingPage> {
+        const { path, q } = this.host.route();
+        const ask = { q, path, after, limit, sort: 'taken' as const, desc: true, picturesAndVideos: true };
+        return this.api.search(ask, this.requests.signal);
     }
 
     /**

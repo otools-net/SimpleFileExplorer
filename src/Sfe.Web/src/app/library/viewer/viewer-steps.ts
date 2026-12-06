@@ -15,8 +15,15 @@ export class ViewerSteps {
         const path = this.item()?.path;
         return path === undefined ? -1 : this.store.viewable().findIndex((item) => item.path === path);
     });
-    /** The viewable files loaded before and after the one shown, in listing order. */
-    readonly neighbours = computed(() => ({ previous: this.nearest(-1, hasViewer), next: this.nearest(1, hasViewer) }));
+    /**
+     * The viewable files loaded before and after the one shown, in listing order; `earlier`: files come before those
+     * loaded (the timeline started at a month), read when stepping back past the first.
+     */
+    readonly neighbours = computed(() => ({
+        previous: this.nearest(-1, hasViewer),
+        next: this.nearest(1, hasViewer),
+        earlier: Boolean(this.store.timelineRun.earlier()),
+    }));
     /** Nothing after the file shown, or the next page is loading. */
     readonly nextDisabled = computed(() => this.loadingMore() || (!this.neighbours().next && !this.store.hasMore()));
 
@@ -45,7 +52,15 @@ export class ViewerSteps {
             if (!loaded || this.item()?.path !== from) return null;
             target = this.nearest(1, accept);
         }
+        if (!target && step < 0) target = await this.readEarlier(from, accept);
         return target;
+    }
+
+    /** Before the first file loaded (the timeline): the files before it are read, and the nearest one taken. */
+    private async readEarlier(from: string | undefined, accept: (item: LibraryItem) => boolean) {
+        const earlier = this.store.timelineRun.earlier();
+        if (!earlier || !(await earlier()) || this.item()?.path !== from) return null;
+        return this.nearest(-1, accept);
     }
 
     /** The loaded file nearest to the one shown, `step` away from it (-1 before, 1 after), that `accept` takes. */

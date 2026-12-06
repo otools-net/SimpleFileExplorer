@@ -41,6 +41,14 @@ export class ListingItems {
         else if (page.total != null) this.total.set({ count: page.total, capped: Boolean(page.totalCapped) });
     }
 
+    /** Puts `items` before those loaded (the timeline, reading back from where it started); none loaded twice. */
+    prepend(items: readonly LibraryItem[]): void {
+        this.items.update((loaded) => {
+            const known = new Set(loaded.map((item) => item.path));
+            return [...items.filter((item) => !known.has(item.path)), ...loaded];
+        });
+    }
+
     /** The folder's items `loaded` again in place of those there were, `last` the last page of them. */
     replace(loaded: ReadonlyMap<string, LibraryItem>, last: DirectoryListing): void {
         this.removedLoaded = 0;

@@ -1,0 +1,35 @@
+@if (failed(); as reason) {
+    <sfe-empty-state icon="close" heading="The timeline isn't available" i18n-heading [text]="reason" />
+} @else if (empty()) {
+    <sfe-empty-state
+        icon="calendar"
+        heading="No pictures or videos here"
+        i18n-heading
+        text="The timeline shows the pictures and videos that the index has found here, in the order they were taken."
+        i18n-text
+    />
+} @else if (layout(); as layout) {
+    <div class="timeline-sheet" [style.height.px]="layout.height" [style.--cell.px]="layout.cell">
+        @for (section of shown().sections; track section.key) {
+            <h2 class="timeline-heading" [style.top.px]="section.top" [attr.data-section]="section.key">
+                <span class="timeline-month">{{ title(section) }}</span>
+                <span class="timeline-count">{{ count(section.count) }}</span>
+            </h2>
+        }
+        @for (cell of shown().cells; track cell.key) {
+            <div class="timeline-cell" [style.top.px]="cell.top" [style.left.px]="cell.left">
+                @if (cell.item; as item) {
+                    <article sfeFileTile [item]="item"></article>
+                    @if (cell.day; as day) {
+                        <span class="timeline-day" [title]="dayTitle(day)">{{ dayLabel(day) }}</span>
+                    }
+                } @else {
+                    <div class="timeline-placeholder" aria-hidden="true"></div>
+                }
+            </div>
+        }
+    </div>
+    <sfe-timeline-scrubber [layout]="layout" [screenTop]="screenTop()" (seek)="seek($event)" />
+} @else {
+    <div class="timeline-sheet loading" aria-busy="true"><span class="spinner"></span></div>
+}

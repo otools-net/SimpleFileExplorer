@@ -20,6 +20,7 @@ import { OperationsPanelComponent } from '../files/transfers/operations-panel.co
 import { ChangeFeed } from './change-feed.service';
 import { EmptyStateComponent } from '../shared/empty-state.component';
 import { ListingComponent } from './items/listing.component';
+import { TimelineComponent } from './timeline/timeline.component';
 import { initialHistoryState, readRestoreState } from './library-route';
 import { LibraryPageKeys } from './library-page-keys';
 import { ListingNavigation } from './listing-navigation';
@@ -51,6 +52,7 @@ let created = false;
         LocationComponent,
         LocationStripComponent,
         ListingComponent,
+        TimelineComponent,
         SelectionBarComponent,
         EmptyStateComponent,
         ViewerComponent,
@@ -76,7 +78,14 @@ let created = false;
                 <main class="page">
                     <sfe-location-strip />
                     <section sfeLocation></section>
-                    <sfe-listing />
+                    @if (store.timeline()) {
+                        <!-- The timeline is a chunk of its own, fetched when it is first shown. -->
+                        @defer (on immediate) {
+                            <sfe-timeline />
+                        }
+                    } @else {
+                        <sfe-listing />
+                    }
                     <!-- Shown only once something is selected or under way: a chunk fetched right after the page. -->
                     @defer (on immediate) {
                         <sfe-selection-bar />

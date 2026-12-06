@@ -16,7 +16,7 @@ export const DASHBOARD_COLUMNS = 2;
 export const DEFAULT_LAYOUT: DashboardLayout = {
     columns: [
         ['files', 'places', 'searches', 'notifications', 'scan'],
-        ['recent', 'favourites', 'storage', 'uploads', 'connections', 'tags', 'tasks', 'keepAlive'],
+        ['onThisDay', 'recent', 'favourites', 'storage', 'uploads', 'connections', 'tags', 'tasks', 'keepAlive'],
     ],
 };
 

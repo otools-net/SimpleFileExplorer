@@ -17,6 +17,12 @@ const VIEW_BUTTONS: { view: View; icon: string; label: string; title: string }[]
         label: $localize`One per row`,
         title: $localize`Show one item per row, with large previews.`,
     },
+    {
+        view: 'timeline',
+        icon: 'calendar',
+        label: $localize`Timeline`,
+        title: $localize`Show the pictures and videos of this folder and its subfolders by the date they were taken.`,
+    },
 ];
 
 /** The bar at the top: sidebar toggle, library root, search, layout switch, the notifications and the ⋮ menu. */

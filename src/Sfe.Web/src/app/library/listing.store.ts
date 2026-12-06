@@ -21,6 +21,7 @@ import { ListingPages } from './listing-pages';
 import { ItemChange, fileTagsChange, scopeTagsChange, tagChangedChange, tagDeletedChange } from './listing-tags';
 import { browseAgain } from './listing-refresh';
 import { folderAllows } from './listing-access';
+import { ListingTimeline } from './listing-timeline';
 import { readView, View, writeView } from './listing-view';
 
 export { REVEAL_LIMIT } from './listing-reveal';
@@ -68,10 +69,7 @@ export class ListingStore {
     /** The file `reveal` just showed, highlighted for a moment. */
     readonly revealed = this.reveals.revealed;
 
-    /**
-     * Where the session's library starts when folder rules let it reach one folder only, deep down (the server's
-     * `access.start`): every folder it sees is there or below. Kept through searches; '' for the top.
-     */
+    /** The one folder that folder rules lead the session to (`access.start`), with all it sees; '' for the top. */
     readonly start = signal('');
 
     private loading: Promise<boolean> | null = null;
@@ -83,13 +81,18 @@ export class ListingStore {
     /** The loaded files (not folders), in listing order. */
     readonly files = computed(() => this.items().filter((item) => item.kind !== 'directory'));
     readonly searching = computed(() => Boolean(this.route().q));
+    /** The timeline view (timeline.md): pictures and videos by date taken; not for connections, nor everywhere. */
+    readonly timeline = computed(() => this.view() === 'timeline' && !this.route().c && !this.everywhere());
+    /** What the timeline view needs of the listing: starting at a month, reading back, going back to a place. */
+    readonly timelineRun = new ListingTimeline(this.generation, this.loaded, this.pages, () => (this.loading = null));
     /** The search runs in every location the session uses, each apart (`EverywhereComponent`), not in the listing. */
     readonly everywhere = computed(() => Boolean(this.route().q && this.route().all));
     /** The order this library folder keeps of its own (folder-order.md); null for the others and searches. */
     readonly folderOrder = computed(() => folderOrderOf(this.route(), this.listing()));
     /** The order the items are listed in: the folder's own, else the route's. */
-    readonly sort = computed(() => this.folderOrder()?.field ?? currentSort(this.route()));
-    readonly descending = computed(() => this.folderOrder()?.descending ?? this.route().desc);
+    readonly sort = computed(() => (this.timeline() ? 'taken' : this.ownOrRouteSort()));
+    readonly descending = computed(() => this.timeline() || (this.folderOrder()?.descending ?? this.route().desc));
+    private readonly ownOrRouteSort = () => this.folderOrder()?.field ?? currentSort(this.route());
     readonly folderOrders = (): boolean => this.config.can(Rights.folderOrder);
     /** What folder rules let the session do in the folder listed; null when none apply to it, and for searches. */
     readonly folderAccess = computed(() => {
@@ -142,8 +145,10 @@ export class ListingStore {
     }
 
     setView(view: View): void {
+        const timeline = this.timeline();
         this.view.set(view);
         writeView(view);
+        if (timeline !== this.timeline()) void this.load();
     }
 
     /** Loads the first page of the route; `restore` brings back the amount of items and scroll position. */
@@ -154,14 +159,16 @@ export class ListingStore {
         this.reset();
         enterPlace(this.config, this.everywhere() ? null : (route.c ?? null));
 
+        // The timeline goes back to a place from its counts (`ListingTimeline.restore`), not from the top.
+        const timeline = this.timelineRun.starting(this.timeline(), restore);
         try {
-            const minimum = Math.max(this.pageSize(), restore.loaded || 0);
+            const minimum = timeline ? this.pageSize() : Math.max(this.pageSize(), restore.loaded || 0);
             const page = await this.pages.fetch(null, minimum);
             if (generation !== this.generation() || this.leadsToStart(page)) return;
             this.loaded.accept(page);
             // The server caps a page (`MaxPageSize`): coming back to more items than that takes the next pages too,
             // or the scroll position below them couldn't be restored.
-            while (restore.loaded && this.items().length < restore.loaded && this.hasMore()) {
+            while (!timeline && restore.loaded && this.items().length < restore.loaded && this.hasMore()) {
                 const loaded = await this.loadMore();
                 if (generation !== this.generation()) return;
                 if (!loaded) break;
@@ -170,7 +177,7 @@ export class ListingStore {
             this.pages.loadSiblings(generation);
             // A search naming tags makes them the "last searched" ones.
             if (/(^|[\s,-])(t|tag):/i.test(route.q)) this.sidebar.refresh();
-            afterNextRender(() => restorePosition(restore), { injector: this.injector });
+            if (!timeline) afterNextRender(() => restorePosition(restore), { injector: this.injector });
             this.reveals.listed(route, generation);
         } catch (error) {
             if (generation !== this.generation()) return;
@@ -222,7 +229,7 @@ export class ListingStore {
      */
     async refresh(): Promise<void> {
         const route = this.route();
-        if (route.q || route.c || this.status() !== 'ready' || this.loading) return;
+        if (route.q || route.c || this.timeline() || this.status() !== 'ready' || this.loading) return;
         const generation = this.generation();
         const wanted = Math.max(this.pageSize(), this.items().length);
         const folder = { path: route.path, sort: this.sort(), desc: this.descending() };
@@ -324,6 +331,7 @@ export class ListingStore {
         const route = this.route();
         if (
             route.q ||
+            this.timeline() ||
             parentPath(item.path) !== route.path ||
             this.items().some((existing) => existing.path === item.path)
         )

@@ -186,7 +186,7 @@
         i18n-aria-label
         title="Show the previous file (← or the wheel up)."
         i18n-title
-        [disabled]="!neighbours().previous"
+        [disabled]="!neighbours().previous && !neighbours().earlier"
         (click)="go(-1)"
     ><svg sfeIcon="left"></svg></button>
     <button

@@ -2,6 +2,7 @@ import { AUDIO_KEYS, PLAYER_KEYS } from '../../player/player-key-bindings';
 import { EDITOR_KEYS } from '../../editor/editor-key-bindings';
 import { TEXT_KEYS } from '../../formats/text/text-key-bindings';
 import { LISTING_KEYS } from '../../library/listing-key-bindings';
+import { TIMELINE_KEYS } from '../../library/timeline/timeline-key-bindings';
 import { TREE_KEYS } from '../../library/folder-tree/folder-tree-key-bindings';
 import { SLIDESHOW_KEYS } from '../../library/viewer/slideshow/slideshow-key-bindings';
 import { VIEWER_KEYS } from '../../library/viewer/viewer-key-bindings';
@@ -15,6 +16,7 @@ type Labels<T extends KeyRegistry> = Readonly<Record<keyof T, string>>;
 /** The title of each area's group in the sheet. */
 export const AREA_TITLES: Readonly<Record<SheetArea, string>> = {
     listing: $localize`:keys of the list of files:Folder and search results`,
+    timeline: $localize`:keys of the timeline view:Timeline`,
     tree: $localize`:keys of the folder tree:Folder tree`,
     viewer: $localize`Viewer`,
     slideshow: $localize`Slideshow`,
@@ -45,6 +47,13 @@ const LISTING_LABELS: Labels<typeof LISTING_KEYS> = {
     previousFolder: $localize`Open the folder before this one`,
     nextFolder: $localize`Open the folder after this one`,
     escape: $localize`Clear the selection`,
+};
+
+const TIMELINE_LABELS: Labels<typeof TIMELINE_KEYS> = {
+    newerMonth: $localize`Go to the month after the one shown`,
+    olderMonth: $localize`Go to the month before the one shown`,
+    newerYear: $localize`Go to the year after the one shown`,
+    olderYear: $localize`Go to the year before the one shown`,
 };
 
 const TREE_LABELS: Labels<typeof TREE_KEYS> = {
@@ -148,6 +157,7 @@ export interface AreaKeys {
 /** Every area's keys, in the order of the sheet. */
 export const AREA_KEYS: Readonly<Record<SheetArea, AreaKeys>> = {
     listing: { keys: LISTING_KEYS, labels: LISTING_LABELS },
+    timeline: { keys: TIMELINE_KEYS, labels: TIMELINE_LABELS },
     tree: { keys: TREE_KEYS, labels: TREE_LABELS },
     viewer: { keys: VIEWER_KEYS, labels: VIEWER_LABELS },
     slideshow: { keys: SLIDESHOW_KEYS, labels: SLIDESHOW_LABELS },

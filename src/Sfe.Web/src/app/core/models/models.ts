@@ -37,6 +37,11 @@ export interface LibraryItem {
     favourite?: boolean | null;
     /** The stars (1 to 5) of an indexed file of the library, the same for everyone in the space; absent when none. */
     rating?: number | null;
+    /**
+     * When an indexed picture or video of the library was taken, on the camera's clock and without a time zone
+     * (`2024-07-14T10:30:15`: format it in UTC, see `formatTaken`); absent when not known.
+     */
+    takenAt?: string | null;
 }
 
 /**

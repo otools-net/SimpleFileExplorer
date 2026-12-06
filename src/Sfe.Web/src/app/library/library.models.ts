@@ -141,6 +141,8 @@ export type SearchAsk = {
     limit: number;
     sort: SortField;
     desc: boolean;
+    /** Only the pictures and videos among the matches: what the timeline lists. */
+    picturesAndVideos?: boolean;
 };
 
 /** How much of a connection its index holds in the library: what a search of it can find. */

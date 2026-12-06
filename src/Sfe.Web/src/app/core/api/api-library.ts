@@ -16,6 +16,7 @@ import {
     SortField,
     ConnectionSearchResults,
 } from '../../library/library.models';
+import type { OnThisDay, TimelineBuckets } from '../../library/timeline/timeline.models';
 import { LogQuery, LogSearchResult } from '../../logs/log.models';
 import { TaskOverview, TaskRunDetails, TaskSchedule, TaskScheduleInput } from '../../tasks/task.models';
 import { ClientConfig } from '../models/config.models';
@@ -48,6 +49,12 @@ export abstract class LibraryRoutes extends ApiRequests {
         this.post<FolderCover[]>('browse/covers', { paths }, signal);
     /** `after`: the `next` value of the previous page; a connection's files: `connectionSearch` (its index). */
     readonly search = (query: SearchAsk, signal?: AbortSignal) => this.get<SearchResults>('search', query, signal);
+    /** How many pictures and videos of a folder (or a search there) were taken each month: the timeline's sizes. */
+    readonly timeline = (query: { path: string; q: string }, signal?: AbortSignal) =>
+        this.get<TimelineBuckets>('timeline', query, signal);
+    /** The pictures and videos taken on the day of `date` (`yyyy-MM-dd`, today here) in earlier years. */
+    readonly onThisDay = (date: string, signal?: AbortSignal) =>
+        this.get<OnThisDay>('timeline/on-this-day', { date }, signal);
     readonly connectionSearch = (id: number, query: SearchAsk, signal?: AbortSignal) =>
         this.getOrRefused<ConnectionSearchResults>(`connections/${id}/search`, query, signal);
 

@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { ConfigService } from '../../core/config.service';
 import { CopyPathService } from '../../core/copy-path.service';
-import { formatDate, formatSize, joinParts, kindIcon } from '../../core/format';
+import { formatDate, formatSize, formatTaken, joinParts, kindIcon } from '../../core/format';
 import { LibraryItem } from '../../core/models/models';
 import { FileTransfers } from '../../files/transfers/file-transfers';
 import { BEING_WRITTEN_TITLE, isPartial, shownName } from '../../files/partial-files';
@@ -194,9 +194,14 @@ export class FileTileComponent extends FileItemBase {
             this.config.resolution(this.item()),
             this.durationBadge() ? '' : this.duration(),
             formatSize(this.item().size),
-            formatDate(this.item().modified),
+            this.shownDate(),
         ]),
     );
+    /** Sorted by date taken, the date taken where known; else when the file was last changed. */
+    private readonly shownDate = computed(() => {
+        const taken = this.store.sort() === 'taken' ? this.item().takenAt : null;
+        return taken ? formatTaken(taken) : formatDate(this.item().modified);
+    });
 
     protected previewContainer() {
         return this.previewBox()?.nativeElement;
@@ -248,7 +253,11 @@ export class FileRowComponent extends FileItemBase {
     protected readonly size = computed(() => formatSize(this.item().size));
     protected readonly resolution = computed(() => this.config.resolution(this.item()));
     protected readonly duration = computed(() => this.config.duration(this.item()));
-    protected readonly date = computed(() => formatDate(this.item().modified));
+    /** Sorted by date taken, the date taken where known; else when the file was last changed. */
+    protected readonly date = computed(() => {
+        const taken = this.store.sort() === 'taken' ? this.item().takenAt : null;
+        return taken ? formatTaken(taken) : formatDate(this.item().modified);
+    });
     protected readonly typeTitle = computed(() => {
         const extension = this.item().extension;
         return extension ? $localize`A “.${extension}:extension:” file.` : $localize`This file has no extension.`;

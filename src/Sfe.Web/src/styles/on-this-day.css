@@ -1,0 +1,40 @@
+/*
+ * The dashboard's On this day card (dashboard/widgets/on-this-day-widget.component.ts): a row of small square
+ * pictures per year. Linked with the card's chunk (its styleUrl), not in the first download.
+ */
+
+.on-this-day-year + .on-this-day-year {
+    margin-top: 12px;
+}
+
+.on-this-day-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 6px;
+    font-size: 15px;
+}
+
+.on-this-day-pictures {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.on-this-day-pictures a {
+    display: block;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--radius-xs);
+    background: var(--surface-2);
+}
+
+.on-this-day-pictures img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}

@@ -80,6 +80,20 @@ Moving and selecting work once an item has the focus: press Tab until one has it
 | Esc | Clear the selection |
 <!-- /keys -->
 
+## Timeline
+
+These keys work in the [timeline](browsing.md#timeline) view. They move the page to the start of another month or
+year.
+
+<!-- keys: timeline -->
+| Keys | What they do |
+|---|---|
+| , | Go to the month after the one shown |
+| . | Go to the month before the one shown |
+| < | Go to the year after the one shown |
+| > | Go to the year before the one shown |
+<!-- /keys -->
+
 ## Folder tree
 
 These keys work once a folder of the folder tree has the focus: click a folder of the tree, or press Tab until one has

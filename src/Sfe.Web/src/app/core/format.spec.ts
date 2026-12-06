@@ -1,4 +1,12 @@
-import { formatDuration, formatElapsed, formatSize, highlightParts, highlightPattern, plural } from './format';
+import {
+    formatDuration,
+    formatElapsed,
+    formatSize,
+    formatTaken,
+    highlightParts,
+    highlightPattern,
+    plural,
+} from './format';
 
 describe('format', () => {
     it('formats sizes and durations', () => {
@@ -21,5 +29,12 @@ describe('format', () => {
         ]);
         expect(highlightParts('a cat.jpg', pattern)).toEqual([{ text: 'a cat.jpg', mark: false }]);
         expect(highlightPattern('-x e:mp4')).toBeNull();
+    });
+
+    it("shows a date taken as the camera showed it, whatever the browser's time zone", () => {
+        const shown = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
+
+        expect(formatTaken('2024-12-31T23:30:00')).toBe(shown.format(Date.UTC(2024, 11, 31, 23, 30)));
+        expect(formatTaken(null)).toBe('');
     });
 });

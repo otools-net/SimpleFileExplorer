@@ -50,6 +50,7 @@ describe('dashboard', () => {
         api.homeFolder.mockResolvedValue(HOME);
         api.quickLinks.mockResolvedValue(LINKS);
         api.recentFiles.mockResolvedValue([]);
+        api.onThisDay.mockResolvedValue({ month: 12, day: 6, years: [] });
         api.search.mockResolvedValue({
             query: 'fav:yes',
             path: '',
@@ -129,6 +130,7 @@ describe('dashboard', () => {
             const config = fakeConfig({ connections: { levels: ['account'], kinds: [] } });
             const all = arrangeLayout(DEFAULT_LAYOUT, can(ALL_RIGHTS), config);
             expect(all[1].map((widget) => widget.id)).toEqual([
+                'onThisDay',
                 'recent',
                 'favourites',
                 'storage',
@@ -142,7 +144,7 @@ describe('dashboard', () => {
             const columns = arrangeLayout(DEFAULT_LAYOUT, can(ALL_RIGHTS));
             expect(columns.map((column) => column.map((widget) => widget.id))).toEqual([
                 ['files', 'places', 'searches', 'notifications', 'scan'],
-                ['recent', 'favourites', 'storage', 'uploads', 'tags', 'tasks', 'keepAlive'],
+                ['onThisDay', 'recent', 'favourites', 'storage', 'uploads', 'tags', 'tasks', 'keepAlive'],
             ]);
         });
 
@@ -227,6 +229,7 @@ describe('dashboard', () => {
                 'searches',
                 'notifications',
                 'scan',
+                'onThisDay',
                 'recent',
                 'favourites',
                 'storage',
@@ -254,7 +257,7 @@ describe('dashboard', () => {
 
         it('shows only the cards the account may use', async () => {
             const element = await openDashboard(limitedConfig([Rights.browse]));
-            expect(cards(element)).toEqual(['files', 'notifications', 'storage']);
+            expect(cards(element)).toEqual(['files', 'notifications', 'onThisDay', 'storage']);
             expect(element.querySelector('a[href="/admin"]')).toBeNull();
         });
 

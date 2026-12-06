@@ -9,7 +9,18 @@ import { SheetArea } from './sheet-areas';
  */
 
 const PAGE = '../../docs/user-guide/keyboard.md';
-const AREAS: SheetArea[] = ['global', 'listing', 'tree', 'viewer', 'slideshow', 'video', 'audio', 'text', 'editor'];
+const AREAS: SheetArea[] = [
+    'global',
+    'listing',
+    'timeline',
+    'tree',
+    'viewer',
+    'slideshow',
+    'video',
+    'audio',
+    'text',
+    'editor',
+];
 
 /** The table of an area, as the page has it between `<!-- keys: area -->` and `<!-- /keys -->`. */
 function table(area: SheetArea): string {
