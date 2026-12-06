@@ -21,14 +21,11 @@ test('the tree shows the folder listed and opens another one', async ({ page }) 
 
     const current = tree.locator('.tree-row.current');
     await expect(current).toHaveText('2025 Mountains');
-    await expect(tree.locator('.tree-link[aria-level="2"]', { hasText: 'Photos' })).toHaveAttribute(
-        'aria-expanded',
-        'true',
-    );
+    await expect(tree.locator('.tree-link[data-tree="Photos"]')).toHaveAttribute('aria-expanded', 'true');
     await expectFitsScreen(page);
     if (await button.isVisible()) await expectTapTargets(page, 'dialog.folder-tree-sheet[open]');
 
-    await tree.locator('.tree-link[aria-level="2"]', { hasText: 'Music' }).tap();
+    await tree.locator('.tree-link[data-tree="Music"]').tap();
 
     await expect.poll(() => new URL(page.url()).searchParams.get('path')).toBe('Music');
     await expect(page.locator('dialog.folder-tree-sheet[open]')).toHaveCount(0);

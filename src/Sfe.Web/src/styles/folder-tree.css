@@ -114,6 +114,15 @@
     font-size: 12px;
 }
 
+/* Touch screens: arrows a finger can hit (24 px at least, e2e expectTapTargets). */
+@media (pointer: coarse) {
+    .tree-toggle,
+    .tree-toggle-space {
+        width: 28px;
+        height: 28px;
+    }
+}
+
 /* The phones' sheet: the tree takes the sheet's height, lines tall enough for a finger. */
 .folder-tree-sheet .tree-viewport {
     height: min(60dvh, 520px);

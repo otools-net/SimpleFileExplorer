@@ -80,7 +80,8 @@ export class FolderTree {
     async expand(path: string): Promise<void> {
         this.setExpanded(path, true);
         const loaded = this.state().children.get(path);
-        if (!loaded || loaded.failed) await this.load(path);
+        // A read under way (the root's, when the page opens) is waited for.
+        if (!loaded || loaded.failed || loaded.loading) await this.load(path);
     }
 
     collapse(path: string): void {
