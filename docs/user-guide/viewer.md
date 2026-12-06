@@ -4,7 +4,8 @@ Clicking a file in a listing opens it full screen over the page: pictures as the
 files through a JPEG that SFE makes: [Picture formats](picture-formats.md)), videos in SFE's own
 [player](video-player.md), audio files in its [audio player](video-player.md#audio-files), [text files](text-files.md) with their lines numbered and their code highlighted, and
 [Flash movies](#flash-movies) played as Flash Player did, and [archives](archives.md) (zip, 7z, rar, tar) as folders of
-their own. Other files open in a new tab or download, as the browser chooses.
+their own. [Office documents](#office-documents) show their pages or their thumbnail. Other files open in a new tab or
+download, as the browser chooses.
 
 ![A picture in the viewer](../images/viewer.png)
 
@@ -133,6 +134,28 @@ mouse, press a key or tap the picture.
   a long folder can only come after you have scrolled to it. <kbd>←</kbd> goes back through the pictures shown.
 - The pictures fade into each other. If your system asks for less motion, they change without fading.
 - An iPhone has no full screen for a slideshow, so the button isn't there.
+
+## Office documents
+
+SFE shows office documents in two ways.
+
+- **Word documents** (`.docx`, `.docm`) open in the viewer as their pages look. Your browser reads the document
+  itself, so nothing is sent to another site. SFE doesn't show the fonts that a document carries, and it never shows
+  the parts of a document that could run or load something from the internet. A link in the document opens in a new
+  tab when you click it. A document larger than 50 MB isn't shown: download it instead.
+- **Spreadsheets, presentations and OpenDocument files** (`.xlsx`, `.xlsm`, `.pptx`, `.pptm`, `.odt`, `.ods`,
+  `.odp`) show the small picture of their first page that their program saved in them. To read the whole document,
+  download it and open it in its program.
+
+![A Word document in the viewer](../images/viewer-word.png)
+
+![Office documents in a listing, each shown by its thumbnail](../images/office-thumbnails.png)
+
+The listings show the same small picture as the tile of the document, when the document holds one. LibreOffice
+always saves this picture. PowerPoint saves it in presentations, but Word and Excel save it only when you turn on
+**Save Thumbnail** (or **Save preview picture**) in the program. A document without this picture shows its file
+icon. SFE needs [ffmpeg](../administration/thumbnails.md) to make these thumbnails, as for photos. SFE reads at most
+4 MB of the picture, so a damaged document, or one made to harm, can't make the server read more.
 
 ## Flash movies
 

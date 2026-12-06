@@ -3,6 +3,7 @@ import { LibraryItem } from '../core/models/models';
 import { isContainer, isExplorable } from './archive-files';
 import { extensionOf } from './file-extension';
 import { isProseFile, isTextFile } from './text-files';
+import { isThumbnailOnlyDocument, isWordDocument } from './office/office-files';
 
 export { extensionOf } from './file-extension';
 export {
@@ -222,6 +223,28 @@ export const ARCHIVE_FORMAT: FileFormat = {
     page: true,
 };
 
+/** Word documents: read as their pages look (docx-preview, in a chunk of its own), not edited. */
+export const WORD_FORMAT: FileFormat = {
+    id: 'word',
+    label: $localize`:a kind of file:Word document`,
+    priority: 20,
+    matches: isWordDocument,
+    view: { load: () => import('./office/word-view.component').then((m) => m.WordViewComponent) },
+    page: true,
+};
+
+/** Spreadsheets, presentations and OpenDocument files: shown by the thumbnail their program saved in them. */
+export const OFFICE_FORMAT: FileFormat = {
+    id: 'office',
+    label: $localize`:a kind of file:Office document`,
+    priority: 20,
+    matches: isThumbnailOnlyDocument,
+    view: {
+        load: () => import('./office/office-thumbnail-view.component').then((m) => m.OfficeThumbnailViewComponent),
+    },
+    page: true,
+};
+
 /** Only `PLACE_FORMATS` open: a connection is listed. */
 const placeFormatsOnly = signal(false);
 
@@ -245,10 +268,17 @@ export const FORMATS: readonly FileFormat[] = [
     EPUB_FORMAT,
     FLASH_FORMAT,
     ARCHIVE_FORMAT,
+    WORD_FORMAT,
+    OFFICE_FORMAT,
 ];
 
-/** A connection's files: no EPUB, Flash or archive reader (they read the file through the library's routes). */
-const PLACE_FORMATS = FORMATS.filter((format) => ![EPUB_FORMAT, FLASH_FORMAT, ARCHIVE_FORMAT].includes(format));
+/**
+ * A connection's files: no EPUB, Flash or archive reader (they read the file through the library's routes), no
+ * office thumbnail (the server makes none of a connection's documents).
+ */
+const PLACE_FORMATS = FORMATS.filter(
+    (format) => ![EPUB_FORMAT, FLASH_FORMAT, ARCHIVE_FORMAT, OFFICE_FORMAT].includes(format),
+);
 
 /**
  * How `item` is shown, or null when it isn't (downloaded, or opened in a tab). `asText` shows any file as text

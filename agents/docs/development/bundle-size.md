@@ -21,7 +21,8 @@ Code: `src/Sfe.Web/angular.json` (`budgets`, `styles`), `app/app.routes.ts`, `ap
   deferred: **926.9 kB raw, 238.8 kB gzipped**, 37 initial files (`main` 273 kB, `styles` 148 kB). ~53 kB of room
   under the 980 kB warning.
 - 2026-12-06 (B7.3, pairs and stacks): 931.7 → 939.8 kB raw (rules, store part, mark, motion hover, menu hints; the
-  viewer's stack buttons deferred).
+  viewer's stack buttons deferred). B7.4 (office previews): +0.6 kB (two format entries, `office-files.ts`);
+  docx-preview and jszip in their own chunks (76 kB + jszip), fetched when a Word document is first shown.
 - **Style bundles linked later** (`"inject": false` in angular.json, not in `styles.css`): `reader.css` (27 kB: the
   text views of formats/ and the help) `editor.css` (9 kB: the picture editor) and `share.css` (2 kB: the page of a
   share link, linked by its route's guard), through `LazyStyles`. A view waits for its bundle before it shows

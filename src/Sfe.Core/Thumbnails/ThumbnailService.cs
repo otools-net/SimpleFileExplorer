@@ -7,6 +7,7 @@ using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Options.Viewing;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Pictures;
+using Otools.Net.Sfe.Core.Pictures.Office;
 
 namespace Otools.Net.Sfe.Core.Thumbnails;
 
@@ -69,7 +70,11 @@ public sealed class ThumbnailService
 
         var sourceInfo = new FileInfo(source);
         var kind = _classifier.Classify(sourceInfo.Extension);
-        if (!sourceInfo.Exists || kind is not (ItemKind.Video or ItemKind.Image))
+        // Pictures, videos, and the office documents that may hold a picture of their own.
+        var thumbnailed =
+            kind is ItemKind.Video or ItemKind.Image
+            || (kind == ItemKind.File && OfficeFormats.IsOffice(sourceInfo.Extension));
+        if (!sourceInfo.Exists || !thumbnailed)
             return null;
 
         var cacheFile = GetCachePath(source);
@@ -259,14 +264,15 @@ public sealed class ThumbnailService
     /// <summary>
     /// The thumbnail of a library file: HEIC and RAW files through what SFE takes out of them
     /// (<see cref="PictureDecoding"/>); a HEIC file SFE doesn't understand is still given to ffmpeg, which may read it
-    /// (7.1 and later read HEIF files); a RAW file without preview has none.
+    /// (7.1 and later read HEIF files); a RAW file without preview has none; an office document through the picture
+    /// it holds (<see cref="OfficeThumbnails"/>), none without one.
     /// </summary>
     private async Task<byte[]> RenderSourceAsync(string source, ItemKind kind, CancellationToken cancellationToken)
     {
         var extension = Path.GetExtension(source);
-        if (PictureFormats.IsConverted(extension) && _pictures.Open(source) is { } picture)
+        if (_pictures.Open(source) is { } picture)
             return await RenderAsync([], source, new Render(null, picture), cancellationToken);
-        if (PictureFormats.IsRaw(extension))
+        if (PictureFormats.IsRaw(extension) || kind == ItemKind.File)
             return [];
         var input = await _ffmpeg.LibraryInputAsync(source);
         return await RenderFrameAsync(input, source, kind, cancellationToken);

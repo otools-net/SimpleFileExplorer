@@ -2,6 +2,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { ConfigService, withVersion } from '../../core/config.service';
 import { LibraryItem } from '../../core/models/models';
 import { isConvertedPicture } from '../../core/picture-formats';
+import { isOfficeDocument } from '../../formats/office/office-files';
 
 /**
  * Previews of the listed files (thumbnails or originals), and the tile shapes learned from them: a tile is as wide
@@ -37,7 +38,7 @@ export class PreviewsService {
                 ? (this.config.isLargeImage(item) || isConvertedPicture(item)) && !original
                     ? [thumbnail]
                     : [picture, thumbnail]
-                : item.kind === 'video'
+                : item.kind === 'video' || (isOfficeDocument(item) && !this.config.place())
                   ? [thumbnail]
                   : [];
         return sources.filter((source): source is string => Boolean(source)).map((source) => withVersion(source, item));

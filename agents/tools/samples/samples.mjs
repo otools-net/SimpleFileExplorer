@@ -29,7 +29,7 @@ export const photosGenerator = path.join(repo, 'agents/tools/samples/make-photos
 /** The media make-photos.mjs starts from. */
 export const photosInputs = ['testsrc-160x120.jpg', 'testsrc-1s-keys.mov'];
 
-/** The script that makes the picture format samples (HEIC, DNG, pairs) from four media of media.json. */
+/** The script that makes the format samples (HEIC, DNG, pairs, office documents) from five media of media.json. */
 export const formatsGenerator = path.join(repo, 'agents/tools/samples/make-formats.mjs');
 
 /** The media make-formats.mjs starts from. */
@@ -38,6 +38,13 @@ export const formatsInputs = [
     'heic-tiles-64x48.hevc',
     'testsrc-160x120.jpg',
     'testsrc-1s-320x180.mp4',
+    'testsrc-64x48-still.png',
+];
+
+/** Modules make-formats.mjs imports: a change to them makes the samples again too. */
+const formatsModules = [
+    path.join(repo, 'agents/tools/samples/make-office.mjs'),
+    path.join(repo, 'agents/tools/docs-screenshots/make-zip.mjs'),
 ];
 
 /** Video files differ at each encoding (libvpx, libx264 threads): kept as they are unless forced. */
@@ -62,7 +69,8 @@ export function photosHash() {
 
 /** A fingerprint of the format samples' generator and of its inputs. */
 export function formatsHash() {
-    return generatedHash(formatsGenerator, formatsInputs);
+    const modules = formatsModules.map(file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n'));
+    return sha([generatedHash(formatsGenerator, formatsInputs), ...modules].join('\0'));
 }
 
 function generatedHash(generator, inputNames) {

@@ -19,6 +19,7 @@ import {
     MARKDOWN_FORMAT,
     PROSE_FORMAT,
     TEXT_FORMAT,
+    WORD_FORMAT,
 } from './formats';
 
 describe('formats', () => {
@@ -163,11 +164,11 @@ describe('formats', () => {
             expect(ARCHIVE_FORMAT.page).toBe(true);
             expect(ARCHIVE_FORMAT.edits).toBeFalsy();
 
-            // Open as archive: containers keep their own viewer (or none) unless asked.
+            // Open as archive: containers keep their own viewer (a Word document's: office-previews.md) unless asked.
             const book = item('a/Book.EPUB', { kind: 'file' });
             const report = item('a/report.docx', { kind: 'file' });
             expect(formatOf(book)).toBe(EPUB_FORMAT);
-            expect(formatOf(report)).toBeNull();
+            expect(formatOf(report)).toBe(WORD_FORMAT);
             expect(formatOf(book, { asArchive: true })).toBe(ARCHIVE_FORMAT);
             expect(formatOf(report, { asArchive: true })).toBe(ARCHIVE_FORMAT);
             expect([book, report, item('a/comic.cbz', { kind: 'file' })].every(isContainer)).toBe(true);
@@ -180,9 +181,10 @@ describe('formats', () => {
         }
         expect(formatOf(zip)).toBeNull();
         expect(
-            formatOf(item('a/report.docx', { kind: 'file' }), { asArchive: true }),
+            formatOf(item('a/comic.cbz', { kind: 'file' }), { asArchive: true }),
             'nor without the configuration',
         ).toBeNull();
+        expect(formatOf(item('a/report.docx', { kind: 'file' }), { asArchive: true })).toBe(WORD_FORMAT);
     });
 
     it('has no viewer for folders and other files, unless opened as text', () => {

@@ -21,7 +21,7 @@ Everything about installing, using and administering **SFE — Simple File Explo
 |---|---|
 | [Signing in](user-guide/signing-in.md) | The sign-in page, visitors, switching spaces, the ⋮ menu |
 | [Browsing](user-guide/browsing.md) | Folders, layouts, sorting, quick links, folder pictures, resolutions and durations, copying paths, themes, phones |
-| [Viewer](user-guide/viewer.md) | Opening pictures, videos, audio and text files full screen |
+| [Viewer](user-guide/viewer.md) | Opening pictures, videos, audio, text files and office documents full screen |
 | [Picture formats](user-guide/picture-formats.md) | The pictures SFE shows, HEIC photos and camera RAW files (CR2, CR3, NEF, ARW, DNG, RAF), and pairs and bursts shown as one tile |
 | [Archives](user-guide/archives.md) | Exploring zip, 7z, rar and tar archives without unpacking them: their folders, files and sizes, files opened from inside them |
 | [Text files](user-guide/text-files.md) | Reading text files, Markdown, JSON (a tree), CSV (a table), subtitles, PDF and EPUB books: highlighting, find, go to line, reading settings (fonts, size, width, colours), a page of their own, Open as text |

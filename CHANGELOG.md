@@ -16,6 +16,13 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   as for the other terms. A search can be sorted by **Artist**. A new background task, **Read music tags**, reads the
   tags of the audio files that were indexed before, and starts by itself after the update. The update adds columns
   to the index database. For programs that use the API, each listed file has `music`, and the sort `artist` is new.
+- **Office documents**: Word documents (`.docx`) now open in the viewer as their pages look. Your browser reads the
+  document itself, and SFE removes from it anything that could run or load something from the internet. Word, Excel,
+  PowerPoint and OpenDocument files (`.xlsx`, `.pptx`, `.odt`, `.ods`, `.odp` and others) show in the
+  listings the small picture of their first page that their program saved in them, and the viewer shows this picture
+  for the documents that it doesn't read itself. LibreOffice always saves this picture, and Word and Excel save it
+  when you turn on **Save Thumbnail**. SFE needs ffmpeg for these thumbnails, as for photos, and it never reads more
+  than 4 MB of the picture, so a damaged document can't make the server work hard.
 - **Pairs and bursts shown as one tile**: a camera's RAW file and its JPEG (`IMG_0001.CR2` and `IMG_0001.JPG`), a
   Live Photo (a HEIC or JPEG picture and its `.mov` video) and the pictures of a phone's burst now show as one tile,
   with a mark that says how many files it stands for. When you rest the mouse on a Live Photo, or hold it with a

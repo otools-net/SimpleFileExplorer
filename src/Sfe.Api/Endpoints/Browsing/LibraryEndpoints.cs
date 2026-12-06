@@ -34,7 +34,7 @@ public static class LibraryEndpoints
             .FolderScoped("files.view at the file")
             .WithName("GetThumbnail")
             .WithTags("Library")
-            .WithSummary("JPEG preview of a video or image.");
+            .WithSummary("JPEG preview of a video, an image or an office document.");
 
         api.MapGet("/pictures/{**path}", ShownPictureAsync)
             .RequireRateLimiting(RequestLimits.Media)

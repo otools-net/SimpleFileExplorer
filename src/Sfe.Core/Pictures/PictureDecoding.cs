@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Indexing.PhotoMetadata;
 using Otools.Net.Sfe.Core.Pictures.Heif;
+using Otools.Net.Sfe.Core.Pictures.Office;
 using Otools.Net.Sfe.Core.Pictures.Raw;
 
 namespace Otools.Net.Sfe.Core.Pictures;
@@ -25,13 +26,16 @@ public sealed class PictureDecoding(RawPreviews raws, ILogger<PictureDecoding> l
     public RawPreviews Raws => raws;
 
     /// <summary>
-    /// The picture of a HEIC or RAW file as ffmpeg's input; null when the file is neither, or not one SFE can show
-    /// (malformed, a picture coded otherwise, a RAW file without a JPEG preview).
+    /// The picture of a HEIC or RAW file, or the thumbnail an office document holds (<see cref="OfficeThumbnails"/>),
+    /// as ffmpeg's input; null when the file is none of them, or not one SFE can show (malformed, a picture coded
+    /// otherwise, a RAW file without a JPEG preview, a document without a JPEG or PNG thumbnail).
     /// </summary>
     /// <exception cref="IOException">The file can't be opened now.</exception>
     public PictureSource? Open(string fullPath)
     {
         var extension = Path.GetExtension(fullPath);
+        if (OfficeFormats.IsOffice(extension))
+            return OfficeThumbnails.Find(fullPath)?.Source();
         if (PictureFormats.IsHeif(extension))
             return OpenHeif(fullPath);
         if (!PictureFormats.IsRaw(extension) || raws.Find(fullPath) is not { } preview)

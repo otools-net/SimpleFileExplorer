@@ -33,6 +33,15 @@ describe('PreviewsService', () => {
         expect(previews.sources(item('a.txt'))).toEqual([]);
     });
 
+    it('shows office documents by the thumbnail the server takes from them', async () => {
+        await setUp();
+        const previews = TestBed.inject(PreviewsService);
+
+        for (const name of ['report.docx', 'budget.xlsx', 'slides.pptx', 'letter.odt'])
+            expect(previews.sources(item(name)), name).toEqual([`api/v1/thumbnails/${name}`]);
+        expect(previews.sources(item('notes.pdf'))).toEqual([]);
+    });
+
     it('tries a large image itself when asked for the original', async () => {
         await setUp(fakeConfig({ largeImageSize: 1000 }));
         const previews = TestBed.inject(PreviewsService);

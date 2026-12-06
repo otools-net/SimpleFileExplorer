@@ -4,6 +4,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launch, sleep } from './cdp.mjs';
 import { datePhotos } from './photo-dates.mjs';
+import { writeZip } from './make-zip.mjs';
+import { officeSamples } from '../samples/make-office.mjs';
 
 const BASE = process.env.SFE_URL ?? 'http://localhost:5093/';
 const OUT = fileURLToPath(new URL('../../../docs/images/', import.meta.url));
@@ -2060,6 +2062,36 @@ const scenes = {
             await b.click('.stack-part:nth-child(2)');
             await sleep(2000);
             await b.shot(OUT + 'viewer-stack.png', { x: 0, y: 0, width: 1280, height: 120 });
+        } finally {
+            await b.close();
+            fs.rmSync(folder, { recursive: true, force: true });
+        }
+    },
+    /**
+     * Office documents (office-previews.md), in a folder made for the shots and removed after: the samples of
+     * make-office.mjs around a picture of a page drawn in the browser (their thumbnail), listed, then the Word
+     * document in the viewer.
+     */
+    async office() {
+        const folder = path.join(process.env.SFE_LIBRARY, 'Documents', 'Office');
+        const b = await session({ height: 720 });
+        try {
+            await b.open('?path=Documents');
+            const page = async type => Buffer.from((await b.eval(`(() => {
+                const c = document.createElement('canvas'); c.width = 240; c.height = 320;
+                const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 240, 320);
+                g.fillStyle = '#2d5d8a'; g.fillRect(24, 28, 150, 14);
+                g.fillStyle = '#9aa3ad'; for (let y = 64; y < 290; y += 14) g.fillRect(24, y, 150 + ((y * 37) % 42), 5);
+                return c.toDataURL('${type}', 0.92);
+            })()`)).split(',')[1], 'base64');
+            fs.mkdirSync(folder, { recursive: true });
+            for (const { name, entries } of officeSamples(await page('image/jpeg'), await page('image/png')))
+                writeZip(path.join(folder, name), entries);
+            await b.open('?path=Documents%2FOffice', 4000);
+            await b.shot(OUT + 'office-thumbnails.png');
+            await b.click('a.item-link[href*="report.docx"]');
+            await sleep(3500);
+            await b.shot(OUT + 'viewer-word.png');
         } finally {
             await b.close();
             fs.rmSync(folder, { recursive: true, force: true });
