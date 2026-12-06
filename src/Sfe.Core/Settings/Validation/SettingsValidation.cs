@@ -192,6 +192,13 @@ internal static class SettingsValidation
             "fileTracking.similarVideos.minimumPercent",
             "The match"
         );
+        errors.Range(
+            s.FileTracking.SimilarPictures.MinimumPercent,
+            Core.FileTracking.SimilarPictureFinder.LowestMinimumPercent,
+            100,
+            "fileTracking.similarPictures.minimumPercent",
+            "The likeness of similar pictures"
+        );
     }
 
     /// <summary>The days task logs and log entries are kept, and the picture editor's saves.</summary>

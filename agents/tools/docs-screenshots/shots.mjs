@@ -1540,7 +1540,7 @@ const scenes = {
             ['interface', 'appearance'], ['interface', 'browsing'], ['interface', 'search'], ['playback', 'player'], ['playback', 'streaming'],
             ['scanning', 'skipped'], ['scanning', 'fileTypes'], ['scanning', 'indexing'],
             ['tags', 'list'], ['tags', 'settings'],
-            ['tracking', 'duplicates'], ['tracking', 'similar'], ['tracking', 'missing'], ['tracking', 'settings'], ['keepAlive', 'settings'],
+            ['tracking', 'duplicates'], ['tracking', 'similar'], ['tracking', 'pictures'], ['tracking', 'missing'], ['tracking', 'settings'], ['keepAlive', 'settings'],
             ['thumbnails'], ['trickplay', 'activity'], ['trickplay', 'settings'], ['editor'],
             ['access', 'spaces'], ['access', 'accounts'], ['access', 'groups'], ['access', 'visitors'],
             ['tasks', 'tasks'], ['tasks', 'settings'],

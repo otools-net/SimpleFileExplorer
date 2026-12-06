@@ -1,6 +1,7 @@
 // Setup page screenshot, then the administrator and sample data through the API.
 // node seed.mjs <sample library folder>  (the folder make-media.mjs filled, which the app's Sfe:Root points at)
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { launch, sleep } from './cdp.mjs';
@@ -95,6 +96,16 @@ console.log(await b.eval(js(`
 const library = process.argv[2];
 if (library)
     fs.rmSync(path.join(library, 'Photos/2025 Mountains/Autumn lake.jpg'), { force: true });
+// Similar pictures (with ffmpeg): a photo made smaller, and one cut a little at its sides.
+if (library && process.env.FFMPEG) {
+    const similar = [
+        ['Photos/2024 Beach trip/Sunset over the bay.jpg', 'scale=iw/2:-2', 'Inbox/Sunset (small).jpg'],
+        ['Photos/2025 Mountains/Summit.jpg', 'crop=iw*0.94:ih*0.94', 'Inbox/Summit (edited).jpg'],
+    ];
+    for (const [from, filter, to] of similar)
+        spawnSync(process.env.FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', path.join(library, from),
+            '-vf', filter, '-q:v', '4', path.join(library, to)]);
+}
 console.log(await b.eval(js(`
     const wait = async (done, seconds) => { for (let i = 0; i < seconds * 2 && !(await done()); i++) await new Promise(r => setTimeout(r, 500)); };
     const task = async kind => (await call('GET', 'api/v1/tasks')).tasks.find(t => t.task === kind);
@@ -104,6 +115,11 @@ console.log(await b.eval(js(`
     await wait(async () => { const s = await call('GET', 'api/v1/trickplay'); return s.state === 'unavailable' || s.state === 'disabled' || (s.state !== 'running' && s.lastPassFinished); }, 600);
     await call('POST', 'api/v1/tasks/similarVideos/start');
     await wait(async () => (await task('similarVideos')).state !== 'running', 300);
+    // The pictures' fingerprints, then their comparison.
+    await call('POST', 'api/v1/tasks/pictureHashes/start');
+    await wait(async () => (await task('pictureHashes')).state !== 'running', 300);
+    await call('POST', 'api/v1/tasks/similarPictures/start');
+    await wait(async () => (await task('similarPictures')).state !== 'running', 120);
     const t = await call('GET', 'api/v1/trickplay');
     return 'trickplay ' + t.state + ': ' + t.generated + ' made, ' + t.failed + ' failed';
 `)));

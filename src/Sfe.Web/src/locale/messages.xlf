@@ -613,6 +613,7 @@
         <note category="location">src/app/tasks/tasks-section.component.html:33,34</note>
         <note category="location">src/app/tokens/token-create.component.html:161,162</note>
         <note category="location">src/app/tracking/duplicate-group.component.html:59,60</note>
+        <note category="location">src/app/tracking/similar-picture-group.component.html:74,75</note>
         <note category="location">src/app/wizards/wizard.component.html:118,119</note>
       </notes>
       <segment>
@@ -1100,6 +1101,7 @@
         <note category="location">src/app/library/scan/exclusions-section.component.html:124,125</note>
         <note category="location">src/app/notifications/notifications.component.html:61</note>
         <note category="location">src/app/tracking/duplicate-group.component.html:16,17</note>
+        <note category="location">src/app/tracking/similar-picture-group.component.html:34,35</note>
       </notes>
       <segment>
         <source>Remove</source>
@@ -6126,7 +6128,7 @@ Space “Holiday photos”
     <unit id="186236568870281953">
       <notes>
         <note category="location">src/app/admin/admin-sections-access-server.ts:109</note>
-        <note category="location">src/app/settings/tabs/library-settings.ts:135</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:154</note>
         <note category="location">src/app/settings/tabs/system-settings.ts:14</note>
       </notes>
       <segment>
@@ -6775,7 +6777,7 @@ Space “Holiday photos”
         <note category="location">src/app/library/topbar/search-box.component.ts:73</note>
         <note category="location">src/app/library/topbar/search-help.dialog.ts:70</note>
         <note category="location">src/app/library/viewer/viewer.component.html:47</note>
-        <note category="location">src/app/settings/tabs/library-settings.ts:101</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:120</note>
         <note category="location">src/app/tags/file-tags.dialog.html:1</note>
         <note category="location">src/app/tags/file-tags.dialog.ts:40</note>
         <note category="location">src/app/tags/files-tags.dialog.html:1</note>
@@ -6827,12 +6829,12 @@ Space “Holiday photos”
         <source>Duplicates &amp; moves</source>
       </segment>
     </unit>
-    <unit id="8640450721772369268">
+    <unit id="7686696791234018550">
       <notes>
         <note category="location">src/app/admin/admin-sections-library-media.ts:106</note>
       </notes>
       <segment>
-        <source>Identical files, similar videos, and files with tags, ratings or favourites that were moved or renamed.</source>
+        <source>Identical files, similar videos and pictures, and files with tags, ratings or favourites that were moved or renamed.</source>
       </segment>
     </unit>
     <unit id="3587873128318078848">
@@ -6870,9 +6872,27 @@ Space “Holiday photos”
         <source>Videos showing the same pictures as other files: another resolution, quality or format, or trimmed.</source>
       </segment>
     </unit>
-    <unit id="8792115987582122005">
+    <unit id="1120467645641403997">
       <notes>
         <note category="location">src/app/admin/admin-sections-library-media.ts:124</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:67</note>
+        <note category="location">src/app/tasks/tasks.ts:22</note>
+      </notes>
+      <segment>
+        <source>Similar pictures</source>
+      </segment>
+    </unit>
+    <unit id="5965124276974467022">
+      <notes>
+        <note category="location">src/app/admin/admin-sections-library-media.ts:125</note>
+      </notes>
+      <segment>
+        <source>Pictures that look like other pictures.</source>
+      </segment>
+    </unit>
+    <unit id="8792115987582122005">
+      <notes>
+        <note category="location">src/app/admin/admin-sections-library-media.ts:130</note>
       </notes>
       <segment>
         <source>Moved files</source>
@@ -6880,7 +6900,7 @@ Space “Holiday photos”
     </unit>
     <unit id="896225137475794173">
       <notes>
-        <note category="location">src/app/admin/admin-sections-library-media.ts:125</note>
+        <note category="location">src/app/admin/admin-sections-library-media.ts:131</note>
       </notes>
       <segment>
         <source>Files with tags, ratings or favourites that are no longer where they were, and where they went.</source>
@@ -6888,7 +6908,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8702941775757174902">
       <notes>
-        <note category="location">src/app/admin/admin-sections-library-media.ts:131</note>
+        <note category="location">src/app/admin/admin-sections-library-media.ts:137</note>
       </notes>
       <segment>
         <source>The smallest duplicates, how alike similar videos must be, and how moved files keep their tags, ratings and favourites.</source>
@@ -6896,7 +6916,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6907161397537530258">
       <notes>
-        <note category="location">src/app/admin/admin-sections-library-media.ts:139</note>
+        <note category="location">src/app/admin/admin-sections-library-media.ts:145</note>
         <note category="location">src/app/library/scan/exclusions-section.component.ts:20</note>
         <note category="location">src/app/settings/tabs/preview-settings.ts:13</note>
         <note category="location">src/app/tasks/tasks.ts:15</note>
@@ -6907,7 +6927,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8611217001439566979">
       <notes>
-        <note category="location">src/app/admin/admin-sections-library-media.ts:141</note>
+        <note category="location">src/app/admin/admin-sections-library-media.ts:147</note>
       </notes>
       <segment>
         <source>The thumbnails of photos and videos in the listings and the viewer.</source>
@@ -6915,7 +6935,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8414932350776289558">
       <notes>
-        <note category="location">src/app/admin/admin-sections-library-media.ts:147</note>
+        <note category="location">src/app/admin/admin-sections-library-media.ts:153</note>
         <note category="location">src/app/library/scan/exclusions-section.component.ts:17</note>
         <note category="location">src/app/settings/tabs/preview-settings.ts:109</note>
         <note category="location">src/app/tasks/tasks.ts:13</note>
@@ -6926,7 +6946,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1923887870753195881">
       <notes>
-        <note category="location">src/app/admin/admin-sections-library-media.ts:149</note>
+        <note category="location">src/app/admin/admin-sections-library-media.ts:155</note>
       </notes>
       <segment>
         <source>Frames along each video, shown above the player&apos;s seek bar and when the pointer is over a video.</source>
@@ -6934,7 +6954,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5306473977542913614">
       <notes>
-        <note category="location">src/app/admin/admin-sections-library-media.ts:154</note>
+        <note category="location">src/app/admin/admin-sections-library-media.ts:160</note>
       </notes>
       <segment>
         <source>Activity</source>
@@ -6942,7 +6962,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6443611490933727190">
       <notes>
-        <note category="location">src/app/admin/admin-sections-library-media.ts:155</note>
+        <note category="location">src/app/admin/admin-sections-library-media.ts:161</note>
       </notes>
       <segment>
         <source>What the trickplay task is working on, what is waiting, and what it did last.</source>
@@ -6950,7 +6970,7 @@ Space “Holiday photos”
     </unit>
     <unit id="742254974842465624">
       <notes>
-        <note category="location">src/app/admin/admin-sections-library-media.ts:160</note>
+        <note category="location">src/app/admin/admin-sections-library-media.ts:166</note>
       </notes>
       <segment>
         <source>Which videos get trickplay, its frames, and how much of the server it uses.</source>
@@ -6958,7 +6978,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7172558586224768124">
       <notes>
-        <note category="location">src/app/admin/admin-sections-library-media.ts:167</note>
+        <note category="location">src/app/admin/admin-sections-library-media.ts:173</note>
         <note category="location">src/app/editor/image-editor.dialog.html:4,5</note>
         <note category="location">src/app/keys/sheet/key-sheet-texts.ts:26</note>
         <note category="location">src/app/settings/tabs/files-settings.ts:9</note>
@@ -6969,7 +6989,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1481402924938113573">
       <notes>
-        <note category="location">src/app/admin/admin-sections-library-media.ts:169</note>
+        <note category="location">src/app/admin/admin-sections-library-media.ts:175</note>
       </notes>
       <segment>
         <source>Where the pictures edited in the viewer are saved, and their quality.</source>
@@ -7329,7 +7349,7 @@ Space “Holiday photos”
         <note category="location">src/app/tags/file-tags.dialog.html:58,59</note>
         <note category="location">src/app/tags/files-tags.dialog.html:70,71</note>
         <note category="location">src/app/tags/scope-tags.dialog.html:195,196</note>
-        <note category="location">src/app/tasks/tasks.ts:221</note>
+        <note category="location">src/app/tasks/tasks.ts:229</note>
         <note category="location">src/app/tokens/token-create.component.html:151,152</note>
         <note category="location">src/app/wizards/wizard.component.html:63,64</note>
         <note category="location">src/app/wizards/wizard.component.html:109,110</note>
@@ -8736,7 +8756,7 @@ Space “Holiday photos”
         <note category="location">src/app/connections/connections-section.component.html:133,134</note>
         <note category="location">src/app/settings/tabs/system-settings.ts:109</note>
         <note category="location">src/app/tasks/tasks-section.component.ts:51</note>
-        <note category="location">src/app/tasks/tasks.ts:219</note>
+        <note category="location">src/app/tasks/tasks.ts:227</note>
         <note category="description">the connection is turned off</note>
       </notes>
       <segment>
@@ -10175,7 +10195,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/dashboard/widgets/scan-widget.component.ts:67</note>
         <note category="location">src/app/tasks/tasks-section.component.ts:50</note>
-        <note category="location">src/app/tasks/tasks.ts:62</note>
+        <note category="location">src/app/tasks/tasks.ts:70</note>
         <note category="description">a scan&apos;s state</note>
       </notes>
       <segment>
@@ -12848,6 +12868,7 @@ Space “Holiday photos”
         <note category="location">src/app/tracking/duplicates-panel.component.ts:205,206</note>
         <note category="location">src/app/tracking/missing-panel.component.html:110,111</note>
         <note category="location">src/app/tracking/similar-panel.component.html:75,76</note>
+        <note category="location">src/app/tracking/similar-pictures-panel.component.html:47,48</note>
       </notes>
       <segment>
         <source>Load more</source>
@@ -17761,7 +17782,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/formats/pdf/pdf-texts.ts:31</note>
         <note category="location">src/app/tasks/tasks-section.component.ts:178</note>
-        <note category="location">src/app/tasks/tasks.ts:83</note>
+        <note category="location">src/app/tasks/tasks.ts:91</note>
         <note category="description">zoom that suits the window</note>
       </notes>
       <segment>
@@ -19526,6 +19547,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/help/help-search.ts:60</note>
         <note category="location">src/app/tracking/similar-panel.component.html:44,45</note>
+        <note category="location">src/app/tracking/similar-picture-group.component.html:15,16</note>
         <note category="description">help contents</note>
       </notes>
       <segment>
@@ -25451,7 +25473,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="3982403428275430291">
       <notes>
         <note category="location">src/app/library/topbar/topbar.component.html:5,6</note>
-        <note category="location">src/app/settings/tabs/library-settings.ts:104</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:123</note>
         <note category="description">the panel of quick links and tags</note>
       </notes>
       <segment>
@@ -28498,9 +28520,41 @@ The search index is updated in the background. This can take a while on large fo
         <source>A copy at another resolution is near 100%, and a copy cut by a tenth near 90%.</source>
       </segment>
     </unit>
+    <unit id="7621712560056036234">
+      <notes>
+        <note category="location">src/app/settings/tabs/library-settings.ts:68</note>
+      </notes>
+      <segment>
+        <source>SFE finds pictures that look alike (another size, quality or format, slightly cropped) from fingerprints that it makes from their thumbnails.</source>
+      </segment>
+    </unit>
+    <unit id="5631017294953528622">
+      <notes>
+        <note category="location">src/app/settings/tabs/library-settings.ts:73</note>
+      </notes>
+      <segment>
+        <source>Smallest likeness (%)</source>
+      </segment>
+    </unit>
+    <unit id="578288973212878503">
+      <notes>
+        <note category="location">src/app/settings/tabs/library-settings.ts:77</note>
+      </notes>
+      <segment>
+        <source>How alike the fingerprints of two pictures must be for SFE to list them together. Applies from the next comparison.</source>
+      </segment>
+    </unit>
+    <unit id="8585345196463952823">
+      <notes>
+        <note category="location">src/app/settings/tabs/library-settings.ts:79,80</note>
+      </notes>
+      <segment>
+        <source>A copy that was encoded again, made smaller or cut a little at its sides is usually 93% alike or more. Different pictures are about 50% alike. Below 90%, photos of one scene that were taken a moment apart start to be listed too. “Allow deleting copies” above also adds a Remove button to similar pictures.</source>
+      </segment>
+    </unit>
     <unit id="109909122766590340">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:67</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:86</note>
       </notes>
       <segment>
         <source>Moved and renamed files</source>
@@ -28508,7 +28562,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8870249758117082127">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:71</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:90</note>
       </notes>
       <segment>
         <source>Keep the tags, ratings and favourites of moved files</source>
@@ -28516,7 +28570,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2142665340269933805">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:73,74</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:92,93</note>
       </notes>
       <segment>
         <source>When a scan no longer finds a file with tags, a rating or favourites, SFE remembers them and moves them over when the file is found again. Off: the file loses them.</source>
@@ -28524,7 +28578,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2107895198438192028">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:75</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:94</note>
       </notes>
       <segment>
         <source>The file is found again when a scan indexes the same file somewhere else: moved, renamed, or back on its drive.</source>
@@ -28532,7 +28586,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4396014716976906733">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:80</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:99</note>
       </notes>
       <segment>
         <source>Recognise files without a fingerprint by name</source>
@@ -28540,7 +28594,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1166412884559386567">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:82</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:101</note>
       </notes>
       <segment>
         <source>Files indexed without a fingerprint are matched on their name, size and date modified: a move is recognised, a rename is not.</source>
@@ -28548,7 +28602,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="53872301715920481">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:87</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:106</note>
       </notes>
       <segment>
         <source>Remember missing files for (days)</source>
@@ -28556,7 +28610,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6422803748310178759">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:91</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:110</note>
       </notes>
       <segment>
         <source>Missing files not found again in that time are forgotten, with their tags, rating and favourites. 0: until found or forgotten by hand.</source>
@@ -28564,7 +28618,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2898060314972143163">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:108</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:127</note>
       </notes>
       <segment>
         <source>Tags per sidebar section</source>
@@ -28572,7 +28626,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7994651215861371476">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:112</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:131</note>
       </notes>
       <segment>
         <source>How many tags each section of the sidebar shows.</source>
@@ -28580,7 +28634,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3115956182731447643">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:116</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:135</note>
       </notes>
       <segment>
         <source>Show “Most popular”</source>
@@ -28588,7 +28642,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8010239762053198642">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:118</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:137</note>
       </notes>
       <segment>
         <source>Lists the tags on the most files in the sidebar.</source>
@@ -28596,7 +28650,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="51683049063689419">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:122</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:141</note>
       </notes>
       <segment>
         <source>Show “Last searched”</source>
@@ -28604,7 +28658,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6551212748848243929">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:124</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:143</note>
       </notes>
       <segment>
         <source>Lists the tags you last searched for in the sidebar, while tag history is on.</source>
@@ -28612,7 +28666,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4996304002146338366">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:128</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:147</note>
       </notes>
       <segment>
         <source>Show “I feel lucky”</source>
@@ -28620,7 +28674,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3386829662636315754">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:130</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:149</note>
       </notes>
       <segment>
         <source>Lists random tags that the other sections don&apos;t show, for a surprise.</source>
@@ -28628,7 +28682,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5305326899836714713">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:140</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:159</note>
       </notes>
       <segment>
         <source>Remember tag history</source>
@@ -28636,7 +28690,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2539074578884620980">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:142</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:161</note>
       </notes>
       <segment>
         <source>Records the tags you search for and the tags of the files you open, for the sidebar&apos;s “Last searched” and “Last viewed” lists.</source>
@@ -28644,7 +28698,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3527708090893814229">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:144,145</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:163,164</note>
       </notes>
       <segment>
         <source>Off: nothing new is recorded, and those lists are hidden. “Last searched” shows only when switched on under Sidebar; searches are recorded while it is hidden, so its list is ready then.</source>
@@ -32591,6 +32645,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="87723741596185646">
       <notes>
         <note category="location">src/app/tags/scope-tags-texts.ts:33</note>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:45</note>
         <note category="location">src/app/tracking/tracking-texts.ts:25</note>
         <note category="location">src/app/tracking/tracking-texts.ts:105</note>
         <note category="description">where files are</note>
@@ -33558,7 +33613,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="4729014765922164923">
       <notes>
         <note category="location">src/app/tasks/schedule-form.component.html:30</note>
-        <note category="location">src/app/tasks/tasks.ts:107</note>
+        <note category="location">src/app/tasks/tasks.ts:115</note>
       </notes>
       <segment>
         <source>Whole library</source>
@@ -34335,9 +34390,18 @@ The search index is updated in the background. This can take a while on large fo
         <source>Read photo details</source>
       </segment>
     </unit>
+    <unit id="144055578429715654">
+      <notes>
+        <note category="location">src/app/tasks/tasks.ts:21</note>
+        <note category="description">background task</note>
+      </notes>
+      <segment>
+        <source>Picture fingerprints</source>
+      </segment>
+    </unit>
     <unit id="4893159397918067575">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:24</note>
+        <note category="location">src/app/tasks/tasks.ts:26</note>
       </notes>
       <segment>
         <source>Brings the index up to date with the library&apos;s folders.</source>
@@ -34345,7 +34409,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7407678682950760610">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:25</note>
+        <note category="location">src/app/tasks/tasks.ts:27</note>
       </notes>
       <segment>
         <source>Finds videos without trickplay (the frames shown above the seek bar) and makes it.</source>
@@ -34353,7 +34417,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8670343320652579187">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:26</note>
+        <note category="location">src/app/tasks/tasks.ts:28</note>
       </notes>
       <segment>
         <source>Compares the indexed videos to find the same video in other files.</source>
@@ -34361,7 +34425,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7555053925848924017">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:27</note>
+        <note category="location">src/app/tasks/tasks.ts:29</note>
       </notes>
       <segment>
         <source>Made as listings show photos and videos. They can be stopped, not scheduled.</source>
@@ -34369,7 +34433,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4091114366585020311">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:28</note>
+        <note category="location">src/app/tasks/tasks.ts:30</note>
       </notes>
       <segment>
         <source>Deletes for good what has been in the trash longer than its settings allow. Also runs by itself when the trash is used.</source>
@@ -34377,7 +34441,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2832583699175331044">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:30</note>
+        <note category="location">src/app/tasks/tasks.ts:32</note>
       </notes>
       <segment>
         <source>Copies and moves items between the library and connections.</source>
@@ -34385,7 +34449,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="626638000884212559">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:31,32</note>
+        <note category="location">src/app/tasks/tasks.ts:33,34</note>
       </notes>
       <segment>
         <source>Brings the index of each connection opened in this space up to date with its files, from their names, sizes and dates (nothing is downloaded). Also runs when a connection is opened.</source>
@@ -34393,7 +34457,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7232727461459704553">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:33</note>
+        <note category="location">src/app/tasks/tasks.ts:35</note>
       </notes>
       <segment>
         <source>Copies the changes of a folder to another place, as a saved sync job says.</source>
@@ -34401,15 +34465,31 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5024291696565835631">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:34</note>
+        <note category="location">src/app/tasks/tasks.ts:36</note>
       </notes>
       <segment>
         <source>Reads the date taken, the camera and the place of the photos and videos that were indexed before SFE read these details. Scans read them for new files. Also runs by itself after an update, when some files are left to read.</source>
       </segment>
     </unit>
+    <unit id="6880849235930371778">
+      <notes>
+        <note category="location">src/app/tasks/tasks.ts:39</note>
+      </notes>
+      <segment>
+        <source>Makes the fingerprints of the pictures. Also runs after scans.</source>
+      </segment>
+    </unit>
+    <unit id="3192945397719706559">
+      <notes>
+        <note category="location">src/app/tasks/tasks.ts:40</note>
+      </notes>
+      <segment>
+        <source>Compares the pictures to find those that look alike.</source>
+      </segment>
+    </unit>
     <unit id="1161299114153631702">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:63</note>
+        <note category="location">src/app/tasks/tasks.ts:71</note>
         <note category="description">outcome of a task&apos;s run</note>
       </notes>
       <segment>
@@ -34418,7 +34498,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4043049091728011235">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:64</note>
+        <note category="location">src/app/tasks/tasks.ts:72</note>
         <note category="description">outcome of a task&apos;s run</note>
       </notes>
       <segment>
@@ -34427,7 +34507,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7256395947475975935">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:65</note>
+        <note category="location">src/app/tasks/tasks.ts:73</note>
         <note category="description">outcome of a task&apos;s run</note>
       </notes>
       <segment>
@@ -34436,7 +34516,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7085679729777397411">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:66</note>
+        <note category="location">src/app/tasks/tasks.ts:74</note>
         <note category="description">outcome of a task&apos;s run</note>
       </notes>
       <segment>
@@ -34445,7 +34525,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7611487429832462405">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:67</note>
+        <note category="location">src/app/tasks/tasks.ts:75</note>
         <note category="description">outcome of a task&apos;s run</note>
       </notes>
       <segment>
@@ -34454,7 +34534,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="9033317102520766305">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:81</note>
+        <note category="location">src/app/tasks/tasks.ts:89</note>
         <note category="description">how a task&apos;s run started</note>
       </notes>
       <segment>
@@ -34463,7 +34543,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="9172233176401579786">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:82</note>
+        <note category="location">src/app/tasks/tasks.ts:90</note>
         <note category="description">how a task&apos;s run started</note>
       </notes>
       <segment>
@@ -34472,7 +34552,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3839560537371882281">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:120,121</note>
+        <note category="location">src/app/tasks/tasks.ts:128,129</note>
         <note category="description">how often, inside a sentence</note>
       </notes>
       <segment>
@@ -34481,7 +34561,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="9034138470223831938">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:147</note>
+        <note category="location">src/app/tasks/tasks.ts:155</note>
         <note category="description">when a schedule runs</note>
       </notes>
       <segment>
@@ -34490,7 +34570,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2704356942573694353">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:150,151</note>
+        <note category="location">src/app/tasks/tasks.ts:158,159</note>
         <note category="description">when a schedule runs</note>
       </notes>
       <segment>
@@ -34499,7 +34579,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2921504417612430966">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:158</note>
+        <note category="location">src/app/tasks/tasks.ts:166</note>
         <note category="description">when a schedule runs</note>
       </notes>
       <segment>
@@ -34508,7 +34588,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6075324500130970362">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:175</note>
+        <note category="location">src/app/tasks/tasks.ts:183</note>
       </notes>
       <segment>
         <source>in a few seconds</source>
@@ -34516,7 +34596,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4733690367258997247">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:175</note>
+        <note category="location">src/app/tasks/tasks.ts:183</note>
       </notes>
       <segment>
         <source>just now</source>
@@ -34524,7 +34604,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6689672267111773066">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:188</note>
+        <note category="location">src/app/tasks/tasks.ts:196</note>
         <note category="description">a moment, alone or inside a sentence</note>
       </notes>
       <segment>
@@ -34533,7 +34613,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3851410917745975418">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:189</note>
+        <note category="location">src/app/tasks/tasks.ts:197</note>
         <note category="description">a moment, alone or inside a sentence</note>
       </notes>
       <segment>
@@ -34542,7 +34622,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="848569671517297913">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:190</note>
+        <note category="location">src/app/tasks/tasks.ts:198</note>
         <note category="description">a moment, alone or inside a sentence</note>
       </notes>
       <segment>
@@ -34551,7 +34631,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2221655877372652461">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:192</note>
+        <note category="location">src/app/tasks/tasks.ts:200</note>
         <note category="description">a moment, day of the week then time</note>
       </notes>
       <segment>
@@ -34560,7 +34640,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1022858078044554145">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:222</note>
+        <note category="location">src/app/tasks/tasks.ts:230</note>
       </notes>
       <segment>
         <source>Missed (the server was off)</source>
@@ -35250,6 +35330,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="2048798344356757326">
       <notes>
         <note category="location">src/app/tracking/duplicate-group.component.html:71</note>
+        <note category="location">src/app/tracking/similar-picture-group.component.html:86</note>
       </notes>
       <segment>
         <source>Move to trash</source>
@@ -35290,6 +35371,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="6387755355702847875">
       <notes>
         <note category="location">src/app/tracking/duplicates-panel.component.ts:90</note>
+        <note category="location">src/app/tracking/similar-picture-group.component.ts:63</note>
       </notes>
       <segment>
         <source>Delete this file from the disk now. It can&apos;t be put back.</source>
@@ -35298,6 +35380,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="4187054003101761960">
       <notes>
         <note category="location">src/app/tracking/duplicates-panel.component.ts:91</note>
+        <note category="location">src/app/tracking/similar-picture-group.component.ts:64</note>
       </notes>
       <segment>
         <source>Move this file to the trash now. It can be put back from there.</source>
@@ -35306,6 +35389,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="2389345757831582429">
       <notes>
         <note category="location">src/app/tracking/duplicates-panel.component.ts:100</note>
+        <note category="location">src/app/tracking/similar-picture-group.component.ts:77</note>
       </notes>
       <segment>
         <source>Remove “<ph id="0" equiv="name" disp="file.name"/>”</source>
@@ -35314,6 +35398,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="4598642184946742970">
       <notes>
         <note category="location">src/app/tracking/duplicates-panel.component.ts:127</note>
+        <note category="location">src/app/tracking/similar-picture-group.component.ts:107</note>
       </notes>
       <segment>
         <source>Put it back where it was.</source>
@@ -35322,6 +35407,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="2077858573523685634">
       <notes>
         <note category="location">src/app/tracking/duplicates-panel.component.ts:135</note>
+        <note category="location">src/app/tracking/similar-picture-group.component.ts:113</note>
       </notes>
       <segment>
         <source>Could not remove “<ph id="0" equiv="name" disp="file.name"/>”: <ph id="1" equiv="reason" disp="reason"/></source>
@@ -35330,6 +35416,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="270371840308488789">
       <notes>
         <note category="location">src/app/tracking/duplicates-panel.component.ts:151</note>
+        <note category="location">src/app/tracking/similar-picture-group.component.ts:129</note>
       </notes>
       <segment>
         <source>“<ph id="0" equiv="name" disp="file.name"/>” is back.</source>
@@ -35355,6 +35442,7 @@ The search index is updated in the background. This can take a while on large fo
       <notes>
         <note category="location">src/app/tracking/duplicates-panel.component.ts:198,199</note>
         <note category="location">src/app/tracking/similar-panel.component.html:68,69</note>
+        <note category="location">src/app/tracking/similar-pictures-panel.component.html:40,41</note>
       </notes>
       <segment>
         <source>Show the next groups.</source>
@@ -35579,6 +35667,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="4614153228480076598">
       <notes>
         <note category="location">src/app/tracking/similar-panel.component.html:21,22</note>
+        <note category="location">src/app/tracking/similar-pictures-panel.component.html:21,22</note>
       </notes>
       <segment>
         <source>Compare now</source>
@@ -35587,6 +35676,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="7395365085621150984">
       <notes>
         <note category="location">src/app/tracking/similar-panel.component.html:32,33</note>
+        <note category="location">src/app/tracking/similar-picture-group.component.html:3,4</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="INTERPOLATION" disp="{{ size(group.wastedBytes) }}"/> more than the biggest</source>
@@ -35618,7 +35708,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2295385296072082729">
       <notes>
-        <note category="location">src/app/tracking/similar-panel.component.ts:68</note>
+        <note category="location">src/app/tracking/similar-panel.component.ts:35</note>
       </notes>
       <segment>
         <source>{count, plural, one {# video} other {# videos}}</source>
@@ -35626,18 +35716,285 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4299256167343388606">
       <notes>
-        <note category="location">src/app/tracking/similar-panel.component.ts:103</note>
+        <note category="location">src/app/tracking/similar-panel.component.ts:51</note>
       </notes>
       <segment>
-        <source>Could not load more similar videos: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
+        <source>Could not load more similar videos: <ph id="0" equiv="reason" disp="reason"/></source>
       </segment>
     </unit>
     <unit id="347122069139636786">
       <notes>
-        <note category="location">src/app/tracking/similar-panel.component.ts:122</note>
+        <note category="location">src/app/tracking/similar-panel.component.ts:55</note>
       </notes>
       <segment>
-        <source>Could not compare the videos: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
+        <source>Could not compare the videos: <ph id="0" equiv="reason" disp="reason"/></source>
+      </segment>
+    </unit>
+    <unit id="3537962889439500353">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-group.component.html:12,13</note>
+      </notes>
+      <segment>
+        <source>The picture with the most pixels in the group. The others are compared to it.</source>
+      </segment>
+    </unit>
+    <unit id="5984624993338875162">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-group.component.html:19,20</note>
+      </notes>
+      <segment>
+        <source>How alike the fingerprints of this picture and of the reference are.</source>
+      </segment>
+    </unit>
+    <unit id="2447789325916517967">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-group.component.html:22,23</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ picture.match }}"/>% alike</source>
+      </segment>
+    </unit>
+    <unit id="987286848103854917">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-group.component.html:42</note>
+      </notes>
+      <segment>
+        <source>Delete this picture for good? </source>
+      </segment>
+    </unit>
+    <unit id="6703020483573922066">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-group.component.html:44</note>
+      </notes>
+      <segment>
+        <source>Move this picture to the trash? </source>
+      </segment>
+    </unit>
+    <unit id="1603368937412937023">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-group.component.html:47</note>
+      </notes>
+      <segment>
+        <source>Its tags go to the picture kept: </source>
+      </segment>
+    </unit>
+    <unit id="575290467291575959">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-group.component.html:49</note>
+      </notes>
+      <segment>
+        <source>Picture kept: </source>
+      </segment>
+    </unit>
+    <unit id="910841923937769032">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-group.component.html:54,55</note>
+      </notes>
+      <segment>
+        <source>Picture to keep</source>
+      </segment>
+    </unit>
+    <unit id="292945589195227046">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-group.component.html:70,71</note>
+      </notes>
+      <segment>
+        <source>Keep this picture.</source>
+      </segment>
+    </unit>
+    <unit id="349399459651519243">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-group.component.html:84</note>
+      </notes>
+      <segment>
+        <source>Delete this picture</source>
+      </segment>
+    </unit>
+    <unit id="2998384426400585137">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-group.component.ts:52</note>
+      </notes>
+      <segment>
+        <source>{count, plural, one {# picture} other {# pictures}}</source>
+      </segment>
+    </unit>
+    <unit id="2928412226020244100">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-group.component.ts:58</note>
+      </notes>
+      <segment>
+        <source>Delete this picture for good, keeping another one of the group (asks first).</source>
+      </segment>
+    </unit>
+    <unit id="1067670279905037191">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-group.component.ts:59</note>
+      </notes>
+      <segment>
+        <source>Move this picture to the trash, keeping another one of the group (asks first).</source>
+      </segment>
+    </unit>
+    <unit id="3865508459024863061">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:11</note>
+      </notes>
+      <segment>
+        <source>Could not read the similar pictures: <ph id="0" equiv="reason" disp="failure"/></source>
+      </segment>
+    </unit>
+    <unit id="991647840602475476">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:19</note>
+      </notes>
+      <segment>
+        <source>Pictures are listed when they are at least <ph id="0" equiv="percent" disp="summary.minimumPercent"/>% alike.</source>
+      </segment>
+    </unit>
+    <unit id="1602900024368985816">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:21</note>
+        <note category="location">src/app/tracking/tracking-texts.ts:79</note>
+      </notes>
+      <segment>
+        <source>The last comparison was cancelled: these are the groups of the one before.</source>
+      </segment>
+    </unit>
+    <unit id="4322718165353508993">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:22</note>
+        <note category="location">src/app/tracking/tracking-texts.ts:83</note>
+      </notes>
+      <segment>
+        <source>Compared <ph id="0" equiv="date" disp="formatDate(run.finished)"/>.</source>
+      </segment>
+    </unit>
+    <unit id="6990835448778431317">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:24</note>
+      </notes>
+      <segment>
+        <source>Thumbnails are turned off or ffmpeg can&apos;t be found, so pictures get no new fingerprints.</source>
+      </segment>
+    </unit>
+    <unit id="3143098657969792771">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:38,39</note>
+      </notes>
+      <segment>
+        <source>Comparing pictures… {checked, number} of {total, plural, one {# picture} other {# pictures}} read.</source>
+      </segment>
+    </unit>
+    <unit id="6309999349461459928">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:42</note>
+      </notes>
+      <segment>
+        <source>Comparing pictures…</source>
+      </segment>
+    </unit>
+    <unit id="2069653517722948104">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:43</note>
+        <note category="location">src/app/tracking/tracking-texts.ts:103</note>
+      </notes>
+      <segment>
+        <source>The comparison failed: <ph id="0" equiv="reason" disp="run.message ?? &apos;&apos;"/></source>
+      </segment>
+    </unit>
+    <unit id="7720433747038439898">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:44</note>
+      </notes>
+      <segment>
+        <source>The pictures have not been compared since SFE started.</source>
+      </segment>
+    </unit>
+    <unit id="3164527439871085530">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:45</note>
+      </notes>
+      <segment>
+        <source>with a picture in “<ph id="0" equiv="folder" disp="result.path"/>”</source>
+      </segment>
+    </unit>
+    <unit id="1476237738387819743">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:48</note>
+      </notes>
+      <segment>
+        <source>{groups, plural, one {# group of similar pictures <ph id="0" equiv="where"/>: <ph id="1" equiv="size"/> more than the biggest of each.} other {# groups of similar pictures <ph id="2" equiv="where"/>: <ph id="3" equiv="size"/> more than the biggest of each.}}</source>
+      </segment>
+    </unit>
+    <unit id="8620287002451941002">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:52</note>
+      </notes>
+      <segment>
+        <source>No similar pictures <ph id="0" equiv="where" disp="where"/>.</source>
+      </segment>
+    </unit>
+    <unit id="1427401329761427805">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:57</note>
+      </notes>
+      <segment>
+        <source>{compared, plural, one {# picture was compared.} other {# pictures were compared.}}</source>
+      </segment>
+    </unit>
+    <unit id="3111243849373283327">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:62</note>
+      </notes>
+      <segment>
+        <source>{waiting, plural, one {# picture had no fingerprint yet.} other {# pictures had no fingerprint yet.}} SFE makes the fingerprints in the background, from the thumbnails.</source>
+      </segment>
+    </unit>
+    <unit id="1341942479532570742">
+      <notes>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:71</note>
+      </notes>
+      <segment>
+        <source>{count, plural, one {And # more picture.} other {And # more pictures.}}</source>
+      </segment>
+    </unit>
+    <unit id="6334033121850039927">
+      <notes>
+        <note category="location">src/app/tracking/similar-pictures-panel.component.html:1,3</note>
+      </notes>
+      <segment>
+        <source>Pictures that look like other pictures: another size, quality or format, or slightly cropped. SFE compares the fingerprints that it makes from the thumbnails. A picture that has no fingerprint yet is left out.</source>
+      </segment>
+    </unit>
+    <unit id="3272333765728868128">
+      <notes>
+        <note category="location">src/app/tracking/similar-pictures-panel.component.html:7,8</note>
+      </notes>
+      <segment>
+        <source>Only groups with a picture in “<ph id="0" equiv="INTERPOLATION" disp="{{ folder() }}"/>”</source>
+      </segment>
+    </unit>
+    <unit id="1617620072993683229">
+      <notes>
+        <note category="location">src/app/tracking/similar-pictures-panel.component.html:15,16</note>
+      </notes>
+      <segment>
+        <source>Compare the pictures that have a fingerprint now, in the background.</source>
+      </segment>
+    </unit>
+    <unit id="3536882602813562794">
+      <notes>
+        <note category="location">src/app/tracking/similar-pictures-panel.component.ts:43</note>
+      </notes>
+      <segment>
+        <source>Could not load more similar pictures: <ph id="0" equiv="reason" disp="reason"/></source>
+      </segment>
+    </unit>
+    <unit id="8752691991893899741">
+      <notes>
+        <note category="location">src/app/tracking/similar-pictures-panel.component.ts:47</note>
+      </notes>
+      <segment>
+        <source>Could not compare the pictures: <ph id="0" equiv="reason" disp="reason"/></source>
       </segment>
     </unit>
     <unit id="4080178327694137880">
@@ -35760,22 +36117,6 @@ The search index is updated in the background. This can take a while on large fo
         <source>Listed from <ph id="0" equiv="percent" disp="summary.minimumPercent"/>% match.</source>
       </segment>
     </unit>
-    <unit id="1602900024368985816">
-      <notes>
-        <note category="location">src/app/tracking/tracking-texts.ts:79</note>
-      </notes>
-      <segment>
-        <source>The last comparison was cancelled: these are the groups of the one before.</source>
-      </segment>
-    </unit>
-    <unit id="4322718165353508993">
-      <notes>
-        <note category="location">src/app/tracking/tracking-texts.ts:83</note>
-      </notes>
-      <segment>
-        <source>Compared <ph id="0" equiv="date" disp="formatDate(run.finished)"/>.</source>
-      </segment>
-    </unit>
     <unit id="2316728076991598544">
       <notes>
         <note category="location">src/app/tracking/tracking-texts.ts:85</note>
@@ -35798,14 +36139,6 @@ The search index is updated in the background. This can take a while on large fo
       </notes>
       <segment>
         <source>Comparing videos…</source>
-      </segment>
-    </unit>
-    <unit id="2069653517722948104">
-      <notes>
-        <note category="location">src/app/tracking/tracking-texts.ts:103</note>
-      </notes>
-      <segment>
-        <source>The comparison failed: <ph id="0" equiv="reason" disp="run.message ?? &apos;&apos;"/></source>
       </segment>
     </unit>
     <unit id="1391051449977357431">

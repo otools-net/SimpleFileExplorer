@@ -110,6 +110,9 @@ public sealed partial class DirectoryIndexer
                 entry.Width = null;
                 entry.Height = null;
                 entry.Duration = null;
+                // Its picture hash too: the "Hash pictures" task makes it again.
+                if (known is not null)
+                    PictureHashes.PictureHashBackfill.MarkWritten(db.Entry(entry));
             }
 
             await CopyAsync(

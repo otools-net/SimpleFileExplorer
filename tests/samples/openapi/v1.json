@@ -3137,6 +3137,148 @@
         ]
       }
     },
+    "/api/v1/similar-pictures": {
+      "get": {
+        "tags": [
+          "File tracking"
+        ],
+        "summary": "Groups of pictures that look alike but have other bytes (other size, quality or format, slightly cropped), from the last comparison.",
+        "description": "Only groups with a picture in `path` or below are listed. Each picture's `match` is how alike its hash and the first picture's are, in percent of their 64 bits. Pass the `next` value of a page as `after` to get the next one; the first page also carries totals. Carries the comparison's status: start one with `POST /api/similar-pictures`.",
+        "operationId": "FindSimilarPictures",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimilarPictureResults"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "tracking.similar"
+          ]
+        ]
+      },
+      "post": {
+        "tags": [
+          "File tracking"
+        ],
+        "summary": "Compares the hashes of the indexed pictures in the background (made from their thumbnails by the \"Hash pictures\" task); does nothing while a comparison runs.",
+        "operationId": "ComparePictures",
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimilarVideoStatus"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "tracking.similar"
+          ]
+        ]
+      }
+    },
+    "/api/v1/similar-pictures/remove": {
+      "post": {
+        "tags": [
+          "File tracking"
+        ],
+        "summary": "Deletes a picture from the disk after adding its tags to a similar picture that is kept.",
+        "description": "Both pictures must be in one group of the last comparison; their bytes are not compared (they differ). Paths leading to the same file (folder links) are refused. 409 when turned off (`FileTracking:Duplicates:AllowRemove`) or when the file cannot be deleted.",
+        "operationId": "RemoveSimilarPicture",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveDuplicateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemovedDuplicate"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "tracking.duplicatesRemove"
+          ]
+        ]
+      }
+    },
     "/api/v1/editor/images": {
       "post": {
         "tags": [
@@ -14170,7 +14312,9 @@
           "transfer",
           "connectionIndex",
           "sync",
-          "photoDetails"
+          "photoDetails",
+          "pictureHashes",
+          "similarPictures"
         ]
       },
       "BackupLink": {
@@ -17005,6 +17149,9 @@
           },
           "similarVideos": {
             "$ref": "#/components/schemas/SimilarVideoSettings"
+          },
+          "similarPictures": {
+            "$ref": "#/components/schemas/SimilarPictureSettings"
           }
         }
       },
@@ -23135,6 +23282,209 @@
           "wizard"
         ],
         "default": "connections"
+      },
+      "SimilarPicture": {
+        "required": [
+          "file",
+          "match",
+          "width",
+          "height"
+        ],
+        "type": "object",
+        "properties": {
+          "file": {
+            "$ref": "#/components/schemas/LibraryItem"
+          },
+          "match": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "width": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "height": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "SimilarPictureGroup": {
+        "required": [
+          "count",
+          "wastedBytes",
+          "pictures"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "wastedBytes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "pictures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SimilarPicture"
+            }
+          }
+        }
+      },
+      "SimilarPictureResults": {
+        "required": [
+          "path",
+          "status",
+          "summary",
+          "groups",
+          "hasMore",
+          "next",
+          "thumbnailsAvailable",
+          "canRemove",
+          "removesPermanently"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SimilarVideoStatus"
+          },
+          "summary": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SimilarPictureSummary"
+              }
+            ]
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SimilarPictureGroup"
+            }
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "next": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "thumbnailsAvailable": {
+            "type": "boolean"
+          },
+          "canRemove": {
+            "type": "boolean"
+          },
+          "removesPermanently": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SimilarPictureSettings": {
+        "type": "object",
+        "properties": {
+          "minimumPercent": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "SimilarPictureSummary": {
+        "required": [
+          "groups",
+          "files",
+          "wastedBytes",
+          "compared",
+          "waiting",
+          "minimumPercent"
+        ],
+        "type": "object",
+        "properties": {
+          "groups": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "files": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "wastedBytes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "compared": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "waiting": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "minimumPercent": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
       },
       "SimilarVideo": {
         "required": [

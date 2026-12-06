@@ -3,18 +3,18 @@ import { ListingStore } from '../library/listing.store';
 import { DuplicatesPanelComponent } from './duplicates-panel.component';
 import { MissingPanelComponent } from './missing-panel.component';
 import { SimilarPanelComponent } from './similar-panel.component';
+import { SimilarPicturesPanelComponent } from './similar-pictures-panel.component';
 
-export type TrackingTab = 'duplicates' | 'similar' | 'missing';
+export type TrackingTab = 'duplicates' | 'similar' | 'pictures' | 'missing';
 
 /**
- * "Duplicates & moves" on the administration page: groups of identical indexed files, of similar videos, and the
- * files with tags, a rating or favourites that scans no longer find (waiting to be relinked to where they went),
- * one per tab. The three load
- * together, so that each tab shows its count (`badges`) before it is opened.
+ * "Duplicates & moves" on the administration page: groups of identical indexed files, of similar videos, of similar
+ * pictures, and the files with tags, a rating or favourites that scans no longer find (waiting to be relinked to where
+ * they went), one per tab. The four load together, so that each tab shows its count (`badges`) before it is opened.
  */
 @Component({
     selector: 'sfe-tracking-section',
-    imports: [DuplicatesPanelComponent, SimilarPanelComponent, MissingPanelComponent],
+    imports: [DuplicatesPanelComponent, SimilarPanelComponent, SimilarPicturesPanelComponent, MissingPanelComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <sfe-duplicates-panel
@@ -26,6 +26,13 @@ export type TrackingTab = 'duplicates' | 'similar' | 'missing';
         <sfe-similar-panel
             id="tracking-panel-similar"
             [hidden]="tab() !== 'similar'"
+            [folder]="folder"
+            [isOpen]="true"
+            (openFolder)="openFolder($event)"
+        />
+        <sfe-similar-pictures-panel
+            id="tracking-panel-pictures"
+            [hidden]="tab() !== 'pictures'"
             [folder]="folder"
             [isOpen]="true"
             (openFolder)="openFolder($event)"
@@ -43,6 +50,7 @@ export class TrackingSectionComponent {
     readonly tab = input.required<string>();
     private readonly duplicates = viewChild.required(DuplicatesPanelComponent);
     private readonly similar = viewChild.required(SimilarPanelComponent);
+    private readonly pictures = viewChild.required(SimilarPicturesPanelComponent);
     private readonly missing = viewChild.required(MissingPanelComponent);
 
     /** The folder browsed last, for "only in this folder". */
@@ -52,6 +60,7 @@ export class TrackingSectionComponent {
     readonly badges = computed((): Record<TrackingTab, string> => ({
         duplicates: this.duplicates().badge(),
         similar: this.similar().badge(),
+        pictures: this.pictures().badge(),
         missing: this.missing().badge(),
     }));
 
@@ -60,6 +69,7 @@ export class TrackingSectionComponent {
         afterNextRender(() => {
             void this.duplicates().load();
             void this.similar().load();
+            void this.pictures().load();
             void this.missing().load();
         });
     }

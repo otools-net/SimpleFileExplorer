@@ -37,6 +37,12 @@ public sealed class ScanCoordinator(
     /// <summary>The run of the last scan started; null before the first.</summary>
     public Task? Completion { get; private set; }
 
+    /// <summary>
+    /// Raised when a scan has ended (completed, cancelled or failed), on the scan's thread: what follows a scan (the
+    /// pictures' hashes) starts from here. A handler must not throw nor wait.
+    /// </summary>
+    public event Action? Ended;
+
     /// <summary>The state of the current or last scan, as the scan page shows it.</summary>
     public ScanStatus Status
     {
@@ -155,6 +161,7 @@ public sealed class ScanCoordinator(
             },
             outcome == ScanState.Failed ? message : Describe(progress)
         );
+        Ended?.Invoke();
     }
 
     /// <summary>The scan itself: its outcome, and the failure's message.</summary>

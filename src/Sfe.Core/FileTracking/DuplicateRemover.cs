@@ -18,7 +18,8 @@ namespace Otools.Net.Sfe.Core.FileTracking;
 /// to the copy kept: to the library's <see cref="Trash"/>, or for good when the space deletes permanently
 /// (<see cref="FileManagementOptions.DeletePermanently"/>). The content must never be lost: the copies are compared
 /// byte for byte (the fingerprint only covers the first megabyte), and two paths leading to the same file (folder
-/// links) are refused.
+/// links) are refused. A similar picture (<see cref="RemoveSimilarAsync"/>) is removed the same way, without the byte
+/// comparison: the picture kept looks alike, its bytes differ.
 /// </summary>
 public sealed class DuplicateRemover(
     IDbContextFactory<SfeDbContext> dbFactory,
@@ -39,11 +40,41 @@ public sealed class DuplicateRemover(
     /// rating when it has none.</param>
     /// <param name="actor">Who removes it: the trash entry is theirs.</param>
     /// <param name="cancellationToken">Stops the removal.</param>
-    public async Task<DuplicateRemoval> RemoveAsync(
+    public Task<DuplicateRemoval> RemoveAsync(
         string? relativePath,
         string? relativeKeep,
         FileActor actor,
         CancellationToken cancellationToken = default
+    ) => RemoveAsync(relativePath, relativeKeep, actor, sameBytes: true, cancellationToken);
+
+    /// <summary>
+    /// Removes a picture that looks like <paramref name="relativeKeep"/> (the caller checked that a comparison of
+    /// similar pictures grouped them): as <see cref="RemoveAsync(string?, string?, FileActor, CancellationToken)"/>,
+    /// without comparing their bytes.
+    /// </summary>
+    /// <param name="relativePath">The picture to delete.</param>
+    /// <param name="relativeKeep">The picture kept: it gets the tags and favourites of the deleted one, and its
+    /// rating when it has none.</param>
+    /// <param name="actor">Who removes it: the trash entry is theirs.</param>
+    /// <param name="cancellationToken">Stops the removal.</param>
+    public Task<DuplicateRemoval> RemoveSimilarAsync(
+        string? relativePath,
+        string? relativeKeep,
+        FileActor actor,
+        CancellationToken cancellationToken = default
+    ) => RemoveAsync(relativePath, relativeKeep, actor, sameBytes: false, cancellationToken);
+
+    /// <param name="relativePath">The file to delete.</param>
+    /// <param name="relativeKeep">The file kept.</param>
+    /// <param name="actor">Who removes it.</param>
+    /// <param name="sameBytes">The two files must hold the same bytes (duplicates).</param>
+    /// <param name="cancellationToken">Stops the removal.</param>
+    private async Task<DuplicateRemoval> RemoveAsync(
+        string? relativePath,
+        string? relativeKeep,
+        FileActor actor,
+        bool sameBytes,
+        CancellationToken cancellationToken
     )
     {
         if (!IsEnabled)
@@ -58,7 +89,7 @@ public sealed class DuplicateRemover(
             return NotAFile(relativePath, "path");
         if (!paths.TryResolve(relativeKeep, out var keep) || !File.Exists(keep))
             return NotAFile(relativeKeep, "keep");
-        if (await RefuseOtherContentAsync(remove, keep, cancellationToken) is { } refused)
+        if (await RefuseOtherContentAsync(remove, keep, sameBytes, cancellationToken) is { } refused)
             return refused;
 
         using var operation = scans.TryBeginOperation(remove);
@@ -91,12 +122,13 @@ public sealed class DuplicateRemover(
 
     /// <summary>
     /// Refuses two paths of one file (a folder link, a hard link) and files whose content differs: the copy kept
-    /// must hold the same bytes.
+    /// must hold the same bytes (when <paramref name="sameBytes"/>).
     /// </summary>
     /// <returns>null when <paramref name="remove"/> may go.</returns>
     private static async Task<DuplicateRemoval?> RefuseOtherContentAsync(
         string remove,
         string keep,
+        bool sameBytes,
         CancellationToken cancellationToken
     )
     {
@@ -112,7 +144,7 @@ public sealed class DuplicateRemover(
                 );
             }
 
-            if (!await FileIdentity.SameContentAsync(remove, keep, cancellationToken))
+            if (sameBytes && !await FileIdentity.SameContentAsync(remove, keep, cancellationToken))
             {
                 return DuplicateRemoval.Fail(
                     DuplicateRemovalStatus.Invalid,
@@ -201,7 +233,7 @@ public sealed class DuplicateRemover(
             );
         }
         logger.LogInformation(
-            "Removed duplicate {Removed} ({Where}), kept {Kept}",
+            "Removed copy {Removed} ({Where}), kept {Kept}",
             remove,
             trashId is null ? "deleted" : "to the trash",
             keep

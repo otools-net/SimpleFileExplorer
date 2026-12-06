@@ -25,7 +25,13 @@
     "heic-still-64x48.hevc": "e05c11fc2cc591e8",
     "heic-tiles-64x48.hevc": "c7bc3244dbaecad1",
     "testsrc-1s-keys.mov": "2cea5b28c7046e65",
-    "testsrc-1s-created.mov": "3da126cc1986dd46"
+    "testsrc-1s-created.mov": "3da126cc1986dd46",
+    "mandelbrot-640x480.jpg": "b3da73b3709793a0",
+    "mandelbrot-320x240.jpg": "5dc357f631ef623d",
+    "mandelbrot-640x480-low.jpg": "57f045b4634f585b",
+    "mandelbrot-cropped.jpg": "22bffcee9739a026",
+    "testsrc2-640x480.jpg": "f3b54fd8f5c9098e",
+    "grey-64x48.jpg": "9e289bdeb55bab86"
   },
   "photos": {
     "generator": "cc783da6fb7bfe70"

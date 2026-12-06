@@ -84,6 +84,13 @@ to the earlier version by installing it again.
   computes it from the date taken, so it needs no scan. On SQLite and SQL Server, adding it is quick, and creating its
   index can take a moment on a large library. On PostgreSQL, the database writes the whole `Files` table again once
   to add it, which can take a few minutes on a library of millions of files.
+- **Similar pictures.** The update adds two empty columns to the `Files` table of every space (`PictureHash`,
+  `PictureHashVersion`) and two indexes. On SQLite, SFE adds them at start. A new background task, **Picture
+  fingerprints**, starts by itself about two minutes after the space starts, and after each scan. It makes the
+  fingerprint of every picture from its thumbnail, one picture at a time. A picture that has no thumbnail yet gets one
+  first, so on a large library the task can run for many hours, and the thumbnail folder grows as if every picture
+  had been shown once (about 20 to 40 KB for each picture). You can browse meanwhile, and you can cancel the task in
+  [Background tasks](administration/background-tasks.md): the next start goes on from where it stopped.
 - **Ratings written in files.** When SFE reads a file's details for the first time, and nobody has rated the file in
   SFE, it takes the rating that another program wrote in the file (XMP or Windows, 1 to 5 stars). SFE never
   changes a rating that someone gave in SFE, and it never writes ratings into the files.

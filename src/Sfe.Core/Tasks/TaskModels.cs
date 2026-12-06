@@ -43,6 +43,15 @@ public enum BackgroundTaskKind
     /// (<see cref="Indexing.PhotoMetadata.PhotoDetailsTask"/>); runs by itself once after an update when some are due.
     /// </summary>
     PhotoDetails,
+
+    /// <summary>
+    /// Hashes the pictures not hashed yet from their thumbnails (<see cref="Indexing.PictureHashes.PictureHashTask"/>);
+    /// runs by itself when a library starts and after scans when some are due.
+    /// </summary>
+    PictureHashes,
+
+    /// <summary>Comparison of the indexed pictures (<see cref="FileTracking.SimilarPictureFinder"/>).</summary>
+    SimilarPictures,
 }
 
 /// <summary>Where a task of the list stands.</summary>

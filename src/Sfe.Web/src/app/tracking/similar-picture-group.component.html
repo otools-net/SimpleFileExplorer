@@ -1,0 +1,97 @@
+<header class="tracking-group-head">
+    <strong>{{ countText() }}</strong>
+    <span i18n>{{ size(group().wastedBytes) }} more than the biggest</span>
+</header>
+<ul class="tracking-list">
+    @for (picture of pictures(); track picture.file.path) {
+        <li [sfeTrackingFile]="picture.file" (openFolder)="openFolder.emit($event)">
+            <span class="tracking-similar">
+                @if (picture.match === null || picture.match === undefined) {
+                    <span
+                        class="tracking-match reference"
+                        title="The picture with the most pixels in the group. The others are compared to it."
+                        i18n-title
+                        i18n
+                    >Reference</span>
+                } @else {
+                    <span
+                        class="tracking-match"
+                        title="How alike the fingerprints of this picture and of the reference are."
+                        i18n-title
+                        i18n
+                    >{{ picture.match }}% alike</span>
+                }
+                <span class="tracking-media" translate="no">{{ pixels(picture) }}{{ size(picture.file.size) }}</span>
+            </span>
+            @if (canRemove() && pictures().length > 1) {
+                <span class="tracking-actions">
+                    <button
+                        type="button"
+                        class="button small danger"
+                        [title]="removeTitle()"
+                        (click)="confirm(picture.file)"
+                        i18n
+                    >Remove</button>
+                </span>
+            }
+            @if (confirming() === picture.file.path) {
+                @let others = othersOf(picture.file);
+                <div class="tracking-confirm" role="group" [attr.aria-label]="confirmLabel(picture.file)">
+                    <span>
+                        @if (permanent()) {
+                            <ng-container i18n>Delete this picture for good? </ng-container>
+                        } @else {
+                            <ng-container i18n>Move this picture to the trash? </ng-container>
+                        }
+                        @if (picture.file.tags?.length) {
+                            <ng-container i18n>Its tags go to the picture kept: </ng-container>
+                        } @else {
+                            <ng-container i18n>Picture kept: </ng-container>
+                        }
+                        @if (others.length > 1) {
+                            <select
+                                class="tracking-keep"
+                                aria-label="Picture to keep"
+                                i18n-aria-label
+                                (change)="keep.set(valueOf($event))"
+                            >
+                                @for (other of others; track other.path) {
+                                    <option [value]="other.path" [selected]="other.path === keep()">{{ other.path }}</option>
+                                }
+                            </select>
+                        } @else {
+                            <strong>{{ others[0].path }}</strong>
+                        }
+                    </span>
+                    <span class="tracking-actions">
+                        <button
+                            type="button"
+                            class="button small"
+                            title="Keep this picture."
+                            i18n-title
+                            (click)="confirming.set(null)"
+                            i18n
+                        >Cancel</button>
+                        <button
+                            type="button"
+                            class="button small danger"
+                            [title]="confirmTitle()"
+                            [sfeBusy]="removing()"
+                            [disabled]="removing()"
+                            (click)="remove(picture.file)"
+                        >
+                            @if (permanent()) {
+                                <ng-container i18n>Delete this picture</ng-container>
+                            } @else {
+                                <ng-container i18n>Move to trash</ng-container>
+                            }
+                        </button>
+                    </span>
+                </div>
+            }
+        </li>
+    }
+</ul>
+@if (hidden() > 0) {
+    <p class="tracking-more">{{ hiddenText() }}</p>
+}

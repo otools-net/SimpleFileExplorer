@@ -11,4 +11,7 @@ public sealed class FileTrackingOptions
 
     /// <inheritdoc cref="SimilarVideoOptions"/>
     public SimilarVideoOptions SimilarVideos { get; set; } = new();
+
+    /// <inheritdoc cref="SimilarPictureOptions"/>
+    public SimilarPictureOptions SimilarPictures { get; set; } = new();
 }

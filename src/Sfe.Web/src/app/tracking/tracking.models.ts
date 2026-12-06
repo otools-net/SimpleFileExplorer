@@ -51,6 +51,41 @@ export interface SimilarVideoResults {
     trickplayEnabled: boolean;
 }
 
+export interface SimilarPicture {
+    file: LibraryItem;
+    match: number | null;
+    width: number | null;
+    height: number | null;
+}
+
+export interface SimilarPictureGroup {
+    count: number;
+    wastedBytes: number;
+    pictures: SimilarPicture[];
+}
+
+export interface SimilarPictureResults {
+    path: string;
+    status: SimilarVideoResults['status'];
+    summary: {
+        groups: number;
+        files: number;
+        wastedBytes: number;
+        compared: number;
+        /** Pictures not hashed yet when the comparison ran. */
+        waiting: number;
+        minimumPercent: number;
+    } | null;
+    groups: SimilarPictureGroup[];
+    hasMore: boolean;
+    next: string | null;
+    /** Thumbnails are on and ffmpeg is found: pictures get their hashes. */
+    thumbnailsAvailable: boolean;
+    canRemove: boolean;
+    /** A picture removed is deleted for good, not moved to the trash (`Files:DeletePermanently`). */
+    removesPermanently: boolean;
+}
+
 export interface MissingFileInfo {
     id: number;
     path: string;

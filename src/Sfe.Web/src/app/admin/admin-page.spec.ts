@@ -310,6 +310,7 @@ describe('AdminPageComponent', () => {
         expect(chips().map((c) => c.textContent!.trim())).toEqual([
             'Duplicates',
             'Similar videos',
+            'Similar pictures',
             'Moved files',
             'Settings',
         ]);

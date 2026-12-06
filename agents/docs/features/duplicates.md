@@ -13,6 +13,8 @@ Code: `src/Sfe.Core/FileTracking/` (`DuplicateFinder`, `DuplicateRemover`, `File
 - Pages by key (`after` cursor, no `OFFSET`).
 - `DuplicateRemover` must keep the byte comparison (`FileIdentity.SameContentAsync`) and the same-file refusal
   (`FileIdentity.SameFile`: links in every segment, volume/file id on Windows); order merge tags → trash.
+- `RemoveSimilarAsync` (similar pictures, [similar-pictures](similar-pictures.md)) is the same without the byte
+  comparison; its route checks that the last comparison grouped the two pictures.
 - Removing goes through the trash ([trash.md](trash.md)), holding the scan gate: `Trash.MoveInAsync` (row out, the
   copy's own tags into `TrashTags`, entry owned by the caller's `FileActor`), or `DeleteForGoodAsync` when
   `Files:DeletePermanently` (`DuplicateResults.RemovesPermanently` tells the client). The route answers `trashId`.

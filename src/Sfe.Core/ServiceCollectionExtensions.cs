@@ -161,6 +161,9 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Indexing.PhotoMetadata.PhotoDetailsReader>();
         services.AddSingleton<Indexing.PhotoMetadata.PhotoDetailsBackfill>();
         services.AddSingleton<Indexing.PhotoMetadata.PhotoDetailsTask>();
+        services.AddSingleton<Indexing.PictureHashes.PictureHashReader>();
+        services.AddSingleton<Indexing.PictureHashes.PictureHashBackfill>();
+        services.AddSingleton<Indexing.PictureHashes.PictureHashTask>();
         services.AddSingleton<FolderDefaultTags>();
         services.AddSingleton<DirectoryIndexer>();
         services.AddSingleton<ScanCoordinator>();
@@ -292,12 +295,14 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<DuplicateRemover>();
         services.AddSingleton<SimilarComparisonServices>();
         services.AddSingleton<SimilarVideoFinder>();
+        services.AddSingleton<SimilarPictureFinder>();
         services.AddSingleton<RelinkPreviews>();
         services.AddSingleton<RelinkService>();
         services.AddSingleton<SettingsService>();
         services.AddSingleton<DatabaseInitializer>();
         services.AddSingleton<TaskEndings>();
         services.AddSingleton<TaskHistory>();
+        services.AddSingleton<MediaTasks>();
         services.AddSingleton<BackgroundTasks>();
         services.AddSingleton<TaskScheduleService>();
     }

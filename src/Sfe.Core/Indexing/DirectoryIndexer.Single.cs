@@ -70,6 +70,9 @@ public sealed partial class DirectoryIndexer
         );
         if (ReadsDetails(file))
             CopyDetails(file, entry, isNew: false);
+        // The old content's picture hash: the "Hash pictures" task makes it again.
+        entry.PictureHash = null;
+        entry.PictureHashVersion = null;
         // The old content's fingerprint would group it with its former duplicates.
         if (!Scan.ComputeHashes)
             entry.Sha1 = null;

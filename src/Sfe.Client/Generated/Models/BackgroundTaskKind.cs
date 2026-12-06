@@ -44,5 +44,13 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         #pragma warning disable CS1591
         PhotoDetails,
         #pragma warning restore CS1591
+        [EnumMember(Value = "pictureHashes")]
+        #pragma warning disable CS1591
+        PictureHashes,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "similarPictures")]
+        #pragma warning disable CS1591
+        SimilarPictures,
+        #pragma warning restore CS1591
     }
 }

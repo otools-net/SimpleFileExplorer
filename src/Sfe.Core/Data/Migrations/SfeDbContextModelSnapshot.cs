@@ -132,6 +132,12 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                         .HasMaxLength(260)
                         .HasColumnType("nvarchar(260)");
 
+                    b.Property<long?>("PictureHash")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("PictureHashVersion")
+                        .HasColumnType("int");
+
                     b.Property<long?>("Pixels")
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("bigint")
@@ -188,11 +194,15 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
 
                     b.HasIndex("TakenAt");
 
+                    b.HasIndex("PictureHash", "Id");
+
                     b.HasIndex("Size", "Sha1");
 
                     b.HasIndex("TakenMonthDay", "TakenAt");
 
                     b.HasIndex("Extension", "DetailsVersion", "Id");
+
+                    b.HasIndex("Extension", "PictureHashVersion", "Id");
 
                     b.ToTable("Files", "SFE");
                 });

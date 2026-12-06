@@ -54,7 +54,9 @@ export type TaskKind =
     | 'transfer'
     | 'connectionIndex'
     | 'sync'
-    | 'photoDetails';
+    | 'photoDetails'
+    | 'pictureHashes'
+    | 'similarPictures';
 
 export type TaskState = 'idle' | 'running' | 'disabled' | 'unavailable';
 

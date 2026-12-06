@@ -7,6 +7,16 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Similar pictures**: Administration › Duplicates & moves has a new page, **Similar pictures**. It lists pictures
+  that look like other pictures but are different files: a copy made smaller, saved again at another quality or in
+  another format, or with a little cut from its sides. SFE makes a fingerprint of each picture from its thumbnail, in
+  a new background task, **Picture fingerprints**, which runs by itself after scans. **Compare now** groups the
+  pictures whose fingerprints are alike, from 90 % by default (**Smallest likeness** in the settings). When
+  **Allow deleting copies** is on, **Remove** moves a picture to the trash and gives its tags, favourites and rating
+  to a picture of its group that you keep. The comparison doesn't compare every pair of pictures, so it stays quick
+  on a library of millions of pictures. The right **Find similar videos and pictures** (`tracking.similar`) gives
+  access to the page. For programs that use the API, `GET` and `POST api/v1/similar-pictures` list and compare, and
+  `POST api/v1/similar-pictures/remove` removes a picture.
 - **Single sign-on (OpenID Connect)**: people can sign in with an account of an OpenID Connect provider, such as
   Authentik, Authelia, Keycloak, Pocket ID, Zitadel or Google. A server administrator sets up the provider under
   Administration › System › Single sign-on. Single sign-on is off until an administrator turns it on. SFE can create

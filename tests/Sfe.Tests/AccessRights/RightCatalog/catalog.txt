@@ -28,7 +28,7 @@ index.remove | Tenant | False | Administrators | Index | Remove folders from the
 index.exclude | Tenant | False | Administrators | Index | Exclude folders | Keep folders out of scans, trickplay or thumbnails for the whole space. What is already indexed or made stays. | 10 | Write | Read
 tracking.duplicates | Tenant | False | Administrators | Duplicates & moves | See duplicates | List files with the same content. | 0 | Read | Read
 tracking.duplicatesRemove | Tenant | False | Administrators | Duplicates & moves | Remove duplicates | Remove a copy of a duplicate file, to the trash unless set otherwise. Its tags go to the copy kept. | 0 | Write | Write
-tracking.similar | Tenant | False | Administrators | Duplicates & moves | Find similar videos | Compare videos and list those that look alike. | 0 | Read | Read
+tracking.similar | Tenant | False | Administrators | Duplicates & moves | Find similar videos and pictures | Compare the videos and the pictures, and list those that look alike. | 0 | Read | Read
 tracking.missing | Tenant | False | Administrators | Duplicates & moves | Find moved files | List the files with tags, a rating or favourites that are no longer found, and relink or forget them. | 0 | Write | Read
 trickplay.manage | Tenant | False | Administrators | Media | Manage trickplay | See the trickplay activity and start making trickplay. | 0 | Write | -
 tasks.view | Tenant | False | Administrators | Background tasks | See background tasks | See what is running, when tasks run next, and their history and logs. | 0 | Read | -

@@ -29,6 +29,7 @@ fileTracking.duplicates.minimumKilobytes: The smallest size must be between 0 an
 fileTracking.duplicates.groupsPerPage: Groups per page must be between 1 and 500.
 fileTracking.relink.retentionDays: The days missing files are kept must be between 0 and 3650.
 fileTracking.similarVideos.minimumPercent: The match must be between 50 and 100.
+fileTracking.similarPictures.minimumPercent: The likeness of similar pictures must be between 84 and 100.
 tasks.logRetentionDays: The days task logs are kept must be between 0 and 3650.
 logs.retentionDays: The days log entries are kept must be between 0 and 3650.
 editor.quality: The quality must be between 10 and 100.

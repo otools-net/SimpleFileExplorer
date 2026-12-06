@@ -139,6 +139,12 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                         .HasColumnType("character varying(260)")
                         .UseCollation("sfe_nocase");
 
+                    b.Property<long?>("PictureHash")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("PictureHashVersion")
+                        .HasColumnType("integer");
+
                     b.Property<long?>("Pixels")
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("bigint")
@@ -195,11 +201,15 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
 
                     b.HasIndex("TakenAt");
 
+                    b.HasIndex("PictureHash", "Id");
+
                     b.HasIndex("Size", "Sha1");
 
                     b.HasIndex("TakenMonthDay", "TakenAt");
 
                     b.HasIndex("Extension", "DetailsVersion", "Id");
+
+                    b.HasIndex("Extension", "PictureHashVersion", "Id");
 
                     b.ToTable("Files", "sfe");
                 });

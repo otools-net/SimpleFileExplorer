@@ -135,6 +135,7 @@ public class SfeDbContext(DbContextOptions<SfeDbContext> options) : DbContext(op
             // index gets the column and the index from DatabaseInitializer.
             entity.HasIndex(f => f.Rating);
             PhotoDetailsModel.Configure(entity, dialect);
+            PictureHashModel.Configure(entity);
             entity
                 .HasOne(f => f.Directory)
                 .WithMany(d => d.Files)

@@ -27,6 +27,13 @@ exact time, how long until then, and why (which schedule, or trickplay's own per
   read these details. Scans read them for every new or changed file, so the task is needed mostly after an update.
   It starts by itself about two minutes after a space starts, when some files are left to read. It reads one file at
   a time, and only the start of each file. If you cancel it, the next run goes on from where it stopped.
+- **Picture fingerprints** makes the fingerprint of each picture that **Similar pictures** compares
+  ([Duplicates & moves](duplicates-and-moves.md#similar-pictures)). It makes the fingerprint from the picture's
+  thumbnail, and it makes the thumbnail first when the picture has none. It starts by itself about two minutes after a
+  space starts and after each scan, when some pictures have no fingerprint yet. If you cancel it, the next run goes on
+  from where it stopped. It needs thumbnails to be turned on and ffmpeg.
+- **Similar pictures** compares the fingerprints of the pictures, as **Compare now** does on the
+  [Similar pictures](duplicates-and-moves.md#similar-pictures) page.
 
 ## Schedules
 

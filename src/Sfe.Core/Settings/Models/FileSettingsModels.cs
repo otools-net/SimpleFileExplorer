@@ -15,6 +15,9 @@ public sealed class FileTrackingSettings
     /// <inheritdoc cref="SimilarVideoOptions"/>
     public SimilarVideoSettings SimilarVideos { get; set; } = new();
 
+    /// <inheritdoc cref="SimilarPictureOptions"/>
+    public SimilarPictureSettings SimilarPictures { get; set; } = new();
+
     /// <summary>The values of <paramref name="options"/>.</summary>
     public static FileTrackingSettings From(FileTrackingOptions options) =>
         new()
@@ -32,6 +35,7 @@ public sealed class FileTrackingSettings
                 RetentionDays = options.Relink.RetentionDays,
             },
             SimilarVideos = new() { MinimumPercent = options.SimilarVideos.MinimumPercent },
+            SimilarPictures = new() { MinimumPercent = options.SimilarPictures.MinimumPercent },
         };
 
     /// <summary>Writes these values into <paramref name="options"/>.</summary>
@@ -44,6 +48,7 @@ public sealed class FileTrackingSettings
         options.Relink.MatchByName = Relink.MatchByName;
         options.Relink.RetentionDays = Relink.RetentionDays;
         options.SimilarVideos.MinimumPercent = SimilarVideos.MinimumPercent;
+        options.SimilarPictures.MinimumPercent = SimilarPictures.MinimumPercent;
     }
 }
 
@@ -67,6 +72,16 @@ public sealed class SimilarVideoSettings
 {
     /// <inheritdoc cref="SimilarVideoOptions.MinimumPercent"/>
     public int MinimumPercent { get; set; }
+}
+
+/// <summary>
+/// The settings of similar pictures that the settings pages change (<see cref="SimilarPictureOptions"/>).
+/// </summary>
+public sealed class SimilarPictureSettings
+{
+    /// <inheritdoc cref="SimilarPictureOptions.MinimumPercent"/>
+    /// <remarks>The default when a client sends none (one written before similar pictures).</remarks>
+    public int MinimumPercent { get; set; } = SimilarPictureOptions.DefaultMinimumPercent;
 }
 
 /// <summary>

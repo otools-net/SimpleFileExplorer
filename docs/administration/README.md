@@ -25,7 +25,7 @@ title opens the part of the [help](../user-guide/help.md) about that page, in a 
 | Library | [Scanning](scanning.md) | What to scan, File types, Indexing |
 | | [File management](file-management.md) | Trash, Settings |
 | | [Tags](tags.md) | All tags, Settings |
-| | [Duplicates & moves](duplicates-and-moves.md) | Duplicates, Similar videos, Moved files, Settings |
+| | [Duplicates & moves](duplicates-and-moves.md) | Duplicates, Similar videos, Similar pictures, Moved files, Settings |
 | Media | [Thumbnails](thumbnails.md) | previews in listings and the viewer |
 | | [Trickplay](trickplay.md) | Activity, Settings |
 | | [Picture editor](picture-editor.md) | where edited pictures go |

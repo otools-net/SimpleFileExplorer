@@ -43,6 +43,7 @@ public static class ApiEndpoints
         api.MapStreamingEndpoints();
         api.MapTaskEndpoints();
         api.MapFileTrackingEndpoints();
+        api.MapSimilarPictureEndpoints();
         api.MapEditorEndpoints();
         api.MapFileEndpoints();
         api.MapTransferEndpoints();

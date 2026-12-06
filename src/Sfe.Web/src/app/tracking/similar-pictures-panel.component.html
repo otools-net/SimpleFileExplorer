@@ -1,0 +1,47 @@
+<p class="settings-intro" i18n>Pictures that look like other pictures: another size, quality or format, or slightly
+    cropped. SFE compares the fingerprints that it makes from the thumbnails. A picture that has no fingerprint yet is
+    left out.</p>
+@if (folder()) {
+    <label class="check tracking-scope">
+        <input type="checkbox" [checked]="folderOnly()" (change)="setFolderOnly(checkedOf($event))">
+        <span i18n>Only groups with a picture in “{{ folder() }}”</span>
+    </label>
+}
+<sfe-status-box [state]="status().state" [text]="status().text" [detail]="status().detail">
+    <div class="settings-action inline">
+        <button
+            type="button"
+            class="button small"
+            title="Compare the pictures that have a fingerprint now, in the background."
+            i18n-title
+            [sfeBusy]="comparing()"
+            [disabled]="comparing() || running()"
+            (click)="compare()"
+            i18n
+        >Compare now</button>
+    </div>
+</sfe-status-box>
+<div class="tracking-groups">
+    @if (loading()) {
+        <div class="tag-loading"><span class="spinner"></span></div>
+    }
+    @for (group of groups(); track $index) {
+        <section
+            [sfeSimilarPictureGroup]="group"
+            [canRemove]="canRemove()"
+            [permanent]="permanent()"
+            (openFolder)="openFolder.emit($event)"
+        ></section>
+    }
+</div>
+<button
+    type="button"
+    class="button"
+    title="Show the next groups."
+    i18n-title
+    [hidden]="!hasMore()"
+    [sfeBusy]="loadingMore()"
+    [disabled]="loadingMore()"
+    (click)="more()"
+    i18n
+>Load more</button>

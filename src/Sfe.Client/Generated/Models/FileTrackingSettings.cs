@@ -30,6 +30,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public global::Otools.Net.Sfe.Client.Generated.Models.RelinkSettings Relink { get; set; }
 #endif
+        /// <summary>The similarPictures property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Otools.Net.Sfe.Client.Generated.Models.SimilarPictureSettings? SimilarPictures { get; set; }
+#nullable restore
+#else
+        public global::Otools.Net.Sfe.Client.Generated.Models.SimilarPictureSettings SimilarPictures { get; set; }
+#endif
         /// <summary>The similarVideos property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -65,6 +73,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             {
                 { "duplicates", n => { Duplicates = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.DuplicateSettings>(global::Otools.Net.Sfe.Client.Generated.Models.DuplicateSettings.CreateFromDiscriminatorValue); } },
                 { "relink", n => { Relink = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.RelinkSettings>(global::Otools.Net.Sfe.Client.Generated.Models.RelinkSettings.CreateFromDiscriminatorValue); } },
+                { "similarPictures", n => { SimilarPictures = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SimilarPictureSettings>(global::Otools.Net.Sfe.Client.Generated.Models.SimilarPictureSettings.CreateFromDiscriminatorValue); } },
                 { "similarVideos", n => { SimilarVideos = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SimilarVideoSettings>(global::Otools.Net.Sfe.Client.Generated.Models.SimilarVideoSettings.CreateFromDiscriminatorValue); } },
             };
         }
@@ -77,6 +86,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.DuplicateSettings>("duplicates", Duplicates);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.RelinkSettings>("relink", Relink);
+            writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SimilarPictureSettings>("similarPictures", SimilarPictures);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SimilarVideoSettings>("similarVideos", SimilarVideos);
             writer.WriteAdditionalData(AdditionalData);
         }

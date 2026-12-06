@@ -2,7 +2,6 @@ using Otools.Net.Sfe.Core.Connections.Indexing;
 using Otools.Net.Sfe.Core.Files.TrashBin;
 using Otools.Net.Sfe.Core.FileTracking;
 using Otools.Net.Sfe.Core.Indexing;
-using Otools.Net.Sfe.Core.Indexing.PhotoMetadata;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Thumbnails;
 using Otools.Net.Sfe.Core.Trickplay;
@@ -11,10 +10,10 @@ namespace Otools.Net.Sfe.Core.Tasks;
 
 /// <summary>
 /// One place to see, start and stop the background jobs, each of which keeps running its own way: index scans,
-/// trickplay passes, similar-video comparisons, the trash's purge, the photo details, and the thumbnails asked for by
-/// the listings.
+/// trickplay passes, similar-video comparisons, the trash's purge, the photo details, the pictures' hashes and their
+/// comparisons (<c>BackgroundTasks.Media.cs</c>), and the thumbnails asked for by the listings.
 /// </summary>
-public sealed class BackgroundTasks(
+public sealed partial class BackgroundTasks(
     ScanCoordinator scan,
     TrickplayService trickplay,
     SimilarVideoFinder similarVideos,
@@ -22,7 +21,7 @@ public sealed class BackgroundTasks(
     TrashPurge trashPurge,
     TaskHistory history,
     ConnectionIndexes connectionIndexes,
-    PhotoDetailsTask photoDetails
+    MediaTasks media
 )
 {
     /// <summary>The tasks schedules can start (a sync job's schedule names its job).</summary>
@@ -56,6 +55,8 @@ public sealed class BackgroundTasks(
             BackgroundTaskKind.TrashPurge => DescribeTrashPurge(last),
             BackgroundTaskKind.ConnectionIndex => DescribeConnectionIndex(last),
             BackgroundTaskKind.PhotoDetails => DescribePhotoDetails(last),
+            BackgroundTaskKind.PictureHashes => DescribePictureHashes(last),
+            BackgroundTaskKind.SimilarPictures => DescribeSimilarPictures(last),
             _ => DescribeThumbnails(last),
         };
 
@@ -239,34 +240,6 @@ public sealed class BackgroundTasks(
         );
     }
 
-    private const string PhotoDetailsPurpose =
-        "Reads the date taken, the camera and the place of the photos and videos that were indexed before SFE read "
-        + "these details.";
-
-    private TaskInfo DescribePhotoDetails(TaskRunSummary? last)
-    {
-        var status = photoDetails.Status;
-        var detail =
-            status.Running ? $"{status.Read:N0} of {status.Total:N0} photos and videos read"
-            : last is null ? PhotoDetailsPurpose
-            : LastResult(last);
-        double? progress = status.Running && status.Total > 0 ? (double)status.Read / status.Total : null;
-        return new TaskInfo(
-            BackgroundTaskKind.PhotoDetails,
-            status.Running ? TaskState.Running : TaskState.Idle,
-            null,
-            status.Running ? status.Started : null,
-            progress,
-            detail,
-            CanStart: !status.Running,
-            CanCancel: status.Running,
-            CanSchedule: true,
-            null,
-            null,
-            last
-        );
-    }
-
     private static string LastResult(TaskRunSummary? last) =>
         last switch
         {
@@ -304,9 +277,9 @@ public sealed class BackgroundTasks(
             case BackgroundTaskKind.ConnectionIndex:
                 return connectionIndexes.StartAll(trigger, scheduleId);
             case BackgroundTaskKind.PhotoDetails:
-                return photoDetails.TryStart(trigger, scheduleId)
-                    ? TaskStartResult.Started
-                    : TaskStartResult.AlreadyRunning;
+            case BackgroundTaskKind.PictureHashes:
+            case BackgroundTaskKind.SimilarPictures:
+                return StartMedia(task, trigger, scheduleId);
             default:
                 return TaskStartResult.Unavailable;
         }
@@ -322,7 +295,9 @@ public sealed class BackgroundTasks(
             BackgroundTaskKind.TrashPurge => trashPurge.CancelPurge(),
             BackgroundTaskKind.Transfer or BackgroundTaskKind.Sync => false,
             BackgroundTaskKind.ConnectionIndex => connectionIndexes.Cancel(),
-            BackgroundTaskKind.PhotoDetails => photoDetails.Cancel(),
+            BackgroundTaskKind.PhotoDetails => media.PhotoDetails.Cancel(),
+            BackgroundTaskKind.PictureHashes => media.PictureHashes.Cancel(),
+            BackgroundTaskKind.SimilarPictures => media.SimilarPictures.Cancel(),
             _ => thumbnails.CancelAll(),
         };
 }

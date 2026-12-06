@@ -103,8 +103,8 @@ now.`,
         group: 'library',
         title: $localize`Duplicates & moves`,
         icon: 'copy',
-        description: $localize`Identical files, similar videos, and files with tags, ratings or favourites that were \
-moved or renamed.`,
+        description: $localize`Identical files, similar videos and pictures, and files with tags, ratings or \
+favourites that were moved or renamed.`,
         subpages: [
             page(
                 'duplicates',
@@ -117,6 +117,12 @@ moved or renamed.`,
                 $localize`Similar videos`,
                 $localize`Videos showing the same pictures as other files: another resolution, quality or format, or \
 trimmed.`,
+                Rights.similarVideos,
+            ),
+            page(
+                'pictures',
+                $localize`Similar pictures`,
+                $localize`Pictures that look like other pictures.`,
                 Rights.similarVideos,
             ),
             page(

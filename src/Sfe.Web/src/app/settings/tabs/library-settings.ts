@@ -64,6 +64,25 @@ Applies from the next comparison.`,
             ],
         },
         {
+            title: $localize`Similar pictures`,
+            hint: $localize`SFE finds pictures that look alike (another size, quality or format, slightly cropped) \
+from fingerprints that it makes from their thumbnails.`,
+            fields: [
+                {
+                    key: 'fileTracking.similarPictures.minimumPercent',
+                    label: $localize`Smallest likeness (%)`,
+                    type: 'number',
+                    min: 84,
+                    max: 100,
+                    hint: $localize`How alike the fingerprints of two pictures must be for SFE to list them \
+together. Applies from the next comparison.`,
+                    help: $localize`A copy that was encoded again, made smaller or cut a little at its sides is \
+usually 93% alike or more. Different pictures are about 50% alike. Below 90%, photos of one scene that were taken a \
+moment apart start to be listed too. “Allow deleting copies” above also adds a Remove button to similar pictures.`,
+                },
+            ],
+        },
+        {
             title: $localize`Moved and renamed files`,
             fields: [
                 {

@@ -48,7 +48,13 @@ export const ADMIN_HELP: Readonly<Record<string, SectionHelp>> = {
     tags: { page: 'administration/tags.md', subpages: { list: 'all-tags', settings: 'settings' } },
     tracking: {
         page: 'administration/duplicates-and-moves.md',
-        subpages: { duplicates: 'duplicates', similar: 'similar-videos', missing: 'moved-files', settings: 'settings' },
+        subpages: {
+            duplicates: 'duplicates',
+            similar: 'similar-videos',
+            pictures: 'similar-pictures',
+            missing: 'moved-files',
+            settings: 'settings',
+        },
     },
     thumbnails: { page: 'administration/thumbnails.md' },
     trickplay: { page: 'administration/trickplay.md', subpages: { activity: 'activity', settings: 'settings' } },

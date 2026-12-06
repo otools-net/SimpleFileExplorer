@@ -84,7 +84,11 @@ internal static class IndexRights
         Tenant(
             Rights.SimilarVideos,
             new(Administrators, R, Readable),
-            new("Duplicates & moves", "Find similar videos", "Compare videos and list those that look alike.")
+            new(
+                "Duplicates & moves",
+                "Find similar videos and pictures",
+                "Compare the videos and the pictures, and list those that look alike."
+            )
         ),
         Tenant(
             Rights.MissingFiles,

@@ -99,6 +99,20 @@ public sealed class FileEntry : IndexEntry, ISearchableFile<FileEntry>
     /// </summary>
     public int? DetailsVersion { get; set; }
 
+    /// <summary>
+    /// The 64-bit difference hash of a picture's thumbnail (<see cref="Indexing.PictureHashes.PictureHash"/>), stored as
+    /// its bits; null for other files, a picture not hashed yet (<see cref="PictureHashVersion"/>), or one without a
+    /// usable thumbnail (none could be made, or it is flat). Compared by <see cref="FileTracking.SimilarPictureFinder"/>.
+    /// </summary>
+    public long? PictureHash { get; set; }
+
+    /// <summary>
+    /// The <see cref="Indexing.PictureHashes.PictureHash.Version"/> that hashed the picture; null when not hashed yet
+    /// (pictures indexed before 2.1, new or changed ones): the "Hash pictures" task hashes those
+    /// (agents/docs/features/similar-pictures.md).
+    /// </summary>
+    public int? PictureHashVersion { get; set; }
+
     /// <summary>Its tags.</summary>
     public List<FileTag> TagLinks { get; set; } = [];
 

@@ -18,6 +18,8 @@ export const TASK_NAMES: Record<TaskKind, string> = {
     connectionIndex: $localize`:background task:Connection index`,
     sync: $localize`:background task:Sync job`,
     photoDetails: $localize`:background task:Read photo details`,
+    pictureHashes: $localize`:background task:Picture fingerprints`,
+    similarPictures: $localize`:background task:Similar pictures`,
 };
 
 export const TASK_PURPOSES: Record<TaskKind, string> = {
@@ -34,6 +36,8 @@ from their names, sizes and dates (nothing is downloaded). Also runs when a conn
     photoDetails: $localize`Reads the date taken, the camera and the place of the photos and videos that were indexed \
 before SFE read these details. Scans read them for new files. Also runs by itself after an update, when some \
 files are left to read.`,
+    pictureHashes: $localize`Makes the fingerprints of the pictures. Also runs after scans.`,
+    similarPictures: $localize`Compares the pictures to find those that look alike.`,
 };
 
 export const TASK_ICONS: Record<TaskKind, string> = {
@@ -46,6 +50,8 @@ export const TASK_ICONS: Record<TaskKind, string> = {
     connectionIndex: 'globe',
     sync: 'copy',
     photoDetails: 'image',
+    pictureHashes: 'image',
+    similarPictures: 'copy',
 };
 
 /** The tasks a schedule can start, in the order of the form's list. */
@@ -56,6 +62,8 @@ export const SCHEDULABLE: TaskKind[] = [
     'trashPurge',
     'connectionIndex',
     'photoDetails',
+    'pictureHashes',
+    'similarPictures',
 ];
 
 export const OUTCOMES: Record<TaskOutcome, string> = {
