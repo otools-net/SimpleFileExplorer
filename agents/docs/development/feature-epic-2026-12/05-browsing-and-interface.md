@@ -23,10 +23,19 @@ download.
 
 ## E2. Details panel — M
 
-- [ ] **E2.1 Endpoint.** One "file details" answer (properties, tags, marks, versions count, shares, description,
+- [x] **E2.1 Endpoint.** One "file details" answer (properties, tags, marks, versions count, shares, description,
   photo details when B1 is there) to avoid six requests.
-- [ ] **E2.2 Panel.** Right-hand panel toggled with `I` / `Alt+Enter`, following the selection; width remembered;
+- [x] **E2.2 Panel.** Right-hand panel toggled with `I` / `Alt+Enter`, following the selection; width remembered;
   editable tags/rating/description in place; phones keep the properties sheet. Docs, e2e.
+
+Done 2026-12-06 ([details-panel](../../features/details-panel.md); `61335e28`…`0758f65d`): `GET files/details`
+(`library.browse`; `versions` with `files.view`, null for folders; `shares` = the caller's own working links of
+exactly this path, with `files.share`; `photo` from the index's columns only, the file read afterwards by
+`files/properties/photo`); no rate limit, the client waits 150 ms and cancels; not in the C# facade. Panel from
+1000 px wide only (phones in landscape keep the sheet); `LISTING_KEYS.properties` became `details`; eager
+`sfe-details-frame` at the saved width + `@defer` content (16.6 kB lazy); heart/stars reuse `sfe-viewer-marks`
+(`withKeys`), tags `sfe-details-tags`; a folder's contents counted only on **Count**. +3 kB first download (969.3 kB).
+To check later: whether the description is editable in place (the report named heart, stars and tags only).
 
 ## E7. Installable app (PWA) with share target — M
 

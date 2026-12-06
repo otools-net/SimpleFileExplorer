@@ -1337,6 +1337,7 @@
         <note category="location">src/app/connections/connect.dialog.html:49</note>
         <note category="location">src/app/files/properties/properties-texts.ts:77</note>
         <note category="location">src/app/files/properties/properties.dialog.ts:91</note>
+        <note category="location">src/app/library/details/details-panel.component.ts:118</note>
         <note category="location">src/app/library/scan/exclusions-section.component.html:22,23</note>
         <note category="location">src/app/library/scan/exclusions-section.component.html:76,77</note>
         <note category="location">src/app/sync/sync-texts.ts:62</note>
@@ -2116,6 +2117,7 @@
         <note category="location">src/app/access/space-detail.component.html:5</note>
         <note category="location">src/app/files/deleting/trash-section.component.ts:62</note>
         <note category="location">src/app/files/properties/properties.dialog.ts:93</note>
+        <note category="location">src/app/library/details/details-panel.component.ts:121</note>
         <note category="location">src/app/library/scan/remove-from-index.dialog.ts:108</note>
       </notes>
       <segment>
@@ -3227,6 +3229,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/account/account-section.component.html:7,8</note>
         <note category="location">src/app/admin/admin-sections-access-server.ts:50</note>
+        <note category="location">src/app/library/details/details-panel.component.html:86,87</note>
         <note category="location">src/app/settings/tabs/sharing-settings.ts:10</note>
         <note category="location">src/app/settings/tabs/sharing-settings.ts:15</note>
       </notes>
@@ -5812,6 +5815,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/admin/admin-section.models.ts:21</note>
         <note category="location">src/app/files/properties/properties.dialog.html:61</note>
+        <note category="location">src/app/library/details/details-panel.component.html:65</note>
         <note category="description">administration group</note>
       </notes>
       <segment>
@@ -6638,6 +6642,8 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/admin/admin-sections-library-media.ts:93</note>
         <note category="location">src/app/files/properties/properties.dialog.html:79,80</note>
+        <note category="location">src/app/library/details/details-panel.component.html:101</note>
+        <note category="location">src/app/library/details/details-panel.component.html:102,103</note>
         <note category="location">src/app/library/selection-bar.component.html:170,171</note>
         <note category="location">src/app/library/topbar/search-box.component.ts:73</note>
         <note category="location">src/app/library/topbar/search-help.dialog.ts:70</note>
@@ -7845,6 +7851,8 @@ Space “Holiday photos”
         <note category="location">src/app/connections/connect.dialog.html:30,31</note>
         <note category="location">src/app/files/properties/properties.dialog.html:13,14</note>
         <note category="location">src/app/files/properties/properties.dialog.html:48</note>
+        <note category="location">src/app/library/details/details-panel.component.html:42</note>
+        <note category="location">src/app/library/details/details-panel.component.html:56</note>
         <note category="location">src/app/wizards/add-connection/add-connection-kind.step.html:3,4</note>
         <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:83</note>
         <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:89</note>
@@ -8302,6 +8310,7 @@ Space “Holiday photos”
     <unit id="3897348120591552265">
       <notes>
         <note category="location">src/app/connections/connections-section.component.html:102,103</note>
+        <note category="location">src/app/library/details/details-panel.component.html:95,96</note>
       </notes>
       <segment>
         <source>Manage</source>
@@ -9011,7 +9020,7 @@ Space “Holiday photos”
         <note category="location">src/app/dashboard/dashboard-page.component.html:5</note>
         <note category="location">src/app/files/received/received-page.component.html:2</note>
         <note category="location">src/app/health/health-page.component.html:5</note>
-        <note category="location">src/app/library/topbar/topbar.component.ts:48,49</note>
+        <note category="location">src/app/library/topbar/topbar.component.html:17,18</note>
       </notes>
       <segment>
         <source>Go to the top of the library.</source>
@@ -12089,20 +12098,21 @@ Space “Holiday photos”
         <source>Properties</source>
       </segment>
     </unit>
-    <unit id="2762563923238266996">
+    <unit id="3764128397748165735">
+      <notes>
+        <note category="location">src/app/files/commands/organising-commands.ts:216</note>
+        <note category="location">src/app/library/folder-link-menu.ts:119</note>
+      </notes>
+      <segment>
+        <source>Show its dates and what it holds.</source>
+      </segment>
+    </unit>
+    <unit id="3612565294646327483">
       <notes>
         <note category="location">src/app/files/commands/organising-commands.ts:217</note>
       </notes>
       <segment>
-        <source>Show its dates and what it holds (Alt+Enter).</source>
-      </segment>
-    </unit>
-    <unit id="2658182095314133227">
-      <notes>
-        <note category="location">src/app/files/commands/organising-commands.ts:218</note>
-      </notes>
-      <segment>
-        <source>Show its size, its dates, what the index knows of it and its checksum (Alt+Enter).</source>
+        <source>Show its size, its dates, what the index knows of it and its checksum.</source>
       </segment>
     </unit>
     <unit id="3804037606764273869">
@@ -12917,7 +12927,8 @@ Space “Holiday photos”
     <unit id="2161917947639624254">
       <notes>
         <note category="location">src/app/files/file-dialog-texts.ts:191</note>
-        <note category="location">src/app/library/selection-bar.component.ts:65</note>
+        <note category="location">src/app/library/details/details-texts.ts:7</note>
+        <note category="location">src/app/library/selection-bar.component.ts:74</note>
       </notes>
       <segment>
         <source>{count, plural, one {# item selected} other {# items selected}}</source>
@@ -13002,6 +13013,7 @@ Space “Holiday photos”
         <note category="location">src/app/formats/subtitles/subtitles-view.component.html:128,129</note>
         <note category="location">src/app/formats/text/text-view.component.html:124,125</note>
         <note category="location">src/app/help/help-page.component.html:80,81</note>
+        <note category="location">src/app/library/details/details-panel.component.html:128,129</note>
       </notes>
       <segment>
         <source>Loading…</source>
@@ -13451,7 +13463,7 @@ Space “Holiday photos”
     <unit id="855996000327141717">
       <notes>
         <note category="location">src/app/files/properties/photo-details.component.html:4</note>
-        <note category="location">src/app/files/properties/photo-details.component.ts:24</note>
+        <note category="location">src/app/files/properties/photo-details.component.ts:26</note>
       </notes>
       <segment>
         <source>Video details</source>
@@ -13460,7 +13472,7 @@ Space “Holiday photos”
     <unit id="4772733495366152291">
       <notes>
         <note category="location">src/app/files/properties/photo-details.component.html:6</note>
-        <note category="location">src/app/files/properties/photo-details.component.ts:23</note>
+        <note category="location">src/app/files/properties/photo-details.component.ts:25</note>
       </notes>
       <segment>
         <source>Photo details</source>
@@ -13539,9 +13551,17 @@ Space “Holiday photos”
         <source>Keywords</source>
       </segment>
     </unit>
-    <unit id="8807733191552957204">
+    <unit id="3947721991890014457">
       <notes>
         <note category="location">src/app/files/properties/photo-details.component.html:39,40</note>
+      </notes>
+      <segment>
+        <source>Reading the rest of the details from the file…</source>
+      </segment>
+    </unit>
+    <unit id="8807733191552957204">
+      <notes>
+        <note category="location">src/app/files/properties/photo-details.component.html:41,42</note>
       </notes>
       <segment>
         <source>SFE couldn&apos;t open the file now, so these details come from the index.</source>
@@ -13549,7 +13569,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5700210081944124059">
       <notes>
-        <note category="location">src/app/files/properties/photo-details.component.html:43,44</note>
+        <note category="location">src/app/files/properties/photo-details.component.html:45,46</note>
       </notes>
       <segment>
         <source>Reading the details…</source>
@@ -13806,6 +13826,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/files/properties/properties.dialog.html:18</note>
         <note category="location">src/app/files/properties/properties.dialog.html:49</note>
+        <note category="location">src/app/library/details/details-panel.component.html:56</note>
       </notes>
       <segment>
         <source>In</source>
@@ -13826,6 +13847,8 @@ Space “Holiday photos”
         <note category="location">src/app/files/properties/properties.dialog.html:51</note>
         <note category="location">src/app/formats/archive/archive-view.component.html:160,161</note>
         <note category="location">src/app/formats/reading/reading-panel.component.html:43,44</note>
+        <note category="location">src/app/library/details/details-panel.component.html:44</note>
+        <note category="location">src/app/library/details/details-panel.component.html:58</note>
         <note category="location">src/app/library/location/location.component.ts:36</note>
       </notes>
       <segment>
@@ -13837,6 +13860,8 @@ Space “Holiday photos”
         <note category="location">src/app/files/properties/properties.dialog.html:23</note>
         <note category="location">src/app/files/properties/properties.dialog.html:53</note>
         <note category="location">src/app/formats/archive/archive-view.component.html:162,164</note>
+        <note category="location">src/app/library/details/details-panel.component.html:47</note>
+        <note category="location">src/app/library/details/details-panel.component.html:60</note>
       </notes>
       <segment>
         <source>Modified</source>
@@ -13869,6 +13894,7 @@ Space “Holiday photos”
     <unit id="4207916966377787111">
       <notes>
         <note category="location">src/app/files/properties/properties.dialog.html:55</note>
+        <note category="location">src/app/library/details/details-panel.component.html:62</note>
       </notes>
       <segment>
         <source>Created</source>
@@ -13893,6 +13919,7 @@ Space “Holiday photos”
     <unit id="6410467948610503551">
       <notes>
         <note category="location">src/app/files/properties/properties.dialog.html:63</note>
+        <note category="location">src/app/library/details/details-panel.component.html:68</note>
       </notes>
       <segment>
         <source>Index</source>
@@ -13901,6 +13928,7 @@ Space “Holiday photos”
     <unit id="2948290717685071799">
       <notes>
         <note category="location">src/app/files/properties/properties.dialog.html:63,64</note>
+        <note category="location">src/app/library/details/details-panel.component.html:68,69</note>
       </notes>
       <segment>
         <source>Not indexed yet. No scan has seen it.</source>
@@ -13910,6 +13938,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/files/properties/properties.dialog.html:65,66</note>
         <note category="location">src/app/files/properties/versions.dialog.html:3,4</note>
+        <note category="location">src/app/library/details/details-panel.component.html:71,72</note>
       </notes>
       <segment>
         <source>Previous versions</source>
@@ -13918,6 +13947,7 @@ Space “Holiday photos”
     <unit id="4022163825289519861">
       <notes>
         <note category="location">src/app/files/properties/properties.dialog.html:71,72</note>
+        <note category="location">src/app/library/details/details-panel.component.html:77,78</note>
       </notes>
       <segment>
         <source>See the versions kept when this file was saved over, and restore one.</source>
@@ -13926,6 +13956,7 @@ Space “Holiday photos”
     <unit id="997071044551176417">
       <notes>
         <note category="location">src/app/files/properties/properties.dialog.html:75,76</note>
+        <note category="location">src/app/library/details/details-panel.component.html:81,82</note>
       </notes>
       <segment>
         <source>Show…</source>
@@ -13934,6 +13965,7 @@ Space “Holiday photos”
     <unit id="311229431562352075">
       <notes>
         <note category="location">src/app/files/properties/properties.dialog.html:93</note>
+        <note category="location">src/app/library/details/details-panel.component.html:110</note>
       </notes>
       <segment>
         <source>What the folder holds</source>
@@ -13942,6 +13974,7 @@ Space “Holiday photos”
     <unit id="7636342657429369982">
       <notes>
         <note category="location">src/app/files/properties/properties.dialog.html:94,95</note>
+        <note category="location">src/app/library/details/details-panel.component.html:111,112</note>
       </notes>
       <segment>
         <source>What it holds</source>
@@ -15752,6 +15785,7 @@ Space “Holiday photos”
     <unit id="7071178089790397550">
       <notes>
         <note category="location">src/app/formats/archive/archive-texts.ts:118</note>
+        <note category="location">src/app/library/details/details-texts.ts:14</note>
       </notes>
       <segment>
         <source>{files, plural, one {# file} other {# files}}</source>
@@ -16599,7 +16633,7 @@ Space “Holiday photos”
     <unit id="5474901734608805094">
       <notes>
         <note category="location">src/app/formats/epub/epub-view.component.html:37</note>
-        <note category="location">src/app/library/topbar/topbar.component.ts:57</note>
+        <note category="location">src/app/library/topbar/topbar.component.html:27</note>
       </notes>
       <segment>
         <source>Layout</source>
@@ -19147,7 +19181,7 @@ Space “Holiday photos”
     <unit id="6814295386768519176">
       <notes>
         <note category="location">src/app/keys/sheet/key-sheet-texts.ts:19</note>
-        <note category="location">src/app/library/topbar/topbar.component.ts:23</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:24</note>
         <note category="description">keys of the timeline view</note>
       </notes>
       <segment>
@@ -19315,13 +19349,12 @@ Space “Holiday photos”
         <source>Delete the selection for good</source>
       </segment>
     </unit>
-    <unit id="2695900707953076902">
+    <unit id="8747788267753868986">
       <notes>
         <note category="location">src/app/keys/sheet/key-sheet-texts.ts:43</note>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:85</note>
       </notes>
       <segment>
-        <source>Show the properties</source>
+        <source>Show or hide the details panel</source>
       </segment>
     </unit>
     <unit id="2621471370821390043">
@@ -19579,6 +19612,14 @@ Space “Holiday photos”
       </notes>
       <segment>
         <source>Delete the file for good</source>
+      </segment>
+    </unit>
+    <unit id="2695900707953076902">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:85</note>
+      </notes>
+      <segment>
+        <source>Show the properties</source>
       </segment>
     </unit>
     <unit id="2409815896384012550">
@@ -19946,6 +19987,172 @@ Space “Holiday photos”
         <source>This connection can&apos;t do that</source>
       </segment>
     </unit>
+    <unit id="5028777105388019087">
+      <notes>
+        <note category="location">src/app/library/details/details-frame.component.ts:19,20</note>
+        <note category="location">src/app/library/topbar/topbar.component.html:46,47</note>
+        <note category="location">src/app/tasks/tasks-section.component.html:58,59</note>
+      </notes>
+      <segment>
+        <source>Details</source>
+      </segment>
+    </unit>
+    <unit id="6267632258064940084">
+      <notes>
+        <note category="location">src/app/library/details/details-panel.component.html:1</note>
+      </notes>
+      <segment>
+        <source>Width of the details panel</source>
+      </segment>
+    </unit>
+    <unit id="7158159967895126959">
+      <notes>
+        <note category="location">src/app/library/details/details-panel.component.html:7,8</note>
+      </notes>
+      <segment>
+        <source>Close the details panel</source>
+      </segment>
+    </unit>
+    <unit id="5848772055925838449">
+      <notes>
+        <note category="location">src/app/library/details/details-panel.component.html:9,10</note>
+      </notes>
+      <segment>
+        <source>Close the details panel (I).</source>
+      </segment>
+    </unit>
+    <unit id="3724287951035551863">
+      <notes>
+        <note category="location">src/app/library/details/details-panel.component.html:28,29</note>
+      </notes>
+      <segment>
+        <source>Select a file or a folder to see its details here.</source>
+      </segment>
+    </unit>
+    <unit id="2578812024779035883">
+      <notes>
+        <note category="location">src/app/library/details/details-panel.component.html:37,38</note>
+      </notes>
+      <segment>
+        <source>Could not read the details: <ph id="0" equiv="INTERPOLATION" disp="{{ error }}"/></source>
+      </segment>
+    </unit>
+    <unit id="4544353902829100541">
+      <notes>
+        <note category="location">src/app/library/details/details-panel.component.html:92,93</note>
+      </notes>
+      <segment>
+        <source>See and change your public links in My account.</source>
+      </segment>
+    </unit>
+    <unit id="4188493160633074176">
+      <notes>
+        <note category="location">src/app/library/details/details-panel.component.html:118,119</note>
+      </notes>
+      <segment>
+        <source>Count the files and folders that the index has below this folder.</source>
+      </segment>
+    </unit>
+    <unit id="8177873832400820695">
+      <notes>
+        <note category="location">src/app/library/details/details-panel.component.html:122,123</note>
+      </notes>
+      <segment>
+        <source>Count</source>
+      </segment>
+    </unit>
+    <unit id="4937788176294974172">
+      <notes>
+        <note category="location">src/app/library/details/details-panel.component.html:135,136</note>
+      </notes>
+      <segment>
+        <source>Open the item&apos;s properties: its access, a checksum, a count on the disk.</source>
+      </segment>
+    </unit>
+    <unit id="2673579526309085104">
+      <notes>
+        <note category="location">src/app/library/details/details-panel.component.html:139,140</note>
+      </notes>
+      <segment>
+        <source>All properties…</source>
+      </segment>
+    </unit>
+    <unit id="1460318440531551596">
+      <notes>
+        <note category="location">src/app/library/details/details-panel.component.ts:113</note>
+      </notes>
+      <segment>
+        <source>Search results</source>
+      </segment>
+    </unit>
+    <unit id="2906815914451707486">
+      <notes>
+        <note category="location">src/app/library/details/details-tags.component.ts:32,33</note>
+      </notes>
+      <segment>
+        <source>No tags.</source>
+      </segment>
+    </unit>
+    <unit id="4855287153136767711">
+      <notes>
+        <note category="location">src/app/library/details/details-tags.component.ts:36,37</note>
+        <note category="location">src/app/tags/file-tags.dialog.html:31,32</note>
+      </notes>
+      <segment>
+        <source>Add a tag…</source>
+      </segment>
+    </unit>
+    <unit id="8726585765603233814">
+      <notes>
+        <note category="location">src/app/library/details/details-tags.component.ts:66</note>
+        <note category="location">src/app/tags/file-tags.dialog.ts:70</note>
+        <note category="location">src/app/tags/files-tags.dialog.ts:111</note>
+      </notes>
+      <segment>
+        <source>Could not remove the tag “<ph id="0" equiv="tag" disp="tag.displayName"/>”: <ph id="1" equiv="reason" disp="error.message"/></source>
+      </segment>
+    </unit>
+    <unit id="2875673443714501275">
+      <notes>
+        <note category="location">src/app/library/details/details-texts.ts:15</note>
+      </notes>
+      <segment>
+        <source>{folders, plural, one {# folder} other {# folders}}</source>
+      </segment>
+    </unit>
+    <unit id="8116335724001131508">
+      <notes>
+        <note category="location">src/app/library/details/details-texts.ts:18</note>
+        <note category="description">what the selection holds</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="files" disp="fileCount"/> and <ph id="1" equiv="folders" disp="folderCount"/></source>
+      </segment>
+    </unit>
+    <unit id="8655595588706858435">
+      <notes>
+        <note category="location">src/app/library/details/details-texts.ts:26</note>
+      </notes>
+      <segment>
+        <source>The files take up <ph id="0" equiv="size" disp="size"/>. The size of the folders is not counted.</source>
+      </segment>
+    </unit>
+    <unit id="7522858127073891023">
+      <notes>
+        <note category="location">src/app/library/details/details-texts.ts:32</note>
+      </notes>
+      <segment>
+        <source>{count, plural, =0 {Not shared by you} one {Shared by you in # public link} other {Shared by you in # public links}}</source>
+      </segment>
+    </unit>
+    <unit id="7284024713067611413">
+      <notes>
+        <note category="location">src/app/library/details/details-texts.ts:40</note>
+      </notes>
+      <segment>
+        <source>{count, plural, =0 {No results} one {# result} other {# results}}</source>
+      </segment>
+    </unit>
     <unit id="7017880917332508311">
       <notes>
         <note category="location">src/app/library/everywhere/everywhere-search.ts:134</note>
@@ -20113,14 +20320,6 @@ Space “Holiday photos”
       </notes>
       <segment>
         <source>Open the folder in new tab</source>
-      </segment>
-    </unit>
-    <unit id="3764128397748165735">
-      <notes>
-        <note category="location">src/app/library/folder-link-menu.ts:119</note>
-      </notes>
-      <segment>
-        <source>Show its dates and what it holds.</source>
       </segment>
     </unit>
     <unit id="2368997771735616018">
@@ -21123,7 +21322,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/library/location/location.component.ts:40</note>
         <note category="location">src/app/library/marks/mark-commands.ts:53</note>
-        <note category="location">src/app/library/marks/viewer-marks.component.ts:59</note>
+        <note category="location">src/app/library/marks/viewer-marks.component.ts:61</note>
         <note category="description">sort by</note>
       </notes>
       <segment>
@@ -21353,6 +21552,7 @@ Space “Holiday photos”
     <unit id="2493122837266800829">
       <notes>
         <note category="location">src/app/library/marks/mark-commands.ts:47</note>
+        <note category="location">src/app/library/marks/viewer-marks.component.ts:75</note>
       </notes>
       <segment>
         <source>Take the rating away.</source>
@@ -21426,15 +21626,23 @@ Space “Holiday photos”
     </unit>
     <unit id="3386436503048163627">
       <notes>
-        <note category="location">src/app/library/marks/viewer-marks.component.ts:67</note>
+        <note category="location">src/app/library/marks/viewer-marks.component.ts:69</note>
       </notes>
       <segment>
         <source>Rated <ph id="0" equiv="count" disp="this.stars()"/> out of 5 stars. The rating is the same for everyone in this space.</source>
       </segment>
     </unit>
+    <unit id="7056922581607815748">
+      <notes>
+        <note category="location">src/app/library/marks/viewer-marks.component.ts:76</note>
+      </notes>
+      <segment>
+        <source>Give this file <ph id="0" equiv="count" disp="star"/> out of 5 stars. Everyone in this space sees the same rating.</source>
+      </segment>
+    </unit>
     <unit id="2029679841896103405">
       <notes>
-        <note category="location">src/app/library/marks/viewer-marks.component.ts:72</note>
+        <note category="location">src/app/library/marks/viewer-marks.component.ts:78</note>
       </notes>
       <segment>
         <source>Take the rating away (0).</source>
@@ -21442,7 +21650,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5294923610821981044">
       <notes>
-        <note category="location">src/app/library/marks/viewer-marks.component.ts:73,74</note>
+        <note category="location">src/app/library/marks/viewer-marks.component.ts:79,80</note>
       </notes>
       <segment>
         <source>Give this file <ph id="0" equiv="count" disp="star"/> out of 5 stars (<ph id="1" equiv="key" disp="star"/>). Everyone in this space sees the same rating.</source>
@@ -23477,7 +23685,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="8627133593113147800">
       <notes>
         <note category="location">src/app/library/selection-bar.component.html:1</note>
-        <note category="location">src/app/library/selection-bar.component.ts:29</note>
+        <note category="location">src/app/library/selection-bar.component.ts:38</note>
       </notes>
       <segment>
         <source>Selected items</source>
@@ -23501,7 +23709,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7767797550945982685">
       <notes>
-        <note category="location">src/app/library/selection-bar.component.ts:52</note>
+        <note category="location">src/app/library/selection-bar.component.ts:61</note>
       </notes>
       <segment>
         <source>{count, plural, other {# selected}}</source>
@@ -23509,7 +23717,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="642587086679699182">
       <notes>
-        <note category="location">src/app/library/selection-bar.component.ts:58,59</note>
+        <note category="location">src/app/library/selection-bar.component.ts:67,68</note>
       </notes>
       <segment>
         <source>{folders, plural, one {# folder} other {# folders}} and {files, plural, one {# file} other {# files}} selected</source>
@@ -23517,7 +23725,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4538322129810185474">
       <notes>
-        <note category="location">src/app/library/selection-bar.component.ts:63</note>
+        <note category="location">src/app/library/selection-bar.component.ts:72</note>
       </notes>
       <segment>
         <source>{folders, plural, one {# folder selected} other {# folders selected}}</source>
@@ -23525,7 +23733,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7076187970561396005">
       <notes>
-        <note category="location">src/app/library/selection-bar.component.ts:64</note>
+        <note category="location">src/app/library/selection-bar.component.ts:73</note>
       </notes>
       <segment>
         <source>{files, plural, one {# file selected} other {# files selected}}</source>
@@ -23533,7 +23741,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1602889327806226256">
       <notes>
-        <note category="location">src/app/library/selection-bar.component.ts:70,72</note>
+        <note category="location">src/app/library/selection-bar.component.ts:79,81</note>
       </notes>
       <segment>
         <source>{count, plural, one {Select the # item loaded so far (Ctrl+A). Scroll down to load more.} other {Select the # items loaded so far (Ctrl+A). Scroll down to load more.}}</source>
@@ -23541,7 +23749,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8465674956584741688">
       <notes>
-        <note category="location">src/app/library/selection-bar.component.ts:75</note>
+        <note category="location">src/app/library/selection-bar.component.ts:84</note>
       </notes>
       <segment>
         <source>Select every file and folder listed (Ctrl+A).</source>
@@ -24691,9 +24899,19 @@ The search index is updated in the background. This can take a while on large fo
         <source>Show the keys that you can use on this page. Shortcut: ?.</source>
       </segment>
     </unit>
+    <unit id="3982403428275430291">
+      <notes>
+        <note category="location">src/app/library/topbar/topbar.component.html:5,6</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:104</note>
+        <note category="description">the panel of quick links and tags</note>
+      </notes>
+      <segment>
+        <source>Sidebar</source>
+      </segment>
+    </unit>
     <unit id="5737287568482767307">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:12</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:13</note>
       </notes>
       <segment>
         <source>Grid</source>
@@ -24701,7 +24919,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1549475824949822616">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:12</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:13</note>
       </notes>
       <segment>
         <source>Show the items as a grid of tiles.</source>
@@ -24709,7 +24927,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7906458871395232033">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:13</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:14</note>
         <note category="location">src/app/share/share-page.component.html:93</note>
       </notes>
       <segment>
@@ -24718,7 +24936,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7723337699857422596">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:13</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:14</note>
       </notes>
       <segment>
         <source>Show the items as a list, one per line.</source>
@@ -24726,7 +24944,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7774389819688766923">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:17</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:18</note>
       </notes>
       <segment>
         <source>One per row</source>
@@ -24734,7 +24952,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4075763914308719155">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:18</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:19</note>
       </notes>
       <segment>
         <source>Show one item per row, with large previews.</source>
@@ -24742,25 +24960,15 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4224410782257255347">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:24</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:25</note>
       </notes>
       <segment>
         <source>Show the pictures and videos of this folder and its subfolders by the date they were taken.</source>
       </segment>
     </unit>
-    <unit id="3982403428275430291">
-      <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:40,41</note>
-        <note category="location">src/app/settings/tabs/library-settings.ts:104</note>
-        <note category="description">the panel of quick links and tags</note>
-      </notes>
-      <segment>
-        <source>Sidebar</source>
-      </segment>
-    </unit>
     <unit id="732713143617662315">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:78</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:47</note>
       </notes>
       <segment>
         <source>Hide the sidebar: quick links and tags.</source>
@@ -24768,10 +24976,26 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3092327461922072876">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:79</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:48</note>
       </notes>
       <segment>
         <source>Show the sidebar: quick links and tags.</source>
+      </segment>
+    </unit>
+    <unit id="4267719550174547336">
+      <notes>
+        <note category="location">src/app/library/topbar/topbar.component.ts:49</note>
+      </notes>
+      <segment>
+        <source>Hide the details panel (I).</source>
+      </segment>
+    </unit>
+    <unit id="4337044763033695557">
+      <notes>
+        <note category="location">src/app/library/topbar/topbar.component.ts:50</note>
+      </notes>
+      <segment>
+        <source>Show the details of the selected item in a panel on the right (I).</source>
       </segment>
     </unit>
     <unit id="7079757381954408677">
@@ -31213,14 +31437,6 @@ The search index is updated in the background. This can take a while on large fo
         <source>No tags yet. Add one below: tags inherit from their parent tags, so a few well-chosen tags go a long way.</source>
       </segment>
     </unit>
-    <unit id="4855287153136767711">
-      <notes>
-        <note category="location">src/app/tags/file-tags.dialog.html:31,32</note>
-      </notes>
-      <segment>
-        <source>Add a tag…</source>
-      </segment>
-    </unit>
     <unit id="5454210086919439664">
       <notes>
         <note category="location">src/app/tags/file-tags.dialog.ts:39</note>
@@ -31228,15 +31444,6 @@ The search index is updated in the background. This can take a while on large fo
       </notes>
       <segment>
         <source>Edit this tag.</source>
-      </segment>
-    </unit>
-    <unit id="8726585765603233814">
-      <notes>
-        <note category="location">src/app/tags/file-tags.dialog.ts:70</note>
-        <note category="location">src/app/tags/files-tags.dialog.ts:111</note>
-      </notes>
-      <segment>
-        <source>Could not remove the tag “<ph id="0" equiv="tag" disp="tag.displayName"/>”: <ph id="1" equiv="reason" disp="error.message"/></source>
       </segment>
     </unit>
     <unit id="7483824309270222162">
@@ -32739,14 +32946,6 @@ The search index is updated in the background. This can take a while on large fo
       </notes>
       <segment>
         <source>Run now</source>
-      </segment>
-    </unit>
-    <unit id="5028777105388019087">
-      <notes>
-        <note category="location">src/app/tasks/tasks-section.component.html:58,59</note>
-      </notes>
-      <segment>
-        <source>Details</source>
       </segment>
     </unit>
     <unit id="7510010522502632199">

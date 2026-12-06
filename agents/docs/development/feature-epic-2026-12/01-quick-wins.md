@@ -309,9 +309,11 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
   junction `node_modules` into a worktree where e2e builds. Biggest left: intl-messageformat 43 kB, search
   explanation 23 kB, the ⋮ menu 17 kB + admin sections 11 kB.
 
-- [ ] **.NET flake**: `ConnectionWriteRouteTests.ItemsAreDeletedIntoTheProvidersTrash` (line 171, the listing after
-  the delete still had another item) failed in full suites under load twice on 2026-12-06 (and once in the photo
-  details agent's run); 3/3 alone. **Recurring: fix next.**
+- [x] **.NET flake**: `ConnectionWriteRouteTests.ItemsAreDeletedIntoTheProvidersTrash` (line 171) failed in full
+  suites under load. Fixed 2026-12-06 (`c46a041e`): the test fake paged by offset, so a background sync whose pages
+  straddled the delete skipped `a.txt` and marked the folder complete; it now pages after the last id handed out,
+  like real providers' cursors. Deterministic tests added. Seen on the way (not a bug, maybe a look later): a folder
+  deleted while a sync lists it stays `Pending`, and each later change read runs an empty listing pass.
 - [x] **`AccessTokenSecret.TryParse`** (fixed 2026-12-06, `1eab6312`) may throw on a malformed bearer token (`Base64Url.TryDecodeFromChars` throws
   `FormatException` on a character outside its alphabet): a 500 instead of a 401. Check the alphabet first, as
   `PublicShareToken` does (found 2026-12-06).
