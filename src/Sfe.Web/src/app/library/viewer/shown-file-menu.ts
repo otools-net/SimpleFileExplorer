@@ -3,6 +3,8 @@ import { LibraryItem } from '../../core/models/models';
 import { MenuEntry, MenuTarget } from '../../menus/context-menu';
 import type { AudioPlayerComponent } from '../../player/audio-player.component';
 import type { VideoPlayerComponent } from '../../player/video-player.component';
+import { readDocument } from '../marks/read-documents';
+import { storedResumeEntry } from '../../player/playback/resume-choice';
 import { ViewerMenu } from './viewer-menu';
 
 /** What the menu of the file shown reads of the viewer (`ViewerComponent`), and what its entries run there. */
@@ -57,7 +59,9 @@ export class ShownFileMenu {
                     ? (host.player()?.menuEntries() ?? [])
                     : item.kind === 'audio'
                       ? (host.audio()?.menuEntries() ?? [])
-                      : [],
+                      : readDocument(item)
+                        ? [storedResumeEntry()]
+                        : [],
             zoomed: host.zoomed(),
             zoomable: host.zoomable(),
             playing: Boolean(host.player()),

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Api.Security.RightChecks;
 using Otools.Net.Sfe.Core.Access.RightSets;
+using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Marking;
 using Otools.Net.Sfe.Core.Paths;
 
@@ -17,8 +18,10 @@ public static class PlaybackEndpoints
         The player calls it about every 15 seconds while a video or an audio file plays, and when it pauses or is left.
         Reports of one file closer together than 5 seconds are not written, unless they finish it. A file stopped in its
         last 30 seconds or its last 5 % (whichever is longer), past its middle, counts as watched, as one played to its
-        end; it stays so until marked as unwatched. Listings and searches then give `playback` on each file, and the
-        search terms `watched:yes` and `watched:no` find them. Files of the library only, not of connections.
+        end; it stays so until marked as unwatched. The PDF and EPUB readers report the same way: a PDF's page and
+        pages, a book's percentage read (of 100) and its place (a CFI); a document counts as read once its last page is
+        reached. Listings and searches then give `playback` on each file, and the search terms `watched:yes` and
+        `watched:no` (or `read:yes` and `read:no`) find them. Files of the library only, not of connections.
         """;
 
     private static readonly string WatchedDescription = $"""
@@ -36,7 +39,7 @@ public static class PlaybackEndpoints
             .MapPut("/", ReportAsync)
             .FolderScoped("account.playback at the file")
             .WithName("ReportPlayback")
-            .WithSummary("Keeps where the account is in a video or an audio file.")
+            .WithSummary("Keeps where the account is in a video, an audio file, a PDF or a book.")
             .WithDescription(ReportDescription);
 
         playback
@@ -64,7 +67,7 @@ public static class PlaybackEndpoints
         if (Invalid(input) is { } problem)
             return problem;
 
-        var report = new PlaybackReport(path, input.Position!.Value, input.Duration, input.Ended ?? false);
+        var report = new PlaybackReport(path, input.Position!.Value, input.Duration, input.Ended ?? false, input.Place);
         var result = await service.ReportAsync(user.Id, report, cancellationToken);
         if (result.Files is not [var file])
             return MarkRoutes.Refused(result.Errors);
@@ -108,6 +111,8 @@ public static class PlaybackEndpoints
             return Problem("position", "Give the position in seconds from the start: 0 or more.");
         if (input.Duration is { } duration && (!double.IsFinite(duration) || duration <= 0))
             return Problem("duration", "Give the length in seconds, more than 0, or leave it out.");
+        if (input.Place is { Length: > PlaybackState.MaxPlaceLength })
+            return Problem("place", $"Give a place of {PlaybackState.MaxPlaceLength} characters or fewer.");
         return null;
     }
 

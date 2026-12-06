@@ -3,6 +3,7 @@ import { ItemCommand, ItemCommandId, ItemMenuEntry, ItemScope } from '../../file
 import { MAX_STARS } from './file-mark.models';
 import { FileMarks } from './file-marks.service';
 import { PlaybackMarks } from './playback-marks.service';
+import { readDocument } from './read-documents';
 import { starsLabel } from './stars-label';
 
 /**
@@ -22,17 +23,27 @@ export class MarkCommands {
         watched: (scope) => this.watched(scope),
     };
 
-    /** Video and audio files only; all marked as unwatched when they all are watched already, else as watched. */
+    /**
+     * Video and audio files, PDFs and books only; all marked as unwatched when they all are watched already, else as
+     * watched. "Read" and "unread" when they are all documents.
+     */
     private watched(scope: ItemScope): ItemMenuEntry | null {
         const files = scope.targets.filter((target) => this.playback.canTrack(target));
         if (!files.length) return null;
         const unmark = files.every((file) => this.playback.watched(file));
         const several = scope.targets.length > 1;
+        const documents = files.every((file) => readDocument(file));
         return {
             id: 'watched',
-            label: unmark ? $localize`Mark as unwatched` : $localize`Mark as watched`,
+            label: documents
+                ? unmark
+                    ? $localize`Mark as unread`
+                    : $localize`Mark as read`
+                : unmark
+                  ? $localize`Mark as unwatched`
+                  : $localize`Mark as watched`,
             icon: unmark ? 'close' : 'check',
-            title: this.watchedHint(unmark, several),
+            title: documents ? this.readHint(unmark, several) : this.watchedHint(unmark, several),
             run: () => void this.playback.setWatched(files, !unmark),
         };
     }
@@ -40,13 +51,21 @@ export class MarkCommands {
     private watchedHint(unmark: boolean, several: boolean): string {
         if (several)
             return unmark
-                ? $localize`Mark the selected video and audio files as not watched. \
-SFE forgets where you stopped in them.`
-                : $localize`Mark the selected video and audio files as watched. \
-They will play from the start next time.`;
+                ? $localize`Mark the selected files as not watched. SFE forgets where you stopped in them.`
+                : $localize`Mark the selected files as watched. They will start from the beginning next time.`;
         return unmark
             ? $localize`Mark this file as not watched. SFE forgets where you stopped in it.`
             : $localize`Mark this file as watched. It will play from the start next time.`;
+    }
+
+    private readHint(unmark: boolean, several: boolean): string {
+        if (several)
+            return unmark
+                ? $localize`Mark the selected documents as not read. SFE forgets the page where you stopped in them.`
+                : $localize`Mark the selected documents as read. They will open at the beginning next time.`;
+        return unmark
+            ? $localize`Mark this document as not read. SFE forgets the page where you stopped in it.`
+            : $localize`Mark this document as read. It will open at the beginning next time.`;
     }
 
     /** One file: in or out of the favourites; several: all in, or all out when they all are favourites already. */

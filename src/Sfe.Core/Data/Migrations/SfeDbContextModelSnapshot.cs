@@ -365,6 +365,10 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.Property<bool>("Finished")
                         .HasColumnType("bit");
 
+                    b.Property<string>("Place")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)");
+
                     b.Property<double>("Position")
                         .HasColumnType("float");
 

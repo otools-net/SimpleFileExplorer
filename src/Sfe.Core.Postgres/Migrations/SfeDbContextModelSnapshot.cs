@@ -376,6 +376,10 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                     b.Property<bool>("Finished")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("Place")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
                     b.Property<double>("Position")
                         .HasColumnType("double precision");
 

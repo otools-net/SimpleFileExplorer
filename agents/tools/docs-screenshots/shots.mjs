@@ -66,6 +66,13 @@ async function mask(b) {
 
 /** The admin page at a section and sub-page. */
 const admin = (section, page) => `admin?section=${section}` + (page ? `&page=${page}` : '');
+/** What the scene `dashboard` started (path, position, length) for its Continue card, and forgets after. */
+const CONTINUED = [
+    ['Videos/Holidays/Beach walk.webm', 15, 40],
+    ['Documents/Hut handbook.pdf', 2, 3],
+    ['Documents/Hut stories.epub', 35, 100],
+];
+
 /** The files the scenes `favourites` and `dashboard` mark as favourites, and take out after. */
 const FAVOURITES = ['Photos/2025 Mountains/Blue hour.jpg', 'Photos/2025 Mountains/Valley at noon.jpg', 'Photos/Sunrise.jpg'];
 const api = (method, url, data) => `fetch('${url}', { method: '${method}', headers: { 'Content-Type': 'application/json', 'X-SFE-Request': '1' }, body: ${data === undefined ? 'undefined' : `JSON.stringify(${JSON.stringify(data)})`} }).then(r => r.status)`;
@@ -188,6 +195,9 @@ const scenes = {
         await b.eval(api('POST', 'api/v1/me/quick-links/search', { name: 'Beach photos', query: 't:Beach' }));
         // Favourites, for the Favourites card (taken out after, as Home).
         await b.eval(api('PUT', 'api/v1/me/favourites/batch', { paths: FAVOURITES, favourite: true }));
+        // Continue: a video, a PDF and a book started (forgotten after, as Home), the book last.
+        for (const [path, position, duration] of CONTINUED)
+            await b.eval(api('PUT', 'api/v1/me/playback', { path, position, duration }));
         await b.open('', 3000);
         await b.shot(OUT + 'dashboard.png', { x: 0, y: 0, width: 1280, height: 800 });
         const phone = await session({ width: 390, height: 844, mobile: true });
@@ -204,6 +214,7 @@ const scenes = {
         await b.eval(api('DELETE', 'api/v1/me/home-folder'));
         await b.eval(api('DELETE', 'api/v1/me/recent-files'));
         await b.eval(api('PUT', 'api/v1/me/favourites/batch', { paths: FAVOURITES, favourite: false }));
+        await b.eval(api('PUT', 'api/v1/me/playback/batch', { paths: CONTINUED.map(([path]) => path), watched: false }));
         await b.eval(`fetch('api/v1/me/quick-links', { headers: { 'X-SFE-Request': '1' } }).then(r => r.json())
             .then(links => Promise.all(links.filter(l => l.query).map(l => fetch('api/v1/me/quick-links?id=' + l.id,
                 { method: 'DELETE', headers: { 'X-SFE-Request': '1' } })))).then(() => 1)`);

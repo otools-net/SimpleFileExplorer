@@ -52,6 +52,9 @@ User docs: `docs/user-guide/browsing.md#dashboard`, `docs/administration/interfa
     ([quick-links](quick-links.md#saved-searches-search-links-21)).
   - `onThisDay` (`library.browse`): the pictures taken on today's month and day in earlier years, by year
     ([timeline](timeline.md#on-this-day-b41)).
+  - `continue` (`account.playback`): the videos, audio files, PDFs and books the account started and didn't finish,
+    latest first, 12 (`GET me/playback/continue`, [watched-and-resume](watched-and-resume.md#continue-dashboard));
+    spec `widgets/continue-widget.spec.ts`.
   - `recent` (`account.recentFiles`): [recent files](recent-files.md), the latest 10.
   - `notifications` (`library.browse`): the latest 5 of `Notifications`, read only (the header's bell acts on them);
     reading them marks nothing read.

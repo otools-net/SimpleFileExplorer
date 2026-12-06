@@ -19,6 +19,11 @@ export interface EpubPlace {
     readonly cfi: string;
     readonly href: string;
     readonly percentage: number | null;
+    /**
+     * How far (0–1): the percentage once counted, else guessed from the chapter and the page shown in it (each
+     * chapter counted as long as the others).
+     */
+    readonly fraction: number;
     readonly atStart: boolean;
     readonly atEnd: boolean;
 }
@@ -265,10 +270,15 @@ class EpubReader implements EpubHandle {
     }
 
     private placeOf(location: Location): EpubPlace {
+        const percentage = this.located ? this.book.locations.percentageFromCfi(location.start.cfi) : null;
+        const { index, displayed } = location.start;
+        const chapters = Math.max(1, this.book.spine.length);
+        const inChapter = displayed?.total ? (displayed.page - 1) / displayed.total : 0;
         return {
             cfi: location.start.cfi,
             href: location.start.href,
-            percentage: this.located ? this.book.locations.percentageFromCfi(location.start.cfi) : null,
+            percentage,
+            fraction: percentage ?? Math.min(1, ((index ?? 0) + inChapter) / chapters),
             atStart: !!location.atStart,
             atEnd: !!location.atEnd,
         };

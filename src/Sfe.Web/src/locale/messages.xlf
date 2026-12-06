@@ -6028,7 +6028,7 @@ Space “Holiday photos”
         <note category="location">src/app/admin/admin-sections-access-server.ts:75</note>
         <note category="location">src/app/admin/admin-sections-account-viewing.ts:44</note>
         <note category="location">src/app/connections/connection-settings.ts:10</note>
-        <note category="location">src/app/dashboard/dashboard-widgets.ts:88</note>
+        <note category="location">src/app/dashboard/dashboard-widgets.ts:95</note>
         <note category="location">src/app/library/sidebar/connection-links.component.ts:25</note>
       </notes>
       <segment>
@@ -6078,7 +6078,7 @@ Space “Holiday photos”
     <unit id="3015544348988736098">
       <notes>
         <note category="location">src/app/admin/admin-sections-access-server.ts:92</note>
-        <note category="location">src/app/dashboard/dashboard-widgets.ts:109</note>
+        <note category="location">src/app/dashboard/dashboard-widgets.ts:116</note>
       </notes>
       <segment>
         <source>Background tasks</source>
@@ -6712,7 +6712,7 @@ Space “Holiday photos”
     <unit id="1604823060459595401">
       <notes>
         <note category="location">src/app/admin/admin-sections-library-media.ts:58</note>
-        <note category="location">src/app/dashboard/dashboard-widgets.ts:74</note>
+        <note category="location">src/app/dashboard/dashboard-widgets.ts:81</note>
       </notes>
       <segment>
         <source>Uploads</source>
@@ -6737,7 +6737,7 @@ Space “Holiday photos”
     <unit id="3237669241623156165">
       <notes>
         <note category="location">src/app/admin/admin-sections-library-media.ts:72</note>
-        <note category="location">src/app/dashboard/dashboard-widgets.ts:116</note>
+        <note category="location">src/app/dashboard/dashboard-widgets.ts:123</note>
         <note category="location">src/app/settings/tabs/system-settings.ts:95</note>
       </notes>
       <segment>
@@ -8406,6 +8406,7 @@ Space “Holiday photos”
     <unit id="6962699013778688473">
       <notes>
         <note category="location">src/app/connections/connect.dialog.html:146,147</note>
+        <note category="location">src/app/dashboard/dashboard-widgets.ts:46</note>
       </notes>
       <segment>
         <source>Continue</source>
@@ -9752,7 +9753,7 @@ Space “Holiday photos”
     </unit>
     <unit id="984370172946222957">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-widgets.ts:46</note>
+        <note category="location">src/app/dashboard/dashboard-widgets.ts:53</note>
       </notes>
       <segment>
         <source>Recent files</source>
@@ -9760,7 +9761,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4970601808153021045">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-widgets.ts:53</note>
+        <note category="location">src/app/dashboard/dashboard-widgets.ts:60</note>
       </notes>
       <segment>
         <source>On this day</source>
@@ -9768,7 +9769,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8468781523488279821">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-widgets.ts:60</note>
+        <note category="location">src/app/dashboard/dashboard-widgets.ts:67</note>
         <note category="location">src/app/library/marks/favourites-link.component.ts:30,31</note>
         <note category="location">src/app/library/marks/favourites-link.component.ts:40</note>
         <note category="location">src/app/library/selection-bar.component.html:61,62</note>
@@ -9779,7 +9780,7 @@ Space “Holiday photos”
     </unit>
     <unit id="57403663622654391">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-widgets.ts:67</note>
+        <note category="location">src/app/dashboard/dashboard-widgets.ts:74</note>
         <note category="location">src/app/files/properties/properties.dialog.html:14</note>
       </notes>
       <segment>
@@ -9788,7 +9789,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5851560788527570644">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-widgets.ts:81</note>
+        <note category="location">src/app/dashboard/dashboard-widgets.ts:88</note>
         <note category="location">src/app/notifications/notifications.component.html:29,30</note>
       </notes>
       <segment>
@@ -9797,7 +9798,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6107582405090544953">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-widgets.ts:95</note>
+        <note category="location">src/app/dashboard/dashboard-widgets.ts:102</note>
       </notes>
       <segment>
         <source>Tag history</source>
@@ -9805,7 +9806,7 @@ Space “Holiday photos”
     </unit>
     <unit id="847124162117254237">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-widgets.ts:102</note>
+        <note category="location">src/app/dashboard/dashboard-widgets.ts:109</note>
         <note category="location">src/app/tasks/tasks.ts:12</note>
       </notes>
       <segment>
@@ -9862,6 +9863,54 @@ Space “Holiday photos”
       </notes>
       <segment>
         <source>Open the files of <ph id="0" equiv="connection" disp="name"/> (<ph id="1" equiv="kind" disp="kind"/>).</source>
+      </segment>
+    </unit>
+    <unit id="3102592572717049782">
+      <notes>
+        <note category="location">src/app/dashboard/widgets/continue-widget.component.ts:40,41</note>
+      </notes>
+      <segment>
+        <source>The files you started could not be read.</source>
+      </segment>
+    </unit>
+    <unit id="3401389221493672929">
+      <notes>
+        <note category="location">src/app/dashboard/widgets/continue-widget.component.ts:42,43</note>
+      </notes>
+      <segment>
+        <source>Nothing to continue. When you stop a video, a song, a PDF or a book before its end, it shows here.</source>
+      </segment>
+    </unit>
+    <unit id="4577519481631302338">
+      <notes>
+        <note category="location">src/app/dashboard/widgets/continue-widget.component.ts:85</note>
+      </notes>
+      <segment>
+        <source>Page <ph id="0" equiv="page" disp="Math.round(playback.position)"/> of <ph id="1" equiv="pages" disp="length"/></source>
+      </segment>
+    </unit>
+    <unit id="3104813928648791598">
+      <notes>
+        <note category="location">src/app/dashboard/widgets/continue-widget.component.ts:86</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="percent" disp="Math.round(playback.position)"/> % read</source>
+      </segment>
+    </unit>
+    <unit id="4802033141347233724">
+      <notes>
+        <note category="location">src/app/dashboard/widgets/continue-widget.component.ts:88</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="time" disp="at"/> of <ph id="1" equiv="length" disp="formatDuration(length)"/></source>
+      </segment>
+    </unit>
+    <unit id="1120766418709560752">
+      <notes>
+        <note category="location">src/app/dashboard/widgets/continue-widget.component.ts:93</note>
+      </notes>
+      <segment>
+        <source>Go on with <ph id="0" equiv="place" disp="where"/> from where you stopped.</source>
       </segment>
     </unit>
     <unit id="3308406565210925097">
@@ -19398,7 +19447,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/health/health-page.component.html:9,10</note>
         <note category="location">src/app/library/topbar/main-menu-list.component.html:143</note>
-        <note category="location">src/app/library/topbar/search-help.dialog.ts:100</note>
+        <note category="location">src/app/library/topbar/search-help.dialog.ts:105</note>
       </notes>
       <segment>
         <source>Library health</source>
@@ -21765,7 +21814,7 @@ Space “Holiday photos”
     <unit id="3706222784708785028">
       <notes>
         <note category="location">src/app/library/location/location.component.ts:41</note>
-        <note category="location">src/app/library/marks/mark-commands.ts:83</note>
+        <note category="location">src/app/library/marks/mark-commands.ts:102</note>
         <note category="location">src/app/library/marks/viewer-marks.component.ts:61</note>
         <note category="description">sort by</note>
       </notes>
@@ -21906,7 +21955,7 @@ Space “Holiday photos”
     <unit id="9192442637732974259">
       <notes>
         <note category="location">src/app/library/marks/favourite-button.component.ts:41</note>
-        <note category="location">src/app/library/marks/mark-commands.ts:94</note>
+        <note category="location">src/app/library/marks/mark-commands.ts:113</note>
       </notes>
       <segment>
         <source>Take this file out of your favourites.</source>
@@ -21915,7 +21964,7 @@ Space “Holiday photos”
     <unit id="251061483450136694">
       <notes>
         <note category="location">src/app/library/marks/favourite-button.component.ts:42</note>
-        <note category="location">src/app/library/marks/mark-commands.ts:95</note>
+        <note category="location">src/app/library/marks/mark-commands.ts:114</note>
       </notes>
       <segment>
         <source>Add this file to your favourites.</source>
@@ -21969,9 +22018,25 @@ Space “Holiday photos”
         <source>Could not save the rating: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
       </segment>
     </unit>
+    <unit id="4778071335193190633">
+      <notes>
+        <note category="location">src/app/library/marks/mark-commands.ts:40</note>
+      </notes>
+      <segment>
+        <source>Mark as unread</source>
+      </segment>
+    </unit>
+    <unit id="1616968388083998795">
+      <notes>
+        <note category="location">src/app/library/marks/mark-commands.ts:41</note>
+      </notes>
+      <segment>
+        <source>Mark as read</source>
+      </segment>
+    </unit>
     <unit id="3772047787885505057">
       <notes>
-        <note category="location">src/app/library/marks/mark-commands.ts:33</note>
+        <note category="location">src/app/library/marks/mark-commands.ts:43</note>
       </notes>
       <segment>
         <source>Mark as unwatched</source>
@@ -21979,31 +22044,31 @@ Space “Holiday photos”
     </unit>
     <unit id="4857268253210785049">
       <notes>
-        <note category="location">src/app/library/marks/mark-commands.ts:33</note>
+        <note category="location">src/app/library/marks/mark-commands.ts:44</note>
       </notes>
       <segment>
         <source>Mark as watched</source>
       </segment>
     </unit>
-    <unit id="3910746597211959391">
+    <unit id="4886096926435348118">
       <notes>
-        <note category="location">src/app/library/marks/mark-commands.ts:43,44</note>
+        <note category="location">src/app/library/marks/mark-commands.ts:54</note>
       </notes>
       <segment>
-        <source>Mark the selected video and audio files as not watched. SFE forgets where you stopped in them.</source>
+        <source>Mark the selected files as not watched. SFE forgets where you stopped in them.</source>
       </segment>
     </unit>
-    <unit id="4368186918981138225">
+    <unit id="6187796445648342377">
       <notes>
-        <note category="location">src/app/library/marks/mark-commands.ts:45,46</note>
+        <note category="location">src/app/library/marks/mark-commands.ts:55</note>
       </notes>
       <segment>
-        <source>Mark the selected video and audio files as watched. They will play from the start next time.</source>
+        <source>Mark the selected files as watched. They will start from the beginning next time.</source>
       </segment>
     </unit>
     <unit id="6019146838619798912">
       <notes>
-        <note category="location">src/app/library/marks/mark-commands.ts:48</note>
+        <note category="location">src/app/library/marks/mark-commands.ts:57</note>
       </notes>
       <segment>
         <source>Mark this file as not watched. SFE forgets where you stopped in it.</source>
@@ -22011,15 +22076,47 @@ Space “Holiday photos”
     </unit>
     <unit id="7562680106489805546">
       <notes>
-        <note category="location">src/app/library/marks/mark-commands.ts:49</note>
+        <note category="location">src/app/library/marks/mark-commands.ts:58</note>
       </notes>
       <segment>
         <source>Mark this file as watched. It will play from the start next time.</source>
       </segment>
     </unit>
+    <unit id="4742493890146735841">
+      <notes>
+        <note category="location">src/app/library/marks/mark-commands.ts:64</note>
+      </notes>
+      <segment>
+        <source>Mark the selected documents as not read. SFE forgets the page where you stopped in them.</source>
+      </segment>
+    </unit>
+    <unit id="5226545992760044066">
+      <notes>
+        <note category="location">src/app/library/marks/mark-commands.ts:65</note>
+      </notes>
+      <segment>
+        <source>Mark the selected documents as read. They will open at the beginning next time.</source>
+      </segment>
+    </unit>
+    <unit id="1265869675836512476">
+      <notes>
+        <note category="location">src/app/library/marks/mark-commands.ts:67</note>
+      </notes>
+      <segment>
+        <source>Mark this document as not read. SFE forgets the page where you stopped in it.</source>
+      </segment>
+    </unit>
+    <unit id="4755485717743791820">
+      <notes>
+        <note category="location">src/app/library/marks/mark-commands.ts:68</note>
+      </notes>
+      <segment>
+        <source>Mark this document as read. It will open at the beginning next time.</source>
+      </segment>
+    </unit>
     <unit id="1055201376537362264">
       <notes>
-        <note category="location">src/app/library/marks/mark-commands.ts:60</note>
+        <note category="location">src/app/library/marks/mark-commands.ts:79</note>
       </notes>
       <segment>
         <source>Remove from my favourites</source>
@@ -22027,7 +22124,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8884443788609968771">
       <notes>
-        <note category="location">src/app/library/marks/mark-commands.ts:60</note>
+        <note category="location">src/app/library/marks/mark-commands.ts:79</note>
       </notes>
       <segment>
         <source>Add to my favourites</source>
@@ -22035,7 +22132,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8553160183388815130">
       <notes>
-        <note category="location">src/app/library/marks/mark-commands.ts:77</note>
+        <note category="location">src/app/library/marks/mark-commands.ts:96</note>
       </notes>
       <segment>
         <source>Give <ph id="0" equiv="count" disp="stars"/> out of 5 stars.</source>
@@ -22043,7 +22140,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2493122837266800829">
       <notes>
-        <note category="location">src/app/library/marks/mark-commands.ts:77</note>
+        <note category="location">src/app/library/marks/mark-commands.ts:96</note>
         <note category="location">src/app/library/marks/viewer-marks.component.ts:75</note>
       </notes>
       <segment>
@@ -22052,7 +22149,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5941343613760127819">
       <notes>
-        <note category="location">src/app/library/marks/mark-commands.ts:85</note>
+        <note category="location">src/app/library/marks/mark-commands.ts:104</note>
       </notes>
       <segment>
         <source>Give a rating of one to five stars. Everyone in this space sees the same rating.</source>
@@ -22060,7 +22157,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6422963949900387324">
       <notes>
-        <note category="location">src/app/library/marks/mark-commands.ts:98</note>
+        <note category="location">src/app/library/marks/mark-commands.ts:117</note>
       </notes>
       <segment>
         <source>Take the selected files out of your favourites. Folders can&apos;t be favourites.</source>
@@ -22068,7 +22165,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2251346881637003009">
       <notes>
-        <note category="location">src/app/library/marks/mark-commands.ts:99</note>
+        <note category="location">src/app/library/marks/mark-commands.ts:118</note>
       </notes>
       <segment>
         <source>Add the selected files to your favourites. Folders can&apos;t be favourites.</source>
@@ -22076,7 +22173,7 @@ Space “Holiday photos”
     </unit>
     <unit id="765747572455015271">
       <notes>
-        <note category="location">src/app/library/marks/mark-commands.ts:101</note>
+        <note category="location">src/app/library/marks/mark-commands.ts:120</note>
       </notes>
       <segment>
         <source>Take the selected files out of your favourites.</source>
@@ -22084,39 +22181,71 @@ Space “Holiday photos”
     </unit>
     <unit id="5861581897328143241">
       <notes>
-        <note category="location">src/app/library/marks/mark-commands.ts:102</note>
+        <note category="location">src/app/library/marks/mark-commands.ts:121</note>
       </notes>
       <segment>
         <source>Add the selected files to your favourites.</source>
       </segment>
     </unit>
+    <unit id="4584874202442049589">
+      <notes>
+        <note category="location">src/app/library/marks/playback-mark.component.ts:36</note>
+      </notes>
+      <segment>
+        <source>You have read this document.</source>
+      </segment>
+    </unit>
     <unit id="733793498407467216">
       <notes>
-        <note category="location">src/app/library/marks/playback-mark.component.ts:33</note>
+        <note category="location">src/app/library/marks/playback-mark.component.ts:36</note>
       </notes>
       <segment>
         <source>You have watched this file.</source>
       </segment>
     </unit>
-    <unit id="7632640391784710735">
+    <unit id="529783372083472838">
       <notes>
-        <note category="location">src/app/library/marks/playback-mark.component.ts:35</note>
+        <note category="location">src/app/library/marks/playback-mark.component.ts:41</note>
       </notes>
       <segment>
-        <source>You played <ph id="0" equiv="percent" disp="Math.round((this.progress() ?? 0) * 100)"/> % of this file.</source>
+        <source>You have read <ph id="0" equiv="percent" disp="percent"/> % of this document.</source>
+      </segment>
+    </unit>
+    <unit id="7632640391784710735">
+      <notes>
+        <note category="location">src/app/library/marks/playback-mark.component.ts:42</note>
+      </notes>
+      <segment>
+        <source>You played <ph id="0" equiv="percent" disp="percent"/> % of this file.</source>
       </segment>
     </unit>
     <unit id="7432774426905289887">
       <notes>
-        <note category="location">src/app/library/marks/playback-marks.service.ts:80</note>
+        <note category="location">src/app/library/marks/playback-marks.service.ts:85</note>
       </notes>
       <segment>
         <source>Could not save what you watched: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
       </segment>
     </unit>
+    <unit id="7947497142180664670">
+      <notes>
+        <note category="location">src/app/library/marks/playback-marks.service.ts:97</note>
+      </notes>
+      <segment>
+        <source>{count, plural, one {# document marked as read.} other {# documents marked as read.}}</source>
+      </segment>
+    </unit>
+    <unit id="3246956010922336551">
+      <notes>
+        <note category="location">src/app/library/marks/playback-marks.service.ts:103,104</note>
+      </notes>
+      <segment>
+        <source>{count, plural, one {# document marked as unread.} other {# documents marked as unread.}}</source>
+      </segment>
+    </unit>
     <unit id="8435354720097886768">
       <notes>
-        <note category="location">src/app/library/marks/playback-marks.service.ts:85</note>
+        <note category="location">src/app/library/marks/playback-marks.service.ts:108</note>
       </notes>
       <segment>
         <source>{count, plural, one {# file marked as watched.} other {# files marked as watched.}}</source>
@@ -22124,7 +22253,7 @@ Space “Holiday photos”
     </unit>
     <unit id="527222227178680992">
       <notes>
-        <note category="location">src/app/library/marks/playback-marks.service.ts:89,90</note>
+        <note category="location">src/app/library/marks/playback-marks.service.ts:111</note>
       </notes>
       <segment>
         <source>{count, plural, one {# file marked as unwatched.} other {# files marked as unwatched.}}</source>
@@ -22141,7 +22270,7 @@ Space “Holiday photos”
     <unit id="2117618794250645920">
       <notes>
         <note category="location">src/app/library/marks/stars-label.ts:4</note>
-        <note category="location">src/app/library/search-explain/search-marks.ts:93</note>
+        <note category="location">src/app/library/search-explain/search-marks.ts:102</note>
       </notes>
       <segment>
         <source>1 star</source>
@@ -22150,7 +22279,7 @@ Space “Holiday photos”
     <unit id="413633953274225379">
       <notes>
         <note category="location">src/app/library/marks/stars-label.ts:4</note>
-        <note category="location">src/app/library/search-explain/search-marks.ts:93</note>
+        <note category="location">src/app/library/search-explain/search-marks.ts:102</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="stars"/> stars</source>
@@ -23516,17 +23645,17 @@ The search index is updated in the background. This can take a while on large fo
         <source>My favourites are yours alone: each account has its own. A tag such as Favorite is shared by everyone in this space.</source>
       </segment>
     </unit>
-    <unit id="6184394373842666273">
+    <unit id="6394049447980444011">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:115,116</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:115,117</note>
       </notes>
       <segment>
-        <source>What you watched is yours alone: each account keeps its own. A video or audio file counts as watched when you played it nearly to the end, or marked it as watched.</source>
+        <source>What you watched or read is yours alone: each account keeps its own. A video or audio file counts as watched when you played it nearly to the end. A PDF or a book counts as read when you reached its last page. Both count when you marked them so.</source>
       </segment>
     </unit>
     <unit id="8512717591175589536">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:119</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:120</note>
       </notes>
       <segment>
         <source>A file has one rating, which is the same for everyone in this space.</source>
@@ -23534,7 +23663,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8426108171700414197">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:122,123</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:123,124</note>
       </notes>
       <segment>
         <source>Scans check the names and the content of files. A file that no scan has checked since SFE was updated isn&apos;t found yet.</source>
@@ -23542,7 +23671,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3288533158383317787">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:128,129</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:129,130</note>
       </notes>
       <segment>
         <source>The type of a file comes from its extension, by the lists of Administration › Scanning › File types.</source>
@@ -23550,7 +23679,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1487922158223572676">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:133,134</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:134,135</note>
       </notes>
       <segment>
         <source>High and low resolution compare the shorter side with the thresholds of the HR/LR marks, one for photos and one for videos (Administration › Interface › Browsing).</source>
@@ -23558,7 +23687,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1158267614885774181">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:137</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:138</note>
       </notes>
       <segment>
         <source>A resolution only finds photos and videos whose resolution a scan has read.</source>
@@ -23566,7 +23695,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3772032651767001957">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:141,142</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:142,143</note>
       </notes>
       <segment>
         <source>An excluded resolution also finds the files whose resolution isn&apos;t known (not photos or videos, or not read yet): add <ph id="0" equiv="term" disp="slot(&apos;term&apos;)"/> to leave them out.</source>
@@ -23574,7 +23703,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2355884712567233171">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:147</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:148</note>
       </notes>
       <segment>
         <source>A duration only finds videos and audio files whose duration a scan has read.</source>
@@ -23582,7 +23711,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6889659940586975316">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:151,152</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:152,153</note>
       </notes>
       <segment>
         <source>An excluded duration also finds the files whose duration isn&apos;t known (not videos nor audio, or not read yet): add <ph id="0" equiv="term" disp="slot(&apos;term&apos;)"/> to leave them out.</source>
@@ -23590,7 +23719,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4738188672258377068">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:203</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:204</note>
       </notes>
       <segment>
         <source>with at least one tag</source>
@@ -23598,7 +23727,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6179911603152557672">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:204</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:205</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="without" disp="slot(&apos;without&apos;)"/> any tag</source>
@@ -23606,7 +23735,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7145809297950254920">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:215</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:216</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="without" disp="slot(&apos;without&apos;)"/> the extension <ph id="1" equiv="values" disp="slot(&apos;values&apos;)"/></source>
@@ -23614,7 +23743,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8976557344357539304">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:219</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:220</note>
       </notes>
       <segment>
         <source>with the extension <ph id="0" equiv="values" disp="slot(&apos;values&apos;)"/></source>
@@ -23622,7 +23751,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4762224764311773306">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:224</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:225</note>
       </notes>
       <segment>
         <source>that are <ph id="0" equiv="kinds" disp="slot(&apos;kinds&apos;)"/></source>
@@ -23630,7 +23759,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1818453531798007897">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:239</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:240</note>
       </notes>
       <segment>
         <source>in <ph id="0" equiv="level" disp="slot(&apos;level&apos;)"/></source>
@@ -23638,7 +23767,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3825325322026369869">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:241</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:242</note>
       </notes>
       <segment>
         <source>high resolution</source>
@@ -23646,7 +23775,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5550198678116949052">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:241</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:242</note>
       </notes>
       <segment>
         <source>low resolution</source>
@@ -23654,7 +23783,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6107287878233996407">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:250</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:251</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="not" disp="slot(&apos;not&apos;)"/> tagged <ph id="1" equiv="tag" disp="slot(&apos;tag&apos;)"/></source>
@@ -23662,7 +23791,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7819712720026455729">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:254</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:255</note>
       </notes>
       <segment>
         <source>tagged <ph id="0" equiv="tag" disp="slot(&apos;tag&apos;)"/></source>
@@ -23670,7 +23799,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6335544627963236485">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:259</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:260</note>
       </notes>
       <segment>
         <source>full path</source>
@@ -23678,7 +23807,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3325180562659478330">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:259</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:260</note>
       </notes>
       <segment>
         <source>name</source>
@@ -23686,7 +23815,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2079073084207247070">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:270</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:271</note>
       </notes>
       <segment>
         <source>with <ph id="0" equiv="included" disp="slot(&apos;included&apos;)"/> in their <ph id="1" equiv="where" disp="slot(&apos;where&apos;)"/></source>
@@ -23694,7 +23823,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7124526317697496017">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:276</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:277</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="without" disp="slot(&apos;without&apos;)"/> <ph id="1" equiv="excluded" disp="slot(&apos;excluded&apos;)"/> in their <ph id="2" equiv="where" disp="slot(&apos;where&apos;)"/></source>
@@ -23702,7 +23831,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6811154158984545919">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:284,285</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:285,286</note>
       </notes>
       <segment>
         <source>with <ph id="0" equiv="included" disp="slot(&apos;included&apos;)"/> but <ph id="1" equiv="without" disp="slot(&apos;without&apos;)"/> <ph id="2" equiv="excluded" disp="slot(&apos;excluded&apos;)"/> in their <ph id="3" equiv="where" disp="slot(&apos;where&apos;)"/></source>
@@ -23710,8 +23839,8 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6058271701796072529">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:293</note>
-        <note category="location">src/app/library/search-explain/search-explain.ts:334,335</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:294</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:335,336</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="typed" disp="clause.token"/>: from <ph id="1" equiv="min" disp="formatSize(clause.min)"/> to <ph id="2" equiv="max" disp="formatSize(clause.max)"/></source>
@@ -23719,7 +23848,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1826132971505157230">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:304</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:305</note>
       </notes>
       <segment>
         <source>{count, plural, one {<ph id="0" equiv="typed"/> pixel} other {<ph id="1" equiv="typed"/> pixels}}</source>
@@ -23727,7 +23856,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7232563922682199297">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:311</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:312</note>
         <note category="description">a width in a search</note>
       </notes>
       <segment>
@@ -23736,7 +23865,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4502882939380489098">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:312</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:313</note>
         <note category="description">a height in a search</note>
       </notes>
       <segment>
@@ -23798,7 +23927,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2892635483485341204">
       <notes>
-        <note category="location">src/app/library/search-explain/search-marks.ts:22</note>
+        <note category="location">src/app/library/search-explain/search-marks.ts:23</note>
       </notes>
       <segment>
         <source>rated less than <ph id="0" equiv="stars" disp="slot(&apos;stars&apos;)"/></source>
@@ -23806,7 +23935,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2376519029195134585">
       <notes>
-        <note category="location">src/app/library/search-explain/search-marks.ts:23</note>
+        <note category="location">src/app/library/search-explain/search-marks.ts:24</note>
       </notes>
       <segment>
         <source>rated <ph id="0" equiv="stars" disp="slot(&apos;stars&apos;)"/> or less</source>
@@ -23814,7 +23943,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2573897887213125478">
       <notes>
-        <note category="location">src/app/library/search-explain/search-marks.ts:24</note>
+        <note category="location">src/app/library/search-explain/search-marks.ts:25</note>
       </notes>
       <segment>
         <source>rated more than <ph id="0" equiv="stars" disp="slot(&apos;stars&apos;)"/></source>
@@ -23822,7 +23951,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="813587438186091245">
       <notes>
-        <note category="location">src/app/library/search-explain/search-marks.ts:25</note>
+        <note category="location">src/app/library/search-explain/search-marks.ts:26</note>
       </notes>
       <segment>
         <source>rated <ph id="0" equiv="stars" disp="slot(&apos;stars&apos;)"/> or more</source>
@@ -23830,15 +23959,23 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5517811857093088497">
       <notes>
-        <note category="location">src/app/library/search-explain/search-marks.ts:26</note>
+        <note category="location">src/app/library/search-explain/search-marks.ts:27</note>
       </notes>
       <segment>
         <source>rated <ph id="0" equiv="stars" disp="slot(&apos;stars&apos;)"/></source>
       </segment>
     </unit>
+    <unit id="8309112126517343108">
+      <notes>
+        <note category="location">src/app/library/search-explain/search-marks.ts:77</note>
+      </notes>
+      <segment>
+        <source>read to the end</source>
+      </segment>
+    </unit>
     <unit id="1138251770192668764">
       <notes>
-        <note category="location">src/app/library/search-explain/search-marks.ts:72</note>
+        <note category="location">src/app/library/search-explain/search-marks.ts:77</note>
       </notes>
       <segment>
         <source>watched to the end</source>
@@ -23846,7 +23983,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4607395683926857346">
       <notes>
-        <note category="location">src/app/library/search-explain/search-marks.ts:74</note>
+        <note category="location">src/app/library/search-explain/search-marks.ts:83</note>
       </notes>
       <segment>
         <source>that you <ph id="0" equiv="watched" disp="slot(&apos;watched&apos;)"/></source>
@@ -23854,7 +23991,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6450508540441663273">
       <notes>
-        <note category="location">src/app/library/search-explain/search-marks.ts:75</note>
+        <note category="location">src/app/library/search-explain/search-marks.ts:84</note>
       </notes>
       <segment>
         <source>that you have <ph id="0" equiv="not" disp="slot(&apos;not&apos;)"/> <ph id="1" equiv="watched" disp="slot(&apos;watched&apos;)"/></source>
@@ -23862,7 +23999,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3912494491430268435">
       <notes>
-        <note category="location">src/app/library/search-explain/search-marks.ts:82</note>
+        <note category="location">src/app/library/search-explain/search-marks.ts:91</note>
       </notes>
       <segment>
         <source>your favourites</source>
@@ -23870,7 +24007,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="144347071460938132">
       <notes>
-        <note category="location">src/app/library/search-explain/search-marks.ts:84</note>
+        <note category="location">src/app/library/search-explain/search-marks.ts:93</note>
       </notes>
       <segment>
         <source>among <ph id="0" equiv="favourites" disp="slot(&apos;favourites&apos;)"/></source>
@@ -23878,7 +24015,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2008614373705580024">
       <notes>
-        <note category="location">src/app/library/search-explain/search-marks.ts:85</note>
+        <note category="location">src/app/library/search-explain/search-marks.ts:94</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="not" disp="slot(&apos;not&apos;)"/> among <ph id="1" equiv="favourites" disp="slot(&apos;favourites&apos;)"/></source>
@@ -23886,7 +24023,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="139212501262019176">
       <notes>
-        <note category="location">src/app/library/search-explain/search-marks.ts:91</note>
+        <note category="location">src/app/library/search-explain/search-marks.ts:100</note>
       </notes>
       <segment>
         <source>that have a rating</source>
@@ -23894,7 +24031,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7614027984839915329">
       <notes>
-        <note category="location">src/app/library/search-explain/search-marks.ts:91</note>
+        <note category="location">src/app/library/search-explain/search-marks.ts:100</note>
       </notes>
       <segment>
         <source>that have no rating</source>
@@ -25243,12 +25380,12 @@ The search index is updated in the background. This can take a while on large fo
         <source>Files without tags.</source>
       </segment>
     </unit>
-    <unit id="2900024360968282999">
+    <unit id="777235862123160187">
       <notes>
         <note category="location">src/app/library/topbar/search-help.dialog.ts:80</note>
       </notes>
       <segment>
-        <source>My favourites, ratings and watched files</source>
+        <source>My favourites, ratings, and what I watched or read</source>
       </segment>
     </unit>
     <unit id="8756336841823799971">
@@ -25275,9 +25412,17 @@ The search index is updated in the background. This can take a while on large fo
         <source>Files that you watched to the end, or videos that you haven&apos;t watched yet. Each account keeps its own.</source>
       </segment>
     </unit>
+    <unit id="6854024103859017755">
+      <notes>
+        <note category="location">src/app/library/topbar/search-help.dialog.ts:99,100</note>
+      </notes>
+      <segment>
+        <source>Documents that you read to the end, or PDFs that you haven&apos;t read yet. read: is another name for watched:, so both terms find the videos, audio files and documents that you finished.</source>
+      </segment>
+    </unit>
     <unit id="766757455683882159">
       <notes>
-        <note category="location">src/app/library/topbar/search-help.dialog.ts:102</note>
+        <note category="location">src/app/library/topbar/search-help.dialog.ts:107</note>
       </notes>
       <segment>
         <source>Temporary and junk files, such as .tmp files.</source>
@@ -25285,7 +25430,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1084970146223861565">
       <notes>
-        <note category="location">src/app/library/topbar/search-help.dialog.ts:105</note>
+        <note category="location">src/app/library/topbar/search-help.dialog.ts:110</note>
       </notes>
       <segment>
         <source>Photos, videos and audio files that a scan couldn&apos;t read.</source>
@@ -25293,7 +25438,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6427245686045298443">
       <notes>
-        <note category="location">src/app/library/topbar/search-help.dialog.ts:107</note>
+        <note category="location">src/app/library/topbar/search-help.dialog.ts:112</note>
       </notes>
       <segment>
         <source>Files whose content doesn&apos;t match their extension.</source>
@@ -25301,7 +25446,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2919947714926569616">
       <notes>
-        <note category="location">src/app/library/topbar/search-help.dialog.ts:108</note>
+        <note category="location">src/app/library/topbar/search-help.dialog.ts:113</note>
       </notes>
       <segment>
         <source>Names that Windows or other systems refuse.</source>
@@ -25309,7 +25454,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3956317533069781277">
       <notes>
-        <note category="location">src/app/library/topbar/search-help.dialog.ts:109</note>
+        <note category="location">src/app/library/topbar/search-help.dialog.ts:114</note>
       </notes>
       <segment>
         <source>Empty files.</source>
@@ -25317,7 +25462,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5456442343773803369">
       <notes>
-        <note category="location">src/app/library/topbar/search-help.dialog.ts:113</note>
+        <note category="location">src/app/library/topbar/search-help.dialog.ts:118</note>
       </notes>
       <segment>
         <source>Leaving out</source>
@@ -25325,7 +25470,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4787132204243253789">
       <notes>
-        <note category="location">src/app/library/topbar/search-help.dialog.ts:117</note>
+        <note category="location">src/app/library/topbar/search-help.dialog.ts:122</note>
       </notes>
       <segment>
         <source>A - before any term finds the files it doesn’t.</source>
@@ -26525,31 +26670,31 @@ The search index is updated in the background. This can take a while on large fo
         <source>Open this run and its log in the task history</source>
       </segment>
     </unit>
-    <unit id="7382457542831070676">
+    <unit id="126597512771188104">
       <notes>
-        <note category="location">src/app/notifications/task-notices.ts:83,87</note>
+        <note category="location">src/app/notifications/task-notices.ts:83,88</note>
         <note category="description">a background task ended</note>
       </notes>
       <segment>
-        <source>{kind, select, library {The index scan of the whole library is done.} scan {The index scan of “<ph id="0" equiv="path"/>” is done.} trickplay {Trickplay is up to date.} similarVideos {The search for similar videos is done.} trashPurge {The trash purge is done.} connectionIndex {The index of “<ph id="1" equiv="path"/>” is up to date.} sync {The sync job “<ph id="2" equiv="path"/>” is done.} photoDetails {The photo details of the library have been read.} other {A background task is done.}}</source>
+        <source>{kind, select, library {The index scan of the whole library is done.} scan {The index scan of “<ph id="0" equiv="path"/>” is done.} trickplay {Trickplay is up to date.} similarVideos {The search for similar videos is done.} trashPurge {The trash purge is done.} connectionIndex {The index of “<ph id="1" equiv="path"/>” is up to date.} sync {The sync job “<ph id="2" equiv="path"/>” is done.} photoDetails {The photo details of the library have been read.} pictureHashes {The fingerprints of the pictures are up to date.} similarPictures {The search for similar pictures is done.} other {A background task is done.}}</source>
       </segment>
     </unit>
-    <unit id="6798764777236216633">
+    <unit id="7651240354783333012">
       <notes>
-        <note category="location">src/app/notifications/task-notices.ts:92,97</note>
+        <note category="location">src/app/notifications/task-notices.ts:93,99</note>
         <note category="description">a background task ended</note>
       </notes>
       <segment>
-        <source>{kind, select, library {The index scan of the whole library was cancelled.} scan {The index scan of “<ph id="0" equiv="path"/>” was cancelled.} trickplay {Making trickplay was cancelled.} similarVideos {The search for similar videos was cancelled.} trashPurge {The trash purge was cancelled.} connectionIndex {Bringing the index of “<ph id="1" equiv="path"/>” up to date was cancelled.} sync {The sync job “<ph id="2" equiv="path"/>” was stopped.} photoDetails {Reading the photo details was cancelled.} other {A background task was cancelled.}}</source>
+        <source>{kind, select, library {The index scan of the whole library was cancelled.} scan {The index scan of “<ph id="0" equiv="path"/>” was cancelled.} trickplay {Making trickplay was cancelled.} similarVideos {The search for similar videos was cancelled.} trashPurge {The trash purge was cancelled.} connectionIndex {Bringing the index of “<ph id="1" equiv="path"/>” up to date was cancelled.} sync {The sync job “<ph id="2" equiv="path"/>” was stopped.} photoDetails {Reading the photo details was cancelled.} pictureHashes {Making the fingerprints of the pictures was cancelled.} similarPictures {The search for similar pictures was cancelled.} other {A background task was cancelled.}}</source>
       </segment>
     </unit>
-    <unit id="4712119739962627828">
+    <unit id="7881329630624753472">
       <notes>
-        <note category="location">src/app/notifications/task-notices.ts:102,106</note>
+        <note category="location">src/app/notifications/task-notices.ts:104,109</note>
         <note category="description">a background task ended</note>
       </notes>
       <segment>
-        <source>{kind, select, library {The index scan of the whole library failed.} scan {The index scan of “<ph id="0" equiv="path"/>” failed.} trickplay {Making trickplay failed.} similarVideos {The search for similar videos failed.} trashPurge {The trash purge failed.} connectionIndex {The index of “<ph id="1" equiv="path"/>” could not be brought up to date.} sync {The sync job “<ph id="2" equiv="path"/>” failed.} photoDetails {Reading the photo details failed.} other {A background task failed.}}</source>
+        <source>{kind, select, library {The index scan of the whole library failed.} scan {The index scan of “<ph id="0" equiv="path"/>” failed.} trickplay {Making trickplay failed.} similarVideos {The search for similar videos failed.} trashPurge {The trash purge failed.} connectionIndex {The index of “<ph id="1" equiv="path"/>” could not be brought up to date.} sync {The sync job “<ph id="2" equiv="path"/>” failed.} photoDetails {Reading the photo details failed.} pictureHashes {Making the fingerprints of the pictures failed.} similarPictures {The search for similar pictures failed.} other {A background task failed.}}</source>
       </segment>
     </unit>
     <unit id="561072888470378314">
@@ -26659,7 +26804,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7038751382985004206">
       <notes>
-        <note category="location">src/app/player/playback/resume-choice.ts:37</note>
+        <note category="location">src/app/player/playback/resume-choice.ts:38</note>
       </notes>
       <segment>
         <source>Yes, and offer to start over</source>
@@ -26667,7 +26812,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5345552454001840212">
       <notes>
-        <note category="location">src/app/player/playback/resume-choice.ts:38</note>
+        <note category="location">src/app/player/playback/resume-choice.ts:39</note>
       </notes>
       <segment>
         <source>Go on from where you stopped, and show a Start over button for a few seconds.</source>
@@ -26675,7 +26820,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1044313681156397028">
       <notes>
-        <note category="location">src/app/player/playback/resume-choice.ts:40</note>
+        <note category="location">src/app/player/playback/resume-choice.ts:41</note>
       </notes>
       <segment>
         <source>Yes, without asking</source>
@@ -26683,7 +26828,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1918698808439155736">
       <notes>
-        <note category="location">src/app/player/playback/resume-choice.ts:40</note>
+        <note category="location">src/app/player/playback/resume-choice.ts:41</note>
       </notes>
       <segment>
         <source>Go on from where you stopped, without a button.</source>
@@ -26691,34 +26836,34 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5968575946427585743">
       <notes>
-        <note category="location">src/app/player/playback/resume-choice.ts:41</note>
+        <note category="location">src/app/player/playback/resume-choice.ts:42</note>
       </notes>
       <segment>
         <source>No, start from the beginning</source>
       </segment>
     </unit>
-    <unit id="4421315912471007917">
+    <unit id="4175898706367873230">
       <notes>
-        <note category="location">src/app/player/playback/resume-choice.ts:41</note>
+        <note category="location">src/app/player/playback/resume-choice.ts:42</note>
       </notes>
       <segment>
-        <source>Always play files from the beginning.</source>
+        <source>Always start files from the beginning.</source>
       </segment>
     </unit>
     <unit id="2183169739865339596">
       <notes>
-        <note category="location">src/app/player/playback/resume-choice.ts:45</note>
+        <note category="location">src/app/player/playback/resume-choice.ts:46</note>
       </notes>
       <segment>
         <source>Resume where I left off</source>
       </segment>
     </unit>
-    <unit id="4317513103591808648">
+    <unit id="4600510711432667238">
       <notes>
-        <note category="location">src/app/player/playback/resume-choice.ts:47</note>
+        <note category="location">src/app/player/playback/resume-choice.ts:48</note>
       </notes>
       <segment>
-        <source>Choose whether a video or audio file goes on from where you stopped it. This browser remembers your choice.</source>
+        <source>Choose whether videos, audio files and documents go on from where you stopped them. This browser remembers your choice.</source>
       </segment>
     </unit>
     <unit id="763434360141362050">

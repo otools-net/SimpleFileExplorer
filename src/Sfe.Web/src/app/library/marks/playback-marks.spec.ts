@@ -77,6 +77,9 @@ describe('Watched files and how far they were played', () => {
         expect(marks.canTrack(fresh)).toBe(true);
         expect(marks.canTrack(item('Music/song.mp3', { kind: 'audio' }))).toBe(true);
         expect(marks.canTrack(photo)).toBe(false);
+        expect(marks.canTrack(item('Books/guide.pdf', { kind: 'file' }))).toBe(true);
+        expect(marks.canTrack(item('Books/novel.epub', { kind: 'file' }))).toBe(true);
+        expect(marks.canTrack(item('Books/notes.txt', { kind: 'file' }))).toBe(false);
 
         await setUp(ALL_RIGHTS.filter((right) => right !== Rights.playback));
         expect(marks.canTrack(fresh)).toBe(false);
@@ -92,6 +95,29 @@ describe('Watched files and how far they were played', () => {
 
         await marks.setWatched([watched], false);
         expect(marks.state(watched)).toBeNull();
+    });
+
+    it('says "read" for documents: in the menu, the toast and on the tile', async () => {
+        await setUp();
+        const guide = item('Books/guide.pdf', {
+            kind: 'file',
+            playback: { position: 3, duration: 12, finished: false },
+        });
+        const commands = TestBed.inject(ItemCommands);
+
+        expect(commands.entry('watched', { item: guide, targets: [guide] })?.label).toBe('Mark as read');
+        expect(commands.entry('watched', { item: guide, targets: [guide, fresh] })?.label).toBe('Mark as watched');
+        expect(marks.progress(guide)).toBe(0.25);
+        const fixture = TestBed.createComponent(HostComponent);
+        fixture.componentInstance.file.set(guide);
+        fixture.detectChanges();
+        expect((fixture.nativeElement as HTMLElement).querySelector('.playback-bar')?.getAttribute('title')).toBe(
+            'You have read 25 % of this document.',
+        );
+
+        await marks.setWatched([guide], true);
+        expect(toasts.success).toHaveBeenCalledWith('1 document marked as read.');
+        expect(commands.entry('watched', { item: guide, targets: [guide] })?.label).toBe('Mark as unread');
     });
 
     it('goes back as it was when the server refuses', async () => {

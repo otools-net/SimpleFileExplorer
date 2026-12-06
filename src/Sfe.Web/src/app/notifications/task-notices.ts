@@ -83,8 +83,9 @@ export function taskEndedMessage({ task, path, outcome }: TaskEnded): string {
                 $localize`:a background task ended:{kind, select, library {The index scan of the whole library is \
 done.} scan {The index scan of “{path}” is done.} trickplay {Trickplay is up to date.} similarVideos {The search for \
 similar videos is done.} trashPurge {The trash purge is done.} connectionIndex {The index of “{path}” is up to date.} \
-sync {The sync job “{path}” is done.} photoDetails {The photo details of the library have been read.} other {A \
-background task is done.}}`,
+sync {The sync job “{path}” is done.} photoDetails {The photo details of the library have been read.} \
+pictureHashes {The fingerprints of the pictures are up to date.} similarPictures {The search for similar pictures is \
+done.} other {A background task is done.}}`,
                 values,
             );
         case 'cancelled':
@@ -93,8 +94,9 @@ background task is done.}}`,
 cancelled.} scan {The index scan of “{path}” was cancelled.} trickplay {Making trickplay was cancelled.} \
 similarVideos {The search for similar videos was cancelled.} trashPurge {The trash purge was cancelled.} \
 connectionIndex {Bringing the index of “{path}” up to date was cancelled.} sync {The sync job “{path}” was \
-stopped.} photoDetails {Reading the photo details was cancelled.} other {A background task was \
-cancelled.}}`,
+stopped.} photoDetails {Reading the photo details was cancelled.} pictureHashes {Making the fingerprints of the \
+pictures was cancelled.} similarPictures {The search for similar pictures was cancelled.} other {A background task \
+was cancelled.}}`,
                 values,
             );
         default:
@@ -103,7 +105,8 @@ cancelled.}}`,
 failed.} scan {The index scan of “{path}” failed.} trickplay {Making trickplay failed.} similarVideos {The search \
 for similar videos failed.} trashPurge {The trash purge failed.} connectionIndex {The index of “{path}” could not \
 be brought up to date.} sync {The sync job “{path}” failed.} photoDetails {Reading the photo details failed.} \
-other {A background task failed.}}`,
+pictureHashes {Making the fingerprints of the pictures failed.} similarPictures {The search for similar pictures \
+failed.} other {A background task failed.}}`,
                 values,
             );
     }

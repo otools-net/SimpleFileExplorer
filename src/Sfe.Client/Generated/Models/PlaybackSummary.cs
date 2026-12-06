@@ -18,6 +18,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public double? Duration { get; set; }
         /// <summary>The finished property</summary>
         public bool? Finished { get; set; }
+        /// <summary>The place property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Place { get; set; }
+#nullable restore
+#else
+        public string Place { get; set; }
+#endif
         /// <summary>The position property</summary>
         public double? Position { get; set; }
         /// <summary>
@@ -47,6 +55,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             {
                 { "duration", n => { Duration = n.GetDoubleValue(); } },
                 { "finished", n => { Finished = n.GetBoolValue(); } },
+                { "place", n => { Place = n.GetStringValue(); } },
                 { "position", n => { Position = n.GetDoubleValue(); } },
             };
         }
@@ -59,6 +68,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteDoubleValue("duration", Duration);
             writer.WriteBoolValue("finished", Finished);
+            writer.WriteStringValue("place", Place);
             writer.WriteDoubleValue("position", Position);
             writer.WriteAdditionalData(AdditionalData);
         }

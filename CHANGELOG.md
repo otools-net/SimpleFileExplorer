@@ -7,6 +7,18 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Reading progress and the Continue card**: SFE now remembers how far you read each PDF document and EPUB book, as
+  it remembers how far you played a video, and each account keeps its own. A document opens at the page where you
+  stopped, on any device where you sign in, and a book opens at the exact place. A PDF counts as read when you reach
+  its last page, and a book when you reach the end of its last chapter. The tiles show a thin bar or a tick, the menu
+  of a document has **Mark as read** and **Mark as unread**, and the search term `read:` is another name for
+  `watched:`, so `read:no e:pdf` lists the PDFs that you haven't read yet. **Resume where I left off** › **No, start
+  from the beginning** applies to documents too. The dashboard has a new card, **Continue**, with the videos, audio
+  files and documents that you started and haven't finished, the latest first. Click one to go on from where you
+  stopped. The update adds a column to the index database. For programs that use the API, `PUT api/v1/me/playback`
+  takes a book's place, and `GET api/v1/me/playback/continue` lists what the account started.
+- **Notifications of the picture tasks**: when **Picture fingerprints** or the search for similar pictures ends,
+  its notification now says so in words, as the other background tasks do.
 - **Similar pictures**: Administration › Duplicates & moves has a new page, **Similar pictures**. It lists pictures
   that look like other pictures but are different files: a copy made smaller, saved again at another quality or in
   another format, or with a little cut from its sides. SFE makes a fingerprint of each picture from its thumbnail, in

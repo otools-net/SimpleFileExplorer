@@ -4,6 +4,7 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Playback.Batch;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Playback.Continue;
 using Otools.Net.Sfe.Client.Generated.Models;
 using System.Collections.Generic;
 using System.IO;
@@ -23,6 +24,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me.Playback
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Playback.Batch.BatchRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The continue property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Playback.Continue.ContinueRequestBuilder Continue
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Playback.Continue.ContinueRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>
         /// Instantiates a new <see cref="global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Playback.PlaybackRequestBuilder"/> and sets the default values.
         /// </summary>
@@ -40,7 +46,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me.Playback
         {
         }
         /// <summary>
-        /// The player calls it about every 15 seconds while a video or an audio file plays, and when it pauses or is left.Reports of one file closer together than 5 seconds are not written, unless they finish it. A file stopped in itslast 30 seconds or its last 5 % (whichever is longer), past its middle, counts as watched, as one played to itsend; it stays so until marked as unwatched. Listings and searches then give `playback` on each file, and thesearch terms `watched:yes` and `watched:no` find them. Files of the library only, not of connections.
+        /// The player calls it about every 15 seconds while a video or an audio file plays, and when it pauses or is left.Reports of one file closer together than 5 seconds are not written, unless they finish it. A file stopped in itslast 30 seconds or its last 5 % (whichever is longer), past its middle, counts as watched, as one played to itsend; it stays so until marked as unwatched. The PDF and EPUB readers report the same way: a PDF&apos;s page andpages, a book&apos;s percentage read (of 100) and its place (a CFI); a document counts as read once its last page isreached. Listings and searches then give `playback` on each file, and the search terms `watched:yes` and`watched:no` (or `read:yes` and `read:no`) find them. Files of the library only, not of connections.
         /// </summary>
         /// <returns>A <see cref="global::Otools.Net.Sfe.Client.Generated.Models.PlaybackView"/></returns>
         /// <param name="body">The request body</param>
@@ -65,7 +71,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me.Playback
             return await RequestAdapter.SendAsync<global::Otools.Net.Sfe.Client.Generated.Models.PlaybackView>(requestInfo, global::Otools.Net.Sfe.Client.Generated.Models.PlaybackView.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// The player calls it about every 15 seconds while a video or an audio file plays, and when it pauses or is left.Reports of one file closer together than 5 seconds are not written, unless they finish it. A file stopped in itslast 30 seconds or its last 5 % (whichever is longer), past its middle, counts as watched, as one played to itsend; it stays so until marked as unwatched. Listings and searches then give `playback` on each file, and thesearch terms `watched:yes` and `watched:no` find them. Files of the library only, not of connections.
+        /// The player calls it about every 15 seconds while a video or an audio file plays, and when it pauses or is left.Reports of one file closer together than 5 seconds are not written, unless they finish it. A file stopped in itslast 30 seconds or its last 5 % (whichever is longer), past its middle, counts as watched, as one played to itsend; it stays so until marked as unwatched. The PDF and EPUB readers report the same way: a PDF&apos;s page andpages, a book&apos;s percentage read (of 100) and its place (a CFI); a document counts as read once its last page isreached. Listings and searches then give `playback` on each file, and the search terms `watched:yes` and`watched:no` (or `read:yes` and `read:no`) find them. Files of the library only, not of connections.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>

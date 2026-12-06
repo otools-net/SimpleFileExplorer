@@ -98,9 +98,9 @@ internal static class AccountRights
             new(Members, W, Readable),
             new(
                 "Account",
-                "Remember what you watched",
-                "Go on from where you stopped in a video or an audio file, and see which ones you watched to the end. "
-                    + "Each account has its own."
+                "Remember what you watched and read",
+                "Go on from where you stopped in a video, an audio file, a PDF or a book, and see which ones you "
+                    + "finished. Each account has its own."
             ),
             since: 23
         ),

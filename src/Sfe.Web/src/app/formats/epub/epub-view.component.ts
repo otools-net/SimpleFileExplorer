@@ -24,6 +24,8 @@ import { ReadingPanelComponent } from '../reading/reading-panel.component';
 import { ReadingService } from '../reading/reading.service';
 import { bookUrl, EPUB_LOADER, EpubHandle, EpubMode, EpubPlace, EpubStyle, EpubTocItem } from './epub-document';
 import { epubTexts } from './epub-texts';
+import { BOOK_LENGTH } from '../../library/marks/read-documents';
+import { ReadingProgress } from '../reading-progress';
 
 export const EPUB_MODE_KEY = 'sfe.epub.mode';
 export const EPUB_TOC_KEY = 'sfe.epub.toc';
@@ -106,6 +108,8 @@ export class EpubViewComponent {
     protected readonly toc = signal<readonly EpubTocItem[]>([]);
     protected readonly place = signal<EpubPlace | null>(null);
     private handle: EpubHandle | null = null;
+    /** How far the account reads it, kept on its account (watched-and-resume.md). */
+    private readonly kept = new ReadingProgress();
     private savePlace: ReturnType<typeof setTimeout> | undefined;
 
     protected readonly style = computed(() => this.reading.style('prose'));
@@ -222,13 +226,9 @@ export class EpubViewComponent {
             const handle = await this.load(
                 this.stage().nativeElement,
                 this.fileSource.book?.(item) ?? bookUrl(item.path),
-                { mode: this.mode(), start: readPlace(item.path), style: this.bookStyle() },
+                { mode: this.mode(), start: this.startPlace(item), style: this.bookStyle() },
                 {
-                    relocated: (place) => {
-                        this.place.set(place);
-                        clearTimeout(this.savePlace);
-                        this.savePlace = setTimeout(() => writePlace(item.path, place.cfi), SAVE_PLACE_MS);
-                    },
+                    relocated: (place) => this.relocated(item, place),
                     key: (event) => this.onKeydown(event),
                     swipe: (direction) => (direction > 0 ? this.next() : this.previous()),
                 },
@@ -244,11 +244,33 @@ export class EpubViewComponent {
             this.author.set(handle.author);
             this.toc.set(handle.toc);
             this.state.set('ready');
+            this.kept.follow(item, {
+                // A tenth of a percent: a page of a long book still moves it.
+                position: () => Math.round((this.place()?.fraction ?? 0) * BOOK_LENGTH * 10) / 10,
+                length: () => BOOK_LENGTH,
+                place: () => this.place()?.cfi ?? null,
+                start: 0.1,
+            });
         } catch (error) {
             if (destroyed()) return;
             this.message.set(epubTexts.couldNotOpen(String((error as Error)?.message ?? error)));
             this.state.set('failed');
         }
+    }
+
+    /** The place opened: where the account stopped, else where this browser last read it, else the start. */
+    private startPlace(item: LibraryItem): string | null {
+        const opening = this.kept.opening(item);
+        if (opening === false) return null;
+        return opening && opening.place?.startsWith('epubcfi(') ? opening.place : readPlace(item.path);
+    }
+
+    /** The book moved: this browser remembers the place, and the end of its last section makes it read. */
+    private relocated(item: LibraryItem, place: EpubPlace): void {
+        this.place.set(place);
+        clearTimeout(this.savePlace);
+        this.savePlace = setTimeout(() => writePlace(item.path, place.cfi), SAVE_PLACE_MS);
+        if (place.atEnd && !place.atStart) this.kept.reachedEnd();
     }
 
     /** The preferences as values: the host's variables as the browser resolves them. */

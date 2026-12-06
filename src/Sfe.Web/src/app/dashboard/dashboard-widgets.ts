@@ -42,6 +42,13 @@ export const DASHBOARD_WIDGETS: readonly DashboardWidget[] = [
         load: () => import('./widgets/saved-searches-widget.component').then((m) => m.SavedSearchesWidgetComponent),
     },
     {
+        id: 'continue',
+        title: $localize`Continue`,
+        icon: 'play',
+        shown: (can) => can(Rights.playback),
+        load: () => import('./widgets/continue-widget.component').then((m) => m.ContinueWidgetComponent),
+    },
+    {
         id: 'recent',
         title: $localize`Recent files`,
         icon: 'clock',

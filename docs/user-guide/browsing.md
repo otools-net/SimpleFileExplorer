@@ -26,6 +26,11 @@ side, one under the other on a phone.
   number of files that it finds. A search opens its results.
 - **My favourites**: the first ten of your [favourite files](#favourites-and-ratings), sorted by folder. Each file
   opens as a quick link does. **See all … in the library** opens the search of all your favourites.
+- **Continue**: the videos, audio files, PDF documents and books that you started and haven't finished, the one
+  that you used most recently first, up to twelve. Each one shows where you stopped, with a thin bar for how far
+  you got. Click one to open it in the viewer, where it goes on from where you stopped
+  ([videos](video-player.md#resume-and-watched-files), [documents](text-files.md#where-you-stopped-reading)). It
+  needs the right `account.playback`.
 - **On this day**: the photos and videos that were taken on today's date in earlier years, grouped by year, newest
   year first. SFE knows when a photo was taken from its [photo details](#photo-details). Each photo opens in its
   folder, in the viewer. The number beside a year opens a search for every photo and video of that day in that year.

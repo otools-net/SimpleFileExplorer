@@ -35,7 +35,8 @@ Code: client `app/formats/pdf/` (`pdf-document.ts`: pdf.js behind `PDF_LOADER`; 
 - ← / → turn the pages outside inputs (`data-owns-keys`: the viewer leaves them). A zoom that fits (`auto`,
   `page-width`, `page-fit`) is applied again when the frame is resized (`ResizeObserver`).
 - The page read last: `writePosition(path, page, PDF_PAGES_KEY)` 500 ms after it changes, passed as `start` to the
-  loader (applied at `pagesinit`).
+  loader (applied at `pagesinit`). The account's own page (`ReadingProgress`,
+  [watched-and-resume](watched-and-resume.md#documents-c13)) wins over this browser's; the last page makes it read.
 - Password: pdf.js' `onPassword` asks the view (`events.password(wrong)`), which shows a form; giving up destroys the
   task (`PdfLockedError`). Not a PDF: `InvalidPDFException` → `NotPdfError` → Download.
 - The outline is flattened with depths (`outlineRows`): a recursive `ng-template` whose context variable has the

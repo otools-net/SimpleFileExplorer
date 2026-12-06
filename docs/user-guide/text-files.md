@@ -168,7 +168,8 @@ nothing is fetched from elsewhere.
 - Text can be selected and copied; links to other pages of the document go there, links to web sites open in a new
   tab.
 - **Dark pages**, in the bar, turns the pages dark, for reading at night; the choice is kept.
-- A document opens at the page it was last read at in this browser.
+- A document opens at the page where you stopped reading it, as [books](#epub-books) do (see
+  [Where you stopped reading](#where-you-stopped-reading)).
 - A document protected by a password asks for it. Forms are shown, not filled; scripts in documents never run.
 - A file that isn't a PDF it can show offers **Download** instead.
 
@@ -184,12 +185,38 @@ EPUB books open in a reader, with three ways to lay them out, in the bar:
 
 - **Contents** (the list button) shows the book's chapters; click one to go to it. The bar at the bottom tells the
   chapter and how far through the book you are (counted once the book is opened: `…` until then).
-- A book opens where it was last read in this browser; the layout chosen is kept for the next books.
+- A book opens where you stopped reading it (see [Where you stopped reading](#where-you-stopped-reading)). The layout
+  that you chose is kept for the next books.
 - The **reading settings** (**Aa**) apply to its pages: font, size (also Ctrl+= / Ctrl+−), line spacing and colours.
   With the sepia and dark colours, the book's own colours give way to them.
 - Nothing in a book runs: its pages are shown, never their scripts.
 
 ![The same book scrolled](../images/epub-scroll.png)
+
+## Where you stopped reading
+
+SFE remembers how far you read each PDF document and EPUB book, as it remembers how far you played a video. Each
+account keeps its own, with the right `account.playback`, which the Administrators and Users groups have.
+
+- When you open a document again, it opens at the page where you stopped, on any device where you sign in with
+  your account. A book opens at the exact place, whatever its layout or text size. Without an account, the browser
+  remembers the place for itself.
+- A PDF counts as read when you reach its last page. A book counts as read when you reach the end of its last
+  chapter. A document that you have read opens at its beginning next time.
+- On the tiles, a document that you started shows a thin bar along the bottom of its picture, and a document that
+  you have read shows a tick.
+- **Mark as read** and **Mark as unread** are in the menu of a document. **Mark as unread** also forgets where you
+  stopped.
+- The **Continue** card of the [dashboard](browsing.md#dashboard) lists the documents, videos and audio files that you
+  started and haven't finished.
+- **Search**: `read:yes` finds the files that you read or watched to the end, and `read:no` the others. `read:` is
+  another name for `watched:`. For example, `read:no e:pdf` lists the PDFs that you haven't read yet.
+- If you don't want documents to open where you stopped, open the viewer's ⋮ menu and choose **Resume where I left
+  off** › **No, start from the beginning**. This choice is the same one as the video player's, and this browser
+  remembers it.
+
+The reader tells SFE where it is about every 15 seconds while you read, and again when you close the viewer, open
+another file or leave the page.
 
 ## Reading settings
 

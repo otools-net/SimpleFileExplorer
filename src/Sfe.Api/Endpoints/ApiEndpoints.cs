@@ -66,6 +66,7 @@ public static class ApiEndpoints
         api.MapRecentFileEndpoints();
         api.MapFavouriteEndpoints();
         api.MapPlaybackEndpoints();
+        api.MapContinueEndpoints();
         api.MapRatingEndpoints();
         api.MapShareLinkEndpoints();
         api.MapPublicShareEndpoints();

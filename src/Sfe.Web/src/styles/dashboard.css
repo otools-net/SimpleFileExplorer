@@ -195,6 +195,34 @@
     align-self: flex-start;
 }
 
+/* Continue: the name, where it stopped at the end of the line, and a thin bar of how far under both. */
+.dashboard-continue {
+    position: relative;
+    flex-wrap: wrap;
+}
+.dashboard-continue > .dashboard-card-note {
+    flex-shrink: 0;
+    margin-left: auto;
+    padding-right: 6px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+.continue-bar {
+    position: absolute;
+    right: 6px;
+    bottom: 0;
+    left: 6px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--border);
+}
+.continue-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+}
+
 /* Arrange: the bar over both columns, each card's arrows, the cards to add. */
 .dashboard-arrange {
     grid-column: 1 / -1;

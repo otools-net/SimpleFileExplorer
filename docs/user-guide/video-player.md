@@ -67,6 +67,10 @@ The player tells SFE where it is about every 15 seconds while a file plays, and 
 viewer, open another file or leave the page. Renaming or moving a file in SFE keeps what you watched; deleting it
 forgets it. The files of connections don't keep it.
 
+PDF documents and books keep how far you read them in the same way ([Where you stopped
+reading](text-files.md#where-you-stopped-reading)). The **Continue** card of the [dashboard](browsing.md#dashboard)
+lists what you started and haven't finished.
+
 ![A video that goes on from where it stopped, with its Start over button](../images/player-resume.png)
 
 ## Audio files

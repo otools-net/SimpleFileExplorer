@@ -193,6 +193,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Marking.MarkTargets>();
         services.AddSingleton<Marking.FavouriteService>();
         services.AddSingleton<Marking.PlaybackService>();
+        services.AddSingleton<Marking.ContinueList>();
         services.AddSingleton<Marking.AccountMarks>();
         services.AddSingleton<Marking.RatingService>();
         services.AddSingleton<Marking.FavouriteCleanup>();

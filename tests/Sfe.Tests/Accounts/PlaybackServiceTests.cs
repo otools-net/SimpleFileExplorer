@@ -75,6 +75,22 @@ public sealed class PlaybackServiceTests
         Assert.AreEqual(finished, PlaybackRules.IsFinished(position, duration), why);
 
     [TestMethod]
+    [DataRow(".pdf", true)]
+    [DataRow("EPUB", true)]
+    [DataRow(".mkv", false)]
+    [DataRow(".cbz", false)]
+    [DataRow(null, false)]
+    public void PdfsAndBooksAreDocuments(string? extension, bool document) =>
+        Assert.AreEqual(document, PlaybackRules.IsDocument(extension), extension);
+
+    [TestMethod]
+    [DataRow(12.0, 12.0, true, "the last page")]
+    [DataRow(96.0, 100.0, false, "4 pages before the end")]
+    [DataRow(100.0, null, false, "no length")]
+    public void ADocumentIsReadAtItsLastPage(double position, double? length, bool read, string why) =>
+        Assert.AreEqual(read, PlaybackRules.IsRead(position, length), why);
+
+    [TestMethod]
     public void NoLengthIsNeverFinished() => Assert.IsFalse(PlaybackRules.IsFinished(1000, null));
 
     /// <summary>A clock that only moves when told.</summary>

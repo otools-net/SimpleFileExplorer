@@ -13,6 +13,7 @@ import { tagsRoute } from '../connection-place';
 import { SettingLevel, SettingsValues, SettingsView } from '../models/setting.models';
 import { FolderOrder } from '../models/models';
 import {
+    ContinueListing,
     FavouriteState,
     FavouritesChange,
     PlaybackReport,
@@ -119,4 +120,6 @@ export abstract class TagSettingsRoutes extends LibraryRoutes {
     readonly reportPlaybackOnLeave = (report: PlaybackReport) => this.putOnLeave('me/playback', report);
     /** Marks files as watched for the account, or forgets how far it played them. */
     readonly setWatched = (change: WatchedChange) => this.put<PlaybackState[]>('me/playback/batch', change);
+    /** The files the account started and didn't finish, the latest first (the dashboard's Continue). */
+    readonly continueList = (limit: number) => this.get<ContinueListing>(withQuery('me/playback/continue', { limit }));
 }

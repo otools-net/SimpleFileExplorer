@@ -50,6 +50,7 @@ describe('dashboard', () => {
         api.homeFolder.mockResolvedValue(HOME);
         api.quickLinks.mockResolvedValue(LINKS);
         api.recentFiles.mockResolvedValue([]);
+        api.continueList.mockResolvedValue({ items: [] });
         api.onThisDay.mockResolvedValue({ month: 12, day: 6, years: [] });
         api.search.mockResolvedValue({
             query: 'fav:yes',
@@ -130,6 +131,7 @@ describe('dashboard', () => {
             const config = fakeConfig({ connections: { levels: ['account'], kinds: [] } });
             const all = arrangeLayout(DEFAULT_LAYOUT, can(ALL_RIGHTS), config);
             expect(all[1].map((widget) => widget.id)).toEqual([
+                'continue',
                 'onThisDay',
                 'recent',
                 'favourites',
@@ -144,7 +146,7 @@ describe('dashboard', () => {
             const columns = arrangeLayout(DEFAULT_LAYOUT, can(ALL_RIGHTS));
             expect(columns.map((column) => column.map((widget) => widget.id))).toEqual([
                 ['files', 'places', 'searches', 'notifications', 'scan'],
-                ['onThisDay', 'recent', 'favourites', 'storage', 'uploads', 'tags', 'tasks', 'keepAlive'],
+                ['continue', 'onThisDay', 'recent', 'favourites', 'storage', 'uploads', 'tags', 'tasks', 'keepAlive'],
             ]);
         });
 
@@ -229,6 +231,7 @@ describe('dashboard', () => {
                 'searches',
                 'notifications',
                 'scan',
+                'continue',
                 'onThisDay',
                 'recent',
                 'favourites',

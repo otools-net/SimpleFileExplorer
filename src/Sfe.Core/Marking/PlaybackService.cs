@@ -6,8 +6,9 @@ using Otools.Net.Sfe.Core.Paths;
 namespace Otools.Net.Sfe.Core.Marking;
 
 /// <summary>
-/// How far each account played the library's video and audio files (agents/docs/features/watched-and-resume.md):
-/// kept on the index's rows, so a file not indexed yet is indexed (its folder only) first, as for favourites.
+/// How far each account played the library's video and audio files, and read its PDFs and books
+/// (agents/docs/features/watched-and-resume.md): kept on the index's rows, so a file not indexed yet is indexed (its
+/// folder only) first, as for favourites.
 /// </summary>
 public sealed class PlaybackService(
     IDbContextFactory<SfeDbContext> dbFactory,
@@ -109,6 +110,7 @@ public sealed class PlaybackService(
                 p.Position,
                 p.Duration,
                 p.Finished,
+                p.Place,
             })
             .ToListAsync(cancellationToken);
         var result = items.ToList();
@@ -116,7 +118,7 @@ public sealed class PlaybackService(
         {
             if (!byFullName.TryGetValue(state.FullName, out var index))
                 continue;
-            var summary = new PlaybackSummary(state.Position, state.Duration, state.Finished);
+            var summary = new PlaybackSummary(state.Position, state.Duration, state.Finished, state.Place);
             result[index] = result[index] with { Playback = summary };
         }
         return result;
@@ -137,16 +139,21 @@ public sealed class PlaybackService(
             p => p.FileId == fileId && p.UserId == userId,
             cancellationToken
         );
-        var duration = report.Duration is > 0 ? report.Duration : row?.Duration;
-        duration ??= await db
+        var file = await db
             .Files.Where(f => f.Id == fileId)
-            .Select(f => f.Duration)
-            .FirstOrDefaultAsync(cancellationToken);
-        // A length of 0 is one the index couldn't read.
+            .Select(f => new { f.Extension, f.Duration })
+            .FirstAsync(cancellationToken);
+        var document = PlaybackRules.IsDocument(file.Extension);
+        var duration = report.Duration is > 0 ? report.Duration : row?.Duration;
+        // A document's length is the reader's (pages, or 100 for a book); a length of 0 is one the index couldn't read.
+        if (!document)
+            duration ??= file.Duration;
         if (duration is not > 0)
             duration = null;
         var position = duration is { } length ? Math.Min(report.Position, length) : report.Position;
-        var finished = report.Ended || PlaybackRules.IsFinished(position, duration);
+        var finished =
+            report.Ended
+            || (document ? PlaybackRules.IsRead(position, duration) : PlaybackRules.IsFinished(position, duration));
         var now = Now;
         if (row is not null && (row.Finished || !finished) && now - row.UpdatedAt < PlaybackRules.MinInterval)
             return row;
@@ -158,6 +165,7 @@ public sealed class PlaybackService(
         }
         row.Position = position;
         row.Duration = duration;
+        row.Place = document ? report.Place : null;
         row.Finished = row.Finished || finished;
         row.UpdatedAt = now;
         await db.SaveChangesAsync(cancellationToken);
@@ -165,5 +173,5 @@ public sealed class PlaybackService(
     }
 
     private static PlaybackView View(string path, PlaybackState row) =>
-        new(path, row.Position, row.Duration, row.Finished);
+        new(path, row.Position, row.Duration, row.Finished, row.Place);
 }

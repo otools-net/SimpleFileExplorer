@@ -74,10 +74,12 @@ describe('search explanation (mirrors SearchQuery.Parse)', () => {
             '[watched:maybe] is ignored (try [fav:yes], [rating:>=4] or [rating:none]).',
         ]);
         expect(explain('watched:yes', '').notes.map(words)).toEqual([
-            'What you watched is yours alone: each account keeps its own. ' +
-                'A video or audio file counts as watched when you played it nearly to the end, ' +
-                'or marked it as watched.',
+            'What you watched or read is yours alone: each account keeps its own. ' +
+                'A video or audio file counts as watched when you played it nearly to the end. ' +
+                'A PDF or a book counts as read when you reached its last page. Both count when you marked them so.',
         ]);
+        expect(sentence('read:yes')).toBe('Finds files in the whole library that you [read to the end].');
+        expect(sentence('-read:yes')).toBe('Finds files in the whole library that you have NOT [read to the end].');
     });
 
     it('reads the account’s favourites and the files’ ratings, negated or not, and ignores malformed ones', () => {

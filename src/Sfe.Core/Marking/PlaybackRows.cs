@@ -36,6 +36,7 @@ internal static class PlaybackRows
                 existing[fileId] = row;
             }
             row.Position = 0;
+            row.Place = null;
             row.Finished = true;
             row.UpdatedAt = now;
         }

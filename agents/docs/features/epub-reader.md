@@ -36,7 +36,8 @@ Code: client `app/formats/epub/` (`epub-document.ts`: epub.js behind `EPUB_LOADE
   CSS): the host's computed `background-color` / `color` (rgb), `--reader-font` resolved. A bundled font links
   `reader-fonts.css` into each chapter (content hook).
 - Progress: `book.locations.generate(1600)` in the background; until then `…`. The place read last:
-  `sfe.epub.places` `{ path: CFI }`, the latest 100, saved 500 ms after a move, passed as `start`.
+  `sfe.epub.places` `{ path: CFI }`, the latest 100, saved 500 ms after a move, passed as `start`. The account's own
+  place (the row's CFI, [watched-and-resume](watched-and-resume.md#documents-c13)) wins over this browser's.
 - Keys: the view's own and those epub.js forwards from the frames (`keydown`); swipes from `touchstart` / `touchend`.
   Scroll layout: ↑ ↓ scroll 48 px, Page Up / Down and Space a screen (`manager.container.scrollBy`).
 - The `.text-view` grid's second row is the messages slot (`.pdf-messages`), as in the PDF view.

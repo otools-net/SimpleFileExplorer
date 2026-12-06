@@ -8,9 +8,11 @@ import { Rights } from '../../core/rights';
 import { isPartial } from '../../files/partial-files';
 import { ListingStore } from '../listing.store';
 import { MAX_MARKED_AT_ONCE, PlaybackState, PlaybackSummary } from './file-mark.models';
+import { readDocument } from './read-documents';
 
 /**
- * How far the account played the library's video and audio files (agents/docs/features/watched-and-resume.md): the
+ * How far the account played the library's video and audio files, and read its PDFs and books
+ * (agents/docs/features/watched-and-resume.md): the
  * listing's items carry it as the server gave it; what this tab learnt since (the player's reports, Mark as watched)
  * is kept here, by path, and wins. Files of connections have none.
  */
@@ -27,11 +29,14 @@ export class PlaybackMarks {
     /** The session keeps playback here: an account with the right, in the library. */
     readonly enabled = computed(() => this.config.can(Rights.playback) && !this.config.place());
 
-    /** `item` is a video or audio file of the library whose playback the account keeps, where the rules allow. */
+    /**
+     * `item` is a video or audio file, a PDF or a book of the library whose playback (or reading) the account keeps,
+     * where the rules allow.
+     */
     canTrack(item: LibraryItem | null | undefined): item is LibraryItem {
         return (
             !!item &&
-            (item.kind === 'video' || item.kind === 'audio') &&
+            (item.kind === 'video' || item.kind === 'audio' || readDocument(item) !== null) &&
             !isPartial(item) &&
             this.enabled() &&
             this.store.can(Rights.playback, item)
@@ -64,7 +69,7 @@ export class PlaybackMarks {
         );
     }
 
-    /** Marks the video and audio files among `items` as watched, or forgets them; says how many. */
+    /** Marks the video and audio files, PDFs and books among `items` as watched (read), or forgets them; says so. */
     async setWatched(items: LibraryItem[], watched: boolean): Promise<void> {
         const files = items.filter((item) => this.canTrack(item));
         if (!files.length) return;
@@ -80,16 +85,31 @@ export class PlaybackMarks {
             this.toasts.error($localize`Could not save what you watched: ${(error as Error).message}:reason:`);
             return;
         }
-        this.toasts.success(
-            watched
-                ? icu($localize`{count, plural, one {# file marked as watched.} other {# files marked as watched.}}`, {
-                      count: files.length,
-                  })
+        this.toasts.success(this.doneText(files, watched));
+    }
+
+    /** "3 files marked as watched.", or as read when they are all documents. */
+    private doneText(files: LibraryItem[], watched: boolean): string {
+        const count = files.length;
+        if (files.every((file) => readDocument(file)))
+            return watched
+                ? icu(
+                      $localize`{count, plural, one {# document marked as read.} other {# documents marked as read.}}`,
+                      {
+                          count,
+                      },
+                  )
                 : icu(
-                      $localize`{count, plural, one {# file marked as unwatched.} \
-other {# files marked as unwatched.}}`,
-                      { count: files.length },
-                  ),
-        );
+                      $localize`{count, plural, one {# document marked as unread.} \
+other {# documents marked as unread.}}`,
+                      { count },
+                  );
+        return watched
+            ? icu($localize`{count, plural, one {# file marked as watched.} other {# files marked as watched.}}`, {
+                  count,
+              })
+            : icu($localize`{count, plural, one {# file marked as unwatched.} other {# files marked as unwatched.}}`, {
+                  count,
+              });
     }
 }

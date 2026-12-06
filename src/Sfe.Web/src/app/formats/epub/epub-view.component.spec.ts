@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ApiMock, item, loadConfig, mockApi, settle, testProviders } from '../../../testing/fakes';
+import { LibraryItem } from '../../core/models/models';
 import { EPUB_FORMAT, FILE_VIEW_HOST } from '../formats';
 import { READING_KEY } from '../reading/reading.service';
 import { bookToken, EPUB_LOADER, EpubEvents, EpubMode, EpubOptions, EpubStyle } from './epub-document';
@@ -42,17 +43,17 @@ describe('EpubViewComponent', () => {
     let handle: ReturnType<typeof fakeHandle>;
     let failure: Error | null;
 
-    const KEYS = [READING_KEY, EPUB_MODE_KEY, EPUB_PLACES_KEY, EPUB_TOC_KEY];
+    const KEYS = [READING_KEY, EPUB_MODE_KEY, EPUB_PLACES_KEY, EPUB_TOC_KEY, 'sfe.player.resume'];
 
     async function stable(): Promise<void> {
         await settle();
         await fixture.whenStable();
     }
 
-    async function show(name = 'Books/Hut stories.epub'): Promise<void> {
+    async function show(name = 'Books/Hut stories.epub', more: Partial<LibraryItem> = {}): Promise<void> {
         fixture = TestBed.createComponent(EpubViewComponent);
         element = fixture.nativeElement;
-        fixture.componentRef.setInput('item', { ...item(name, { kind: 'file' }), size: 480_000 });
+        fixture.componentRef.setInput('item', { ...item(name, { kind: 'file', ...more }), size: 480_000 });
         fixture.componentRef.setInput('format', EPUB_FORMAT);
         await stable();
         await stable();
@@ -156,6 +157,7 @@ describe('EpubViewComponent', () => {
             cfi: 'epubcfi(/6/4!/4/2/1:0)',
             href: 'Text/two.xhtml',
             percentage: 0.42,
+            fraction: 0.42,
             atStart: false,
             atEnd: false,
         });
@@ -167,6 +169,62 @@ describe('EpubViewComponent', () => {
         fixture.destroy();
         await show();
         expect(opened.at(-1)!.options.start).toBe('epubcfi(/6/4!/4/2/1:0)');
+    });
+
+    it("opens where the account stopped, and reports where it is when it's left", async () => {
+        const place = 'epubcfi(/6/8!/4/2/1:0)';
+        writePlace('Books/Hut stories.epub', 'epubcfi(/6/2!/4/2/1:0)');
+        await show('Books/Hut stories.epub', { playback: { position: 40, duration: 100, finished: false, place } });
+        expect(opened[0].options.start).toBe(place);
+
+        events.relocated({
+            cfi: place,
+            href: 'Text/two.xhtml',
+            percentage: null,
+            fraction: 0.4567,
+            atStart: false,
+            atEnd: false,
+        });
+        fixture.destroy();
+
+        expect(api.reportPlaybackOnLeave).toHaveBeenCalledWith({
+            path: 'Books/Hut stories.epub',
+            position: 45.7,
+            duration: 100,
+            ended: false,
+            place,
+        });
+    });
+
+    it('says at once that a book is read when its end is reached', async () => {
+        api.reportPlayback.mockResolvedValue({
+            path: 'Books/Hut stories.epub',
+            position: 100,
+            duration: 100,
+            finished: true,
+        });
+        await show();
+
+        events.relocated({
+            cfi: 'epubcfi(/6/20!/4/2/1:0)',
+            href: 'Text/end.xhtml',
+            percentage: 1,
+            fraction: 1,
+            atStart: false,
+            atEnd: true,
+        });
+
+        expect(api.reportPlayback).toHaveBeenCalledWith(expect.objectContaining({ position: 100, ended: true }));
+    });
+
+    it('opens at the start when the browser is set not to resume', async () => {
+        localStorage.setItem('sfe.player.resume', 'never');
+        writePlace('Books/Hut stories.epub', 'epubcfi(/6/2!/4/2/1:0)');
+        await show('Books/Hut stories.epub', {
+            playback: { position: 40, duration: 100, finished: false, place: 'epubcfi(/6/8!/4/2/1:0)' },
+        });
+
+        expect(opened[0].options.start).toBeNull();
     });
 
     it('goes to the headings of its contents', async () => {

@@ -21,6 +21,7 @@ import { OverflowItemDirective, OverflowMoreComponent, OverflowRowDirective } fr
 import { IconComponent } from '../../shared/icon.component';
 import { FILE_SOURCE } from '../file-source';
 import { FILE_VIEW_HOST, FileFormat } from '../formats';
+import { ReadingProgress } from '../reading-progress';
 import { readPosition, writePosition } from '../text/positions';
 import { NotPdfError, PDF_LOADER, PdfHandle, PdfLockedError, PdfMatches, PdfOutlineItem } from './pdf-document';
 import { pdfTexts, SCALE_VALUES } from './pdf-texts';
@@ -139,6 +140,8 @@ export class PdfViewComponent {
     protected readonly matches = signal<PdfMatches>({ current: 0, total: 0 });
     protected readonly dark = signal(readPreference(PDF_DARK_KEY) === '1');
     private handle: PdfHandle | null = null;
+    /** How far the account reads it, kept on its account (watched-and-resume.md). */
+    private readonly kept = new ReadingProgress();
     private answer: ((password: string | null) => void) | null = null;
     private savePage: ReturnType<typeof setTimeout> | undefined;
 
@@ -322,11 +325,7 @@ export class PdfViewComponent {
                 this.container().nativeElement,
                 this.fileSource.original(item),
                 {
-                    page: (page) => {
-                        this.page.set(page);
-                        clearTimeout(this.savePage);
-                        this.savePage = setTimeout(() => writePosition(item.path, page, PDF_PAGES_KEY), SAVE_PAGE_MS);
-                    },
+                    page: (page) => this.turned(item, page),
                     scale: (scale) => this.scale.set(scale),
                     matches: (matches) => this.matches.set(matches),
                     password: (wrong) =>
@@ -337,7 +336,7 @@ export class PdfViewComponent {
                             setTimeout(() => this.passwordBox()?.nativeElement.focus());
                         }),
                 },
-                readPosition(item.path, PDF_PAGES_KEY),
+                this.startPage(item),
             );
             if (destroyed()) {
                 handle.destroy();
@@ -345,6 +344,12 @@ export class PdfViewComponent {
             }
             this.handle = handle;
             this.pages.set(handle.pages);
+            this.kept.follow(item, {
+                position: () => this.page(),
+                length: () => this.pages() || null,
+                place: () => null,
+                start: 2,
+            });
             this.title.set(handle.title);
             this.outline.set(handle.outline);
             this.state.set('ready');
@@ -359,6 +364,21 @@ export class PdfViewComponent {
             );
             this.state.set('failed');
         }
+    }
+
+    /** The page opened: where the account stopped, else where this browser last read it, else the first. */
+    private startPage(item: LibraryItem): number | null {
+        const opening = this.kept.opening(item);
+        if (opening === false) return null;
+        return opening ? Math.max(1, Math.round(opening.position)) : readPosition(item.path, PDF_PAGES_KEY);
+    }
+
+    /** Another page shows: this browser remembers it, and the last page makes the document read. */
+    private turned(item: LibraryItem, page: number): void {
+        this.page.set(page);
+        clearTimeout(this.savePage);
+        this.savePage = setTimeout(() => writePosition(item.path, page, PDF_PAGES_KEY), SAVE_PAGE_MS);
+        if (page > 1 && page === this.pages()) this.kept.reachedEnd();
     }
 
     /** Once the field shows (a phone's is hidden until the magnifier opens it). */

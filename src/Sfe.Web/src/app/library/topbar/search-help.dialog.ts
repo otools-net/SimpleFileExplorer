@@ -77,7 +77,7 @@ onwards, or between two dates.`,
         ],
     },
     {
-        title: $localize`My favourites, ratings and watched files`,
+        title: $localize`My favourites, ratings, and what I watched or read`,
         rows: [
             {
                 examples: ['fav:yes'],
@@ -93,6 +93,11 @@ which is the same for everyone in this space.`,
                 examples: ['watched:yes', 'watched:no type:video'],
                 meaning: $localize`Files that you watched to the end, or videos that you haven't watched yet. \
 Each account keeps its own.`,
+            },
+            {
+                examples: ['read:yes', 'read:no e:pdf'],
+                meaning: $localize`Documents that you read to the end, or PDFs that you haven't read yet. \
+read: is another name for watched:, so both terms find the videos, audio files and documents that you finished.`,
             },
         ],
     },

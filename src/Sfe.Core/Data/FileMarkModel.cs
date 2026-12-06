@@ -26,6 +26,7 @@ internal static class FileMarkModel
             entity.HasKey(p => new { p.FileId, p.UserId });
             // An account's rows, latest first: for when the account goes, and a "continue watching" list.
             entity.HasIndex(p => new { p.UserId, p.UpdatedAt });
+            entity.Property(p => p.Place).HasMaxLength(PlaybackState.MaxPlaceLength);
             entity
                 .HasOne(p => p.File)
                 .WithMany(f => f.PlaybackStates)

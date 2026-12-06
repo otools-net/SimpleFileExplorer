@@ -4,8 +4,8 @@ namespace Otools.Net.Sfe.Core.Search;
 
 /// <summary>
 /// A term of the searching account's favourites (<c>fav:yes</c>, <c>fav:no</c>), of the files' ratings
-/// (<c>rating:4</c>, <c>rating:&gt;=4</c>, <c>rating:none</c>) or of what the account watched to the end
-/// (<c>watched:yes</c>, <c>watched:no</c>).
+/// (<c>rating:4</c>, <c>rating:&gt;=4</c>, <c>rating:none</c>) or of what the account watched or read to the end
+/// (<c>watched:yes</c>, <c>watched:no</c>; <c>read:yes</c> and <c>read:no</c> are the same terms, for documents).
 /// </summary>
 /// <param name="Kind">What the term reads.</param>
 /// <param name="Comparison">How the rating is compared with <paramref name="Stars"/>:
@@ -23,13 +23,21 @@ public sealed partial record MarkFilter(MarkKind Kind, SizeComparison Comparison
     /// <summary>Watched term.</summary>
     public const string WatchedPrefix = "watched:";
 
-    /// <summary>The token is a <c>fav:</c>, <c>rating:</c> or <c>watched:</c> term, well-formed or not.</summary>
+    /// <summary>The watched term in the words of documents: the same rows (a file played or read to the end).</summary>
+    public const string ReadPrefix = "read:";
+
+    /// <summary>
+    /// The token is a <c>fav:</c>, <c>rating:</c>, <c>watched:</c> or <c>read:</c> term, well-formed or not.
+    /// </summary>
     public static bool IsMarkTerm(string token) =>
         token.StartsWith(FavouritePrefix, StringComparison.OrdinalIgnoreCase)
         || token.StartsWith(RatingPrefix, StringComparison.OrdinalIgnoreCase)
-        || token.StartsWith(WatchedPrefix, StringComparison.OrdinalIgnoreCase);
+        || token.StartsWith(WatchedPrefix, StringComparison.OrdinalIgnoreCase)
+        || token.StartsWith(ReadPrefix, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Reads a <c>fav:</c>, <c>rating:</c> or <c>watched:</c> term (the prefix included).</summary>
+    /// <summary>
+    /// Reads a <c>fav:</c>, <c>rating:</c>, <c>watched:</c> or <c>read:</c> term (the prefix included).
+    /// </summary>
     /// <returns>false when the token is not one, or is malformed (<c>fav:maybe</c>, <c>rating:9</c>).</returns>
     public static bool TryParse(string token, out MarkFilter filter)
     {
@@ -38,6 +46,8 @@ public sealed partial record MarkFilter(MarkKind Kind, SizeComparison Comparison
             return TryParseYesNo(MarkKind.Favourite, token[FavouritePrefix.Length..], out filter);
         if (token.StartsWith(WatchedPrefix, StringComparison.OrdinalIgnoreCase))
             return TryParseYesNo(MarkKind.Watched, token[WatchedPrefix.Length..], out filter);
+        if (token.StartsWith(ReadPrefix, StringComparison.OrdinalIgnoreCase))
+            return TryParseYesNo(MarkKind.Watched, token[ReadPrefix.Length..], out filter);
         if (token.StartsWith(RatingPrefix, StringComparison.OrdinalIgnoreCase))
             return TryParseRating(token[RatingPrefix.Length..], out filter);
         return false;

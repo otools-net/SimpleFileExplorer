@@ -1,9 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ApiMock, item, loadConfig, mockApi, settle, testProviders } from '../../../testing/fakes';
+import { LibraryItem } from '../../core/models/models';
 import { MenuEntry } from '../../menus/context-menu';
 import { FILE_VIEW_HOST, PDF_FORMAT } from '../formats';
 import { NotPdfError, PDF_LOADER, PdfEvents, PdfOutlineItem } from './pdf-document';
 import { PDF_DARK_KEY, PDF_OUTLINE_KEY, PDF_PAGES_KEY, PdfViewComponent } from './pdf-view.component';
+
+const RESUME_KEY = 'sfe.player.resume';
 
 /** A document as the view sees it, its moves recorded. */
 function fakeHandle(go: () => void) {
@@ -39,10 +42,10 @@ describe('PdfViewComponent', () => {
         await fixture.whenStable();
     }
 
-    async function show(name = 'Docs/Guide.pdf'): Promise<void> {
+    async function show(name = 'Docs/Guide.pdf', more: Partial<LibraryItem> = {}): Promise<void> {
         fixture = TestBed.createComponent(PdfViewComponent);
         element = fixture.nativeElement;
-        fixture.componentRef.setInput('item', { ...item(name, { kind: 'file' }), size: 2_400_000 });
+        fixture.componentRef.setInput('item', { ...item(name, { kind: 'file', ...more }), size: 2_400_000 });
         fixture.componentRef.setInput('format', PDF_FORMAT);
         await stable();
         await stable();
@@ -56,7 +59,7 @@ describe('PdfViewComponent', () => {
     }
 
     beforeEach(async () => {
-        for (const key of [PDF_PAGES_KEY, PDF_DARK_KEY, PDF_OUTLINE_KEY]) localStorage.removeItem(key);
+        for (const key of [PDF_PAGES_KEY, PDF_DARK_KEY, PDF_OUTLINE_KEY, RESUME_KEY]) localStorage.removeItem(key);
         document.head.querySelectorAll('link[data-pdf-viewer]').forEach((link) => link.remove());
         api = mockApi();
         opened = [];
@@ -86,7 +89,7 @@ describe('PdfViewComponent', () => {
     });
 
     afterEach(() => {
-        for (const key of [PDF_PAGES_KEY, PDF_DARK_KEY, PDF_OUTLINE_KEY]) localStorage.removeItem(key);
+        for (const key of [PDF_PAGES_KEY, PDF_DARK_KEY, PDF_OUTLINE_KEY, RESUME_KEY]) localStorage.removeItem(key);
         fixture?.destroy();
         TestBed.resetTestingModule();
     });
@@ -129,6 +132,41 @@ describe('PdfViewComponent', () => {
         fixture.destroy();
         await show();
         expect(opened.at(-1)!.start).toBe(7);
+    });
+
+    it('opens at the page where the account stopped, and reports the page when it is left', async () => {
+        await show('Docs/Guide.pdf', { playback: { position: 7, duration: 12, finished: false } });
+        expect(opened[0].start).toBe(7);
+
+        events.page(9);
+        fixture.destroy();
+
+        expect(api.reportPlaybackOnLeave).toHaveBeenCalledWith({
+            path: 'Docs/Guide.pdf',
+            position: 9,
+            duration: 12,
+            ended: false,
+            place: null,
+        });
+    });
+
+    it('says at once that a document is read on its last page; a read one opens at its start', async () => {
+        api.reportPlayback.mockResolvedValue({ path: 'Docs/Guide.pdf', position: 12, duration: 12, finished: true });
+        await show();
+
+        events.page(12);
+
+        expect(api.reportPlayback).toHaveBeenCalledWith(expect.objectContaining({ position: 12, ended: true }));
+        fixture.destroy();
+        await show('Docs/Guide.pdf', { playback: { position: 0, duration: 12, finished: true } });
+        expect(opened.at(-1)!.start).toBeNull();
+    });
+
+    it('opens at the start when the browser is set not to resume', async () => {
+        localStorage.setItem(RESUME_KEY, 'never');
+        await show('Docs/Guide.pdf', { playback: { position: 7, duration: 12, finished: false } });
+
+        expect(opened[0].start).toBeNull();
     });
 
     it('zooms in steps, to the width or the whole page, Ctrl+0 back to automatic', async () => {

@@ -3832,6 +3832,47 @@
         ]
       }
     },
+    "/api/v1/me/playback/continue": {
+      "get": {
+        "tags": [
+          "Playback"
+        ],
+        "summary": "The files the account started and didn't finish, the latest first.",
+        "description": "The video and audio files the account started playing, and the PDFs and books it started reading, that it\nhasn't finished: the latest first, up to `limit` (12 when left out, at most\n50). Each comes with its `playback`. Only files the account still sees and may keep\nplayback for; files of connections keep none.",
+        "operationId": "GetContinueList",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContinueListing"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "account.playback"
+          ]
+        ]
+      }
+    },
     "/api/v1/session/second-step": {
       "post": {
         "tags": [
@@ -9600,8 +9641,8 @@
         "tags": [
           "Playback"
         ],
-        "summary": "Keeps where the account is in a video or an audio file.",
-        "description": "The player calls it about every 15 seconds while a video or an audio file plays, and when it pauses or is left.\nReports of one file closer together than 5 seconds are not written, unless they finish it. A file stopped in its\nlast 30 seconds or its last 5 % (whichever is longer), past its middle, counts as watched, as one played to its\nend; it stays so until marked as unwatched. Listings and searches then give `playback` on each file, and the\nsearch terms `watched:yes` and `watched:no` find them. Files of the library only, not of connections.",
+        "summary": "Keeps where the account is in a video, an audio file, a PDF or a book.",
+        "description": "The player calls it about every 15 seconds while a video or an audio file plays, and when it pauses or is left.\nReports of one file closer together than 5 seconds are not written, unless they finish it. A file stopped in its\nlast 30 seconds or its last 5 % (whichever is longer), past its middle, counts as watched, as one played to its\nend; it stays so until marked as unwatched. The PDF and EPUB readers report the same way: a PDF's page and\npages, a book's percentage read (of 100) and its place (a CFI); a document counts as read once its last page is\nreached. Listings and searches then give `playback` on each file, and the search terms `watched:yes` and\n`watched:no` (or `read:yes` and `read:no`) find them. Files of the library only, not of connections.",
         "operationId": "ReportPlayback",
         "requestBody": {
           "content": {
@@ -15849,6 +15890,20 @@
           }
         }
       },
+      "ContinueListing": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LibraryItem"
+            }
+          }
+        }
+      },
       "CopyTextRequest": {
         "required": [
           "path",
@@ -20321,6 +20376,12 @@
               "null",
               "boolean"
             ]
+          },
+          "place": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -20351,6 +20412,12 @@
           },
           "finished": {
             "type": "boolean"
+          },
+          "place": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -20385,6 +20452,12 @@
           },
           "finished": {
             "type": "boolean"
+          },
+          "place": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -27579,6 +27652,9 @@
       "name": "Connections"
     },
     {
+      "name": "Playback"
+    },
+    {
       "name": "Proxy sign-in"
     },
     {
@@ -27616,9 +27692,6 @@
     },
     {
       "name": "Favourites"
-    },
-    {
-      "name": "Playback"
     },
     {
       "name": "Ratings"

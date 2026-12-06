@@ -1,7 +1,10 @@
+using Otools.Net.Sfe.Core.Data;
+
 namespace Otools.Net.Sfe.Core.Marking;
 
 /// <summary>
-/// When a file counts as watched, and how often a report is written (agents/docs/features/watched-and-resume.md).
+/// When a file counts as watched or read, and how often a report is written
+/// (agents/docs/features/watched-and-resume.md).
 /// </summary>
 public static class PlaybackRules
 {
@@ -28,4 +31,26 @@ public static class PlaybackRules
         var nearEnd = length - position <= Math.Max(EndSeconds, length * EndShare);
         return nearEnd && position >= length / 2;
     }
+
+    /// <summary>The <see cref="PlaybackState.Duration"/> of a book: its position is the percentage read.</summary>
+    public const double BookLength = 100;
+
+    /// <summary>
+    /// A document whose reading is kept on the same rows (the extension, with or without its dot): a PDF, whose
+    /// position is its page and length its pages, or an EPUB book, whose position is the percentage read and its
+    /// place a CFI.
+    /// </summary>
+    public static bool IsDocument(string? extension) => IsPdf(extension) || IsBook(extension);
+
+    /// <summary>A PDF (the extension, with or without its dot).</summary>
+    public static bool IsPdf(string? extension) => Is(extension, "pdf");
+
+    /// <summary>An EPUB book (the extension, with or without its dot).</summary>
+    public static bool IsBook(string? extension) => Is(extension, "epub");
+
+    /// <summary>A document is read once its last page (or the end of its last section) is reached.</summary>
+    public static bool IsRead(double position, double? length) => length is > 0 && position >= length;
+
+    private static bool Is(string? extension, string wanted) =>
+        extension is not null && extension.TrimStart('.').Equals(wanted, StringComparison.OrdinalIgnoreCase);
 }

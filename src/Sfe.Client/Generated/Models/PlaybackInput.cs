@@ -26,6 +26,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public string Path { get; set; }
 #endif
+        /// <summary>The place property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Place { get; set; }
+#nullable restore
+#else
+        public string Place { get; set; }
+#endif
         /// <summary>The position property</summary>
         public double? Position { get; set; }
         /// <summary>
@@ -56,6 +64,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "duration", n => { Duration = n.GetDoubleValue(); } },
                 { "ended", n => { Ended = n.GetBoolValue(); } },
                 { "path", n => { Path = n.GetStringValue(); } },
+                { "place", n => { Place = n.GetStringValue(); } },
                 { "position", n => { Position = n.GetDoubleValue(); } },
             };
         }
@@ -69,6 +78,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteDoubleValue("duration", Duration);
             writer.WriteBoolValue("ended", Ended);
             writer.WriteStringValue("path", Path);
+            writer.WriteStringValue("place", Place);
             writer.WriteDoubleValue("position", Position);
             writer.WriteAdditionalData(AdditionalData);
         }
