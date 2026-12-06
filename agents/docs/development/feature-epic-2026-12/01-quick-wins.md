@@ -311,9 +311,15 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
 
 - [ ] **.NET flake**: `ConnectionWriteRouteTests.ItemsAreDeletedIntoTheProvidersTrash` (line 171, the listing after
   the delete still had another item) failed once in a full suite under load (2026-12-06); 3/3 alone.
-- [ ] **`AccessTokenSecret.TryParse`** may throw on a malformed bearer token (`Base64Url.TryDecodeFromChars` throws
+- [x] **`AccessTokenSecret.TryParse`** (fixed 2026-12-06, `1eab6312`) may throw on a malformed bearer token (`Base64Url.TryDecodeFromChars` throws
   `FormatException` on a character outside its alphabet): a 500 instead of a 401. Check the alphabet first, as
   `PublicShareToken` does (found 2026-12-06).
+- [ ] **OpenAPI baseline written on Windows** turns `
+` into `
+` in raw-string descriptions (a CRLF working
+  copy): every agent and merge had to restore lines by hand (2026-12-05/06). Make the writer (`OpenApiBaselineTests`
+  write mode) normalise descriptions to `
+`, with a test.
 - [ ] **Remove from index counts tagged files only** (`taggedFiles`): files with a rating or favourites are kept as
   missing too since QW3.5–3.6; the dialog's count and wording should say so.
 - [ ] **Screenshot scenes failing**: `tags` (`selection-bar-phone.png`: `.selection-box input` null) and `wizards`;

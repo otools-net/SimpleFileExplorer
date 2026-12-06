@@ -28,7 +28,12 @@ A1 opens SFE to people with no account: read [security](../security.md) and the
   a migration on the three providers; existing external-player links untouched. Owner routes: create, list mine,
   change, revoke. Right `files.share` (Read kind). Links follow renames ([path-moves](../../features/path-moves.md))
   and die with their target.
-- [ ] **A1.2 Anonymous routes.** `/s/{token}` group: listing (paged), raw file with ranges, thumbnail, zip of a
+- [x] **A1.2 Anonymous routes.** Done 2026-12-06 (`a5db23b1`, `d7110417`): `api/v1/shared` (`open` → pass cookie
+  `sfe.share.<id>` 12 h, summary, items, raw, thumbnail, zip); one fixed 404 `share-gone` for every way a share can't
+  be seen; items of an items share named by position; any answer holding byte 0 counts as a download (ranges can't
+  bypass the limit); shared routes take a space's services from `SharedScope.Library` (not `TenantMiddleware`);
+  `IArchiveAccess.Shown` keeps a share's zip from naming folders above it. Flood limits and the password queue are
+  checked by review only. (Original text:) `/s/{token}` group: listing (paged), raw file with ranges, thumbnail, zip of a
   folder through the existing streamed zip; password check with its own rate limit and a short-lived cookie scoped
   to the token; each request re-checks the owner's rights and the link's options. Security headers and sandbox as
   library content. Audit log lines. Tests: every option, revoked/expired/limit reached, owner losing the right,
