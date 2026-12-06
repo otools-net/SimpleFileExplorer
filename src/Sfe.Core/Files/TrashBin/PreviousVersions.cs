@@ -53,6 +53,21 @@ public sealed class PreviousVersions(
             .ToList();
     }
 
+    /// <summary>
+    /// How many versions the file <paramref name="canonical"/> has, for its details panel: the paths alone are read,
+    /// compared as <see cref="ListAsync"/> compares them.
+    /// </summary>
+    public async Task<int> CountAsync(string canonical, CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var paths = await db
+            .TrashEntries.AsNoTracking()
+            .Where(t => t.Kind == TrashEntryKind.PreviousVersion)
+            .Select(t => t.Path)
+            .ToListAsync(cancellationToken);
+        return paths.Count(path => LibraryPaths.PathComparer.Equals(path, canonical));
+    }
+
     /// <summary>Where the content of the version <paramref name="id"/> is kept; null when it is not there.</summary>
     public async Task<string?> ContentPathAsync(int id, CancellationToken cancellationToken = default)
     {

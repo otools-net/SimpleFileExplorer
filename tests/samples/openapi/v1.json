@@ -3207,6 +3207,45 @@
         ]
       }
     },
+    "/api/v1/files/details": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "What the details panel shows of a file or folder: properties, versions, links, photo details.",
+        "description": "The answer of `GET files/properties`, plus `versions` (files the caller may open), `shares` (the caller's own\nworking links of this very item, when it may share it) and `photo` (the index's columns of a picture or video,\nonce a scan has read them). Nothing here reads the file: `GET files/properties/photo` does, for the lens,\nexposure, title and keywords.",
+        "operationId": "GetFileDetails",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "library.browse"
+          ]
+        ]
+      }
+    },
     "/api/v1/storage": {
       "get": {
         "tags": [
@@ -16015,6 +16054,67 @@
             "type": [
               "null",
               "string"
+            ]
+          }
+        }
+      },
+      "FileDetails": {
+        "required": [
+          "item",
+          "details",
+          "canChecksum",
+          "access",
+          "versions",
+          "shares",
+          "photo"
+        ],
+        "type": "object",
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/LibraryItem"
+          },
+          "details": {
+            "$ref": "#/components/schemas/ItemDetails"
+          },
+          "canChecksum": {
+            "type": "boolean"
+          },
+          "access": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ItemAccess"
+              }
+            ]
+          },
+          "versions": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "shares": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "photo": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PhotoProperties"
+              }
             ]
           }
         }

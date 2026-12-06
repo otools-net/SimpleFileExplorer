@@ -6,6 +6,7 @@ using Otools.Net.Sfe.Client.Generated.Api.V1.Files.Animated;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Files.Archive;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Files.Changes;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Files.Delete;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Files.Details;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Files.Epub;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Files.Explore;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Files.Flash;
@@ -53,6 +54,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Files
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Files.Delete.DeleteRequestBuilder DeletePath
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Files.Delete.DeleteRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The details property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Files.Details.DetailsRequestBuilder Details
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Files.Details.DetailsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The epub property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Files.Epub.EpubRequestBuilder Epub

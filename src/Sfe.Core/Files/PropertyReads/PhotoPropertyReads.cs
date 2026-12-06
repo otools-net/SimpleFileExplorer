@@ -32,4 +32,18 @@ public sealed class PhotoPropertyReads(
         var row = await db.Files.AsNoTracking().FirstOrDefaultAsync(f => f.FullName == fullPath, cancellationToken);
         return row is null ? PhotoProperties.None : PhotoProperties.Of(row);
     }
+
+    /// <summary>
+    /// What the index kept of the picture or video at <paramref name="fullPath"/> (date, camera, ISO, place), without
+    /// reading the file: the details panel shows it at once (agents/docs/features/details-panel.md). Null for a file
+    /// that isn't a picture or video, isn't indexed, or whose details no scan has read yet.
+    /// </summary>
+    public async Task<PhotoProperties?> IndexedAsync(string fullPath, CancellationToken cancellationToken = default)
+    {
+        if (!PhotoDetailsReader.Reads(classifier.Classify(Path.GetExtension(fullPath))))
+            return null;
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var row = await db.Files.AsNoTracking().FirstOrDefaultAsync(f => f.FullName == fullPath, cancellationToken);
+        return row is { DetailsVersion: not null } ? PhotoProperties.Of(row) : null;
+    }
 }

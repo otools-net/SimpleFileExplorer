@@ -50,6 +50,7 @@ public static class ApiEndpoints
         api.MapUploadEndpoints();
         api.MapArchiveEndpoints();
         api.MapPropertyEndpoints();
+        api.MapFileDetailsEndpoints();
         api.MapStorageEndpoints();
         api.MapTextEndpoints();
         api.MapVersionEndpoints();
