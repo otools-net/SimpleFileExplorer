@@ -101,6 +101,7 @@ Index, search, tags:
 | [resolution](resolution.md) | width/height, HR/LR marks, `w:`/`h:`/`r:` | `MediaDimensions`, `Core/Search/` |
 | [duration](duration.md) | durations, badges, `d:` | `MediaDimensions`, `DirectoryIndexer` |
 | [photo-details](photo-details.md) | EXIF/XMP/IPTC read at scan time, its columns, the Read photo details task | `PhotoDetailsReader`, `PhotoDetailsTask`, `PhotoDetailsModel` |
+| [music-tags](music-tags.md) | tags of audio files read at scan time, their columns, the Read music tags task, `artist:`/`album:`/`genre:`/`year:`, Artist sort | `MusicTagsReader`, `MusicTagsTask`, `SearchMusicTerms` |
 | [heic-and-raw](heic-and-raw.md) | HEIC through ffmpeg from extracted tiles, RAW through the camera's JPEG preview, the pictures route and cache | `PictureDecoding`, `ShownPictures`, `HeifReader` |
 | [timeline](timeline.md) | the timeline view by date taken, its counts per month, On this day | `TimelineService`, `library/timeline/`, `ListingTimeline` |
 | [search-terms](search-terms.md) | query language, negation rule, quirks | `Core/Search/` |

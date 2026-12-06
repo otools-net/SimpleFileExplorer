@@ -37,9 +37,19 @@ and past the middle, or ended; `PUT me/playback` and `me/playback/batch` (≤ 10
 
 ## C2. Music — M/L
 
-- [ ] **C2.1 Tags.** ATL.NET (MIT; check the version added; not TagLibSharp, LGPL), or ffprobe (already
+- [x] **C2.1 Tags.** ATL.NET (MIT; check the version added; not TagLibSharp, LGPL), or ffprobe (already
   present), at scan time; columns artist/album/title/track/year/genre; backfill task;
   `artist:`, `album:` terms.
+  Done 2026-12-07 ([music-tags](../../features/music-tags.md); `f746fef9`, index migration `MusicTags`): **SFE's
+  own tag reader** from the public specs (ID3v2.2–2.4, ID3v1, APE, Vorbis comments in FLAC/Ogg/Opus, MP4, RIFF
+  INFO, ASF), format from the first bytes, covers skipped by seeking, 16 MB / 10 s bounds — not ATL.NET (MIT, but its
+  `Ude.NetStandard` dependency is Mozilla's MPL/GPL/LGPL code with no licence file), not TagLibSharp (LGPL), not
+  ffprobe (~75 ms a file, ffmpeg optional); nine columns on `Files` (`TrackTitle`, `Artist`, `AlbumArtist`, `Album`,
+  `TrackNumber`, `DiscNumber`, `ReleaseYear`, `Genre`, `MusicTagsVersion`), `IX_Files_Artist`; `artist:` (album
+  artist too), `album:`, `genre:`, `year:` (ranges), negatable; **Artist** sort (artist then path, escaped cursor;
+  a four-column Artist/Album/Track keyset wasn't cheap); `item.music` in listings, search, properties, details
+  panel, player title and Media Session; task "Read music tags" (worker at 3 min). +2 kB first download (932.5 kB).
+  Left: the task/backfill/worker repeat photo details' code (a shared base later, as a refactoring).
 - [ ] **C2.2 Mini player.** A persistent player outside the router outlet that keeps playing while browsing, a queue
   ("Play folder", "Add to queue", shuffle, repeat), reusing `sfe-audio-player` and its Media Session link; gapless
   with two audio elements if it holds.

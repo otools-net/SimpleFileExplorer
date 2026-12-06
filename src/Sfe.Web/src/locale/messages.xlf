@@ -8605,7 +8605,7 @@ Space “Holiday photos”
     <unit id="6599752784987327249">
       <notes>
         <note category="location">src/app/connections/connect.dialog.html:30,31</note>
-        <note category="location">src/app/files/properties/properties.dialog.html:14</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:13,14</note>
         <note category="location">src/app/files/properties/properties.dialog.html:48</note>
         <note category="location">src/app/library/details/details-panel.component.html:42</note>
         <note category="location">src/app/library/details/details-panel.component.html:56</note>
@@ -13752,7 +13752,7 @@ Space “Holiday photos”
     <unit id="2369742814572661392">
       <notes>
         <note category="location">src/app/files/folder-browser.component.html:56,57</note>
-        <note category="location">src/app/files/properties/properties.dialog.html:180,182</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:180,181</note>
         <note category="location">src/app/formats/archive/archive-view.component.html:96,97</note>
         <note category="location">src/app/formats/archive/archive-view.component.html:365,366</note>
         <note category="location">src/app/formats/csv/csv-view.component.html:125,126</note>
@@ -14281,7 +14281,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7820694099342718786">
       <notes>
-        <note category="location">src/app/files/properties/music-details.component.html:28,30</note>
+        <note category="location">src/app/files/properties/music-details.component.html:28,29</note>
       </notes>
       <segment>
         <source>SFE has found no tags in this file, or no scan has read them yet.</source>
@@ -14660,7 +14660,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8911059720204770105">
       <notes>
-        <note category="location">src/app/files/properties/properties.dialog.html:19</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:18,19</note>
         <note category="location">src/app/library/location/location.component.ts:44</note>
       </notes>
       <segment>
@@ -20850,7 +20850,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3724287951035551863">
       <notes>
-        <note category="location">src/app/library/details/details-panel.component.html:28,30</note>
+        <note category="location">src/app/library/details/details-panel.component.html:28,29</note>
       </notes>
       <segment>
         <source>Select a file or a folder to see its details here.</source>

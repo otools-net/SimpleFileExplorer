@@ -103,7 +103,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | 4 | ~~Fix: first download back under its warning~~ done 2026-12-06: 979.5 → 926.9 kB (⋮ menu entries and search explanation deferred; NG8021 fixed) | 01 | – | |
 | 4 | ~~F3 passkeys~~ done | 03 | accounts | F2 |
 | 5 | ~~B5 similar pictures~~ done | 06 | index | |
-| 5 | C2 music (C2.1–C2.3) | 07 | index | |
+| 5 | C2 music (C2.1 done; C2.2 mini player, C2.3 playlists next) | 07 | index | |
 | 5 | C4 comics, C5 OPDS, C6.1 casting | 07 | – | C1 for C4's progress |
 | 5 | D1 filter panel and autocomplete | 08 | – | |
 | 6 | A3 collections | 02 | index | A1 |
@@ -135,7 +135,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | 04-photo-metadata | B1, B2, B4 | B3 |
 | 05-browsing | E1, E2, E7 | E4, E5, E6, E10, E11, E12 |
 | 06-pictures | B7.1–B7.2, B5 | B7.3–B7.7 |
-| 07-video-music | C1 | C2.1–C2.3, C3, C4, C5, C6.1 |
+| 07-video-music | C1, C2.1 | C2.2–C2.3, C3, C4, C5, C6.1 |
 | 08 to 10 | 0 | everything (B6 and E9 wait for the owner) |
 
 ## Decisions
