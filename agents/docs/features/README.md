@@ -12,6 +12,7 @@ Access, accounts, server:
 | [item-access](item-access.md) | read-only or writable shown, and why | `ListingAccess`, `DiskWrites`, `library/read-only.ts` |
 | [folder-access](folder-access.md) | per-folder permissions | `FolderPolicy`, `FolderRuleService`, `FolderChecks` |
 | [accounts](accounts.md) | sign-in directories, space administrators | `Core/Access/`, `app/access/`, `app/account/` |
+| [file-drop](file-drop.md) | links that receive files from guests (A2.1) | `SharedDrops`, `SharedEndpoints.Drop`, `share-drop.ts` |
 | [single-sign-on](single-sign-on.md) | signing in with an OpenID Connect provider: settings, flow, accounts, groups | `OidcSignIns`, `SingleSignOnAccounts`, `SingleSignOnEndpoints` |
 | [single-sign-on-security](single-sign-on-security.md) | single sign-on's threats and answers | `IdTokens`, `PendingSingleSignOns`, `FakeOidcProvider` |
 | [proxy-sign-in](proxy-sign-in.md) | sign-in by a trusted reverse proxy's header (Authelia, Authentik forward auth) | `Security/ProxyHeaders/`, `SignInRules`, `ProxySignInSetupEndpoints` |

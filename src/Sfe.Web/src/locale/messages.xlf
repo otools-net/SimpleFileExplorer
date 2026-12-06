@@ -604,7 +604,7 @@
         <note category="location">src/app/library/scan/folder-exclusions.dialog.html:33,34</note>
         <note category="location">src/app/library/scan/remove-from-index.dialog.html:51,52</note>
         <note category="location">src/app/library/scan/scan-panel.component.ts:54,55</note>
-        <note category="location">src/app/sharing/share.dialog.html:171</note>
+        <note category="location">src/app/sharing/share.dialog.html:229</note>
         <note category="location">src/app/sync/sync-job-editor.component.html:144,145</note>
         <note category="location">src/app/tags/scope-tags.dialog.html:72,73</note>
         <note category="location">src/app/tags/scope-tags.dialog.html:146,147</note>
@@ -648,7 +648,7 @@
         <note category="location">src/app/formats/text/text-edit.component.html:25,26</note>
         <note category="location">src/app/library/quick-links/search-link.dialog.ts:60</note>
         <note category="location">src/app/library/scan/folder-exclusions.dialog.html:44,45</note>
-        <note category="location">src/app/sharing/share.dialog.html:185</note>
+        <note category="location">src/app/sharing/share.dialog.html:243</note>
         <note category="location">src/app/sync/sync-job-editor.component.html:155,156</note>
         <note category="location">src/app/tags/tag-editor.dialog.html:164,165</note>
         <note category="location">src/app/tasks/schedule-form.component.html:148,149</note>
@@ -2199,6 +2199,7 @@
         <note category="location">src/app/formats/pdf/pdf-view.component.html:188,191</note>
         <note category="location">src/app/library/folder-link-menu.ts:68</note>
         <note category="location">src/app/menus/page-menus.ts:13</note>
+        <note category="location">src/app/notifications/drop-notices.ts:53</note>
         <note category="location">src/app/notifications/task-notices.ts:63</note>
         <note category="location">src/app/share/share-page.component.html:40,41</note>
       </notes>
@@ -5065,7 +5066,7 @@ Space “Holiday photos”
         <note category="location">src/app/migration/migration-page.component.html:15,16</note>
         <note category="location">src/app/settings/settings-panel.component.html:12,13</note>
         <note category="location">src/app/share/share-page.component.html:59,60</note>
-        <note category="location">src/app/share/share-page.component.html:137,138</note>
+        <note category="location">src/app/share/share-page.component.html:142,143</note>
       </notes>
       <segment>
         <source>Try again</source>
@@ -7344,7 +7345,7 @@ Space “Holiday photos”
         <note category="location">src/app/formats/text/text-edit.component.html:58,59</note>
         <note category="location">src/app/library/quick-links/quick-links.component.ts:55</note>
         <note category="location">src/app/notifications/notifications.component.ts:19</note>
-        <note category="location">src/app/sharing/share.dialog.html:169</note>
+        <note category="location">src/app/sharing/share.dialog.html:227</note>
         <note category="location">src/app/sync/sync-job-editor.component.html:38</note>
         <note category="location">src/app/tags/file-tags.dialog.html:58,59</note>
         <note category="location">src/app/tags/files-tags.dialog.html:70,71</note>
@@ -11523,7 +11524,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/files/archives/compress.dialog.html:50</note>
         <note category="location">src/app/files/archives/extract.dialog.html:20</note>
-        <note category="location">src/app/sharing/share.dialog.html:63</note>
+        <note category="location">src/app/sharing/share.dialog.html:68</note>
       </notes>
       <segment>
         <source>Password </source>
@@ -11532,7 +11533,7 @@ Space “Holiday photos”
     <unit id="4166774598423340967">
       <notes>
         <note category="location">src/app/files/archives/compress.dialog.html:50</note>
-        <note category="location">src/app/sharing/share.dialog.html:65,66</note>
+        <note category="location">src/app/sharing/share.dialog.html:70,71</note>
       </notes>
       <segment>
         <source>optional</source>
@@ -11743,7 +11744,7 @@ Space “Holiday photos”
     <unit id="3510006702420752508">
       <notes>
         <note category="location">src/app/files/archives/extract.dialog.html:32,33</note>
-        <note category="location">src/app/sharing/share.dialog.html:81,82</note>
+        <note category="location">src/app/sharing/share.dialog.html:86,87</note>
       </notes>
       <segment>
         <source>Show the password</source>
@@ -13141,7 +13142,7 @@ Space “Holiday photos”
         <note category="location">src/app/files/file-dialog-texts.ts:36</note>
         <note category="location">src/app/formats/json/json-texts.ts:44</note>
         <note category="location">src/app/sharing/share-status.ts:10</note>
-        <note category="location">src/app/sharing/share.dialog.ts:174</note>
+        <note category="location">src/app/sharing/share.dialog.ts:179</note>
       </notes>
       <segment>
         <source>{count, plural, one {# item} other {# items}}</source>
@@ -13970,7 +13971,7 @@ Space “Holiday photos”
     <unit id="5701618810648052610">
       <notes>
         <note category="location">src/app/files/properties/photo-details.component.html:32</note>
-        <note category="location">src/app/sharing/share.dialog.html:27,28</note>
+        <note category="location">src/app/sharing/share.dialog.html:32,33</note>
       </notes>
       <segment>
         <source>Title</source>
@@ -16298,7 +16299,7 @@ Space “Holiday photos”
         <note category="location">src/app/library/items/listing.component.html:75,76</note>
         <note category="location">src/app/library/location/tree-button.component.ts:25</note>
         <note category="location">src/app/settings/tabs/preview-settings.ts:127</note>
-        <note category="location">src/app/share/share-page.component.html:102</note>
+        <note category="location">src/app/share/share-page.component.html:105</note>
         <note category="location">src/app/share/share-texts.ts:36</note>
       </notes>
       <segment>
@@ -26452,6 +26453,22 @@ The search index is updated in the background. This can take a while on large fo
         <source>Update the databases and settings to SFE <ph id="0" equiv="version" disp="info.appVersion"/>? Earlier versions cannot use them afterwards: this cannot be undone.</source>
       </segment>
     </unit>
+    <unit id="4211956742509889632">
+      <notes>
+        <note category="location">src/app/notifications/drop-notices.ts:54</note>
+      </notes>
+      <segment>
+        <source>Open the folder that received the files</source>
+      </segment>
+    </unit>
+    <unit id="5274235457810982520">
+      <notes>
+        <note category="location">src/app/notifications/drop-notices.ts:67,68</note>
+      </notes>
+      <segment>
+        <source>{count, plural, one {# file arrived through the link “<ph id="0" equiv="link"/>”.} other {# files arrived through the link “<ph id="1" equiv="link"/>”.}}</source>
+      </segment>
+    </unit>
     <unit id="5808524961280583399">
       <notes>
         <note category="location">src/app/notifications/notifications.component.html:34,35</note>
@@ -30267,6 +30284,30 @@ The search index is updated in the background. This can take a while on large fo
         <source>How many files and folders one link can give when someone shares a selection or the results of a search, from 1 to 1000.</source>
       </segment>
     </unit>
+    <unit id="1816031261256865964">
+      <notes>
+        <note category="location">src/app/settings/tabs/sharing-settings.ts:63</note>
+      </notes>
+      <segment>
+        <source>Most that a link can receive (MB)</source>
+      </segment>
+    </unit>
+    <unit id="6002552209633617971">
+      <notes>
+        <note category="location">src/app/settings/tabs/sharing-settings.ts:67</note>
+      </notes>
+      <segment>
+        <source>The largest total that the owner of a link that receives files can choose for it. 0 means that there is no maximum.</source>
+      </segment>
+    </unit>
+    <unit id="1468335467178092970">
+      <notes>
+        <note category="location">src/app/settings/tabs/sharing-settings.ts:69</note>
+      </notes>
+      <segment>
+        <source>A link that receives files always has its own total, which its owner chooses when they make it. This setting limits that choice. SFE checks it when someone makes or changes a link, so links that were made before keep their total until someone changes them. The largest file that any upload can have is set in the Files settings.</source>
+      </segment>
+    </unit>
     <unit id="8182303780257296190">
       <notes>
         <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:12</note>
@@ -30771,6 +30812,163 @@ The search index is updated in the background. This can take a while on large fo
         <source>Empty the sidebar&apos;s “Last viewed” list (asks first)</source>
       </segment>
     </unit>
+    <unit id="1454460664343050171">
+      <notes>
+        <note category="location">src/app/share/share-drop-texts.ts:7</note>
+      </notes>
+      <segment>
+        <source>You can send files to the owner of this link. You can&apos;t see the files that are already there.</source>
+      </segment>
+    </unit>
+    <unit id="1688657698850209445">
+      <notes>
+        <note category="location">src/app/share/share-drop-texts.ts:8</note>
+      </notes>
+      <segment>
+        <source>Each file can be up to <ph id="0" equiv="size" disp="size"/>.</source>
+      </segment>
+    </unit>
+    <unit id="1868239066331875778">
+      <notes>
+        <note category="location">src/app/share/share-drop-texts.ts:9</note>
+      </notes>
+      <segment>
+        <source>Drop files here to send them</source>
+      </segment>
+    </unit>
+    <unit id="3137877763309283508">
+      <notes>
+        <note category="location">src/app/share/share-drop-texts.ts:10</note>
+      </notes>
+      <segment>
+        <source>or choose them from your device.</source>
+      </segment>
+    </unit>
+    <unit id="1010488368948788688">
+      <notes>
+        <note category="location">src/app/share/share-drop-texts.ts:11</note>
+      </notes>
+      <segment>
+        <source>Choose files from your device to send them through this link.</source>
+      </segment>
+    </unit>
+    <unit id="639080355957107914">
+      <notes>
+        <note category="location">src/app/share/share-drop-texts.ts:13</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="name" disp="name"/>” is larger than the <ph id="1" equiv="size" disp="formatSize(max)"/> that a file can have on this link.</source>
+      </segment>
+    </unit>
+    <unit id="2206439642424898980">
+      <notes>
+        <note category="location">src/app/share/share-drop-texts.ts:14</note>
+      </notes>
+      <segment>
+        <source>This link doesn&apos;t take files any more.</source>
+      </segment>
+    </unit>
+    <unit id="1200471446172667030">
+      <notes>
+        <note category="location">src/app/share/share-drop-texts.ts:15</note>
+      </notes>
+      <segment>
+        <source>The file couldn&apos;t be sent. Check your connection, then try again.</source>
+      </segment>
+    </unit>
+    <unit id="9140483918212419497">
+      <notes>
+        <note category="location">src/app/share/share-drop-texts.ts:17</note>
+      </notes>
+      <segment>
+        <source>{count, plural, one {# file sent.} other {# files sent.}}</source>
+      </segment>
+    </unit>
+    <unit id="449460543031964507">
+      <notes>
+        <note category="location">src/app/share/share-drop-texts.ts:19</note>
+      </notes>
+      <segment>
+        <source>Keep this page open until every file is sent. If you close it, the files that are not sent yet are lost.</source>
+      </segment>
+    </unit>
+    <unit id="5779162971975294918">
+      <notes>
+        <note category="location">src/app/share/share-drop-texts.ts:21</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="sent" disp="sent"/> of <ph id="1" equiv="size" disp="size"/></source>
+      </segment>
+    </unit>
+    <unit id="7481183920179363714">
+      <notes>
+        <note category="location">src/app/share/share-drop-texts.ts:22</note>
+        <note category="description">a file sent through a link</note>
+      </notes>
+      <segment>
+        <source>Sent</source>
+      </segment>
+    </unit>
+    <unit id="9001216289639080925">
+      <notes>
+        <note category="location">src/app/share/share-drop-texts.ts:23</note>
+        <note category="location">src/app/trickplay/trickplay-activity.component.ts:126</note>
+        <note category="description">a file waiting to be sent</note>
+      </notes>
+      <segment>
+        <source>Waiting</source>
+      </segment>
+    </unit>
+    <unit id="4043049091728011235">
+      <notes>
+        <note category="location">src/app/share/share-drop-texts.ts:24</note>
+        <note category="location">src/app/tasks/tasks.ts:72</note>
+        <note category="description">a file the guest stopped sending</note>
+      </notes>
+      <segment>
+        <source>Cancelled</source>
+      </segment>
+    </unit>
+    <unit id="6257591968616722275">
+      <notes>
+        <note category="location">src/app/share/share-drop-texts.ts:25</note>
+      </notes>
+      <segment>
+        <source>Stop sending “<ph id="0" equiv="name" disp="name"/>”.</source>
+      </segment>
+    </unit>
+    <unit id="746887036005731027">
+      <notes>
+        <note category="location">src/app/share/share-drop-texts.ts:26</note>
+      </notes>
+      <segment>
+        <source>Send “<ph id="0" equiv="name" disp="name"/>” again.</source>
+      </segment>
+    </unit>
+    <unit id="2754544022537602922">
+      <notes>
+        <note category="location">src/app/share/share-drop-texts.ts:27</note>
+      </notes>
+      <segment>
+        <source>Remove the files that are sent, failed or cancelled from this list.</source>
+      </segment>
+    </unit>
+    <unit id="7927073582775061981">
+      <notes>
+        <note category="location">src/app/share/share-drop.component.html:16,17</note>
+      </notes>
+      <segment>
+        <source>Choose files</source>
+      </segment>
+    </unit>
+    <unit id="5291485026546568787">
+      <notes>
+        <note category="location">src/app/share/share-drop.component.html:30,31</note>
+      </notes>
+      <segment>
+        <source>Clear the list</source>
+      </segment>
+    </unit>
     <unit id="3514828363823306253">
       <notes>
         <note category="location">src/app/share/share-file-source.ts:61</note>
@@ -30790,7 +30988,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="702013738929316180">
       <notes>
         <note category="location">src/app/share/share-page.component.html:55,56</note>
-        <note category="location">src/app/share/share-page.component.html:133,134</note>
+        <note category="location">src/app/share/share-page.component.html:138,139</note>
       </notes>
       <segment>
         <source>Open the link again.</source>
@@ -30822,7 +31020,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8469971746496030036">
       <notes>
-        <note category="location">src/app/share/share-page.component.html:155</note>
+        <note category="location">src/app/share/share-page.component.html:160</note>
       </notes>
       <segment>
         <source>Download all</source>
@@ -31258,7 +31456,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="779097444548753936">
       <notes>
-        <note category="location">src/app/sharing/share-form.ts:66</note>
+        <note category="location">src/app/sharing/share-form.ts:89</note>
       </notes>
       <segment>
         <source>The title can have at most <ph id="0" equiv="count" disp="MAX_LABEL"/> characters.</source>
@@ -31266,7 +31464,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2448070174060877831">
       <notes>
-        <note category="location">src/app/sharing/share-form.ts:69</note>
+        <note category="location">src/app/sharing/share-form.ts:92</note>
       </notes>
       <segment>
         <source>{max, plural, one {A link can give at most # item. Select fewer items.} other {A link can give at most # items. Select fewer items.}}</source>
@@ -31274,7 +31472,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3097413342872386011">
       <notes>
-        <note category="location">src/app/sharing/share-form.ts:78</note>
+        <note category="location">src/app/sharing/share-form.ts:101</note>
       </notes>
       <segment>
         <source>The password needs at least <ph id="0" equiv="count" disp="MIN_PASSWORD"/> characters.</source>
@@ -31282,7 +31480,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3947909203461633569">
       <notes>
-        <note category="location">src/app/sharing/share-form.ts:81</note>
+        <note category="location">src/app/sharing/share-form.ts:104</note>
       </notes>
       <segment>
         <source>In this space, every link needs a password.</source>
@@ -31290,10 +31488,42 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6978636321242915973">
       <notes>
-        <note category="location">src/app/sharing/share-form.ts:83</note>
+        <note category="location">src/app/sharing/share-form.ts:107</note>
       </notes>
       <segment>
         <source>The download limit must be 1 or more.</source>
+      </segment>
+    </unit>
+    <unit id="1416243417288682775">
+      <notes>
+        <note category="location">src/app/sharing/share-form.ts:115</note>
+      </notes>
+      <segment>
+        <source>The total that the link can receive must be 1 MB or more.</source>
+      </segment>
+    </unit>
+    <unit id="749459059815475724">
+      <notes>
+        <note category="location">src/app/sharing/share-form.ts:117</note>
+      </notes>
+      <segment>
+        <source>In this space, a link can receive at most <ph id="0" equiv="count" disp="max"/> MB in all.</source>
+      </segment>
+    </unit>
+    <unit id="7759763363188142928">
+      <notes>
+        <note category="location">src/app/sharing/share-form.ts:120</note>
+      </notes>
+      <segment>
+        <source>The largest file must be 1 MB or more.</source>
+      </segment>
+    </unit>
+    <unit id="5025755985496223999">
+      <notes>
+        <note category="location">src/app/sharing/share-form.ts:122</note>
+      </notes>
+      <segment>
+        <source>The largest file can&apos;t be more than the total that the link can receive.</source>
       </segment>
     </unit>
     <unit id="7229584712998038893">
@@ -31546,7 +31776,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2229681990343957994">
       <notes>
-        <note category="location">src/app/sharing/share-status.ts:55</note>
+        <note category="location">src/app/sharing/share-status.ts:58</note>
       </notes>
       <segment>
         <source>{count, plural, =0 {Never opened} one {Opened once} other {Opened # times}}</source>
@@ -31554,7 +31784,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="739181225327469711">
       <notes>
-        <note category="location">src/app/sharing/share-status.ts:60</note>
+        <note category="location">src/app/sharing/share-status.ts:64</note>
       </notes>
       <segment>
         <source>{count, plural, one {# download} other {# downloads}}</source>
@@ -31562,15 +31792,31 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8640051106995831219">
       <notes>
-        <note category="location">src/app/sharing/share-status.ts:61</note>
+        <note category="location">src/app/sharing/share-status.ts:65</note>
       </notes>
       <segment>
         <source>{count, plural, other {# of <ph id="0" equiv="limit"/> downloads}}</source>
       </segment>
     </unit>
+    <unit id="4435896108937772583">
+      <notes>
+        <note category="location">src/app/sharing/share-status.ts:78</note>
+      </notes>
+      <segment>
+        <source>{count, plural, =0 {No file received yet (<ph id="0" equiv="total"/> allowed)} one {# file received (<ph id="1" equiv="size"/> of <ph id="2" equiv="total"/> allowed)} other {# files received (<ph id="3" equiv="size"/> of <ph id="4" equiv="total"/> allowed)}}</source>
+      </segment>
+    </unit>
+    <unit id="3185244739157821743">
+      <notes>
+        <note category="location">src/app/sharing/share.dialog.html:4,6</note>
+      </notes>
+      <segment>
+        <source>Send this link to the people who should send you files. Anyone who has the link can send files into “<ph id="0" equiv="INTERPOLATION" disp="{{ name() }}"/>”, without an account. They can&apos;t see the files that are there.</source>
+      </segment>
+    </unit>
     <unit id="4130764569912562373">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.html:3,5</note>
+        <note category="location">src/app/sharing/share.dialog.html:7,8</note>
       </notes>
       <segment>
         <source>Send this link to the people who should see “<ph id="0" equiv="INTERPOLATION" disp="{{ name() }}"/>”. Anyone who has the link can open it, without an account.</source>
@@ -31578,7 +31824,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="696586427081093296">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.html:9,10</note>
+        <note category="location">src/app/sharing/share.dialog.html:14,15</note>
       </notes>
       <segment>
         <source>The link has a password. Give the password to them separately, for example in another message.</source>
@@ -31586,7 +31832,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="436895373694387271">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.html:12,13</note>
+        <note category="location">src/app/sharing/share.dialog.html:17,18</note>
       </notes>
       <segment>
         <source>You can change or end the link later, in My account › Share links.</source>
@@ -31594,7 +31840,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4150529778598275169">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.html:18,19</note>
+        <note category="location">src/app/sharing/share.dialog.html:23,24</note>
       </notes>
       <segment>
         <source>The link gives the files that this search finds now. Files that it finds later aren&apos;t added.</source>
@@ -31602,7 +31848,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5573218018497561031">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.html:23,24</note>
+        <note category="location">src/app/sharing/share.dialog.html:28,29</note>
       </notes>
       <segment>
         <source>The link gives the items that you selected, in this order.</source>
@@ -31610,7 +31856,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7424092508064825553">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.html:37,38</note>
+        <note category="location">src/app/sharing/share.dialog.html:42,43</note>
       </notes>
       <segment>
         <source>People who open the link see this title. If you leave it empty, they see the name of what you share.</source>
@@ -31618,7 +31864,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8975750886650975440">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.html:41,42</note>
+        <note category="location">src/app/sharing/share.dialog.html:46,47</note>
       </notes>
       <segment>
         <source>The link stops working</source>
@@ -31626,7 +31872,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4981709795568846080">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.html:50,51</note>
+        <note category="location">src/app/sharing/share.dialog.html:55,56</note>
       </notes>
       <segment>
         <source>Last day</source>
@@ -31634,7 +31880,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7052221362933378930">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.html:77,78</note>
+        <note category="location">src/app/sharing/share.dialog.html:82,83</note>
       </notes>
       <segment>
         <source>People who open the link must type this password first.</source>
@@ -31642,15 +31888,63 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="332191109640920708">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.html:91,92</note>
+        <note category="location">src/app/sharing/share.dialog.html:96,97</note>
       </notes>
       <segment>
         <source>Remove the password</source>
       </segment>
     </unit>
+    <unit id="6931472539144912318">
+      <notes>
+        <note category="location">src/app/sharing/share.dialog.html:107</note>
+      </notes>
+      <segment>
+        <source>Guests can only send files</source>
+      </segment>
+    </unit>
+    <unit id="5268010916804418937">
+      <notes>
+        <note category="location">src/app/sharing/share.dialog.html:108,109</note>
+      </notes>
+      <segment>
+        <source>People who open the link can send files into this folder. They can&apos;t see the files that are there, not even their names.</source>
+      </segment>
+    </unit>
+    <unit id="850415247168520774">
+      <notes>
+        <note category="location">src/app/sharing/share.dialog.html:114,115</note>
+      </notes>
+      <segment>
+        <source>The link can receive in all (MB)</source>
+      </segment>
+    </unit>
+    <unit id="3268728741202256611">
+      <notes>
+        <note category="location">src/app/sharing/share.dialog.html:124,125</note>
+      </notes>
+      <segment>
+        <source>When the files sent reach this total, the link takes no more files.</source>
+      </segment>
+    </unit>
+    <unit id="3541808863300105301">
+      <notes>
+        <note category="location">src/app/sharing/share.dialog.html:134,135</note>
+      </notes>
+      <segment>
+        <source>Limit the size of each file (MB)</source>
+      </segment>
+    </unit>
+    <unit id="5347958078976648022">
+      <notes>
+        <note category="location">src/app/sharing/share.dialog.html:143,144</note>
+      </notes>
+      <segment>
+        <source>Largest file in megabytes</source>
+      </segment>
+    </unit>
     <unit id="2658572032937208356">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.html:101</note>
+        <note category="location">src/app/sharing/share.dialog.html:158</note>
       </notes>
       <segment>
         <source>Let them download the files</source>
@@ -31658,7 +31952,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2042738220175659946">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.html:102,103</note>
+        <note category="location">src/app/sharing/share.dialog.html:159,160</note>
       </notes>
       <segment>
         <source>Without downloads, they can only view the files. They can still keep what their browser shows, for example with a screenshot.</source>
@@ -31666,7 +31960,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2766415134084468627">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.html:114,115</note>
+        <note category="location">src/app/sharing/share.dialog.html:171,172</note>
       </notes>
       <segment>
         <source>Limit the number of downloads</source>
@@ -31674,7 +31968,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5329022071500409465">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.html:123,124</note>
+        <note category="location">src/app/sharing/share.dialog.html:180,181</note>
       </notes>
       <segment>
         <source>Downloads allowed</source>
@@ -31682,7 +31976,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1080692848918058403">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.html:139</note>
+        <note category="location">src/app/sharing/share.dialog.html:196</note>
       </notes>
       <segment>
         <source>Show the folders inside</source>
@@ -31690,7 +31984,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="848374852675379758">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.html:140</note>
+        <note category="location">src/app/sharing/share.dialog.html:197</note>
       </notes>
       <segment>
         <source>Without this, they see only the files of a shared folder, not the folders in it.</source>
@@ -31698,7 +31992,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1816841247775235366">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.html:151</note>
+        <note category="location">src/app/sharing/share.dialog.html:209</note>
       </notes>
       <segment>
         <source>Give the link a new address</source>
@@ -31706,7 +32000,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2366180637942337739">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.html:152</note>
+        <note category="location">src/app/sharing/share.dialog.html:210</note>
       </notes>
       <segment>
         <source>The old address stops working. The options and the counts stay.</source>
@@ -31714,7 +32008,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5383788342355179477">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.html:187</note>
+        <note category="location">src/app/sharing/share.dialog.html:245</note>
       </notes>
       <segment>
         <source>Make the link</source>
@@ -31746,7 +32040,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="141398184519677741">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.ts:119</note>
+        <note category="location">src/app/sharing/share.dialog.ts:124</note>
       </notes>
       <segment>
         <source>Link “<ph id="0" equiv="name" disp="shareName(share)"/>” changed.</source>
@@ -31754,7 +32048,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4409079927697983599">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.ts:180</note>
+        <note category="location">src/app/sharing/share.dialog.ts:185</note>
       </notes>
       <segment>
         <source>Link ready</source>
@@ -31762,7 +32056,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5987709630666446660">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.ts:181</note>
+        <note category="location">src/app/sharing/share.dialog.ts:186</note>
       </notes>
       <segment>
         <source>Change the link “<ph id="0" equiv="name" disp="this.name()"/>”</source>
@@ -31770,7 +32064,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7217365170946870070">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.ts:182</note>
+        <note category="location">src/app/sharing/share.dialog.ts:187</note>
       </notes>
       <segment>
         <source>Share <ph id="0" equiv="items" disp="this.name()"/></source>
@@ -31778,7 +32072,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5885384565384584185">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.ts:183</note>
+        <note category="location">src/app/sharing/share.dialog.ts:188</note>
       </notes>
       <segment>
         <source>Share the results of a search</source>
@@ -31786,7 +32080,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="776424548975167648">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.ts:184</note>
+        <note category="location">src/app/sharing/share.dialog.ts:189</note>
       </notes>
       <segment>
         <source>Share “<ph id="0" equiv="name" disp="this.name()"/>”</source>
@@ -31794,7 +32088,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6257841340491130748">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.ts:199</note>
+        <note category="location">src/app/sharing/share.dialog.ts:204</note>
       </notes>
       <segment>
         <source>As it is now (<ph id="0" equiv="date" disp="formatDate(expires)"/>)</source>
@@ -31802,7 +32096,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="789989317123770749">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.ts:199</note>
+        <note category="location">src/app/sharing/share.dialog.ts:204</note>
       </notes>
       <segment>
         <source>As it is now (never)</source>
@@ -31810,7 +32104,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5200635398669784764">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.ts:218,219</note>
+        <note category="location">src/app/sharing/share.dialog.ts:223,224</note>
       </notes>
       <segment>
         <source>Public links are off in this space, so you can&apos;t make or change a link. An administrator can turn them on in the space&apos;s settings.</source>
@@ -31818,7 +32112,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4132171244283458714">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.ts:221</note>
+        <note category="location">src/app/sharing/share.dialog.ts:226</note>
       </notes>
       <segment>
         <source>What you chose to share can&apos;t be found any more, or you may no longer share it.</source>
@@ -31826,7 +32120,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1905533337530662435">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.ts:222</note>
+        <note category="location">src/app/sharing/share.dialog.ts:227</note>
       </notes>
       <segment>
         <source>Could not save the link: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
@@ -34496,15 +34790,6 @@ The search index is updated in the background. This can take a while on large fo
         <source>Completed</source>
       </segment>
     </unit>
-    <unit id="4043049091728011235">
-      <notes>
-        <note category="location">src/app/tasks/tasks.ts:72</note>
-        <note category="description">outcome of a task&apos;s run</note>
-      </notes>
-      <segment>
-        <source>Cancelled</source>
-      </segment>
-    </unit>
     <unit id="7256395947475975935">
       <notes>
         <note category="location">src/app/tasks/tasks.ts:73</note>
@@ -36400,15 +36685,6 @@ The search index is updated in the background. This can take a while on large fo
       </notes>
       <segment>
         <source>No video is being processed right now.</source>
-      </segment>
-    </unit>
-    <unit id="9001216289639080925">
-      <notes>
-        <note category="location">src/app/trickplay/trickplay-activity.component.ts:126</note>
-        <note category="description">videos waiting for their trickplay</note>
-      </notes>
-      <segment>
-        <source>Waiting</source>
       </segment>
     </unit>
     <unit id="7616974098754968157">

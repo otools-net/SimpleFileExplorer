@@ -96,7 +96,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | 2 | ~~E7 PWA and share target~~ done | 05 | – | |
 | 3 | ~~E2 details panel~~ done | 05 | – | B1 |
 | 3 | ~~B2 timeline, B4 on this day~~ done | 04 | index | B1 |
-| 3 | A2 file drop | 02 | accounts | A1 |
+| 3 | ~~A2 file drop~~ done | 02 | accounts | A1 |
 | 3 | ~~E8 phone backup docs~~ done | 03 | – | F1 |
 | 4 | C1 watched state and resume (C1.1–C1.2 done; C1.3 next) | 07 | index | |
 | 4 | B7.1–B7.7 formats (B7.1–B7.2 done; B7.3–B7.7 next) | 06 | – | B1.1 for RAW |
@@ -129,7 +129,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | File | Done | Left |
 |---|---|---|
 | 01-quick-wins | QW1–QW6, QW3.5–QW3.6 rework | fixes found on the way, real-phone checks |
-| 02-sharing | A1 | A2, A3, A5.1, A6 |
+| 02-sharing | A1, A2 | A3, A5.1, A6 |
 | 03-protocols | F1, E8, F2 | F3–F8, F6.1, F6.3 |
 | 04-photo-metadata | B1, B2, B4 | B3 |
 | 05-browsing | E1, E2, E7 | E4, E5, E6, E10, E11, E12 |

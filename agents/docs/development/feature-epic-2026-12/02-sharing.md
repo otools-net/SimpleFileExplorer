@@ -76,9 +76,21 @@ A1 opens SFE to people with no account: read [security](../security.md) and the
 
 ## A2. Upload-only links ("file drop") — S, after A1
 
-- [ ] **A2.1 Upload option on folder shares.** "Guests can only send files" (no listing); uploads reuse resumable
+- [x] **A2.1 Upload option on folder shares.** "Guests can only send files" (no listing); uploads reuse resumable
   `Uploads` under the share token; clashing names kept as both; a size quota per link and per file; the owner gets
   a notification. Guest page: a drop zone and progress. Tests: quota, clashes, partial-file rules, no listing leak.
+  Done 2026-12-06 ([file-drop](../../features/file-drop.md); `6a296547`…`a94f3e59`, accounts migration
+  `PublicShareDrops`, six nullable columns): a new kind `PublicShareKind.Drop` (every reading route and
+  `SharedScope.Resolve` refuse it by kind), chosen only when the link is made; guests' uploads under
+  `api/v1/shared/{id}/uploads` (resumable `Uploads`, `ShareId` on the upload); a total per link (1 GB proposed,
+  `shares.maxDropMegabytes` 10 240, 0 = none) counting unfinished uploads at full size under one lock per link;
+  optional largest file (the space's upload limit still applies); one plain name per file, Windows rules everywhere,
+  8.3 short names refused, a name taken kept as both (204 either way); 20 unfinished uploads and 10 000 files per
+  link; the owner's `files.upload` at the folder checked on every request; owners told at most once a minute through
+  the change feed, `POST me/shares/received` (one toast per link); no guest name or message (decided); rate limits
+  `share-drop`, `share-drop-chunks`; `shares.sh` 114 checks. Traps: nginx answers 400 to a POST without
+  Content-Length; guests share the space's 200 unfinished uploads cap; a guest upload swept after 48 h idle shows
+  "gone" until the page reloads.
 
 ## A3. Collections (albums) — M
 
