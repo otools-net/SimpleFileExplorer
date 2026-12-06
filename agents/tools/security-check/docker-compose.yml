@@ -22,6 +22,8 @@ services:
       AllowedHosts: "sfe.test;localhost"
       Sfe__Security__RequireHttps: "true"
       Sfe__Security__AnonymousGuests: "false"
+      # Public links on (shares.sh attacks them).
+      Sfe__Shares__Enabled: "true"
     # Options with a dot or in lists: on the command line (the entry point's /bin/sh drops such variables).
     command:
       - "--Sfe:Security:MinimumPasswordLength=12"

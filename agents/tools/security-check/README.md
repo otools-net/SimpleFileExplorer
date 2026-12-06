@@ -23,7 +23,17 @@ bash agents/tools/security-check/run.sh --keep     # leaves it up (then: docker 
   - **sign-in**: the cookie's flags (Secure, HttpOnly, SameSite), a cross-site POST without `X-SFE-Request`, a CORS
     preflight from another site, a flood of wrong passwords (waits), the same with a spoofed `X-Forwarded-For`
     (changes nothing), and the owner still signing in from another address.
-- Light: SFE under 768 MB; a run takes about a minute once the image exists.
+  - **public links** (`shares.sh`, before the sign-in flood; public links on by `Sfe__Shares__Enabled`): the owner
+    makes an account `sharer` in Users, which makes a folder link without downloads and one with a password. The
+    guest's pass cookie (Path of its share only, Secure, HttpOnly, SameSite=Strict); `X-Robots-Tag`,
+    `private, no-store` and CORP `same-origin` on a shared answer, `X-Robots-Tag` on `/share`; a share's id without
+    its pass, with another share's pass, the pass renamed for another share (404); paths out of the link (`..`,
+    encoded, `\`, absolute, `::$DATA`, `.sfe`, a sub-folder not shown) on `items`, `raw`, `thumbnail` and `zip`
+    (404); a download the link refuses (403); the right password after five wrong ones (429); the link while its
+    owner is disabled (404), then enabled again (200); after a minute, 21 made-up links (404), then the real one
+    (429: the address waits).
+- Light: SFE under 768 MB; a run takes about three minutes once the image exists (two waits of a minute for the
+  rate limits).
 - Afterwards, free the machine: `docker image rm sfe:proxy-check nginx:1.27-alpine curlimages/curl:8.10.1`,
   `docker desktop stop`, `wsl --shutdown`.
 - Results and findings: the audit note's "Attacked from outside" ([security-audit-2026-12](../../docs/development/security-audit-2026-12.md)).

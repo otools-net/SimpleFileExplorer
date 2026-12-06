@@ -69,6 +69,9 @@ api=$(hit -D - -o /dev/null https://sfe.test/api/v1/nothing-here)
 check "error answer has nosniff" 1 "$(grep -ci '^X-Content-Type-Options: nosniff' <<<"$api")"
 check "a foreign Host is refused" 400 "$(status -H 'Host: evil.example' https://sfe.test/)"
 
+# Before the sign-in flood, which makes this address wait for sign-ins.
+source "$here/shares.sh"
+
 echo "== Sign-in"
 cookie=$(hit -D - -o /dev/null -H 'X-SFE-Request: 1' -H 'Content-Type: application/json' \
     --data "{\"userName\":\"owner\",\"password\":\"$password\"}" https://sfe.test/api/v1/session/login \
