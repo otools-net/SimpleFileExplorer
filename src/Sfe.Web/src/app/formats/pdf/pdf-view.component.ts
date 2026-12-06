@@ -315,7 +315,8 @@ export class PdfViewComponent {
     }
 
     private async open(item: LibraryItem, destroyed: () => boolean): Promise<void> {
-        if (!this.config.urls() || this.handle) return;
+        // A library file waits for the configuration (its address may be a data server's); another source has its own.
+        if ((this.fileSource.library && !this.config.urls()) || this.handle) return;
         try {
             const handle = await this.load(
                 this.container().nativeElement,
