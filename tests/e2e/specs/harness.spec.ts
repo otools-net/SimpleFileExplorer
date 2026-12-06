@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, item, openFolder, quietScans, test } from '../fixtures/test';
+import { expect, item, openFolder, quietScans, quietToasts, test } from '../fixtures/test';
 import { expectOpensWithin } from '../fixtures/timing';
 import { holdLikeIos, longPress, needsTouchGestures, pinch } from '../fixtures/touch';
 
@@ -56,6 +56,16 @@ test('a held finger waits for what covers the element to go', async ({ page }) =
     }, box);
     await holdLikeIos(page, tile.locator('.preview'));
     await expect(tile).toHaveClass(/selected/);
+});
+
+// Other tests' toasts reach this page (one administrator): `quietToasts` hides them, after a reload too.
+test('quietToasts hides the toasts of the page', async ({ page }) => {
+    const display = () => page.locator('sfe-toasts').evaluate((toasts) => getComputedStyle(toasts).display);
+    await quietToasts(page);
+    await openFolder(page, 'Photos');
+    await expect.poll(display).toBe('none');
+    await openFolder(page, 'Documents');
+    await expect.poll(display).toBe('none');
 });
 
 // Each engine's floor for "a tap shows something": a bare element shown by a click handler. The menus' budgets are

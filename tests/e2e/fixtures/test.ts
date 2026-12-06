@@ -185,6 +185,24 @@ export async function quietScans(page: Page): Promise<void> {
     });
 }
 
+/**
+ * Toasts hidden in this page. Every page signs in as the one administrator, so other tests' background tasks (sync
+ * runs, extractions) end with a toast (8 s) in this page too, above the selection bar, a tile or a chip: Playwright's
+ * taps waited for them (16 s, a timing test past its minute) and held fingers (fixtures/touch.ts `uncovered`) gave up
+ * on a stream of them. For tests whose gestures they would cover and that check no toast; call it before the page
+ * opens. Through the element's style (a style sheet would be refused by the app's CSP).
+ */
+export async function quietToasts(page: Page): Promise<void> {
+    await page.addInitScript(() => {
+        new MutationObserver((_, observer) => {
+            const toasts = document.querySelector<HTMLElement>('sfe-toasts');
+            if (!toasts) return;
+            toasts.style.setProperty('display', 'none', 'important');
+            observer.disconnect();
+        }).observe(document, { childList: true, subtree: true });
+    });
+}
+
 /** A listed file or folder by its root-relative path. */
 export const item = (page: Page, itemPath: string) => page.locator(`sfe-listing [data-path="${itemPath}"]`);
 

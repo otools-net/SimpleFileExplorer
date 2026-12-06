@@ -1,12 +1,15 @@
 // Every menu that opens at the bottom of a phone: a sheet across the
 // width, against the bottom, opened by one tap within the budget, closed by a tap on the dimmed area.
 import type { Page } from '@playwright/test';
-import { closeMenu, expect, isSheetWidth, item, openFolder, quietScans, test } from '../fixtures/test';
+import { closeMenu, expect, isSheetWidth, item, openFolder, quietScans, quietToasts, test } from '../fixtures/test';
 import { expectTapTargets } from '../fixtures/layout';
 import { expectMedianOpensWithin, menuBudget } from '../fixtures/timing';
 import { holdLikeIos, tapWhenSettled, uncovered } from '../fixtures/touch';
 
 const menu = '.item-menu[role="menu"]';
+
+// Other tests' toasts cover the bottom of the screen (the selection bar, sheets' triggers): none here.
+test.beforeEach(({ page }) => quietToasts(page));
 
 async function expectSheet(page: Page): Promise<void> {
     if (!isSheetWidth(page)) return;

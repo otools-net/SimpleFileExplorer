@@ -1,7 +1,7 @@
 // Holding a finger on a video's tile plays its preview (trickplay, hover-preview.md), on a phone. `@ffmpeg`: the
 // server makes the timelapses' trickplay only with ffmpeg (paths.ts `ffmpeg`, set by SFE_E2E_FFMPEG / SFE_TEST_FFMPEG
 // or found on the PATH); without it, skipped.
-import { expect, item, openFolder, test } from '../fixtures/test';
+import { expect, item, openFolder, quietScans, quietToasts, test } from '../fixtures/test';
 import { pressLikeIos } from '../fixtures/touch';
 
 const video = 'Videos/Timelapses/Clouds.webm';
@@ -23,6 +23,9 @@ test.describe('@ffmpeg hold-to-preview', () => {
             )
             .toBe(200);
 
+        // A held finger: another test's scan panel or toast would move the page under it or cover the tile.
+        await quietScans(page);
+        await quietToasts(page);
         await openFolder(page, 'Videos/Timelapses');
         const tile = item(page, video);
         const lift = await pressLikeIos(page, tile.locator('.preview'));
