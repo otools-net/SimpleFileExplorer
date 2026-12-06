@@ -82,6 +82,15 @@ emulation can't see is checked on real phones by hand ([below](#by-hand-on-real-
   the element took `holdLikeIos`'s press (sent to what is under the point), and the hold opened nothing
   (`tags.spec.ts`, `menus.spec.ts` under load). The gesture helpers wait until the element is what a finger at its
   centre touches (`uncovered` in fixtures/touch.ts), as `tap` does; `harness.spec.ts` checks it.
+- An element covered where it is (the landscape location strip over a tall tile's centre) is scrolled to the middle
+  of the screen by `uncovered`, which then waits 200 ms without a scroll (a scroll ends a held finger).
+- Playwright's `tap` on a covered element scrolls the page to reach it: a test measuring the scroll waits for its
+  target first (`uncovered`), else it measures the test's scroll (`menus.spec.ts` "after a menu": 218 px, landscape).
+- The guard forgives 404s of other tests' scratch folders (a page listing `Scratch` shows them coming and going) and of
+  the test's own once its teardown removed it (scratch is torn down before the guard ends): `scratchState`.
+- Other tests' background tasks (sync runs) end with an 8 s toast in every admin page, over the selection bar, tiles
+  and chips: taps waited 16 s for them, holds gave up. Gesture specs that check no toast call `quietToasts(page)`
+  before the page opens (menus, the tag chip, trickplay), as `quietScans` (fixtures/test.ts).
 - WebKit reports a request cancelled by leaving the page (`page.goto` while the sidebar's trash count loads) as a
   page error "… due to access control checks": the guard forgives it only when the page navigates within the second.
 - `expect.poll` ends at once when its function throws: read files with a fallback (`existsSync`), a save's
