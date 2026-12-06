@@ -13,8 +13,8 @@ Access, accounts, server:
 | [folder-access](folder-access.md) | per-folder permissions | `FolderPolicy`, `FolderRuleService`, `FolderChecks` |
 | [accounts](accounts.md) | sign-in directories, space administrators | `Core/Access/`, `app/access/`, `app/account/` |
 | [access-tokens](access-tokens.md) | personal access tokens (`Bearer`) | `AccessTokens`, `AccessTokenAuthentication`, `app/tokens/` |
-| [public-shares](public-shares.md) | links for people without an account (being built: A1.1–A1.4 done) | `PublicShareStore`, `PublicShareToken`, `FolderChecks` |
-| [public-shares-security](public-shares-security.md) | public shares' threats and answers (design) | `SecurityHeaders`, `RequestLimits`, `SignInThrottle` |
+| [public-shares](public-shares.md) | links for people without an account, off until an administrator turns them on | `PublicShareStore`, `PublicShareToken`, `FolderChecks` |
+| [public-shares-security](public-shares-security.md) | public shares' threats and answers | `SecurityHeaders`, `RequestLimits`, `SignInThrottle` |
 | [webdav-server](webdav-server.md) | the spaces as a network drive over WebDAV (reads, writes, locks) | `DavEndpoints`, `DavWrites`, `DavLocks` |
 | [webdav-server-security](webdav-server-security.md) | the WebDAV server's threats and answers | `SignInThrottle`, `ServeFile`, `RequestLimits` |
 | [mail](mail.md) | sending e-mail, password resets by e-mail | `Core/Mail/`, `MailResets`, `PasswordResetEndpoints` |

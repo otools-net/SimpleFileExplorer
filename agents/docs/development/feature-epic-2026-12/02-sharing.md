@@ -64,9 +64,15 @@ A1 opens SFE to people with no account: read [security](../security.md) and the
   The e2e specs turn `shares.enabled` on for the shared e2e server. (Original:) "Share…" on a file, folder, selection and search; the options; copy
   link; QR code (reuse QW4). My account › Share links lists them with counts; administrators see every link of a
   space and can revoke.
-- [ ] **A1.5 Exposure and settings.** A space setting turning shares on/off; the exposure check warns when shares
+- [x] **A1.5 Exposure and settings.** A space setting turning shares on/off; the exposure check warns when shares
   are on without https; a line in the next security audit. Docs: user guide "Sharing" and administration pages with
   screenshots.
+  Done 2026-12-06 (`87edabf8`…`024dd9ba`): page Administration › Spaces & accounts › **Public link settings**
+  (`shareSettings`, right `shares.manage`; not in the Files tab like WebDAV, since the same right sees the links);
+  exposure items `shares-on` (notice) and `shares-without-https` (warning), not counted by getting-started's "Ready
+  for the internet"; `security-check/shares.sh` (86 checks passed; made-up tokens must be well formed: 8 + 24 random
+  bytes); docs and `admin-share-settings.png`; audit note's "For the next audit". Left out: a getting-started item,
+  and a "how many links come back" notice when links are turned on again (design §7). **A1 is complete.**
 
 ## A2. Upload-only links ("file drop") — S, after A1
 
