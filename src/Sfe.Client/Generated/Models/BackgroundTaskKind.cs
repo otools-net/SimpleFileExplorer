@@ -40,5 +40,9 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         #pragma warning disable CS1591
         Sync,
         #pragma warning restore CS1591
+        [EnumMember(Value = "photoDetails")]
+        #pragma warning disable CS1591
+        PhotoDetails,
+        #pragma warning restore CS1591
     }
 }

@@ -58,6 +58,40 @@ public sealed class FileEntry : IndexEntry, ISearchableFile<FileEntry>
     /// </summary>
     public int? Rating { get; set; }
 
+    /// <summary>
+    /// When a picture or video was taken, as the camera's clock showed it: the local time where it was taken (not
+    /// UTC), to the second; null when it doesn't say or its details weren't read (<see cref="DetailsVersion"/>).
+    /// </summary>
+    public DateTime? TakenAt { get; set; }
+
+    /// <summary>
+    /// Minutes east of UTC of <see cref="TakenAt"/> when known (<c>TakenAt - offset</c> is the moment in UTC); null
+    /// when the file gives a local time alone.
+    /// </summary>
+    public short? TakenAtOffset { get; set; }
+
+    /// <summary>The camera's maker, from the file's metadata.</summary>
+    public string? CameraMake { get; set; }
+
+    /// <summary>The camera's model, from the file's metadata.</summary>
+    public string? CameraModel { get; set; }
+
+    /// <summary>Degrees north where it was taken (WGS 84); set with <see cref="Longitude"/>.</summary>
+    public double? Latitude { get; set; }
+
+    /// <summary>Degrees east where it was taken (WGS 84); set with <see cref="Latitude"/>.</summary>
+    public double? Longitude { get; set; }
+
+    /// <summary>The sensitivity (ISO speed) it was taken at.</summary>
+    public int? Iso { get; set; }
+
+    /// <summary>
+    /// The <see cref="Indexing.PhotoMetadata.PhotoDetailsReader.Version"/> that read the photo details above; null when
+    /// not read yet (files indexed before 2.1, a file that couldn't be opened): the "Read photo details" task reads
+    /// those (agents/docs/features/photo-details.md).
+    /// </summary>
+    public int? DetailsVersion { get; set; }
+
     /// <summary>Its tags.</summary>
     public List<FileTag> TagLinks { get; set; } = [];
 

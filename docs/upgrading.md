@@ -53,6 +53,17 @@ to the earlier version by installing it again.
   longer. Until then, the searches `health:badext` and `health:name` and the [Library health](user-guide/library-health.md)
   page don't count these files. To check every file sooner, scan the whole library
   ([Scanning](user-guide/scanning.md)).
+- **Photo details.** The update adds eight empty columns to the `Files` table of every space (`TakenAt`,
+  `TakenAtOffset`, `CameraMake`, `CameraModel`, `Latitude`, `Longitude`, `Iso`, `DetailsVersion`) and two indexes.
+  On SQLite, SFE adds them at start. Creating the indexes can take a moment on a large library. From then on, scans
+  read the date taken, the camera and the place of each new or changed photo and video. For the photos and videos
+  that are already in the index, a new background task, **Read photo details**, starts by itself about two minutes
+  after the space starts. It reads the start of each of these files once, one file at a time, so on a large library
+  it can run for some hours. You can browse and search meanwhile, and you can cancel the task in
+  [Background tasks](administration/background-tasks.md): the next start goes on from where it stopped.
+- **Ratings written in files.** When SFE reads a file's details for the first time, and nobody has rated the file in
+  SFE, it takes the rating that another program wrote in the file (XMP or Windows, 1 to 5 stars). SFE never
+  changes a rating that someone gave in SFE, and it never writes ratings into the files.
 - **The picture editor's Save a copy asks where the copy goes** when the folder for edited pictures is set. A program
   calling `POST api/v1/editor/images` without `place` saves as before, in that folder.
 

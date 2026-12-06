@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.Extensions.Logging;
 
@@ -75,7 +76,8 @@ internal static partial class DatabaseSchema
         CancellationToken cancellationToken
     )
     {
-        foreach (var entity in db.Model.GetEntityTypes())
+        // The design-time model: the runtime one leaves out the collations (Files.CameraModel).
+        foreach (var entity in db.GetService<IDesignTimeModel>().Model.GetEntityTypes())
         {
             var table = entity.GetTableName();
             if (table is null || !tables.Contains(table))
@@ -96,9 +98,11 @@ internal static partial class DatabaseSchema
                 if (column is null || columns.Contains(column) || !property.IsColumnNullable(store))
                     continue;
 
-                // A computed column fills itself for the existing rows; SQLite can only add a virtual one.
+                // A computed column fills itself for the existing rows; SQLite can only add a virtual one. A column
+                // compared without case (Files.CameraModel) keeps its collation, as a new database has it.
                 var statement =
                     $"ALTER TABLE \"{table}\" ADD COLUMN \"{column}\" {property.GetColumnType(store)}"
+                    + (property.GetCollation(store) is { } collation ? $" COLLATE {collation}" : "")
                     + (property.GetComputedColumnSql(store) is { } sql ? $" GENERATED ALWAYS AS ({sql}) VIRTUAL" : "");
                 logger.LogWarning("Updating the existing SQLite database: {Statement}", statement);
                 await db.Database.ExecuteSqlRawAsync(statement, cancellationToken);

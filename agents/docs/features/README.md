@@ -92,6 +92,7 @@ Index, search, tags:
 | [not-indexed-marks](not-indexed-marks.md) | fading files not in the index | `AttachIndexDataAsync`, `styles/items.css` |
 | [resolution](resolution.md) | width/height, HR/LR marks, `w:`/`h:`/`r:` | `MediaDimensions`, `Core/Search/` |
 | [duration](duration.md) | durations, badges, `d:` | `MediaDimensions`, `DirectoryIndexer` |
+| [photo-details](photo-details.md) | EXIF/XMP/IPTC read at scan time, its columns, the Read photo details task | `PhotoDetailsReader`, `PhotoDetailsTask`, `PhotoDetailsModel` |
 | [search-terms](search-terms.md) | query language, negation rule, quirks | `Core/Search/` |
 | [search-sort](search-sort.md) | sorts, keyset cursors, match count | `FileSearchService` |
 | [search-explain](search-explain.md) | live wording of the query | `library/search-explain/` |

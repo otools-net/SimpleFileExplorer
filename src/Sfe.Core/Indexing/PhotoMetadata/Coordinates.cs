@@ -72,8 +72,10 @@ internal static partial class Coordinates
     [GeneratedRegex(@"^([+-]\d+(?:\.\d+)?)([+-]\d+(?:\.\d+)?)")]
     private static partial Regex Iso6709();
 
+    /// <summary>Degrees, minutes (with a fraction, or whole and followed by seconds), then N, S, E or W.</summary>
     [GeneratedRegex(
-        @"^(?<degrees>\d{1,3}),(?<minutes>\d{1,2}(?:\.\d+)?)(?:,(?<seconds>\d{1,2}(?:\.\d+)?))?(?<hemisphere>[NSEWnsew])$"
+        @"^(?<degrees>\d{1,3}),(?<minutes>\d{1,2}(?:\.\d+)?)(?:,(?<seconds>\d{1,2}(?:\.\d+)?))?"
+            + "(?<hemisphere>[NSEWnsew])$"
     )]
     private static partial Regex XmpCoordinate();
 }

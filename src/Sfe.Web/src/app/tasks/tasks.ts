@@ -17,6 +17,7 @@ export const TASK_NAMES: Record<TaskKind, string> = {
     transfer: $localize`:background task:Transfer`,
     connectionIndex: $localize`:background task:Connection index`,
     sync: $localize`:background task:Sync job`,
+    photoDetails: $localize`:background task:Read photo details`,
 };
 
 export const TASK_PURPOSES: Record<TaskKind, string> = {
@@ -30,6 +31,9 @@ Also runs by itself when the trash is used.`,
     connectionIndex: $localize`Brings the index of each connection opened in this space up to date with its files, \
 from their names, sizes and dates (nothing is downloaded). Also runs when a connection is opened.`,
     sync: $localize`Copies the changes of a folder to another place, as a saved sync job says.`,
+    photoDetails: $localize`Reads the date taken, the camera and the place of the photos and videos that were indexed \
+before SFE read these details. Scans read them for new files. Also runs by itself after an update, when some \
+files are left to read.`,
 };
 
 export const TASK_ICONS: Record<TaskKind, string> = {
@@ -41,10 +45,18 @@ export const TASK_ICONS: Record<TaskKind, string> = {
     transfer: 'copy',
     connectionIndex: 'globe',
     sync: 'copy',
+    photoDetails: 'image',
 };
 
 /** The tasks a schedule can start, in the order of the form's list. */
-export const SCHEDULABLE: TaskKind[] = ['scan', 'trickplay', 'similarVideos', 'trashPurge', 'connectionIndex'];
+export const SCHEDULABLE: TaskKind[] = [
+    'scan',
+    'trickplay',
+    'similarVideos',
+    'trashPurge',
+    'connectionIndex',
+    'photoDetails',
+];
 
 export const OUTCOMES: Record<TaskOutcome, string> = {
     running: $localize`:outcome of a task's run:Running`,

@@ -77,6 +77,7 @@ public sealed class TenantHost : IAsyncDisposable
         services.AddSingleton<IHostedService, UploadSweepWorker>();
         services.AddSingleton<IHostedService, ConnectionIndexWorker>();
         services.AddSingleton<IHostedService, FavouriteCleanupWorker>();
+        services.AddSingleton<IHostedService, PhotoDetailsWorker>();
         var provider = services.BuildServiceProvider();
 
         await TryInitializeIndexAsync(provider, tenant, configuration, cancellationToken);

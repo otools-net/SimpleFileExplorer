@@ -2,6 +2,7 @@ using Otools.Net.Sfe.Core.Connections.Indexing;
 using Otools.Net.Sfe.Core.Files.TrashBin;
 using Otools.Net.Sfe.Core.FileTracking;
 using Otools.Net.Sfe.Core.Indexing;
+using Otools.Net.Sfe.Core.Indexing.PhotoMetadata;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Thumbnails;
 using Otools.Net.Sfe.Core.Trickplay;
@@ -10,7 +11,8 @@ namespace Otools.Net.Sfe.Core.Tasks;
 
 /// <summary>
 /// One place to see, start and stop the background jobs, each of which keeps running its own way: index scans,
-/// trickplay passes, similar-video comparisons, the trash's purge, and the thumbnails asked for by the listings.
+/// trickplay passes, similar-video comparisons, the trash's purge, the photo details, and the thumbnails asked for by
+/// the listings.
 /// </summary>
 public sealed class BackgroundTasks(
     ScanCoordinator scan,
@@ -19,7 +21,8 @@ public sealed class BackgroundTasks(
     ThumbnailService thumbnails,
     TrashPurge trashPurge,
     TaskHistory history,
-    ConnectionIndexes connectionIndexes
+    ConnectionIndexes connectionIndexes,
+    PhotoDetailsTask photoDetails
 )
 {
     /// <summary>The tasks schedules can start (a sync job's schedule names its job).</summary>
@@ -52,6 +55,7 @@ public sealed class BackgroundTasks(
             BackgroundTaskKind.SimilarVideos => DescribeSimilarVideos(last),
             BackgroundTaskKind.TrashPurge => DescribeTrashPurge(last),
             BackgroundTaskKind.ConnectionIndex => DescribeConnectionIndex(last),
+            BackgroundTaskKind.PhotoDetails => DescribePhotoDetails(last),
             _ => DescribeThumbnails(last),
         };
 
@@ -235,6 +239,34 @@ public sealed class BackgroundTasks(
         );
     }
 
+    private const string PhotoDetailsPurpose =
+        "Reads the date taken, the camera and the place of the photos and videos that were indexed before SFE read "
+        + "these details.";
+
+    private TaskInfo DescribePhotoDetails(TaskRunSummary? last)
+    {
+        var status = photoDetails.Status;
+        var detail =
+            status.Running ? $"{status.Read:N0} of {status.Total:N0} photos and videos read"
+            : last is null ? PhotoDetailsPurpose
+            : LastResult(last);
+        double? progress = status.Running && status.Total > 0 ? (double)status.Read / status.Total : null;
+        return new TaskInfo(
+            BackgroundTaskKind.PhotoDetails,
+            status.Running ? TaskState.Running : TaskState.Idle,
+            null,
+            status.Running ? status.Started : null,
+            progress,
+            detail,
+            CanStart: !status.Running,
+            CanCancel: status.Running,
+            CanSchedule: true,
+            null,
+            null,
+            last
+        );
+    }
+
     private static string LastResult(TaskRunSummary? last) =>
         last switch
         {
@@ -271,6 +303,10 @@ public sealed class BackgroundTasks(
                     : TaskStartResult.AlreadyRunning;
             case BackgroundTaskKind.ConnectionIndex:
                 return connectionIndexes.StartAll(trigger, scheduleId);
+            case BackgroundTaskKind.PhotoDetails:
+                return photoDetails.TryStart(trigger, scheduleId)
+                    ? TaskStartResult.Started
+                    : TaskStartResult.AlreadyRunning;
             default:
                 return TaskStartResult.Unavailable;
         }
@@ -286,6 +322,7 @@ public sealed class BackgroundTasks(
             BackgroundTaskKind.TrashPurge => trashPurge.CancelPurge(),
             BackgroundTaskKind.Transfer or BackgroundTaskKind.Sync => false,
             BackgroundTaskKind.ConnectionIndex => connectionIndexes.Cancel(),
+            BackgroundTaskKind.PhotoDetails => photoDetails.Cancel(),
             _ => thumbnails.CancelAll(),
         };
 }

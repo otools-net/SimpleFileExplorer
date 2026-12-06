@@ -21,6 +21,8 @@ wording). Schedules: [schedules.md](schedules.md).
   `admin?section=tasks&page=history&run=<id>` (`TaskHistoryComponent.show(id)`).
 - Bodyless start routes take inputs from the query (`POST api/tasks/{task}/start?path=`,
   [api-routes.md](../development/api-routes.md)).
+- `PhotoDetails` (2026-12, "Read photo details"): starts by itself when files are due
+  ([photo-details](photo-details.md#the-task-read-photo-details-backgroundtaskkindphotodetails)).
 - `ConnectionIndex` (2026-11-15): one run per connection synced (`ConnectionIndexes`, `ConnectionIndexJob`); Path =
   the connection's name, null for an account's own; Run now / schedules sync every connection the library indexes
   ([connection-index](connection-index.md#sync-connectionindexer)).

@@ -93,5 +93,11 @@ describe('TaskNotices', () => {
         expect(taskEndedMessage(ended({ task: 'sync', path: 'Photos', outcome: 'failed' }))).toBe(
             'The sync job “Photos” failed.',
         );
+        expect(taskEndedMessage(ended({ task: 'photoDetails', path: null }))).toBe(
+            'The photo details of the library have been read.',
+        );
+        expect(taskEndedMessage(ended({ task: 'photoDetails', path: null, outcome: 'failed' }))).toBe(
+            'Reading the photo details failed.',
+        );
     });
 });

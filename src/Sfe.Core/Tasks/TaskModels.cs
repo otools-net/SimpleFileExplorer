@@ -37,6 +37,12 @@ public enum BackgroundTaskKind
     /// (<see cref="TaskScheduleInput.JobId"/>).
     /// </summary>
     Sync,
+
+    /// <summary>
+    /// Reads the photo details of the pictures and videos indexed before SFE read them
+    /// (<see cref="Indexing.PhotoMetadata.PhotoDetailsTask"/>); runs by itself once after an update when some are due.
+    /// </summary>
+    PhotoDetails,
 }
 
 /// <summary>Where a task of the list stands.</summary>

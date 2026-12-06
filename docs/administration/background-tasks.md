@@ -22,13 +22,18 @@ exact time, how long until then, and why (which schedule, or trickplay's own per
   other. It also runs by itself when a connection is opened, and with **Sync now** on the connection.
 - **Trash purge** deletes for good what has been in the [trash](file-management.md#trash) longer than the space's
   **Days in the trash**. It also runs by itself when the trash is used (at most twice a day).
+- **Read photo details** reads the date taken, the camera, the place and the other details that photos and videos
+  hold in their metadata (EXIF, XMP, IPTC, or a video's QuickTime tags), for the files that were indexed before SFE
+  read these details. Scans read them for every new or changed file, so the task is needed mostly after an update.
+  It starts by itself about two minutes after a space starts, when some files are left to read. It reads one file at
+  a time, and only the start of each file. If you cancel it, the next run goes on from where it stopped.
 
 ## Schedules
 
 ![Background tasks › Schedules](../images/schedule-form.png)
 
 Start a scan (of a folder or the whole library), a trickplay check, a similar-video comparison, a trash purge, a
-connection index sync, or a [sync job](#sync-jobs) (scheduled from the job: **Schedule**):
+connection index sync, a reading of photo details, or a [sync job](#sync-jobs) (scheduled from the job: **Schedule**):
 
 | Runs | |
 |---|---|

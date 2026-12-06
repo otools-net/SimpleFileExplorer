@@ -7065,7 +7065,7 @@ Space “Holiday photos”
         <note category="location">src/app/tags/file-tags.dialog.html:58,59</note>
         <note category="location">src/app/tags/files-tags.dialog.html:70,71</note>
         <note category="location">src/app/tags/scope-tags.dialog.html:195,196</note>
-        <note category="location">src/app/tasks/tasks.ts:209</note>
+        <note category="location">src/app/tasks/tasks.ts:221</note>
         <note category="location">src/app/tokens/token-create.component.html:122,123</note>
         <note category="location">src/app/wizards/wizard.component.html:63,64</note>
         <note category="location">src/app/wizards/wizard.component.html:109,110</note>
@@ -8177,7 +8177,7 @@ Space “Holiday photos”
         <note category="location">src/app/connections/connections-section.component.html:133,134</note>
         <note category="location">src/app/settings/tabs/system-settings.ts:109</note>
         <note category="location">src/app/tasks/tasks-section.component.ts:51</note>
-        <note category="location">src/app/tasks/tasks.ts:207</note>
+        <note category="location">src/app/tasks/tasks.ts:219</note>
         <note category="description">the connection is turned off</note>
       </notes>
       <segment>
@@ -9609,7 +9609,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/dashboard/widgets/scan-widget.component.ts:67</note>
         <note category="location">src/app/tasks/tasks-section.component.ts:50</note>
-        <note category="location">src/app/tasks/tasks.ts:50</note>
+        <note category="location">src/app/tasks/tasks.ts:62</note>
         <note category="description">a scan&apos;s state</note>
       </notes>
       <segment>
@@ -16835,7 +16835,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/formats/pdf/pdf-texts.ts:31</note>
         <note category="location">src/app/tasks/tasks-section.component.ts:178</note>
-        <note category="location">src/app/tasks/tasks.ts:71</note>
+        <note category="location">src/app/tasks/tasks.ts:83</note>
         <note category="description">zoom that suits the window</note>
       </notes>
       <segment>
@@ -24815,31 +24815,31 @@ The search index is updated in the background. This can take a while on large fo
         <source>Open this run and its log in the task history</source>
       </segment>
     </unit>
-    <unit id="3265879489638432154">
+    <unit id="7382457542831070676">
       <notes>
-        <note category="location">src/app/notifications/task-notices.ts:83,86</note>
+        <note category="location">src/app/notifications/task-notices.ts:83,87</note>
         <note category="description">a background task ended</note>
       </notes>
       <segment>
-        <source>{kind, select, library {The index scan of the whole library is done.} scan {The index scan of “<ph id="0" equiv="path"/>” is done.} trickplay {Trickplay is up to date.} similarVideos {The search for similar videos is done.} trashPurge {The trash purge is done.} connectionIndex {The index of “<ph id="1" equiv="path"/>” is up to date.} sync {The sync job “<ph id="2" equiv="path"/>” is done.} other {A background task is done.}}</source>
+        <source>{kind, select, library {The index scan of the whole library is done.} scan {The index scan of “<ph id="0" equiv="path"/>” is done.} trickplay {Trickplay is up to date.} similarVideos {The search for similar videos is done.} trashPurge {The trash purge is done.} connectionIndex {The index of “<ph id="1" equiv="path"/>” is up to date.} sync {The sync job “<ph id="2" equiv="path"/>” is done.} photoDetails {The photo details of the library have been read.} other {A background task is done.}}</source>
       </segment>
     </unit>
-    <unit id="1589472184730511284">
+    <unit id="6798764777236216633">
       <notes>
-        <note category="location">src/app/notifications/task-notices.ts:91,95</note>
+        <note category="location">src/app/notifications/task-notices.ts:92,97</note>
         <note category="description">a background task ended</note>
       </notes>
       <segment>
-        <source>{kind, select, library {The index scan of the whole library was cancelled.} scan {The index scan of “<ph id="0" equiv="path"/>” was cancelled.} trickplay {Making trickplay was cancelled.} similarVideos {The search for similar videos was cancelled.} trashPurge {The trash purge was cancelled.} connectionIndex {Bringing the index of “<ph id="1" equiv="path"/>” up to date was cancelled.} sync {The sync job “<ph id="2" equiv="path"/>” was stopped.} other {A background task was cancelled.}}</source>
+        <source>{kind, select, library {The index scan of the whole library was cancelled.} scan {The index scan of “<ph id="0" equiv="path"/>” was cancelled.} trickplay {Making trickplay was cancelled.} similarVideos {The search for similar videos was cancelled.} trashPurge {The trash purge was cancelled.} connectionIndex {Bringing the index of “<ph id="1" equiv="path"/>” up to date was cancelled.} sync {The sync job “<ph id="2" equiv="path"/>” was stopped.} photoDetails {Reading the photo details was cancelled.} other {A background task was cancelled.}}</source>
       </segment>
     </unit>
-    <unit id="1964204011202299898">
+    <unit id="4712119739962627828">
       <notes>
-        <note category="location">src/app/notifications/task-notices.ts:100,103</note>
+        <note category="location">src/app/notifications/task-notices.ts:102,106</note>
         <note category="description">a background task ended</note>
       </notes>
       <segment>
-        <source>{kind, select, library {The index scan of the whole library failed.} scan {The index scan of “<ph id="0" equiv="path"/>” failed.} trickplay {Making trickplay failed.} similarVideos {The search for similar videos failed.} trashPurge {The trash purge failed.} connectionIndex {The index of “<ph id="1" equiv="path"/>” could not be brought up to date.} sync {The sync job “<ph id="2" equiv="path"/>” failed.} other {A background task failed.}}</source>
+        <source>{kind, select, library {The index scan of the whole library failed.} scan {The index scan of “<ph id="0" equiv="path"/>” failed.} trickplay {Making trickplay failed.} similarVideos {The search for similar videos failed.} trashPurge {The trash purge failed.} connectionIndex {The index of “<ph id="1" equiv="path"/>” could not be brought up to date.} sync {The sync job “<ph id="2" equiv="path"/>” failed.} photoDetails {Reading the photo details failed.} other {A background task failed.}}</source>
       </segment>
     </unit>
     <unit id="561072888470378314">
@@ -30355,7 +30355,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="4729014765922164923">
       <notes>
         <note category="location">src/app/tasks/schedule-form.component.html:30</note>
-        <note category="location">src/app/tasks/tasks.ts:95</note>
+        <note category="location">src/app/tasks/tasks.ts:107</note>
       </notes>
       <segment>
         <source>Whole library</source>
@@ -31131,9 +31131,18 @@ The search index is updated in the background. This can take a while on large fo
         <source>Connection index</source>
       </segment>
     </unit>
+    <unit id="8388105963168973011">
+      <notes>
+        <note category="location">src/app/tasks/tasks.ts:20</note>
+        <note category="description">background task</note>
+      </notes>
+      <segment>
+        <source>Read photo details</source>
+      </segment>
+    </unit>
     <unit id="4893159397918067575">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:23</note>
+        <note category="location">src/app/tasks/tasks.ts:24</note>
       </notes>
       <segment>
         <source>Brings the index up to date with the library&apos;s folders.</source>
@@ -31141,7 +31150,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7407678682950760610">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:24</note>
+        <note category="location">src/app/tasks/tasks.ts:25</note>
       </notes>
       <segment>
         <source>Finds videos without trickplay (the frames shown above the seek bar) and makes it.</source>
@@ -31149,7 +31158,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8670343320652579187">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:25</note>
+        <note category="location">src/app/tasks/tasks.ts:26</note>
       </notes>
       <segment>
         <source>Compares the indexed videos to find the same video in other files.</source>
@@ -31157,7 +31166,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7555053925848924017">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:26</note>
+        <note category="location">src/app/tasks/tasks.ts:27</note>
       </notes>
       <segment>
         <source>Made as listings show photos and videos. They can be stopped, not scheduled.</source>
@@ -31165,7 +31174,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4091114366585020311">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:27</note>
+        <note category="location">src/app/tasks/tasks.ts:28</note>
       </notes>
       <segment>
         <source>Deletes for good what has been in the trash longer than its settings allow. Also runs by itself when the trash is used.</source>
@@ -31173,7 +31182,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2832583699175331044">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:29</note>
+        <note category="location">src/app/tasks/tasks.ts:30</note>
       </notes>
       <segment>
         <source>Copies and moves items between the library and connections.</source>
@@ -31181,7 +31190,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="626638000884212559">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:30,31</note>
+        <note category="location">src/app/tasks/tasks.ts:31,32</note>
       </notes>
       <segment>
         <source>Brings the index of each connection opened in this space up to date with its files, from their names, sizes and dates (nothing is downloaded). Also runs when a connection is opened.</source>
@@ -31189,15 +31198,23 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7232727461459704553">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:32</note>
+        <note category="location">src/app/tasks/tasks.ts:33</note>
       </notes>
       <segment>
         <source>Copies the changes of a folder to another place, as a saved sync job says.</source>
       </segment>
     </unit>
+    <unit id="5024291696565835631">
+      <notes>
+        <note category="location">src/app/tasks/tasks.ts:34</note>
+      </notes>
+      <segment>
+        <source>Reads the date taken, the camera and the place of the photos and videos that were indexed before SFE read these details. Scans read them for new files. Also runs by itself after an update, when some files are left to read.</source>
+      </segment>
+    </unit>
     <unit id="1161299114153631702">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:51</note>
+        <note category="location">src/app/tasks/tasks.ts:63</note>
         <note category="description">outcome of a task&apos;s run</note>
       </notes>
       <segment>
@@ -31206,7 +31223,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4043049091728011235">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:52</note>
+        <note category="location">src/app/tasks/tasks.ts:64</note>
         <note category="description">outcome of a task&apos;s run</note>
       </notes>
       <segment>
@@ -31215,7 +31232,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7256395947475975935">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:53</note>
+        <note category="location">src/app/tasks/tasks.ts:65</note>
         <note category="description">outcome of a task&apos;s run</note>
       </notes>
       <segment>
@@ -31224,7 +31241,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7085679729777397411">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:54</note>
+        <note category="location">src/app/tasks/tasks.ts:66</note>
         <note category="description">outcome of a task&apos;s run</note>
       </notes>
       <segment>
@@ -31233,7 +31250,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7611487429832462405">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:55</note>
+        <note category="location">src/app/tasks/tasks.ts:67</note>
         <note category="description">outcome of a task&apos;s run</note>
       </notes>
       <segment>
@@ -31242,7 +31259,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="9033317102520766305">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:69</note>
+        <note category="location">src/app/tasks/tasks.ts:81</note>
         <note category="description">how a task&apos;s run started</note>
       </notes>
       <segment>
@@ -31251,7 +31268,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="9172233176401579786">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:70</note>
+        <note category="location">src/app/tasks/tasks.ts:82</note>
         <note category="description">how a task&apos;s run started</note>
       </notes>
       <segment>
@@ -31260,7 +31277,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3839560537371882281">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:108,109</note>
+        <note category="location">src/app/tasks/tasks.ts:120,121</note>
         <note category="description">how often, inside a sentence</note>
       </notes>
       <segment>
@@ -31269,7 +31286,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="9034138470223831938">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:135</note>
+        <note category="location">src/app/tasks/tasks.ts:147</note>
         <note category="description">when a schedule runs</note>
       </notes>
       <segment>
@@ -31278,7 +31295,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2704356942573694353">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:138,139</note>
+        <note category="location">src/app/tasks/tasks.ts:150,151</note>
         <note category="description">when a schedule runs</note>
       </notes>
       <segment>
@@ -31287,7 +31304,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2921504417612430966">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:146</note>
+        <note category="location">src/app/tasks/tasks.ts:158</note>
         <note category="description">when a schedule runs</note>
       </notes>
       <segment>
@@ -31296,7 +31313,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6075324500130970362">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:163</note>
+        <note category="location">src/app/tasks/tasks.ts:175</note>
       </notes>
       <segment>
         <source>in a few seconds</source>
@@ -31304,7 +31321,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4733690367258997247">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:163</note>
+        <note category="location">src/app/tasks/tasks.ts:175</note>
       </notes>
       <segment>
         <source>just now</source>
@@ -31312,7 +31329,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6689672267111773066">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:176</note>
+        <note category="location">src/app/tasks/tasks.ts:188</note>
         <note category="description">a moment, alone or inside a sentence</note>
       </notes>
       <segment>
@@ -31321,7 +31338,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3851410917745975418">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:177</note>
+        <note category="location">src/app/tasks/tasks.ts:189</note>
         <note category="description">a moment, alone or inside a sentence</note>
       </notes>
       <segment>
@@ -31330,7 +31347,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="848569671517297913">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:178</note>
+        <note category="location">src/app/tasks/tasks.ts:190</note>
         <note category="description">a moment, alone or inside a sentence</note>
       </notes>
       <segment>
@@ -31339,7 +31356,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2221655877372652461">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:180</note>
+        <note category="location">src/app/tasks/tasks.ts:192</note>
         <note category="description">a moment, day of the week then time</note>
       </notes>
       <segment>
@@ -31348,7 +31365,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1022858078044554145">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:210</note>
+        <note category="location">src/app/tasks/tasks.ts:222</note>
       </notes>
       <segment>
         <source>Missed (the server was off)</source>

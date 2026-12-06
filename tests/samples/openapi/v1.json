@@ -2272,7 +2272,7 @@
           "Library"
         ],
         "summary": "The folders before and after a folder in its parent.",
-        "description": "Pass the `sort` and `desc` the parent is listed with (as for `/browse`): the siblings follow that order.\nThe library root has no siblings.",
+        "description": "Pass the `sort` and `desc` the parent is listed with (as for `/browse`): the siblings follow that order.\r\nThe library root has no siblings.",
         "operationId": "GetFolderSiblings",
         "parameters": [
           {
@@ -2326,7 +2326,7 @@
           "Library"
         ],
         "summary": "The first pictures of folders, shown on their cards.",
-        "description": "Takes up to 100 folders and returns, for each one that exists, its first\n`Browse:FolderPictures` images and videos in name order (videos only when thumbnails are available).\nOnly a folder's own files count; a folder without any, or a setting of 0, gets an empty list.",
+        "description": "Takes up to 100 folders and returns, for each one that exists, its first\r\n`Browse:FolderPictures` images and videos in name order (videos only when thumbnails are available).\r\nOnly a folder's own files count; a folder without any, or a setting of 0, gets an empty list.",
         "operationId": "GetFolderCovers",
         "requestBody": {
           "content": {
@@ -2382,7 +2382,7 @@
           "Library"
         ],
         "summary": "Searches the file index.",
-        "description": "`,` separates alternatives (OR), a space separates required terms (AND), `-term` excludes,\n`s:<10mb` / `s:>=1gb` / `s:700mb` filter by size, `e:mp4` by extension, `w:>=1920` / `h:<720` /\n`r:1920x1080` by resolution, `d:>10m` by duration, `type:image` / `type:video` / `type:audio` /\n`type:other` by kind of file, a leading `*` matches the whole path instead of the file name, `t:name`\n(or `tag:\"two words\"`) finds files with a tag or any tag inheriting from it, and `special:untagged`\nfiles without tags. `fav:yes` finds the signed-in account's favourites (a visitor has none), `rating:4` /\n`rating:>=4` / `rating:none` the files by their rating, the same for everyone. `health:temp` finds\ntemporary and junk files by their names, `health:broken` pictures, videos and audio files a scan couldn't read, `health:badext` files whose\ncontent doesn't match their extension and `health:name` names other systems refuse (the last two as scans\nfound them). A `-` before any term (`-e:mp4`, `-s:>1gb`, `-w:1920`,\n`-t:name`, `-fav:yes`) finds the files that term doesn't. Files with a hidden tag (Archived) are left out\nunless the search names that tag.\n\n`sort` is `path` (default, grouped by folder), `name`, `modified`, `size`, `type`, `duration`,\n`resolution` (width × height) or `rating`; `desc` reverses it. The last three list the files whose value is\nknown first, then the others by path, in both directions.\nPages follow each other by passing the previous page's `next` as `after`, with the same sort.\nThe first page also gives `total`, the number of matches counted up to 10,000 (`totalCapped` when there\nare more); the next pages leave it null.",
+        "description": "`,` separates alternatives (OR), a space separates required terms (AND), `-term` excludes,\r\n`s:<10mb` / `s:>=1gb` / `s:700mb` filter by size, `e:mp4` by extension, `w:>=1920` / `h:<720` /\r\n`r:1920x1080` by resolution, `d:>10m` by duration, `type:image` / `type:video` / `type:audio` /\r\n`type:other` by kind of file, a leading `*` matches the whole path instead of the file name, `t:name`\r\n(or `tag:\"two words\"`) finds files with a tag or any tag inheriting from it, and `special:untagged`\r\nfiles without tags. `fav:yes` finds the signed-in account's favourites (a visitor has none), `rating:4` /\r\n`rating:>=4` / `rating:none` the files by their rating, the same for everyone. `health:temp` finds\r\ntemporary and junk files by their names, `health:broken` pictures, videos and audio files a scan couldn't read, `health:badext` files whose\r\ncontent doesn't match their extension and `health:name` names other systems refuse (the last two as scans\r\nfound them). A `-` before any term (`-e:mp4`, `-s:>1gb`, `-w:1920`,\r\n`-t:name`, `-fav:yes`) finds the files that term doesn't. Files with a hidden tag (Archived) are left out\r\nunless the search names that tag.\r\n\r\n`sort` is `path` (default, grouped by folder), `name`, `modified`, `size`, `type`, `duration`,\r\n`resolution` (width × height) or `rating`; `desc` reverses it. The last three list the files whose value is\r\nknown first, then the others by path, in both directions.\r\nPages follow each other by passing the previous page's `next` as `after`, with the same sort.\r\nThe first page also gives `total`, the number of matches counted up to 10,000 (`totalCapped` when there\r\nare more); the next pages leave it null.",
         "operationId": "Search",
         "parameters": [
           {
@@ -8960,7 +8960,7 @@
           "Favourites"
         ],
         "summary": "Adds a file to the account's favourites, or takes it out.",
-        "description": "Each account has its own favourites. Listings and searches then give `favourite` on each file, and the\nsearch terms `fav:yes` and `fav:no` find them. Files of the library only, not of connections. A file not\nindexed yet is indexed (its folder only) first.",
+        "description": "Each account has its own favourites. Listings and searches then give `favourite` on each file, and the\r\nsearch terms `fav:yes` and `fav:no` find them. Files of the library only, not of connections. A file not\r\nindexed yet is indexed (its folder only) first.",
         "operationId": "SetFavourite",
         "requestBody": {
           "content": {
@@ -9010,7 +9010,7 @@
           "Favourites"
         ],
         "summary": "Adds files to the account's favourites, or takes them out.",
-        "description": "The same change on up to 1000 files; a file the account may not add to its\nfavourites fails the whole change, as a file that isn't there does.",
+        "description": "The same change on up to 1000 files; a file the account may not add to its\r\nfavourites fails the whole change, as a file that isn't there does.",
         "operationId": "SetFavourites",
         "requestBody": {
           "content": {
@@ -9060,7 +9060,7 @@
           "Ratings"
         ],
         "summary": "Gives a file a rating of one to five stars, or takes it away.",
-        "description": "A file has one rating, which everyone in the space sees. Listings and searches give `rating` on each file\nthat has one, to anyone who sees the file, and the search terms `rating:4`, `rating:>=4` and `rating:none`\nfind them; a search can also be sorted by `rating`. Files of the library only, not of connections. A file\nnot indexed yet is indexed (its folder only) first.",
+        "description": "A file has one rating, which everyone in the space sees. Listings and searches give `rating` on each file\r\nthat has one, to anyone who sees the file, and the search terms `rating:4`, `rating:>=4` and `rating:none`\r\nfind them; a search can also be sorted by `rating`. Files of the library only, not of connections. A file\r\nnot indexed yet is indexed (its folder only) first.",
         "operationId": "RateFile",
         "requestBody": {
           "content": {
@@ -9110,7 +9110,7 @@
           "Ratings"
         ],
         "summary": "Gives files a rating of one to five stars, or takes it away.",
-        "description": "The same rating for up to 1000 files; a file the subject may not rate fails the\nwhole change, as a file that isn't there does.",
+        "description": "The same rating for up to 1000 files; a file the subject may not rate fails the\r\nwhole change, as a file that isn't there does.",
         "operationId": "RateFiles",
         "requestBody": {
           "content": {
@@ -12963,7 +12963,8 @@
           "trashPurge",
           "transfer",
           "connectionIndex",
-          "sync"
+          "sync",
+          "photoDetails"
         ]
       },
       "BackupLink": {

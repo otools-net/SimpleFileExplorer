@@ -7,6 +7,12 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Photo details**: scans now read the date taken, the camera, the place and the ISO of photos and videos from
+  their EXIF, XMP, IPTC or QuickTime metadata, and keep them in the index for the searches and the timeline to come.
+  A new background task, **Read photo details**, reads them for the files that were indexed before. It starts by
+  itself after the update. A rating that another program wrote in a file is taken when nobody has rated the file in
+  SFE.
+
 - **Command palette**: press Ctrl+K (⌘K on a Mac), or choose **Command palette…** in the ⋮ menu, and type a few
   letters. The palette finds your quick links and saved searches, the folders of the files that you opened last, the
   folders of the index whose names hold your words, the actions that you can use on the selection or the folder, and

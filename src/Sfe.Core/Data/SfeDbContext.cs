@@ -131,6 +131,7 @@ public class SfeDbContext(DbContextOptions<SfeDbContext> options) : DbContext(op
             // Search results sorted by rating; the rated files only, through the index (rating:4). An existing SQLite
             // index gets the column and the index from DatabaseInitializer.
             entity.HasIndex(f => f.Rating);
+            PhotoDetailsModel.Configure(entity, dialect);
             entity
                 .HasOne(f => f.Directory)
                 .WithMany(d => d.Files)

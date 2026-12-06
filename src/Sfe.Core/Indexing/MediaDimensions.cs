@@ -10,10 +10,18 @@ namespace Otools.Net.Sfe.Core.Indexing;
 /// <summary>
 /// Reads the resolution of images and videos, and the duration of videos and audio files, for the index. Common image
 /// formats (JPEG, PNG, GIF, BMP, WebP) are read from their first bytes, without decoding; videos, audio and other
-/// images go through ffmpeg (<c>ffmpeg -i</c> describes the streams), when it is available.
+/// images go through ffmpeg (<c>ffmpeg -i</c> describes the streams), when it is available. The photo details of the
+/// same files come from <see cref="Details"/>.
 /// </summary>
-public sealed partial class MediaDimensions(Ffmpeg ffmpeg, ILogger<MediaDimensions> logger)
+public sealed partial class MediaDimensions(
+    Ffmpeg ffmpeg,
+    PhotoMetadata.PhotoDetailsReader details,
+    ILogger<MediaDimensions> logger
+)
 {
+    /// <summary>Reads what a picture or video says about itself (date taken, camera, place…).</summary>
+    public PhotoMetadata.PhotoDetailsReader Details => details;
+
     /// <summary>Describing a file takes ffmpeg a fraction of a second; more means a stuck drive.</summary>
     private static readonly TimeSpan FfmpegTimeout = TimeSpan.FromSeconds(30);
 

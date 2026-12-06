@@ -46,7 +46,15 @@ export interface RelinkPassResult {
 
 /** The background jobs of the "Background tasks" dialog. */
 export type TaskKind =
-    'scan' | 'trickplay' | 'similarVideos' | 'thumbnails' | 'trashPurge' | 'transfer' | 'connectionIndex' | 'sync';
+    | 'scan'
+    | 'trickplay'
+    | 'similarVideos'
+    | 'thumbnails'
+    | 'trashPurge'
+    | 'transfer'
+    | 'connectionIndex'
+    | 'sync'
+    | 'photoDetails';
 
 export type TaskState = 'idle' | 'running' | 'disabled' | 'unavailable';
 

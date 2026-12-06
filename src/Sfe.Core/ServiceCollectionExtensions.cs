@@ -150,6 +150,9 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<SearchTermSettings>();
         services.AddSingleton<FileSearchService>();
         services.AddSingleton<MediaDimensions>();
+        services.AddSingleton<Indexing.PhotoMetadata.PhotoDetailsReader>();
+        services.AddSingleton<Indexing.PhotoMetadata.PhotoDetailsBackfill>();
+        services.AddSingleton<Indexing.PhotoMetadata.PhotoDetailsTask>();
         services.AddSingleton<FolderDefaultTags>();
         services.AddSingleton<DirectoryIndexer>();
         services.AddSingleton<ScanCoordinator>();

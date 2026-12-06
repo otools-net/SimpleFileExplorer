@@ -68,6 +68,8 @@ public sealed partial class DirectoryIndexer
             resolution: ReadsResolution(file),
             cancellationToken
         );
+        if (ReadsDetails(file))
+            CopyDetails(file, entry, isNew: false);
         // The old content's fingerprint would group it with its former duplicates.
         if (!Scan.ComputeHashes)
             entry.Sha1 = null;
@@ -103,6 +105,8 @@ public sealed partial class DirectoryIndexer
                 resolution: ReadsResolution(file),
                 cancellationToken
             );
+            if (ReadsDetails(file))
+                CopyDetails(file, entry, isNew: true);
             db.Files.Add(entry);
         }
 

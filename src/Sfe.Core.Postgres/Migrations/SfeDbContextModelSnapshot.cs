@@ -78,8 +78,21 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("CameraMake")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .UseCollation("sfe_nocase");
+
+                    b.Property<string>("CameraModel")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .UseCollation("sfe_nocase");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("timestamp without time zone");
+
+                    b.Property<int?>("DetailsVersion")
+                        .HasColumnType("integer");
 
                     b.Property<int>("DirectoryId")
                         .HasColumnType("integer");
@@ -105,11 +118,20 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                     b.Property<int?>("Height")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("Iso")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("LastAccessTime")
                         .HasColumnType("timestamp without time zone");
 
                     b.Property<DateTime>("LastWriteTime")
                         .HasColumnType("timestamp without time zone");
+
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("double precision");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -136,6 +158,12 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                     b.Property<long>("Size")
                         .HasColumnType("bigint");
 
+                    b.Property<DateTime?>("TakenAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<short?>("TakenAtOffset")
+                        .HasColumnType("smallint");
+
                     b.Property<int?>("Width")
                         .HasColumnType("integer");
 
@@ -160,7 +188,11 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
 
                     b.HasIndex("Sha1");
 
+                    b.HasIndex("TakenAt");
+
                     b.HasIndex("Size", "Sha1");
+
+                    b.HasIndex("Extension", "DetailsVersion", "Id");
 
                     b.ToTable("Files", "sfe");
                 });

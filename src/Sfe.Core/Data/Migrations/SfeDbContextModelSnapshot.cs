@@ -76,8 +76,19 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("CameraMake")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("CameraModel")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
+
+                    b.Property<int?>("DetailsVersion")
+                        .HasColumnType("int");
 
                     b.Property<int>("DirectoryId")
                         .HasColumnType("int");
@@ -101,11 +112,20 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.Property<int?>("Height")
                         .HasColumnType("int");
 
+                    b.Property<int?>("Iso")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("LastAccessTime")
                         .HasColumnType("datetime2");
 
                     b.Property<DateTime>("LastWriteTime")
                         .HasColumnType("datetime2");
+
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("float");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -131,6 +151,12 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.Property<long>("Size")
                         .HasColumnType("bigint");
 
+                    b.Property<DateTime?>("TakenAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<short?>("TakenAtOffset")
+                        .HasColumnType("smallint");
+
                     b.Property<int?>("Width")
                         .HasColumnType("int");
 
@@ -155,7 +181,11 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
 
                     b.HasIndex("Sha1");
 
+                    b.HasIndex("TakenAt");
+
                     b.HasIndex("Size", "Sha1");
+
+                    b.HasIndex("Extension", "DetailsVersion", "Id");
 
                     b.ToTable("Files", "SFE");
                 });
