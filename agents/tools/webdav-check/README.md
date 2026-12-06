@@ -27,6 +27,24 @@ bash agents/tools/webdav-check/run.sh --keep   # leaves the servers up (then: do
   already there (SFE asks first); Apache redirects a folder asked without its `/` with escapes in lower case
   (`%c3%a9`), which `Uri` equality took for another address.
 
+## SFE's own network drive: rclone against a running SFE (`sfe.sh`)
+
+```sh
+bash agents/tools/webdav-check/sfe.sh          # Git Bash; Docker Desktop started first
+bash agents/tools/webdav-check/sfe.sh --keep   # leaves the scratch folder (library, database, logs) in %TEMP%
+```
+
+- Builds SFE without its client (`--artifacts-path` in a scratch folder, so a test run's DLLs are not locked), starts
+  it on `http://localhost:5791` (`SFE_CHECK_PORT`) with a scratch library and SQLite database, `Sfe:WebDav:Enabled`,
+  sets up `admin` through `api/v1/setup` and makes an access token through `api/v1/me/tokens`.
+- Then rclone (`rclone/rclone:1.68.2`, vendor `other`) in Docker reaches it at `host.docker.internal` (Docker
+  Desktop forwards it to the host's loopback: SFE listens on `localhost` only, no firewall prompt) and checks
+  `lsjson -R` (every item, the hidden one too, sizes), `cat`, `copy` (same bytes) and that the account's password is
+  refused. About 40 s with the build; prints `ok` / `FAIL` per check, exit 1 on a failure.
+- First run 2026-12-06 (F1.1): everything passed. rclone lists folders with depth 1 only (no `Depth: infinity`).
+- Windows' own WebClient (`net use`, Explorer) sends Basic only over https by default (`BasicAuthLevel` 1), with a
+  certificate Windows trusts: not done here, as it would change the machine's settings.
+
 ## By hand, before a release
 
 Someone runs this list on a scratch install ([running-the-app](../../docs/environment/running-the-app.md)) against

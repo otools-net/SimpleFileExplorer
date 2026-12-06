@@ -329,4 +329,6 @@ Tests: `tests/Sfe.Tests/NetworkDrive/` (base `DavTestBase`, `DavWorld`).
   `DavSpace.Services` (the space's `FileOperations`, `FileJobs`…), `DavBodies.ReadAsync` (PROPPATCH's 64 KB),
   `DavLimits` (add `dav-put`), the audit (PROPPATCH at debug). F1.3: `Classes` to `1, 2`, `DavProperties` gets
   `supportedlock` / `lockdiscovery`. Kestrel's body limit is still the default (30 MB): F1.2 lifts it for PUT.
-- `webdav-check --sfe` (rclone against a running SFE) is not built yet: see the tool's README.
+- Live check: `agents/tools/webdav-check/sfe.sh` runs rclone (Docker) against a running SFE: `lsjson -R`, `cat`,
+  `copy`, the account's password refused ([README](../../tools/webdav-check/README.md)). A separate script rather
+  than `run.sh --sfe`: it builds and starts SFE itself and needs no certificate.
