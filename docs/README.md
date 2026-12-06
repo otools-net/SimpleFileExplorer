@@ -33,6 +33,7 @@ Everything about installing, using and administering **SFE — Simple File Explo
 | [Sharing](user-guide/sharing.md) | What a person without an account sees when they open a share link: the password, the shared files, the viewer and downloads |
 | [Tags](user-guide/tags.md) | Tagging files, selections, folders and searches; the tag sidebar |
 | [Scanning](user-guide/scanning.md) | Keeping the index current, removing folders from it |
+| [Phones and the installed app](user-guide/phones.md) | Installing SFE as an app, adding it to an iPhone's home screen, what the app keeps on the device, sharing files to SFE from Android |
 | [Keyboard and command palette](user-guide/keyboard.md) | Every key of SFE, the list of keys (**?**) and the command palette (Ctrl+K) |
 | [Help](user-guide/help.md) | These pages inside SFE: the contents, searching them, the **?** of the administration pages |
 

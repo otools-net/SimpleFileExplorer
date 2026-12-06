@@ -73,6 +73,8 @@ The ⋮ button at the top right holds:
 - **Open on your phone…**, which shows a QR code of the page that you are on. Scan it with your phone's camera to
   go on there, at the same folder, search or file. The phone must reach the same address, so the code isn't shown
   when the page's address is `localhost`;
+- **Install SFE**, when the browser offers to install SFE as an app, and in Safari on an iPhone or an iPad
+  ([Phones and the installed app](phones.md));
 - **Sign out** (or **Sign in** for a visitor, whose name shows as **Visitor**);
 - the version of SFE, at the bottom.
 

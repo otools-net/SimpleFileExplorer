@@ -113,6 +113,8 @@ emulation can't see is checked on real phones by hand ([below](#by-hand-on-real-
   critical fail, the others are listed in the report (annotations `a11y <screen>`).
 - The guard lets one console error through: a 404 of a video's trickplay description (`api/trickplay/files/…`, not a
   `sheet=`), the app's "not made yet" (only with ffmpeg); a failed load's message carries its address.
+- Service workers are blocked in every spec (`serviceWorkers: 'block'` in the config: `page.route` doesn't see what a
+  worker answers); `pwa.spec.ts` allows the app's ([pwa](../features/pwa.md)).
 - `npm run typecheck` in `tests/e2e`: Playwright strips the types without checking them.
 - The suite's server has no connection (the fake provider lives in `tests/Sfe.Tests`): a spec about connections
   answers `api/v1/config` (patched: `connections`, the right `connections.use`), `api/v1/connections` and their routes

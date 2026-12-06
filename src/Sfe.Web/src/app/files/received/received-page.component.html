@@ -4,6 +4,11 @@
         <span translate="no">SFE</span>
     </a>
     <h1 class="dashboard-title" i18n>Upload shared files</h1>
+    <div class="actions">
+        <a class="button dashboard-files" routerLink="/" title="Browse the files of the library, from the top." i18n-title>
+            <svg sfeIcon="folder"></svg><span i18n="the button opening the library's listing">Files</span>
+        </a>
+    </div>
 </header>
 <main class="received" [attr.data-state]="state()">
     @switch (state()) {
@@ -57,7 +62,7 @@
             }
         }
     }
-    @if (state() !== 'loading' && state() !== 'unreachable') {
+    @if (state() === 'signIn' || files().length) {
         <div class="received-actions">
             @if (state() === 'signIn') {
                 <a
@@ -79,10 +84,6 @@
                     (click)="discard()"
                     i18n
                 >Discard</button>
-            } @else {
-                <a class="button" routerLink="/" title="Browse the files of the library, from the top." i18n-title
-                    ><svg sfeIcon="folder"></svg><span i18n="the button opening the library's listing">Files</span></a
-                >
             }
             @if (state() === 'ready') {
                 <button

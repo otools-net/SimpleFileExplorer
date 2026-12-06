@@ -418,7 +418,8 @@ The separate video player window always stays dark.
 
 The same page adapts to small screens: the sidebar (quick links and tags) becomes a drawer (its button at the top left), the search box
 narrows, and the slim location bar appears as you scroll. Tile buttons are always shown, since there is no hover. In
-the viewer, swipe to go to the previous or next file.
+the viewer, swipe to go to the previous or next file. To open SFE from its own icon, or to share photos to SFE from
+other apps, install it: see [Phones and the installed app](phones.md).
 
 In the **List** layout a narrow list (a phone, or a small window with the sidebar open) gives each file two lines:
 its whole name on the first, its type, size and resolution under it; the tag and ⋮ buttons stay at the end.

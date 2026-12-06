@@ -32,6 +32,7 @@ Access, accounts, server:
 | [wizards](wizards.md) | the wizard framework, **adding a wizard** | `app/wizards/`, `testing/wizard-harness.ts` |
 | [getting-started](getting-started.md) | the overview's getting-started checklist | `GettingStarted`, `admin/getting-started/` |
 | [system-info](system-info.md) | System › About, Playback › Video streams | `api/system/info` |
+| [pwa](pwa.md) | installed app: manifest, service worker (shell only), Android share target | `sw.ts`, `installed-app.ts`, `files/received/` |
 | [qr-code](qr-code.md) | QR code to open SFE on a phone (overview card, ⋮ menu) | `LocalNetworkAddresses`, `shared/qr/` |
 | [local-name](local-name.md) | `sfe.local` announced by mDNS, opt-in | `LocalNameAnnouncer`, `MdnsResponder`, `LocalNameGate` |
 | [help](help.md) | help inside the app (`docs/` served) | `HelpDocs`, `HelpEndpoints`, `app/help/` |

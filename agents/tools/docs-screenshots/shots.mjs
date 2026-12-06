@@ -195,6 +195,34 @@ const scenes = {
         await phone.shot(OUT + 'phone-folder-tree.png');
         await phone.close();
     },
+    /**
+     * The installed app on a phone: Install SFE in the ⋮ menu (Chromium's offer, sent by hand: a headless browser
+     * never makes one), and the page uploading files shared from another app (the worker's inbox filled by hand).
+     */
+    async phones() {
+        const phone = await session({ width: 390, height: 844, mobile: true });
+        await phone.open('?path=Photos', 2500);
+        await phone.eval(`window.dispatchEvent(Object.assign(new Event('beforeinstallprompt', { cancelable: true }),
+            { prompt: () => Promise.resolve() })); 1`);
+        await phone.clickTitle('Scanning, administration, your account and more.');
+        await sleep(600);
+        await phone.shot(OUT + 'phone-install.png');
+        await phone.eval(`(async () => {
+            const cache = await caches.open('sfe-share-inbox');
+            const names = ['Sunrise.jpg', '2025 Mountains/Summit.jpg'];
+            for (const [index, name] of names.entries()) {
+                const photo = await (await fetch('api/v1/files/raw/Photos/' + encodeURI(name))).blob();
+                const headers = { 'Content-Type': 'image/jpeg', 'X-Sfe-Name': encodeURIComponent('IMG_2025120' + (index + 1)
+                    + '.jpg'), 'X-Sfe-Modified': String(Date.now()) };
+                await cache.put(new URL('share-inbox/' + index, document.baseURI), new Response(photo, { headers }));
+            }
+            return 1;
+        })()`);
+        await phone.open('received', 2500);
+        await phone.shot(OUT + 'phone-received.png');
+        await phone.eval(`caches.delete('sfe-share-inbox').then(() => 1)`);
+        await phone.close();
+    },
     async quickLinks() {
         const b = await session();
         await b.open('?path=Photos');

@@ -66,4 +66,6 @@ Code: `src/Sfe.Core/Files/ChunkedUploads/Uploads.cs` (`IUploadAccess`; records i
 - `chunk-digest.ts`: `crypto.subtle` exists only in a secure context (https, localhost); on plain http (a home
   network) `@noble/hashes` (pure JS, no wasm: the CSP), imported on demand so it stays out of the main bundle. Specs
   stub `crypto.subtle` with an answer at once: Node's real one resolves on another turn, after `settle()`.
-- Not done: upload into a folder chosen in a picker; per-chunk progress inside a chunk (progress moves per chunk).
+- Files shared from another app (the installed app's share target) are uploaded into a folder chosen in a picker:
+  [pwa](pwa.md).
+- Not done: upload into a folder chosen in a picker from the listing; per-chunk progress inside a chunk (progress moves per chunk).

@@ -31,3 +31,9 @@
     justify-content: flex-end;
     gap: 8px;
 }
+/* Unlike the dashboard's, its title stays on phones: the page is reached from another app. */
+@media (max-width: 420px) {
+    .received-page .dashboard-title {
+        display: block;
+    }
+}
