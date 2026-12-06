@@ -13,14 +13,14 @@ import {
     viewChild,
 } from '@angular/core';
 import { canvasCheck } from '../core/browser/canvas-probe';
-import { formatDuration as formatTime } from '../core/format';
+
 import { VideoStream } from '../core/config.service';
 import { TrickplayManifest } from '../core/models/task.models';
 import { readPreference, writePreference } from '../core/browser/preferences';
 import { MenuEntry } from '../menus/context-menu';
 import { OverflowItemDirective, OverflowMoreComponent, OverflowRowDirective } from '../menus/overflow-row';
 import { IconComponent } from '../shared/icon.component';
-import { downloadFrame } from './frame-capture';
+import { downloadFrame, frameFileName } from './frame-capture';
 import { ControlsVisibility } from './controls-visibility';
 import { FAST_RATE, PlayerGestures } from './player-gestures';
 import {
@@ -38,16 +38,13 @@ import { PlayerFullscreen } from './player-fullscreen';
 import { replayShow, PlayerHints } from './player-hints';
 import { PlayerKeyActions, runPlayerKey } from './player-keys';
 import { PlayerSource } from './player-source';
+import { playerMinWidth } from './player-size';
 import { playerTexts as texts } from './player-texts';
 import { SeekBar } from './seek-bar';
 import { SeekPreview } from './seek-preview';
 import { inStreak, nextStreak, SeekStreak } from './seek-streak';
 
 const CINEMA_KEY = 'sfe.player.cinema';
-// Room the control row needs at least: each button that stays with its gap, the position, the controls' side padding.
-const BUTTON_WIDTH = 42;
-const TIME_CHAR_WIDTH = 7.5;
-const CONTROLS_PADDING = 28;
 
 /**
  * Video player with custom controls: seek bar, back/forward buttons (`seekStep` seconds, Sfe:Player:SeekSeconds),
@@ -215,9 +212,7 @@ export class VideoPlayerComponent {
      * Narrowest player showing the controls that never leave the row (play, mute, fullscreen, the "⋯" and the
      * position): a video smaller than that is letterboxed to it. The others go into the "⋯" menu when it is narrow.
      */
-    protected readonly minWidth = computed(() =>
-        Math.ceil(CONTROLS_PADDING + 4 * BUTTON_WIDTH + 8 + this.timeParts()[0].length * TIME_CHAR_WIDTH),
-    );
+    protected readonly minWidth = computed(() => playerMinWidth(this.timeParts()[0]));
 
     constructor() {
         afterNextRender(() => {
@@ -326,9 +321,7 @@ export class VideoPlayerComponent {
     /** Downloads the frame on screen (`downloadFrame`), named after the video and the time, with a flash. */
     protected saveFrame(): void {
         if (!this.canvasReadable()) return;
-        const time = formatTime(this.currentTime()).replaceAll(':', '-');
-        const fileName = `${this.name().replace(/\.[^./]+$/, '')} ${time}.png`;
-        if (!downloadFrame(this.video, fileName, this.host)) return;
+        if (!downloadFrame(this.video, frameFileName(this.name(), this.currentTime()), this.host)) return;
         replayShow(this.flashRef().nativeElement);
     }
 

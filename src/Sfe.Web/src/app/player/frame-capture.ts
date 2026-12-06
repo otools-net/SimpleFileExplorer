@@ -1,3 +1,11 @@
+import { formatDuration } from '../core/format';
+
+/** The name of a frame saved from the video `videoName` at `seconds`: "Holiday 1-02-03.png". */
+export function frameFileName(videoName: string, seconds: number): string {
+    const time = formatDuration(seconds).replaceAll(':', '-');
+    return `${videoName.replace(/\.[^./]+$/, '')} ${time}.png`;
+}
+
 /**
  * Downloads the frame `video` shows at the video's own resolution, as a PNG named `fileName`, through a link added to
  * `host` for the click. The video comes from this server, so the canvas isn't tainted; a blob link with `download`
