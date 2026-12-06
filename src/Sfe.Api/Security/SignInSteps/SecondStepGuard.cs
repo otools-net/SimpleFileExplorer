@@ -22,6 +22,8 @@ public sealed class SecondStepGuard(RequestDelegate next)
         ApiRoutes.Base + "/config",
         ApiRoutes.Base + "/help",
         ApiRoutes.Base + "/me/second-step",
+        // Public shares never act as the visitor's account.
+        ApiRoutes.SharedRoutes,
     ];
 
     /// <summary>Refuses the request with 403 when its account must turn its second step on first.</summary>

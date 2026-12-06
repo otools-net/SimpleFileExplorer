@@ -71,6 +71,11 @@ public static class SecurityServiceCollectionExtensions
         services.AddSingleton<SessionRows>();
         services.AddSingleton<ISecondStepProtector, SecondStepSecrets>();
         services.AddSingleton<Core.Access.Sharing.IPublicShareProtector, PublicShareSecrets>();
+        services.AddSingleton<SharePasses>();
+        services.AddSingleton<Endpoints.Sharing.SharedSpaces>();
+        services.AddSingleton<Endpoints.Sharing.SharedGate>();
+        services.AddSingleton<Endpoints.Sharing.SharedOpening>();
+        services.AddSingleton<ShareGates>();
         services.AddSingleton<SecondStepTickets>();
         services.AddSingleton<ProviderSignInLimit>();
         services.AddSingleton<AppPolicySource>();
@@ -188,6 +193,7 @@ public static class SecurityServiceCollectionExtensions
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             RequestLimits.AddPolicies(options);
+            SharedLimits.AddPolicies(options);
             options.AddPolicy(SessionEndpoints.SignInRateLimit, context =>
                 RateLimitPartition.GetFixedWindowLimiter(AddressKeys.Of(context), _ => new FixedWindowRateLimiterOptions
                 {

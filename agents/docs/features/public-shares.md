@@ -1,7 +1,7 @@
 # Public shares (links for people without an account)
 
-Status: **being built**: A1.1 (data and owner API) done 2026-12-06, A1.2–A1.5 to come
-([02-sharing](../development/feature-epic-2026-12/02-sharing.md)); what A1.1 built and where it bent: "Built" below. Threats and their answers:
+Status: **being built**: A1.1 (data and owner API) and A1.2 (guests' routes) done 2026-12-06, A1.3–A1.5 to come
+([02-sharing](../development/feature-epic-2026-12/02-sharing.md)); what was built and where it bent: "Built" below. Threats and their answers:
 [public-shares-security](public-shares-security.md). Code it will build on: `ShareLink` / `ShareLinkStore` and
 `FileLinkEndpoints.SharedAsync` ([external-player](external-player.md)), `AccessTokenSecret`
 ([access-tokens](access-tokens.md)), `PasswordHashing`, `FolderChecks` / `AccessState`
@@ -245,3 +245,55 @@ Code: entities `PublicShare`, `PublicShareItem`, `PublicShareKind`, `PublicShare
 turns shares on (never Guests); links without expiry allowed, the dialog proposing 30 days, unless `Shares:MaxDays`
 is set; links are `<app>/share#<token>`; no video conversion for guests and no direct download address in A1 (both
 may come later).
+
+## Built (A1.2)
+
+Code: `Core/Access/Sharing/PublicShareGuests` (`GuestShare`: rows by token or id, cached 10 s and per
+`AccessChanges.Version`; opens written once a minute; downloads counted by `ExecuteUpdate … DownloadCount <
+DownloadLimit`); `Api/Endpoints/Sharing/` `SharedEndpoints` (+ `.Files`, `.Zip`), `SharedSpaces` (space and owner),
+`SharedGate` (pass, open, target), `SharedScope` (paths), `SharedOpening` (token, password, throttles),
+`SharedListings`, `SharedArchiveAccess`, `SharedProblems`; `Security/ProtectedSecrets/SharePasses` (the cookie),
+`Security/RateLimits/SharedLimits`, `ShareGates`. Tests: `tests/Sfe.Tests/Sharing/SharedRouteTests`,
+`SharedSecurityTests` (base `SharedTestBase`, `GuestClient`).
+
+- Routes as §4 (`OpenPublicShare`, `GetPublicShare`, `GetPublicShareItems`, `GetPublicShareFile`,
+  `GetPublicShareThumbnail`, `DownloadPublicShareZip`), one group: `AllowAnonymous`, `RightMetadata(files.share)`,
+  `FolderScoped`. `open` without a needed password answers only `{needsPassword: true}` (no name, no cookie).
+- **Paths for guests:** relative to the shared folder; a share of items names an item by its **position**
+  (`3`, `3/sub/x.jpg`; an empty path lists the items), as names may repeat. A share of one file takes only an empty
+  path.
+- **Pipeline:** `ApiRoutes.IsShared` (`/api/v1/shared`): `TenantMiddleware` skips it (no session space, no 409 from
+  `X-SFE-Tenant`, no library services in the request: handlers take them from `SharedScope.Library`);
+  `SecondStepGuard` and `PasswordChangeGuard` let it through (a signed-in visitor gets the same, never less);
+  `SecurityHeaders` adds `X-Robots-Tag`, CORP `same-origin` even with a data server, and `private, no-store` when a
+  route set no `Cache-Control` (files and thumbnails say `private`; pictures keep `ServeFile`'s `no-store`). The
+  `/share` page gets the same headers. `RequestGuard` still applies (Local mode: 403 `local-only` from another
+  computer, 404 on its own).
+- **Problems:** 404 `share-gone` (one sentence for unknown, ended, expired, paused, hidden, outside), 403
+  `wrong-password`, 403 `downloads-off`, 410 `download-limit`, 429 (throttled, busy). Shares never answer 401/403 for
+  the visitor's own session.
+- **Downloads counted:** raw with `download=true`, or a type that is only downloaded (PDF…), when the request starts
+  at byte 0 (no `Range`, or `bytes=0-`); each zip. Without `AllowDownload` such requests are 403; inline types
+  (pictures, video, audio, plain text) still play.
+- **Limits:** `share-open` 30 a minute per address; `share-media` 8 at once per address (500 queued) on raw and
+  thumbnails, plus 24 at once per share (`ShareGates`, 30 s wait, then 429); zips 2 per address and 4 per share at
+  once (refused at once). Wrong tokens: `SignInThrottle` per lookup and address-wide once per new lookup (×4), as
+  access tokens; wrong passwords per address and share (5, then `LockoutMinutes`); 2 password checks at once on the
+  server (a `SemaphoreSlim` queue).
+- **Target gone:** a folder or file share whose target is missing from a folder that exists ends `Missing`
+  (`EndMissingAsync`, logged); a missing drive (parent folder missing too) ends nothing. An item of an items share
+  that is gone is only left out.
+- **Without sub-folders:** listings skip the folders (a second `LibraryBrowser.List` from `DirectoryCount`, the same
+  snapshot), a path is the target or one of its own files, also where a link really leads; zips leave sub-folders out
+  (`SharedArchiveAccess`, Hidden).
+- **Zip note:** `IArchiveAccess.Shown` (default: the path as it is) names left-out paths from the share's target or
+  item, never the folders above it. Zip name: the share's title for the whole share, else "Shared files.zip" for items,
+  else the plan's name.
+- Logs: wrong links (`share-token`, the lookup part only), wrong passwords and throttled openings
+  (`LogSecurityWarning`, address and `share #id`), a target found gone (`LogInformation`). Opens and downloads are
+  counted, not logged.
+- Seams for A1.3: `SharedOpened`, `SharedSummary` (`name`, `kind`, options, `downloadsLeft`, `expires`, `itemCount`,
+  `file` for a file share), `SharedItemPage` (`items`, `total`, `next`), `SharedItem.path` to pass back as `path`;
+  thumbnails at `shared/{id}/thumbnail?path=`; the pass is a cookie the page never reads (HttpOnly): after 12 hours
+  routes answer 404 and the page opens again from the fragment (a password again). For A1.5: the exposure items and
+  the security-check tool don't know shares yet.

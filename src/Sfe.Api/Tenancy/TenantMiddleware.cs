@@ -23,7 +23,13 @@ public sealed class TenantMiddleware(RequestDelegate next)
     public async Task InvokeAsync(HttpContext context, TenantScope scope, CurrentAccess current)
     {
         var path = context.Request.Path;
-        if (!ApiRoutes.IsApiOrDocument(path) || ApiRoutes.IsServerEntry(path) || ApiRoutes.IsDocs(path))
+        // Public shares take their space from the share, never from the visitor's session or header.
+        if (
+            !ApiRoutes.IsApiOrDocument(path)
+            || ApiRoutes.IsServerEntry(path)
+            || ApiRoutes.IsDocs(path)
+            || ApiRoutes.IsShared(path)
+        )
         {
             await next(context);
             return;

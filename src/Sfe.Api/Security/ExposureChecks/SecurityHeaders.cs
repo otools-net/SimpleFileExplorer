@@ -111,6 +111,7 @@ public sealed class SecurityHeaders(RequestDelegate next, AppPolicySource appPol
         var flash = path.Equals(FlashPlayerPage, StringComparison.OrdinalIgnoreCase);
         var ruffle = path.StartsWithSegments(RuffleFiles, StringComparison.OrdinalIgnoreCase);
         var openToFlash = LoadedByFlashFrame.Any(p => path.StartsWithSegments(p, StringComparison.OrdinalIgnoreCase));
+        var shared = ApiRoutes.IsSharePageOrRoute(path);
         context.Response.OnStarting(() =>
         {
             var headers = context.Response.Headers;
@@ -118,7 +119,12 @@ public sealed class SecurityHeaders(RequestDelegate next, AppPolicySource appPol
             headers[HeaderNames.XFrameOptions] = flash ? "SAMEORIGIN" : "DENY";
             headers["Referrer-Policy"] = "same-origin";
             headers["Cross-Origin-Opener-Policy"] = "same-origin";
-            headers["Cross-Origin-Resource-Policy"] = openToFlash ? "cross-origin" : appPolicy.ResourcePolicy;
+            headers["Cross-Origin-Resource-Policy"] =
+                openToFlash ? "cross-origin"
+                : shared ? "same-origin"
+                : appPolicy.ResourcePolicy;
+            if (shared)
+                AddSharedHeaders(headers);
             headers["Permissions-Policy"] = PermissionsPolicy;
             if (ruffle)
                 headers.AccessControlAllowOrigin = "*";
@@ -129,6 +135,17 @@ public sealed class SecurityHeaders(RequestDelegate next, AppPolicySource appPol
             return Task.CompletedTask;
         });
         return next(context);
+    }
+
+    /// <summary>
+    /// What public shares add (agents/docs/features/public-shares.md): no search engine lists or follows them, and no
+    /// shared cache keeps their answers (a route serving files says <c>private</c> itself; the rest is never kept).
+    /// </summary>
+    private static void AddSharedHeaders(IHeaderDictionary headers)
+    {
+        headers["X-Robots-Tag"] = "noindex, nofollow";
+        if (!headers.ContainsKey(HeaderNames.CacheControl))
+            headers[HeaderNames.CacheControl] = "private, no-store";
     }
 
     /// <summary>The app's origin as the visitor reached it (behind a proxy, as it forwards it).</summary>

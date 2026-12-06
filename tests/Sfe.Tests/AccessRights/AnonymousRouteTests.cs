@@ -42,6 +42,12 @@ public sealed class AnonymousRouteTests
         ["POST /api/v1/session/password-reset/complete"] = "that code and a new password",
         ["POST /api/v1/session/second-step"] = "a sign-in's second step: the ticket of a right password and a code",
         ["POST /api/v1/session/tenant"] = "the space a guest or account works in, checked against its access",
+        ["POST /api/v1/shared/open"] = "a public share's link: its token (throttled per address), then its password",
+        ["GET /api/v1/shared/{id:long}"] = "a public share opened: its pass cookie is the key",
+        ["GET /api/v1/shared/{id:long}/items"] = "a public share's listing: its pass cookie",
+        ["GET /api/v1/shared/{id:long}/raw"] = "a public share's file: its pass cookie",
+        ["GET /api/v1/shared/{id:long}/thumbnail"] = "a public share's previews: its pass cookie",
+        ["GET /api/v1/shared/{id:long}/zip"] = "a public share's zip: its pass cookie",
         ["GET /api/v1/setup/"] = "the setup page; hosting only while the setup is open",
         ["POST /api/v1/setup/"] = "the first administrator: the setup code, or the setup link from this computer",
     };

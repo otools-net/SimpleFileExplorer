@@ -1,6 +1,8 @@
 # Public shares: threats and answers
 
-Status: **design, not built** (A1.0). The design: [public-shares](public-shares.md). Rules it keeps:
+Status: **guests' routes built** (A1.2, 2026-12-06): tests in `tests/Sfe.Tests/Sharing/SharedSecurityTests` and
+`SharedRouteTests` unless the table says otherwise; the guest page's request list (A1.3) and the exposure items
+(A1.5) are still to come. The design: [public-shares](public-shares.md). Rules it keeps:
 [security](../development/security.md); the open-internet audit and its checklist:
 [security-audit-2026-12](../development/security-audit-2026-12.md). Shares are the first content SFE gives to people
 with no account on purpose: the next security audit gets a section on them (A1.5).
@@ -28,3 +30,20 @@ with no account on purpose: the next security audit gets a section on them (A1.5
 Known limits, said in the user docs: "view only" is not copy protection (what a browser shows can be saved); the
 download count is per request, not per person; whoever has the link (and password) is the guest, so a forwarded
 link works for anyone until it ends.
+
+## Tested (A1.2)
+
+`SharedSecurityTests`: ended, expired, new address, new password (old pass and old link: 404); shares off then on,
+`files.share` lost then given back, a folder rule hiding the target, the owner disabled then enabled, the owner out of
+the space (paused: 404, never ended); the target deleted outside SFE then made again (ended `Missing`, still 404);
+`..`, `\`, encoded `..`, `::$DATA`, a drive, a UNC path, NUL, `.sfe` against `items`, `raw`, `thumbnail`, `zip`; a
+junction inside the shared folder leading out (listing, file, zip, the zip's note naming it from the share); another
+share's id, this pass renamed for it, a forged pass, the pass copied to another client (works: the pass is the key);
+a signed-in visitor and the server administrator without a pass (404), with `X-SFE-Tenant` of another space (no
+change); Local mode (404 here, 403 `local-only` elsewhere); wrong tokens from one address and one /64 (429 after 5),
+another address fine, the secret never in the log; 5 wrong passwords then the right one (429), another address
+opens, no password in the log; the headers of a summary, a listing, a file, a 404, an unknown share, a refused open
+and the `/share` page, with a data server set; `.html`, `.svg`, `.xml`, `.js` and a polyglot through `raw`
+(sandboxed attachment, `nosniff`, 404 as a script). `SharedRouteTests`: every option, the counters, 450 files paged.
+Not tested by a route test: the flood limits (`share-media`, `ShareGates`; by review), the 2 password checks at once
+(by review).

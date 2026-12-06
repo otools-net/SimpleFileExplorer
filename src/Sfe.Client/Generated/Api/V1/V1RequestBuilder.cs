@@ -26,6 +26,7 @@ using Otools.Net.Sfe.Client.Generated.Api.V1.Search;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Session;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Settings;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Setup;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Shared;
 using Otools.Net.Sfe.Client.Generated.Api.V1.SimilarVideos;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Storage;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Streaming;
@@ -167,6 +168,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Setup.SetupRequestBuilder Setup
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Setup.SetupRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The shared property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Shared.SharedRequestBuilder Shared
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Shared.SharedRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The similarVideos property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.SimilarVideos.SimilarVideosRequestBuilder SimilarVideos

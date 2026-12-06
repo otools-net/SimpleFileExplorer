@@ -17,6 +17,8 @@ public sealed class PasswordChangeGuard(RequestDelegate next)
         ApiRoutes.Base + "/session",
         ApiRoutes.Base + "/config",
         ApiRoutes.Base + "/help",
+        // Public shares never act as the visitor's account.
+        ApiRoutes.SharedRoutes,
     ];
 
     /// <summary>Refuses the request with 403 when its account must change its password first.</summary>

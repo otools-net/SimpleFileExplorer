@@ -91,6 +91,8 @@ list (`x-sfe-problem-types`), so the baseline refuses a word removed.
 | `connection-refused` | 403 | the provider doesn't let this account do it |
 | `connection-unavailable` | 502 | the provider can't be reached or failed |
 | `connection-unusable` | 409 | the connection is off, or its kind or level no longer allowed |
+| `download-limit` | 410 | a public share's download limit is reached: its files can still be viewed |
+| `downloads-off` | 403 | the owner of a public share doesn't let its guests download |
 | `file-changed` | 412 | the text file changed since it was read (its version in `version`) |
 | `file-exists` | 409 | something of that name is already there |
 | `file-is-link` | 409 | the file is a link: not saved over |
@@ -111,11 +113,12 @@ list (`x-sfe-problem-types`), so the baseline refuses a word removed.
 | `second-step-required` | 403 | the server requires a second step at sign-in of this account (`Sfe:Security:RequireSecondStep`), which hasn't turned one on: only the session, configuration, help and second-step routes answer |
 | `session-only` | 403 | a route for signed-in sessions only (sign-in, password, setup, tokens…) called with an access token |
 | `setup-required` | 503 | the server has no administrator yet |
+| `share-gone` | 404 | a public share answers nothing: unknown, ended, expired, paused, or what was asked is not in it (one answer) |
 | `shares-off` | 409 | public shares are off in the space (its setting, or Local mode): no link is made or changed |
 | `tenant-changed` | 409 | the session is in another space now: reload |
 | `too-large` | 413 | too large to show or save as text, or to read from an archive |
 | `version-required` | 428 | a save over a file without `If-Match` |
-| `wrong-password` | 403, 422 | the archive needs a password, or the one given doesn't open it |
+| `wrong-password` | 403, 422 | the archive needs a password, or the one given doesn't open it; a public share's password is wrong |
 
 ## The compatibility net
 

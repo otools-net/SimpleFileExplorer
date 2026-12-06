@@ -7,7 +7,7 @@ using static Otools.Net.Sfe.Tests.Infrastructure.TokenClients;
 namespace Otools.Net.Sfe.Tests.Sharing;
 
 /// <summary>The owner's routes of public shares, called by one account's client and checked for their status.</summary>
-internal sealed class ShareClient(HttpClient client, CancellationToken cancellationToken)
+public sealed class ShareClient(HttpClient client, CancellationToken cancellationToken)
 {
     public const string Mine = $"{V1}/me/shares";
 

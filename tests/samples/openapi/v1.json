@@ -9674,6 +9674,264 @@
         ]
       }
     },
+    "/api/v1/shared/open": {
+      "post": {
+        "tags": [
+          "Public shares for guests"
+        ],
+        "summary": "Opens a public share with the token of its link: answers the share and gives its pass.",
+        "description": "Send the token that follows `share#` in the link, and the password when the share has one. Without a needed\npassword the answer is only `needsPassword`. When it opens, the answer sets a cookie (the pass) for the\nshare's routes, `shared/{id}/…`, for 12 hours. Wrong tokens and passwords count against the address, which\nthen waits (429). A token that opens nothing answers 404 `share-gone`, whatever the reason.",
+        "operationId": "OpenPublicShare",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SharedOpenInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedOpened"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.share"
+          ]
+        ]
+      }
+    },
+    "/api/v1/shared/{id}": {
+      "get": {
+        "tags": [
+          "Public shares for guests"
+        ],
+        "summary": "The share the request's pass opened: its name, kind and options.",
+        "operationId": "GetPublicShare",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedSummary"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.share"
+          ]
+        ]
+      }
+    },
+    "/api/v1/shared/{id}/items": {
+      "get": {
+        "tags": [
+          "Public shares for guests"
+        ],
+        "summary": "A page of a shared folder, or of the items of a share.",
+        "description": "`path` names a folder of the share (empty: the shared folder), from the shared folder; in a share of items it\nstarts with the item's position (`3`, `3/sub`), and an empty `path` lists the items. Pages of 200: `from` is\nthe previous page's `next`. Sub-folders are listed only when the share shows them.",
+        "operationId": "GetPublicShareItems",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedItemPage"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.share"
+          ]
+        ]
+      }
+    },
+    "/api/v1/shared/{id}/raw": {
+      "get": {
+        "tags": [
+          "Public shares for guests"
+        ],
+        "summary": "Streams a file of the share.",
+        "description": "Range requests are supported (seeking in media). Every file is sandboxed, and a type a browser could run is\nalways downloaded. `download=true` asks the browser to save it: it needs a share that allows downloads, and\ncounts towards its download limit (410 `download-limit` once reached; viewing goes on). Without downloads,\nonly what a browser shows by itself (pictures, videos, audio, plain text) is answered (403 `downloads-off`).",
+        "operationId": "GetPublicShareFile",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.share"
+          ]
+        ]
+      }
+    },
+    "/api/v1/shared/{id}/thumbnail": {
+      "get": {
+        "tags": [
+          "Public shares for guests"
+        ],
+        "summary": "JPEG preview of a picture or video of the share.",
+        "operationId": "GetPublicShareThumbnail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.share"
+          ]
+        ]
+      }
+    },
+    "/api/v1/shared/{id}/zip": {
+      "get": {
+        "tags": [
+          "Public shares for guests"
+        ],
+        "summary": "Downloads the share, or a folder of it, as a zip.",
+        "description": "The whole share without `path`, else a folder or file of it, written while it is sent. Needs a share that\nallows downloads, and counts one download. An address downloads 2 zips at once, a share 4 (429).",
+        "operationId": "DownloadPublicShareZip",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.share"
+          ]
+        ]
+      }
+    },
     "/api/v1/me/sessions": {
       "get": {
         "tags": [
@@ -21239,6 +21497,186 @@
           }
         }
       },
+      "SharedItem": {
+        "required": [
+          "name",
+          "path",
+          "kind",
+          "extension",
+          "size",
+          "modified"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ItemKind"
+          },
+          "extension": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "size": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "modified": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "SharedItemPage": {
+        "required": [
+          "items",
+          "total",
+          "next"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharedItem"
+            }
+          },
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "next": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "SharedOpened": {
+        "required": [
+          "needsPassword",
+          "share"
+        ],
+        "type": "object",
+        "properties": {
+          "needsPassword": {
+            "type": "boolean"
+          },
+          "share": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SharedSummary"
+              }
+            ]
+          }
+        }
+      },
+      "SharedOpenInput": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "password": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SharedSummary": {
+        "required": [
+          "id",
+          "name",
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PublicShareKind"
+          },
+          "allowDownload": {
+            "type": "boolean"
+          },
+          "showSubfolders": {
+            "type": "boolean"
+          },
+          "downloadsLeft": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "expires": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "itemCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "file": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SharedItem"
+              }
+            ]
+          }
+        }
+      },
       "ShareLinkInfo": {
         "required": [
           "id",
@@ -25003,6 +25441,9 @@
       "name": "Public shares"
     },
     {
+      "name": "Public shares for guests"
+    },
+    {
       "name": "System"
     },
     {
@@ -25031,6 +25472,8 @@
     "connection-refused",
     "connection-unavailable",
     "connection-unusable",
+    "download-limit",
+    "downloads-off",
     "file-changed",
     "file-exists",
     "file-is-link",
@@ -25051,6 +25494,7 @@
     "second-step-required",
     "session-only",
     "setup-required",
+    "share-gone",
     "shares-off",
     "tenant-changed",
     "too-large",

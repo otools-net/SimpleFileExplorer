@@ -163,7 +163,7 @@ public static class ArchiveEndpoints
     }
 
     /// <summary>The headers of a zip downloaded as it is written: never buffered, never cached.</summary>
-    private static void PrepareZipResponse(HttpContext context, string fileName)
+    internal static void PrepareZipResponse(HttpContext context, string fileName)
     {
         var response = context.Response;
         context.Features.Get<IHttpResponseBodyFeature>()?.DisableBuffering();
@@ -175,11 +175,11 @@ public static class ArchiveEndpoints
     }
 
     /// <summary>The zip written into the response as its files are read; what it held.</summary>
-    private static async Task<ArchiveSummary> SendZipAsync(
+    internal static async Task<ArchiveSummary> SendZipAsync(
         HttpContext context,
         Archives archives,
         ArchivePlan plan,
-        ArchiveAccess access
+        IArchiveAccess access
     )
     {
         var response = context.Response;

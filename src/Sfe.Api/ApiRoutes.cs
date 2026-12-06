@@ -36,6 +36,17 @@ public static class ApiRoutes
     private static readonly PathString DocsPath = Docs;
     private static readonly PathString Migration = Base + "/migration";
     private static readonly PathString HelpPath = Base + "/help";
+    private static readonly PathString SharedPath = SharedRoutes;
+    private static readonly PathString SharePagePath = SharePage;
+
+    /// <summary>The group of the routes that people without an account use to open public shares.</summary>
+    public const string Shared = "shared";
+
+    /// <summary>Where the routes of public shares for guests are (<see cref="Shared"/>).</summary>
+    public const string SharedRoutes = Base + "/" + Shared;
+
+    /// <summary>The client's page that opens a public share (<c>share#&lt;token&gt;</c>).</summary>
+    public const string SharePage = "/share";
 
     // The setup, the installation page, the session and the update page.
     private static readonly PathString[] EntryGroups =
@@ -89,6 +100,15 @@ public static class ApiRoutes
     /// setup, to other computers in Local mode, and need no library.
     /// </summary>
     public static bool IsServerEntry(PathString path) => EntryGroups.Any(group => path.StartsWithSegments(group));
+
+    /// <summary>
+    /// The routes of public shares (agents/docs/features/public-shares.md): they take the space from the share and
+    /// never read the visitor's session, so the space's middleware and the session's own checks leave them alone.
+    /// </summary>
+    public static bool IsShared(PathString path) => path.StartsWithSegments(SharedPath);
+
+    /// <summary>The page that opens a public share, or one of the routes of public shares.</summary>
+    public static bool IsSharePageOrRoute(PathString path) => IsShared(path) || path.Equals(SharePagePath);
 
     /// <summary>The help's routes: they also answer before the setup (its page links to them).</summary>
     public static bool IsHelp(PathString path) => path.StartsWithSegments(HelpPath);

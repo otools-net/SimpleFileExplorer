@@ -129,7 +129,7 @@ public sealed partial class Archives
                 "Left out of this zip (links, files that could not be read, folders you may not download):\r\n\r\n"
             );
             foreach (var path in LeftOut.Take(MaxLeftOutListed))
-                text.Append(path).Append("\r\n");
+                text.Append(access.Shown(path)).Append("\r\n");
             if (LeftOut.Count > MaxLeftOutListed)
                 text.Append($"… and {LeftOut.Count - MaxLeftOutListed:N0} more.\r\n");
             await walk.Target.AddNoteAsync(LeftOutEntry, Encoding.UTF8.GetBytes(text.ToString()));

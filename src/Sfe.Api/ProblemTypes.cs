@@ -51,6 +51,12 @@ public static class ProblemTypes
     /// <summary>409: the connection is off, or its kind or level is no longer allowed.</summary>
     public const string ConnectionUnusable = "connection-unusable";
 
+    /// <summary>410: a public share's download limit is reached: its files can still be viewed.</summary>
+    public const string DownloadLimit = "download-limit";
+
+    /// <summary>403: the owner of a public share doesn't let its guests download.</summary>
+    public const string DownloadsOff = "downloads-off";
+
     /// <summary>412: the text file changed since it was read (its current version in <c>version</c>).</summary>
     public const string FileChanged = "file-changed";
 
@@ -114,6 +120,12 @@ public static class ProblemTypes
     public const string SessionOnly = "session-only";
 
     /// <summary>
+    /// 404: a public share answers nothing: unknown, ended, expired, paused, or what was asked is not in it (one
+    /// answer for all).
+    /// </summary>
+    public const string ShareGone = "share-gone";
+
+    /// <summary>
     /// 409: public shares are off in the space (its setting, or a server in Local mode): no link is made or changed.
     /// </summary>
     public const string SharesOff = "shares-off";
@@ -130,7 +142,10 @@ public static class ProblemTypes
     /// <summary>428: a save over a file without the version it replaces (<c>If-Match</c>).</summary>
     public const string VersionRequired = "version-required";
 
-    /// <summary>403 or 422: the archive needs a password, or the one given doesn't open it.</summary>
+    /// <summary>
+    /// 403 or 422: the archive needs a password, or the one given doesn't open it; 403: a public share's password is
+    /// wrong.
+    /// </summary>
     public const string WrongPassword = "wrong-password";
 
     /// <summary>Every word, in alphabetical order (also in the OpenAPI document, <c>x-sfe-problem-types</c>).</summary>
@@ -148,6 +163,8 @@ public static class ProblemTypes
         ConnectionRefused,
         ConnectionUnavailable,
         ConnectionUnusable,
+        DownloadLimit,
+        DownloadsOff,
         FileChanged,
         FileExists,
         FileIsLink,
@@ -168,6 +185,7 @@ public static class ProblemTypes
         SecondStepRequired,
         SessionOnly,
         SetupRequired,
+        ShareGone,
         SharesOff,
         TenantChanged,
         TooLarge,
