@@ -31,8 +31,19 @@ Jellyfin code is not read ([clean-room](../clean-room.md)). Every step also foll
   `FileStoreContract` passes through `WebDavProvider`; `sfe.sh` syncs both ways. Left: a 207 for items a folder copy
   skipped; Windows 50 MB limit and client recordings (F1.3). (Original:) PUT streamed through the partial-file mechanism, MKCOL, DELETE to trash, MOVE/COPY through
   file jobs (so undo, versions and rules still apply), `Overwrite` header, PROPPATCH accepted for times only.
-- [ ] **F1.3 Locks.** LOCK/UNLOCK (class 2) in memory with timeouts, enough for Office, Finder and Windows; tests per
+- [x] **F1.3 Locks.** LOCK/UNLOCK (class 2) in memory with timeouts, enough for Office, Finder and Windows; tests per
   client quirk. Rate limits; audit lines.
+  Done 2026-12-06 (`d3978591`…`3bb49b16`): step 0 first, the OpenAPI baseline writer normalises `\r\n` to `\n`
+  (`OpenApiDocuments.Normalise`, test `TheCommittedBaselineHoldsNoCrLf`); `DAV: 1, 2`, exclusive/shared locks,
+  depth 0/infinity, timeout capped by `webDav.lockMinutes` (1–1440, default 60); only the lock's own account unlocks
+  (not even administrators: it times out); the space's top can't be locked; LOCK needs `files.upload`; `If` checked
+  on every write (412/423/400); locks in memory per space (1 000 per account, 10 000 per space, swept at most each
+  minute on requests), lost at restart, ignored by the web app; `supportedlock`/`lockdiscovery` also in `allprop`
+  (+~230 bytes per entry against WebClient's 1 MB listing limit). davfs2 1.7.3 recorded and replayed; Windows,
+  Office, Finder sequences written from published behaviour. Trap: a proxy rewriting `Host` breaks tagged `If` and
+  `Destination`. Left: `net use` over https and a real Mac (owner), a lock list in the web app, KOReader's sequence.
+  **For F1.4:** per-client lines (Office/Explorer lock before saving, Finder mounts read-write, davfs2 locks every
+  write), the setting, who unlocks, proxies must pass LOCK/UNLOCK and keep `Host`; next security audit: a lock line.
 - [ ] **F1.4 Docs and help pages** per client (Windows: https and the 50 MB WebClient limit; macOS Finder; Linux;
   Infuse, VLC, nPlayer, KOReader, FolderSync, PhotoSync) with screenshots.
 
