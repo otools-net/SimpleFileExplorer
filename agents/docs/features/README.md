@@ -17,6 +17,8 @@ Access, accounts, server:
 | [public-shares-security](public-shares-security.md) | public shares' threats and answers (design) | `SecurityHeaders`, `RequestLimits`, `SignInThrottle` |
 | [webdav-server](webdav-server.md) | the spaces as a network drive over WebDAV (being built: F1.1 done) | `AccessTokens`, `FolderChecks`, `FileJobs` |
 | [webdav-server-security](webdav-server-security.md) | the WebDAV server's threats and answers (design) | `SignInThrottle`, `ServeFile`, `RequestLimits` |
+| [webdav-server](webdav-server.md) | the spaces as a network drive over WebDAV (reads and writes; locks to come) | `DavEndpoints`, `DavWrites`, `StreamedFiles` |
+| [webdav-server-security](webdav-server-security.md) | the WebDAV server's threats and answers | `SignInThrottle`, `ServeFile`, `RequestLimits` |
 | [mail](mail.md) | sending e-mail, password resets by e-mail | `Core/Mail/`, `MailResets`, `PasswordResetEndpoints` |
 | [setup](setup.md) | setup code, first administrator | `SetupService`, `GeneratedSetupCode` |
 | [local-start](local-start.md) | browser at start, command line, setup link, fast sign-in | `BrowserLauncher`, `CommandLine`, `LocalVisitor` |

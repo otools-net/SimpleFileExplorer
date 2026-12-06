@@ -1,6 +1,7 @@
 # WebDAV server (the libraries as a network drive)
 
-Status: **F1.1 built (read only, 2026-12-06)**, see [Built (F1.1)](#built-f11); writes, locks and docs to come
+Status: **F1.1 (read) and F1.2 (writes) built, 2026-12-06**, see [Built (F1.1)](#built-f11) and
+[Built (F1.2)](#built-f12); locks and docs to come
 (design: epic step F1.0, 2026-12-06;
 [03-protocols-and-sign-in](../development/feature-epic-2026-12/03-protocols-and-sign-in.md)). Threats and their
 answers: [webdav-server-security](webdav-server-security.md). Code it will build on: `AccessTokens`,
@@ -332,3 +333,69 @@ Tests: `tests/Sfe.Tests/NetworkDrive/` (base `DavTestBase`, `DavWorld`).
 - Live check: `agents/tools/webdav-check/sfe.sh` runs rclone (Docker) against a running SFE: `lsjson -R`, `cat`,
   `copy`, the account's password refused ([README](../../tools/webdav-check/README.md)). A separate script rather
   than `run.sh --sfe`: it builds and starts SFE itself and needs no certificate.
+
+## Built (F1.2)
+
+Code: `Sfe.Api/Endpoints/WebDav/` `DavWrites` (dispatch: the space's top 403 / MKCOL 405, Finder's files),
+`DavRequest`, `DavSlot` (where a write goes), `DavRights`, `DavPut`, `DavMkcol`, `DavDelete`, `DavTransfers`
+(+ `.Jobs`), `DavDestination`, `DavProppatch` + `DavPatchBodies`/`DavPatch`, `DavConditions`, `DavScans`,
+`DavVersionWindows`, `DavMacFiles`, `DavMethods`; Core `Files/StreamedWrites/` (`StreamedFiles` begin + write,
+`StreamedPlacing`, `RenameSaves`, `StreamedFile`, `StreamedPlace`, `StreamedStatus`), `Files/Writing/ContentSwaps`
+(shared with `FileContent`: copy or move the old content in as a version, swap, refresh the row), `Trash`
+`MoveVersionInAsync` / `TakeBackVersionAsync`, `FileJobs.RunAsync`, `FileJobRequest.NewName`, `WebDavOptions.MacMetadata`
+(setting `webDav.macMetadata`, `discard` / `keep`). Tests: `NetworkDrive/` `DavPutTests`, `DavChangeTests`,
+`DavRfcTests`, `DavWaitTests` (base `DavWriteTestBase`); `Sfe.Client.Tests` `SfeDriveStoreTests` (the whole
+`FileStoreContract` through `WebDavProvider` against the same test server's `/dav/{slug}/Store/`); `sfe.sh` sync
+and check.
+
+- **Order of a write:** the dispatcher (after the token, space, right, OPTIONS) → `DavSlot.Find` (parent seen and a
+  folder, else 409; `writable` false for a name being written, `ProtectedFromWrites` parent or item → 403; a name
+  taken by something the caller doesn't see → 403) → rights → method. Rights: PUT `files.upload` at the folder, over
+  a file also the delete right (`DavRights.DeleteRight`: `files.deletePermanently` when the space always deletes so)
+  at the file and folder; MKCOL `files.createFolders`; DELETE the delete right at item, parent and throughout;
+  MOVE in place `files.rename` throughout, elsewhere `files.move` throughout + at the target folder; COPY
+  `files.view` at the item + `files.copy` at the target folder (jobs check again per item); PROPPATCH `files.upload`
+  at the item. Refusals: `DavRights.RefuseAsync` (403 sentence + security warning).
+- **PUT:** `Content-Range` 400; conditions (`DavConditions`, weak compare, `*`) before the body; `dav-put`
+  (`ShareGates`, 4 per caller, waits 2 min, then 503: not a queue of 32 as designed); then Kestrel's body limit
+  lifted (`IHttpMaxRequestBodySizeFeature`). `StreamedFiles.BeginAsync` refuses before reading: folder (409), name
+  (`NewNameChecks`, 403), a folder there (405), index path length, `MaxFileSizeMegabytes` from `Content-Length` or
+  `X-Expected-Entity-Length` (413), free space minus `MinimumFreeSpaceMegabytes` (507); writes `name.sfe-partial`
+  (`PartialItems.FreeName`, `CreateNew`, `ItemsBeingWritten` so tabs show it) with 1 MB pooled buffers, size and free
+  space checked again every 64 MB; disposing an unplaced `StreamedFile` deletes the partial (a client gone, a
+  refusal). `StreamedPlacing` under the scan gate (retried 30 s by `DavScans`, then 503 `Retry-After: 60`): new →
+  `File.Move` + `IndexFilesAsync` (201); over → `ContentSwaps.PutInPlaceAsync` (204): with a version, the old file is
+  **moved** into the trash (`MoveVersionInAsync`) then the partial renamed in (failure: moved back); without, a
+  `File.Replace`. The row is refreshed (`RefreshFileAsync`), so tags, rating, favourites stay. A link or read-only
+  file there 403. A file appearing meanwhile without the delete right: 412.
+- **Versions:** none when the space deletes for good, none of an empty file, one per (space, token, path lower-cased)
+  per 15 minutes (`DavVersionWindows`, root singleton, memory, swept past 10 000 keys). `X-OC-MTime` (seconds) sets
+  the date after placing and answers `X-OC-MTime: accepted`; the new ETag is sent.
+- **MOVE / COPY:** `DavDestination`: absolute URL (host and port compared, scheme not; IPv6 brackets) or a path, must
+  start with `DavHrefs.Root` (proxy prefix included), segments decoded once (`DavTarget.Below`), same slug: else 502
+  (other host, space, or outside `/dav`) / 400 (unreadable, `..`, encoded `/`). Onto itself / into itself 403;
+  `Overwrite` T/F else 400; COPY `Depth` 0/infinity else 400 (0 on a folder = a new empty folder). Rights checked
+  **before** anything at the destination is removed. Destination taken: F → 412; T → save by rename when MOVE of a
+  file over a file in the same folder (`RenameSaves`: `PutInPlaceAsync` then the source's row forgotten; target
+  keeps row and tags, old content a version, 204), else the item there to the trash (`DavDelete.RemoveAsync`) and
+  204 at the end. In place → `FileRenames`. Elsewhere → `FileJobs.RunAsync` (Start + await `Completion`; a client
+  gone stops the wait, not the job) with `ConflictChoice.Skip` (never Ask: a name taken meanwhile → 412), `KeepTags`,
+  `NewName`, the `FileJobAccess` of the token. One item's result → status (no 207 for items a folder copy left out:
+  later if a client needs it).
+- **Widening folder move:** allowed (owner), `CompareMoveAsync` gains logged as a security warning ("…which gives more
+  access to N groups or accounts").
+- **`FileJobRequest.NewName`** (`[JsonIgnore]`: never from the API, OpenAPI unchanged): only for one item, checked by
+  `NewNameChecks` in `FileTransfers.NameOf` (Invalid otherwise); `JobItem.KeepsItsPlace` replaces the "same folder"
+  tests (a copy in its own folder under another name no longer keeps both; a move with another name isn't skipped).
+- **PROPPATCH:** body ≤ 64 KB, ≤ 50 properties, `DavBodies.ReaderSettings`; `getlastmodified` /
+  `Win32LastModifiedTime` (RFC 1123 or ISO) → write time, `Win32CreationTime` → creation; `Win32LastAccessTime`,
+  `Win32FileAttributes` and removing a known one → 200 ignored; unreadable date 409, others 403, then nothing done
+  and the rest 424. Row refreshed for a file, listing invalidated. Audit line at debug (`AccessTokenAudit`).
+- **Finder's files** (`._*`, `.DS_Store`) with `Discard`: `DavPlaces.Find` and the listing skip them; PUT drains the
+  body (Kestrel's default limit kept) and answers 201, DELETE 204, others 404.
+- **Answers:** `DavAnswers.Allowed` lists every write method; `DAV: 1` still (F1.3). The root `/dav/` refuses writes
+  (403).
+- Seams for F1.3: `DavWrites.HandleAsync` (put the lock check before the dispatch, `If` header), `DavSlot` (a lock-null
+  PUT/LOCK target), `DavAnswers.Classes`, `DavMethods` (LOCK/UNLOCK), `AccessTokenAudit.IsDetail` (LOCK, UNLOCK).
+- Not done: Windows/Finder/davfs2 recorded sequences (F1.3), the 50 MB Windows limit by hand, a 207 listing items a
+  folder copy left out, the scan-wait 503 through HTTP (only `DavScans` in a unit test).

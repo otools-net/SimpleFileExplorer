@@ -1,6 +1,6 @@
 # WebDAV server: threats and answers
 
-Status: **design, not built** (F1.0). The design: [webdav-server](webdav-server.md). Rules it keeps:
+Status: F1.1 and F1.2 built (2026-12-06; locks F1.3). The design: [webdav-server](webdav-server.md). Rules it keeps:
 [security](../development/security.md); the open-internet audit:
 [security-audit-2026-12](../development/security-audit-2026-12.md).
 WebDAV is the first place SFE takes a secret in `Authorization: Basic` and the first write protocol a program drives
@@ -25,7 +25,7 @@ on its own: the next security audit gets a section on it (F1.4).
 | **Filling the disk** | `MaxFileSizeMegabytes`, free-space margin checked before and while writing (507), F5 quotas later; partials removed on abort | a PUT larger than the margin; a cut-off PUT leaves nothing (F1.2) |
 | **Slow or endless bodies** | Kestrel's `MinRequestBodyDataRate`; `dav-put` 4 at once per account | (F1.2, by review) |
 | **Overwrite destroying data** | replaced files and folders go to the trash or become previous versions; `Overwrite: F` honoured | (F1.2) |
-| **Access widened by a folder move** | refused when `CompareMoveAsync` finds gains | moving a private folder into a shared one: 403 (F1.2) |
+| **Access widened by a folder move** | allowed (owner's choice), logged as a security warning naming who gains (`CompareMoveAsync`) | moving a private folder into a shared one: moved and logged (F1.2) |
 | **Header parsing** (`If`, `Depth`, `Timeout`, `Overwrite`, `Destination`) | bounded grammars and lengths (8 KB), unknown values 400 | malformed and oversized headers (F1.1–F1.3) |
 | **Information in answers** | fixed sentences, no paths outside the space, no version, no exception text; 404 for hidden and missing alike | `VersionDisclosureTests` style for `/dav` (F1.1) |
 | **Local mode** | this computer only, administrators' tokens only | a token from another address on a Local server (F1.1) |

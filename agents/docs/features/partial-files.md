@@ -11,7 +11,8 @@ client `files/partial-files.ts` (`isPartial`, `shownName`, `partialEntries`), `f
 on the item, as macOS Finder shows it.
 
 - Who writes them, in the destination folder, renamed when complete: copies inside the library (a file or a whole
-  folder, [move-and-copy](move-and-copy.md)), transfers into the library (a file, [transfers](transfers.md)),
+  folder, [move-and-copy](move-and-copy.md)), the network drive's PUT (a file, `StreamedFiles`,
+  [webdav-server](webdav-server.md#built-f12)), transfers into the library (a file, [transfers](transfers.md)),
   compression (a file, [compression](compression.md)), extraction (a folder,
   [archive-extraction](archive-extraction.md)). Moves don't (a rename; another drive: `FileTree.Move` copies itself).
 - **Copies: a partial, then a rename** (decided 2026-11-20, rather than Finder's real name while copying): scans,

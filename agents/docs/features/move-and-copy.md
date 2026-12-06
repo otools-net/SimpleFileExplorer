@@ -47,6 +47,10 @@ Extractions are jobs of the same kind: [archive-extraction](archive-extraction.m
 - Scan gate: each item takes `ScanCoordinator.TryBeginOperation` (source and destination); a scan over it = that item
   fails with "a scan is running".
 
+- `FileJobRequest.NewName` (WebDAV's MOVE and COPY, never the API: `[JsonIgnore]`): one item takes another name in
+  the target, checked as a new name; `FileJobs.RunAsync` starts a job and awaits it
+  ([webdav-server](webdav-server.md#built-f12)).
+
 ## Name clashes
 
 `LibraryClashes.ClashAsync` (moves, copies, an extraction's top items, a compression's zip); transfers in

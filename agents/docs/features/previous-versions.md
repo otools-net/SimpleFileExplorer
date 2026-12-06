@@ -25,6 +25,9 @@ scene `versions`).
   **a new modification date** (thumbnails, editors' versions and listings see a change; the cached thumbnail is keyed
   by the date); the version restored is purged. A swap that fails purges the copy just kept: nothing changes.
 - Restore a copy keeps the version (`KeepBoth` name next to the file, new date, indexed at once).
+- The network drive's saves ([webdav-server](webdav-server.md#built-f12)) keep versions too, through
+  `ContentSwaps` (shared with the editors): the old file is **moved** into the trash (`Trash.MoveVersionInAsync`),
+  one per token and file per 15 minutes, none of an empty file.
 - Versions **follow their file** on rename and move (`PathMoves` step "previous versions": the entry's `Path` only;
   its `Name` is its file name in the trash folder, so it stays the old name). Deleted entries keep where they were.
 

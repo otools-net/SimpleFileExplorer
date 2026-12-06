@@ -19,14 +19,18 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   into that folder. If you aren't signed in, SFE asks you to sign in first, and the files wait on the phone until
   then. Signing out forgets the files that weren't uploaded. iPhones and iPads don't let web apps receive shared
   files.
-- **Network drive (WebDAV), read only for now**: an administrator can turn on **Open the space as a network drive**
+- **Network drive (WebDAV)**: an administrator can turn on **Open the space as a network drive**
   for a space (Settings › File management). Then the accounts that have the new right **Use the space as a network
   drive** (`files.webdav`, given to the Administrators group) can open the space's files at `/dav/<space>/` from
   Windows Explorer, macOS Finder, rclone or a WebDAV app. They sign in with their user name and an access token as
   the password, never with their own password. The new token sheet offers a token for a network drive and shows the
-  address to connect to. Folder rules apply as in the browser, hidden files are listed, and a drive can list
-  folders and copy files out; changing files through it comes in a later version. The exposure check tells which
-  spaces are open as a network drive, and warns when https isn't required.
+  address to connect to. Folder rules and rights apply as in the browser, and hidden files are listed. A drive can
+  copy files in and out, make folders, and rename, move, copy and delete files and folders. What it deletes or
+  replaces goes to the space's trash. When a file is saved over, its old content becomes a previous version (one
+  every 15 minutes for each device), and the file keeps its tags, rating and favourites. A new setting, **macOS
+  Finder's own files**, decides whether SFE should keep the `._name` and `.DS_Store` files that Finder writes, or
+  throw them away (the default). The exposure check tells which spaces are open as a network drive, and warns when
+  https isn't required.
 - **Folder tree**: the sidebar has a new **Folders** section that shows the folders of the library as a tree. Click
   a folder to open it, or click its arrow to see the folders inside it. The folder that you are in is marked, and
   the tree opens the folders above it. The tree remembers the folders that you opened, in this browser, and loads
