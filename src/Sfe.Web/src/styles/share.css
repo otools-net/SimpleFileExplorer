@@ -9,7 +9,7 @@
     max-width: 1400px;
     min-height: 100dvh;
     margin: 0 auto;
-    padding: 20px 24px calc(32px + env(safe-area-inset-bottom));
+    padding: 20px 24px 0;
 }
 
 .share-page > .account-card {
@@ -60,6 +60,10 @@
 .share-tools .icon-button.active {
     background: var(--surface-3);
     color: var(--accent);
+}
+
+.share-content {
+    padding-bottom: calc(32px + env(safe-area-inset-bottom));
 }
 
 .share-crumbs {
@@ -117,10 +121,17 @@
     justify-content: flex-end;
 }
 
+/* "Download all" stays at the bottom of the screen while the files scroll under it. */
 .share-foot {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--layer-floating);
     display: flex;
     justify-content: center;
-    margin-top: 24px;
+    margin: 24px -24px 0;
+    padding: 10px 24px calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    background: var(--surface);
 }
 
 .share-zip {
@@ -134,10 +145,10 @@
     height: 18px;
 }
 
-/* Phones: one column of details, and "Download all" kept at the bottom of the screen. */
+/* Phones: one column of details, and "Download all" as wide as the screen. */
 @media (max-width: 640px) {
     .share-page {
-        padding: 14px 12px calc(84px + env(safe-area-inset-bottom));
+        padding: 14px 12px 0;
     }
 
     .row.share-row {
@@ -150,13 +161,8 @@
     }
 
     .share-foot {
-        position: fixed;
-        inset: auto 0 0;
-        z-index: var(--layer-floating);
-        margin: 0;
-        padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-        border-top: 1px solid var(--border);
-        background: var(--surface);
+        margin: 24px -12px 0;
+        padding-inline: 12px;
     }
 
     .share-zip {

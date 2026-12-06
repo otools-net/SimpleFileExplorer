@@ -151,7 +151,10 @@ describe('SharePageComponent', () => {
         expect(element.textContent).toContain('This folder is empty');
 
         element.querySelector<HTMLButtonElement>('button.share-crumb')!.click();
-        answer(http.expectOne((r) => r.url === 'api/v1/shared/7/items'), { items: [], total: 0, next: null });
+        answer(
+            http.expectOne((r) => r.url === 'api/v1/shared/7/items'),
+            { items: [], total: 0, next: null },
+        );
         await settle();
         expect(element.querySelector('.share-crumbs')).toBeNull();
     });
