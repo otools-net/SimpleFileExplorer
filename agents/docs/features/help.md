@@ -4,7 +4,7 @@ Code: server `Help/HelpDocs.cs` (the resources, the index), `Help/HelpOutline.cs
 `Endpoints/HelpEndpoints.cs` + `HelpContracts.cs`, `ApiRoutes.IsHelp`, `RequestGuard` (setup gate), the
 `EmbeddedResource` of `docs/**` in `Sfe.Api.csproj`; client `help/` (`help-page.component.*`, `help-links.ts`,
 `help-search.ts`, `admin-help.ts`), `Api.helpIndex` / `helpPage`, `styles/help.css`, Help in the ⋮ menu
-(`main-menu.component.html`), the "?" of the admin page (`admin-page.component.*`), the setup page's link. Tests:
+(`main-menu-list.component.html`), the "?" of the admin page (`admin-page.component.*`), the setup page's link. Tests:
 `HelpRouteTests`, `HelpOutlineTests`; `help/*.spec.ts`, `admin-page.spec.ts`, `topbar.spec.ts`. User docs:
 [help](../../../docs/user-guide/help.md) (`help-page.png`, `help-search.png`, `phone-help.png`: scene `help`).
 Release 2.0 step 5.1 (2026-11-27).

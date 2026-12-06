@@ -1,7 +1,7 @@
 # Undo (Ctrl+Z)
 
 Code: `core/feedback/undo-history.ts` (`UndoHistory`), `files/undo/undo-made.ts` (`MadeUndo`),
-`files/undo/undo-texts.ts`, the Ctrl+Z key in `app.ts`, the ⋮ menu's entry (`library/topbar/main-menu.component.*`);
+`files/undo/undo-texts.ts`, the Ctrl+Z key in `app.ts`, the ⋮ menu's entry (`library/topbar/main-menu-list.component.*`);
 entries added by `name.dialog.ts`, `batch-rename.dialog.ts`, `delete.dialog.ts`, `file-transfers.ts` (`undoOf`),
 `tracking/duplicates-panel.component.ts`. Tests: `files/undo/undo.spec.ts`.
 

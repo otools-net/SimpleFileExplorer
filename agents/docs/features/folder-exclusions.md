@@ -4,7 +4,7 @@ Code: `Core/Library/FolderExclusions.cs` (`ExclusionKind`, `FolderExclusionState
 `SettingsService.SetExclusionsAsync`, `DirectoryIndexer` (`IndexAsync`, `IndexDirectoryAsync`),
 `TrickplayService.EnumerateVideos`/`IsInFolders`, `ThumbnailService.GetAsync`, `ScanEndpoints` (`SetExclusions`,
 `Start`), `LibraryEndpoints.Browse`; client `library/items/exclusions.ts`, `library/scan/folder-exclusions.dialog.ts`,
-`exclusions-section.component.ts`, `folder-item.component.ts`, `location.component.ts`, `item-menu.ts` (`exclusions`), `main-menu.component.ts`,
+`exclusions-section.component.ts`, `folder-item.component.ts`, `location.component.ts`, `item-menu.ts` (`exclusions`), `main-menu-list.component.ts`,
 `scan.service.ts`. Tests: `FolderExclusionTests`, `FolderExclusionRouteTests`, `TrickplayTests.ExcludedFoldersGetNoTrickplay`,
 client `library/scan/folder-exclusions.spec.ts`. User docs: `docs/user-guide/scanning.md#excluded-folders`.
 

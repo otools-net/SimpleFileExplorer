@@ -51,10 +51,12 @@ Code: `src/Sfe.Web/angular.json` (`budgets`, `styles`), `app/app.routes.ts`, `ap
 - **The viewer stays eager** (~40 kB with `@use-gesture`): a click on a file opens the viewer only if it is registered
   (`ItemActions.view`), else the browser follows the link to the raw file; the reveal of a file from a link
   (`ListingStore`) also opens it at once. Deferring it needs those paths to wait for it.
+- **The ⋮ menu's entries are deferred** (2026-12-06, ~29 kB with the `admin-sections*.ts` they read to know whether
+  to show Administration): `MainMenuComponent` keeps the button and its keep-alive dot, and shows
+  `MainMenuListComponent` (`div[sfeMainMenuList]`, the `#menu` popover itself) in `@defer (on immediate)`.
 - Left for later, by size: intl-messageformat (43 kB, every `icu()` text is formatted synchronously: only a smaller
   formatter of our own would remove it); the search explanation (23 kB: shown at first paint on a search when left
-  open, and `searchName` of the folder menu needs it); the ⋮ menu (17 kB, with 11 kB of `admin-sections*.ts` it reads
-  to know whether to show Administration).
+  open, and `searchName` of the folder menu needs it).
 - Not split, on purpose: the global CSS of the administration pages. `admin.css`, `access.css`, `tasks.css`,
   `settings.css` style classes the listing side uses too (`field-hint`, `settings-intro`, the `?` help, trickplay
   status); the clean ones (`logs.css`, `connections.css`, `access-tokens.css`) are ~8 kB.

@@ -4,7 +4,7 @@ Code: client `public/manifest.webmanifest`, `public/icons/` (made by [pwa-icons]
 `src/index.html` (manifest, apple-touch-icon, `theme-color`), `src/sw.ts` (the worker, a classic script compiled by
 `tsconfig.boot.json` like `theme-boot.ts`), `core/browser/installed-app.ts` (registration, `beforeinstallprompt`),
 `core/browser/received-inbox.ts`, `files/received/received-page.component.*` (route `received`), Install SFE in
-`library/topbar/main-menu.component.*`, `styles/received.css`. Tests: `sw.spec.ts`, `installed-app.spec.ts`,
+`library/topbar/main-menu-list.component.*`, `styles/received.css`. Tests: `sw.spec.ts`, `installed-app.spec.ts`,
 `received-page.component.spec.ts`, `session-actions.spec.ts`; e2e `pwa.spec.ts`. User docs:
 [phones](../../../docs/user-guide/phones.md) (`phone-install.png`, `phone-received.png`: scene `phones`). Epic step
 E7 (2026-12-06). No server change.
