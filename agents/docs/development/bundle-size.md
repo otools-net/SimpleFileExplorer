@@ -20,6 +20,8 @@ Code: `src/Sfe.Web/angular.json` (`budgets`, `styles`), `app/app.routes.ts`, `ap
   marks, `PlaybackMarks`, the menu command); the ⋮ menu's entries (-29 kB) and the search explanation (-23 kB) then
   deferred: **926.9 kB raw, 238.8 kB gzipped**, 37 initial files (`main` 273 kB, `styles` 148 kB). ~53 kB of room
   under the 980 kB warning.
+- 2026-12-06 (B7.3, pairs and stacks): 931.7 → 939.8 kB raw (rules, store part, mark, motion hover, menu hints; the
+  viewer's stack buttons deferred).
 - **Style bundles linked later** (`"inject": false` in angular.json, not in `styles.css`): `reader.css` (27 kB: the
   text views of formats/ and the help) `editor.css` (9 kB: the picture editor) and `share.css` (2 kB: the page of a
   share link, linked by its route's guard), through `LazyStyles`. A view waits for its bundle before it shows

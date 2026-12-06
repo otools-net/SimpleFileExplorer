@@ -43,6 +43,7 @@ import { ViewerSteps } from './viewer-steps';
 import { SlideshowComponent } from './slideshow/slideshow.component';
 import { ViewerMarksComponent } from '../marks/viewer-marks.component';
 import { ViewerSlideshow } from './slideshow/viewer-slideshow';
+import { StackPartsComponent } from '../stacks/stack-parts.component';
 
 /**
  * Full-screen preview for the files of the listing that have a viewer (images, videos, audio, and the formats of
@@ -62,6 +63,7 @@ import { ViewerSlideshow } from './slideshow/viewer-slideshow';
         SlideshowComponent,
         ContextMenuDirective,
         ViewerMarksComponent,
+        StackPartsComponent,
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { '(window:resize)': 'onResize()' },
@@ -73,10 +75,8 @@ export class ViewerComponent {
     private readonly marks = inject(TrickplayMarksService);
     protected readonly config = inject(ConfigService);
     protected readonly tagMenu = inject(TagMenu);
-
     private readonly injector = inject(Injector);
     private readonly destroyRef = inject(DestroyRef);
-
     private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
     private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
     /** By their names, not their classes: a class would bring a deferred part into the first download. */

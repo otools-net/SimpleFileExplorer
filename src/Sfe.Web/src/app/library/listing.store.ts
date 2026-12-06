@@ -23,9 +23,9 @@ import { browseAgain } from './listing-refresh';
 import { folderAllows } from './listing-access';
 import { ListingTimeline } from './listing-timeline';
 import { readView, View, writeView } from './listing-view';
+import { ListingStacks } from './stacks/listing-stacks';
 
 export { REVEAL_LIMIT } from './listing-reveal';
-
 export { VIEWS } from './listing-view';
 export type { View } from './listing-view';
 
@@ -62,7 +62,7 @@ export class ListingStore {
     readonly generation = signal(0);
     /** The last rename or removal this tab applied (`applyRenamed`, `applyRemoved`). */
     readonly lastEdit = signal<ListingEdit | null>(null);
-    private readonly picked = new ListingSelection(() => this.items());
+    private readonly picked = new ListingSelection(this);
     /** Paths of the selected files and folders (tagged, renamed... together); cleared on navigation. */
     readonly selection = this.picked.paths;
     private readonly reveals = new ListingReveal(this);
@@ -75,12 +75,14 @@ export class ListingStore {
     private loading: Promise<boolean> | null = null;
     private readonly pages = new ListingPages(this, this.loaded);
 
-    /** The loaded files that have a viewer (media, text...), in order: what the viewer steps through. */
-    readonly viewable = computed(() => this.items().filter(isViewable));
+    /** The loaded files that have a viewer (media, text...), in order, a stack once: what the viewer steps through. */
+    readonly viewable = computed(() => this.stacks.files().filter(isViewable));
     readonly folders = computed(() => this.items().filter((item) => item.kind === 'directory'));
     /** The loaded files (not folders), in listing order. */
     readonly files = computed(() => this.items().filter((item) => item.kind !== 'directory'));
     readonly searching = computed(() => Boolean(this.route().q));
+    /** Pairs and stacks shown as one tile (picture-stacks.md): not in the timeline nor the search everywhere. */
+    readonly stacks = new ListingStacks({ files: this.files, flat: () => this.timeline() || this.everywhere() });
     /** The timeline view (timeline.md): pictures and videos by date taken; not for connections, nor everywhere. */
     readonly timeline = computed(() => this.view() === 'timeline' && !this.route().c && !this.everywhere());
     /** What the timeline view needs of the listing: starting at a month, reading back, going back to a place. */
@@ -261,16 +263,15 @@ export class ListingStore {
         this.picked.clear();
     }
 
-    /** The selected files, without the folders (what tagging a selection acts on). */
+    /** The selected files, without the folders (what tagging a selection acts on); all the files of a stack. */
     selectedFiles(): LibraryItem[] {
-        const selection = this.selection();
-        return this.files().filter((item) => selection.has(item.path));
+        return this.selectedItems().filter((item) => item.kind !== 'directory');
     }
 
-    /** The selected files and folders, in listing order. */
+    /** The selected files and folders, in listing order; all the files of a stack selected. */
     selectedItems(): LibraryItem[] {
         const selection = this.selection();
-        return this.items().filter((item) => selection.has(item.path));
+        return this.stacks.withParts(this.items().filter((item) => selection.has(item.path)));
     }
 
     /** Files whose tags a tag dialog just changed: their listed copies get the new tags. */

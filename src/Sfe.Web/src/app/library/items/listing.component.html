@@ -86,11 +86,11 @@
                     }
                     <div class="files" [class]="store.view()" [style.--ratio-guess]="previews.ratioGuess()">
                         @if (store.view() === 'list') {
-                            @for (file of store.files(); track file.path) {
+                            @for (file of store.stacks.files(); track file.path) {
                                 <div sfeFileRow [item]="file" [pattern]="pattern()"></div>
                             }
                         } @else {
-                            @for (file of store.files(); track file.path) {
+                            @for (file of store.stacks.files(); track file.path) {
                                 <article sfeFileTile [item]="file" [pattern]="pattern()"></article>
                             }
                         }

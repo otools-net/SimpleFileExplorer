@@ -38,7 +38,7 @@ export class ViewerSlideshow {
         this.host = {
             item: viewer.item,
             unsupported: viewer.unsupported,
-            loaded: () => this.store.items(),
+            loaded: () => this.store.stacks.files(),
             target: (step, accept) => viewer.steps.target(step, accept),
             show: (item) => viewer.open(item),
             pictureUrls: (item) => viewer.pictureUrls(item),
@@ -84,10 +84,10 @@ export class ViewerSlideshow {
 
     /** The first file of the listing that the slideshow shows, loading the next pages until one has one. */
     private async firstLoaded(accept: (item: LibraryItem) => boolean): Promise<LibraryItem | null> {
-        let first = this.store.items().find(accept);
+        let first = this.store.stacks.files().find(accept);
         while (!first && this.store.hasMore()) {
             if (!(await this.store.loadMore())) return null;
-            first = this.store.items().find(accept);
+            first = this.store.stacks.files().find(accept);
         }
         return first ?? null;
     }

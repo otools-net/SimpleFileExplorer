@@ -3,7 +3,7 @@
 //   media/    the backend tests' media, made by ffmpeg from tests/samples/media.json
 //   archives/ the backend tests' 7z archives, made by agents/tools/samples/make-archives.mjs with 7-Zip
 //   photos/   pictures and a video with known photo details, made by agents/tools/samples/make-photos.mjs from media/
-//   formats/  HEIC pictures and a DNG camera RAW, made by agents/tools/samples/make-formats.mjs from media/
+//   formats/  HEIC pictures, a DNG camera RAW and pairs, made by agents/tools/samples/make-formats.mjs from media/
 //
 //   node agents/tools/samples/update-samples.mjs [--ffmpeg <path>] [--sevenzip <path>] [--force <prefix>]... [--check]
 //

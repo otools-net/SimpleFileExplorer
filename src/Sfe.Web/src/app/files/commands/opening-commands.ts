@@ -31,9 +31,9 @@ export class OpeningCommands {
         editPicture: (scope) => this.single(scope) && this.editPicture(scope),
     };
 
-    /** Acts on one item only. */
+    /** Acts on one item only (a stack's cover, for a stack). */
     private single(scope: ItemScope): null | true {
-        return scope.targets.length === 1 || null;
+        return scope.targets.length === 1 || scope.stack || null;
     }
 
     private open({ item }: ItemScope): ItemMenuEntry | null {

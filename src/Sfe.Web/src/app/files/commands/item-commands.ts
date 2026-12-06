@@ -9,6 +9,7 @@ import { OrganisingCommands } from './organising-commands';
 import { partialEntries } from '../partial-files';
 import { TransferCommands } from './transfer-commands';
 import { ShareCommands } from '../../sharing/share-commands';
+import { stackTitle } from './stack-titles';
 
 /** Entries shown together under one entry ("Open as ▸"): flat when only one of them applies. */
 interface Submenu {
@@ -110,9 +111,15 @@ export class ItemCommands {
         for (const { group, ids } of LAYOUT)
             for (const id of ids) {
                 const entry = typeof id === 'string' ? this.entry(id, scope) : this.submenu(id, scope);
-                if (entry) entries.push({ ...entry, group });
+                if (entry) entries.push({ ...this.onStack(entry, scope), group });
             }
         return partialEntries(scope.item, entries);
+    }
+
+    /** On a stack's tile, the hints of what acts on all its files say so (unless greyed out: the reason stays). */
+    private onStack(entry: ItemMenuEntry, scope: ItemScope): ItemMenuEntry {
+        const title = scope.stack && !entry.disabled ? stackTitle(entry.id, scope.targets.length) : null;
+        return title ? { ...entry, title } : entry;
     }
 
     /** `entry` greyed out when the folder listed takes no change on the disk (item-access.md). */

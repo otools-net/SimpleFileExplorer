@@ -2034,6 +2034,37 @@ const scenes = {
         await b.shot(OUT + 'admin-playback-streams.png');
         await b.close();
     },
+    /**
+     * Pairs shown as one tile (picture-stacks.md), in a folder made for the shots and removed after: a RAW + JPEG
+     * pair and a Live Photo, their pictures taken from the library (the RAW file and the video from the format
+     * samples); then the viewer's buttons for the files of a stack.
+     */
+    async stacks() {
+        const folder = path.join(process.env.SFE_LIBRARY, 'Photos', 'Phone');
+        const formats = fileURLToPath(new URL('../../../tests/samples/formats/', import.meta.url));
+        fs.mkdirSync(folder, { recursive: true });
+        const files = [
+            ['IMG_0001.JPG', path.join(process.env.SFE_LIBRARY, 'Photos', 'Sunrise.jpg')],
+            ['IMG_0001.DNG', path.join(formats, 'IMG_0001.DNG')],
+            ['IMG_0002.JPG', path.join(process.env.SFE_LIBRARY, 'Photos', '2025 Mountains', 'Blue hour.jpg')],
+            ['IMG_0002.MOV', path.join(formats, 'IMG_0002.MOV')],
+            ['IMG_0003.JPG', path.join(process.env.SFE_LIBRARY, 'Photos', '2025 Mountains', 'Summit.jpg')],
+        ];
+        for (const [name, from] of files) fs.copyFileSync(from, path.join(folder, name));
+        const b = await session({ height: 520 });
+        try {
+            await b.open('?path=Photos%2FPhone', 4000);
+            await b.shot(OUT + 'picture-stacks.png');
+            await b.click('a.item-link[href*="IMG_0001.JPG"]');
+            await sleep(2500);
+            await b.click('.stack-part:nth-child(2)');
+            await sleep(2000);
+            await b.shot(OUT + 'viewer-stack.png', { x: 0, y: 0, width: 1280, height: 120 });
+        } finally {
+            await b.close();
+            fs.rmSync(folder, { recursive: true, force: true });
+        }
+    },
 };
 
 const names = process.argv.slice(2);

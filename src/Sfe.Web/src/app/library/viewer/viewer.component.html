@@ -19,6 +19,10 @@
                 i18n-title
                 translate="no"
             >RAW</b> · }{{ meta() }}</span>
+            <!-- The files of a stack (picture-stacks.md): a small chunk, fetched when the viewer first shows. -->
+            @defer (on immediate) {
+                <sfe-stack-parts [item]="item()" (pick)="open($event)" />
+            }
             <div class="viewer-tags" [hidden]="!item()?.tags?.length">
                 @for (tag of item()?.tags ?? []; track tag.id) {
                     <sfe-tag-chip

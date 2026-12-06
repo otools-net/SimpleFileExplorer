@@ -1,13 +1,16 @@
 // Makes the picture format samples (tests/samples/formats/): HEIC pictures (one coded picture, and a 2×2 grid of
 // tiles turned a quarter) and a DNG camera RAW with its embedded JPEG preview, for HeifPictureTests and
-// RawPreviewTests. Written from the specifications (HEIF ISO/IEC 23008-12, ISOBMFF ISO/IEC 14496-12, HEVC file format
-// ISO/IEC 14496-15, TIFF 6.0, DNG 1.4), not by any other program; the HEVC pictures inside the HEICs are encoded by
-// ffmpeg's libx265 (media.json). Byte-identical at each run for the same inputs.
+// RawPreviewTests, and the pairs that the listing shows as one tile (picture-stacks.md): IMG_0001.DNG + .JPG, a
+// Live Photo IMG_0002.HEIC + .MOV (an MP4 under the iPhone's name). Written from the specifications (HEIF ISO/IEC
+// 23008-12, ISOBMFF ISO/IEC 14496-12, HEVC file format ISO/IEC 14496-15, TIFF 6.0, DNG 1.4), not by any other
+// program; the HEVC pictures inside the HEICs are encoded by ffmpeg's libx265 (media.json). Byte-identical at each
+// run for the same inputs.
 //
 //   node agents/tools/samples/make-formats.mjs <output folder> <media folder>
 //
 // Inputs (made by ffmpeg from tests/samples/media.json): heic-still-64x48.hevc (one picture), heic-tiles-64x48.hevc
-// (the four tiles of a 128×96 test pattern, as untile=2x2 cuts it), testsrc-160x120.jpg (the DNG's preview).
+// (the four tiles of a 128×96 test pattern, as untile=2x2 cuts it), testsrc-160x120.jpg (the DNG's preview),
+// testsrc-1s-320x180.mp4 (the Live Photo's video).
 // update-samples.mjs runs this when it or its inputs change (fingerprint in the lock file).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -196,6 +199,14 @@ function heif({ primary, items, properties, references }) {
 // 16-bit) and the full-size preview, a JPEG (compression 7) in one strip.
 const preview = fs.readFileSync(path.join(media, 'testsrc-160x120.jpg'));
 write('preview.dng', dng(preview));
+
+// ---------- Pairs (picture-stacks.md) ----------
+
+// A camera's RAW + JPEG, and a Live Photo: the same names before the extension, as cameras and iPhones write them.
+write('IMG_0001.DNG', dng(preview));
+write('IMG_0001.JPG', preview);
+write('IMG_0002.HEIC', fs.readFileSync(path.join(output, 'still.heic')));
+write('IMG_0002.MOV', fs.readFileSync(path.join(media, 'testsrc-1s-320x180.mp4')));
 
 function dng(jpeg) {
     const thumbnail = Buffer.alloc(8 * 6 * 3, 0x80);

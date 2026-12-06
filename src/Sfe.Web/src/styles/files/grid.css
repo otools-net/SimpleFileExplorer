@@ -156,6 +156,17 @@
 .badge.duration {
     font-variant-numeric: tabular-nums;
 }
+/* A tile or row standing for several files (picture-stacks.md): its icon is drawn with lines, not filled. */
+.badge.stack-mark .icon {
+    fill: none;
+    stroke: var(--on-media);
+    stroke-width: 2.2;
+}
+.row .badge.stack-mark {
+    position: static;
+    margin-inline-start: 6px;
+    vertical-align: middle;
+}
 /* Audio seldom has a picture: its duration shows over the placeholder too. */
 .tile.kind-audio .preview .badge.duration {
     display: inline-flex;

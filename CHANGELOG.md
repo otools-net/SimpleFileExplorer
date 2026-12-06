@@ -16,6 +16,14 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   as for the other terms. A search can be sorted by **Artist**. A new background task, **Read music tags**, reads the
   tags of the audio files that were indexed before, and starts by itself after the update. The update adds columns
   to the index database. For programs that use the API, each listed file has `music`, and the sort `artist` is new.
+- **Pairs and bursts shown as one tile**: a camera's RAW file and its JPEG (`IMG_0001.CR2` and `IMG_0001.JPG`), a
+  Live Photo (a HEIC or JPEG picture and its `.mov` video) and the pictures of a phone's burst now show as one tile,
+  with a mark that says how many files it stands for. When you rest the mouse on a Live Photo, or hold it with a
+  finger, its video plays without sound. What you do to the tile is done to all its files: selecting, moving, copying,
+  downloading, sharing, tagging, renaming and deleting. The item menu and the delete dialog name the files. In the
+  viewer, the arrows step over a stack once, and a button for each file under the name shows that file. SFE finds
+  the stacks from the names of the files that it has loaded, so nothing changes in the index. To see every file on
+  its own, choose **Group pairs and bursts** in the menu of the listing. This choice is kept in each browser.
 - **Reading progress and the Continue card**: SFE now remembers how far you read each PDF document and EPUB book, as
   it remembers how far you played a video, and each account keeps its own. A document opens at the page where you
   stopped, on any device where you sign in, and a book opens at the exact place. A PDF counts as read when you reach

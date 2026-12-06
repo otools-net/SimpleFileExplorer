@@ -85,6 +85,11 @@ Code: `src/Sfe.Core/Pictures/` (`PictureFormats`, `PictureDecoding`, `PictureSou
   preview, orientation 6. Other RAW layouts are written by the tests (`Pictures/RawFiles.cs`).
 - ffmpeg can't write HEIF, and no tool on the machine could (no libheif): hence the generator.
 
+## Pairs
+
+- A RAW file beside its JPEG/HEIC, and a Live Photo, are shown as one tile on the client:
+  [picture-stacks](picture-stacks.md).
+
 ## Left for later
 
 - HEIC files of connections are given to ffmpeg as they are (no conversion route on connections).

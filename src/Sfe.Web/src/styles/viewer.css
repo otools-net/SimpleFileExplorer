@@ -50,6 +50,35 @@
     color: var(--stage-text);
     font: 700 11px var(--mono);
 }
+/* The files of a stack (picture-stacks.md): one small button each, the one shown pressed. */
+.stack-parts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+}
+.stack-parts[hidden] {
+    display: none;
+}
+.stack-part {
+    min-height: 24px;
+    padding: 2px 8px;
+    border: 1px solid var(--stage-tint-hover);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--stage-text);
+    font: 700 11px var(--mono);
+    cursor: pointer;
+}
+.stack-part[aria-pressed='true'] {
+    background: var(--stage-tint-hover);
+}
+@media (pointer: coarse) {
+    .stack-part {
+        min-height: 32px;
+        padding: 4px 12px;
+    }
+}
 .viewer-actions {
     position: relative;
     display: flex;

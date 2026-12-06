@@ -1,9 +1,10 @@
 import { signal } from '@angular/core';
 import { LibraryItem } from '../core/models/models';
+import type { ListingStacks } from './stacks/listing-stacks';
 
 /**
  * The files and folders of the listing selected to be tagged, renamed... together, and the one a shift-click extends
- * a range from. `ListingStore` makes it and keeps it in step with its items.
+ * a range from. `ListingStore` makes it and keeps it in step with its items. Selecting a stack selects all its files.
  */
 export class ListingSelection {
     /** Paths of the selected files and folders; cleared on navigation. */
@@ -11,24 +12,35 @@ export class ListingSelection {
     /** Path of the file last (de)selected: shift-click extends from it. */
     private anchor: string | null = null;
 
-    /** `items`: the items listed, in order. */
-    constructor(private readonly items: () => LibraryItem[]) {}
+    /** `listing`: its items loaded, in order, and the stacks shown as one tile. */
+    constructor(private readonly listing: { items: () => LibraryItem[]; readonly stacks: ListingStacks }) {}
+
+    private items(): LibraryItem[] {
+        return this.listing.items();
+    }
+
+    private stacks(): ListingStacks {
+        return this.listing.stacks;
+    }
 
     has(path: string): boolean {
         return this.paths().has(path);
     }
 
-    /** Selects or deselects `item`; with `range`, every item listed between the anchor and this one too. */
+    /**
+     * Selects or deselects `item`; with `range`, every item shown between the anchor and this one too; with all the
+     * files of the stacks among them.
+     */
     select(item: LibraryItem, selected: boolean, range: boolean): void {
         let items = [item];
         if (range && this.anchor && this.anchor !== item.path) {
-            const listed = this.items();
+            const listed = [...this.items().filter((entry) => entry.kind === 'directory'), ...this.stacks().files()];
             const from = listed.findIndex((entry) => entry.path === this.anchor);
             const to = listed.findIndex((entry) => entry.path === item.path);
             if (from >= 0 && to >= 0) items = listed.slice(Math.min(from, to), Math.max(from, to) + 1);
         }
         const selection = new Set(this.paths());
-        for (const file of items) {
+        for (const file of this.stacks().withParts(items)) {
             if (selected) selection.add(file.path);
             else selection.delete(file.path);
         }

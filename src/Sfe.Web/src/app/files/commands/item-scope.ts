@@ -9,6 +9,8 @@ import { RefusedAction, refusedText } from './item-command-texts';
 export interface ItemScope {
     item: LibraryItem;
     targets: LibraryItem[];
+    /** The targets are the files of one stack, `item` its cover (picture-stacks.md): opened as one item. */
+    stack?: boolean;
 }
 
 /** Every command on listed items: the menu of an item, the selection bar and its "⋯" (`ItemCommands`). */

@@ -29,11 +29,16 @@ export const photosGenerator = path.join(repo, 'agents/tools/samples/make-photos
 /** The media make-photos.mjs starts from. */
 export const photosInputs = ['testsrc-160x120.jpg', 'testsrc-1s-keys.mov'];
 
-/** The script that makes the picture format samples (HEIC, DNG) from three media of media.json. */
+/** The script that makes the picture format samples (HEIC, DNG, pairs) from four media of media.json. */
 export const formatsGenerator = path.join(repo, 'agents/tools/samples/make-formats.mjs');
 
 /** The media make-formats.mjs starts from. */
-export const formatsInputs = ['heic-still-64x48.hevc', 'heic-tiles-64x48.hevc', 'testsrc-160x120.jpg'];
+export const formatsInputs = [
+    'heic-still-64x48.hevc',
+    'heic-tiles-64x48.hevc',
+    'testsrc-160x120.jpg',
+    'testsrc-1s-320x180.mp4',
+];
 
 /** Video files differ at each encoding (libvpx, libx264 threads): kept as they are unless forced. */
 export const unstableExtensions = new Set(['.webm', '.mp4', '.mkv', '.avi', '.mov']);

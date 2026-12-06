@@ -61,6 +61,15 @@ viewer closes.
 Photos larger than **Large image size** ([Thumbnails](../administration/thumbnails.md)) are shown through their
 thumbnail, in the viewer as in the listings.
 
+## Stacks
+
+A RAW file and its JPEG, a Live Photo and the pictures of a burst show as one tile in the listings
+([pairs and bursts](picture-formats.md#pairs-and-bursts-shown-as-one-tile)). The viewer shows the picture of the tile
+first, and the arrows step over the whole stack once. Under the name, one button for each file of the stack shows its
+type, such as **JPG**, **CR2** or **MOV**. Click a button to show that file. The button of the file shown is lit.
+
+![The buttons of the files of a stack in the viewer](../images/viewer-stack.png)
+
 ## Favourites and ratings
 
 ![The heart and the stars in the viewer's top bar](../images/viewer-rating.png)

@@ -106,9 +106,7 @@ export class LibraryPageKeys {
                 this.transfers.paste(this.store.route().path)
             );
         if (String(window.getSelection() ?? '')) return false;
-        const items = this.store.selection().size
-            ? this.store.selectedItems()
-            : [this.focusedItem()].filter((item): item is LibraryItem => item !== null);
+        const items = this.store.selection().size ? this.store.selectedItems() : this.focusedFiles();
         return items.length > 0 && this.transfers.keep(action === 'cut' ? 'move' : 'copy', items);
     }
 
@@ -119,6 +117,12 @@ export class LibraryPageKeys {
             pressed(event, LISTING_KEYS.ends) ||
             pressed(event, LISTING_KEYS.extend)
         );
+    }
+
+    /** The item with the focus (else the only one selected) with all the files of its stack; none when nothing. */
+    private focusedFiles(): LibraryItem[] {
+        const item = this.focusedItem();
+        return item ? this.store.stacks.withParts([item]) : [];
     }
 
     private itemAt(element: HTMLElement): LibraryItem | undefined {
@@ -152,9 +156,7 @@ export class LibraryPageKeys {
 
     /** Delete: the selection, else the item with the focus; Shift: for good. */
     private deleteByKey(event: KeyboardEvent): void {
-        const items = this.store.selection().size
-            ? this.store.selectedItems()
-            : [this.focusedItem()].filter((item): item is LibraryItem => item !== null);
+        const items = this.store.selection().size ? this.store.selectedItems() : this.focusedFiles();
         if (items.length && this.fileActions.delete(items, event.shiftKey)) event.preventDefault();
     }
 
@@ -178,9 +180,9 @@ export class LibraryPageKeys {
         void this.dialogs.properties()?.open(item);
     }
 
-    /** F2 renames the item with the focus; several selected are renamed together. */
+    /** F2 renames the item with the focus; several selected (or a stack's files) are renamed together. */
     private renameByKey(event: KeyboardEvent): void {
-        if (this.menu.renameSelection()) {
+        if (this.menu.renameSelection() || this.menu.renameTogether(this.focusedFiles())) {
             event.preventDefault();
             return;
         }

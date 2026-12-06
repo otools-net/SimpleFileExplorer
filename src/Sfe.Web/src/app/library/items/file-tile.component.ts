@@ -40,6 +40,7 @@ import { PlaybackMarkComponent } from '../marks/playback-mark.component';
 import { PreviewImageDirective } from './preview-image.directive';
 import { PreviewsService } from './previews.service';
 import { isRawPicture } from '../../core/picture-formats';
+import { StackMarkComponent } from '../stacks/stack-mark.component';
 
 /**
  * What a listed file shows, shared by its tile and its row: the preview, which only exists for images and videos
@@ -93,6 +94,11 @@ abstract class FileItemBase {
     /** A camera RAW file, shown through its JPEG preview: marked "RAW". */
     protected readonly raw = computed(() => isRawPicture(this.item()));
     protected readonly unindexed = computed(() => this.item().indexed === false);
+    /** The stack this file is the tile of (picture-stacks.md); null when it stands for itself only. */
+    protected readonly stack = computed(() => {
+        const stack = this.store.stacks.of(this.item().path);
+        return stack?.cover.path === this.item().path ? stack : null;
+    });
     /** The links' hint: the name, and whether the index has the file yet. */
     protected readonly linkTitle = computed(() =>
         [this.name(), this.partial() ? BEING_WRITTEN_TITLE : this.unindexed() ? NOT_INDEXED : null]
@@ -154,6 +160,7 @@ function sameStrings(a: string[], b: string[]): boolean {
         ItemMenuButtonComponent,
         PartialMarkComponent,
         LockMarkComponent,
+        StackMarkComponent,
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
@@ -241,6 +248,7 @@ export class FileTileComponent extends FileItemBase {
         ItemMenuButtonComponent,
         PartialMarkComponent,
         LockMarkComponent,
+        StackMarkComponent,
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {

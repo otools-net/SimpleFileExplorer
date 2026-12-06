@@ -38,7 +38,9 @@ export class ItemDrops {
             event.target instanceof Element ? event.target.closest<HTMLElement>('sfe-listing [data-path]') : null;
         const path = element?.getAttribute('data-path');
         if (path == null || !event.dataTransfer) return;
-        const paths = this.store.isSelected(path) ? this.store.selectedItems().map((item) => item.path) : [path];
+        const paths = this.store.isSelected(path)
+            ? this.store.selectedItems().map((item) => item.path)
+            : this.store.stacks.pathsOf(path);
         if (!event.dataTransfer.getData(DRAG_ITEMS))
             event.dataTransfer.setData(DRAG_ITEMS, dragItemsData(paths, this.places.here()));
         event.dataTransfer.effectAllowed = 'all';

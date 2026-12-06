@@ -4,6 +4,7 @@ import { ConfigService } from '../../core/config.service';
 import { LibraryItem } from '../../core/models/models';
 import { insertUnderMarks, TrickplayHoverService } from '../../trickplay/trickplay-hover.service';
 import { ListingStore } from '../listing.store';
+import { playMotion } from '../stacks/motion-hover';
 
 /** Formats that may hold an animation; the server tells whether a file does. */
 const ANIMATABLE = new Set(['gif', 'png', 'apng', 'webp', 'avif']);
@@ -41,7 +42,8 @@ export class AnimatedHoverService {
 
     /**
      * Hovering `card` plays the image `item()` in `container()` (its preview's box) when `thumbnailShown()` (the
-     * preview is the thumbnail, not the original, which the browser animates by itself). Stops with `destroyRef`.
+     * preview is the thumbnail, not the original, which the browser animates by itself); a Live Photo's video
+     * instead when the picture is the cover of one (picture-stacks.md). Stops with `destroyRef`.
      */
     attach(
         card: HTMLElement,
@@ -50,15 +52,24 @@ export class AnimatedHoverService {
         thumbnailShown: () => boolean,
         destroyRef: DestroyRef,
     ): void {
+        const motion = () => this.motionOf(item());
         this.hover.attach(card, container, () => item().path, destroyRef, {
             enabled: () =>
                 Boolean(this.config.config()?.animatedHover) &&
-                thumbnailShown() &&
-                ANIMATABLE.has(item().extension?.toLowerCase() ?? ''),
-            ready: (path) => this.check(path),
-            isReady: (path) => this.known.get(path) === true,
-            play: (box, path) => this.play(box, path),
+                (motion() !== null || (thumbnailShown() && ANIMATABLE.has(item().extension?.toLowerCase() ?? ''))),
+            ready: (path) => (motion() ? Promise.resolve(true) : this.check(path)),
+            isReady: (path) => motion() !== null || this.known.get(path) === true,
+            play: (box, path) => {
+                const video = motion();
+                return video ? playMotion(box, this.config.links.file(video.path)) : this.play(box, path);
+            },
         });
+    }
+
+    /** The video of the Live Photo whose tile `item` is; null for any other picture. */
+    private motionOf(item: LibraryItem): LibraryItem | null {
+        const stack = this.store.stacks.of(item.path);
+        return stack?.cover.path === item.path ? stack.motion : null;
     }
 
     private check(path: string): Promise<boolean> {

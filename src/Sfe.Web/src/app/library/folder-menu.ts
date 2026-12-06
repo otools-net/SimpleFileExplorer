@@ -159,7 +159,30 @@ export class FolderMenu {
                 group: 'view',
             },
             ...this.keepOrderEntry(),
+            ...this.stacksEntry(),
             ...this.slideshowEntry(),
+        ];
+    }
+
+    /** Pairs and stacks as one tile, or every file apart (picture-stacks.md); offered when some are loaded. */
+    private stacksEntry(): MenuEntry[] {
+        const stacks = this.store.stacks;
+        if (!stacks.found().size) return [];
+        const on = stacks.on();
+        return [
+            {
+                id: 'stacks',
+                label: $localize`Group pairs and bursts`,
+                icon: 'stack',
+                title: on
+                    ? $localize`A RAW file and its JPEG, a Live Photo and a burst each show as one tile. Choose this \
+again to show every file on its own in this browser.`
+                    : $localize`Show a RAW file and its JPEG, a Live Photo and a burst each as one tile \
+in this browser.`,
+                checked: on,
+                run: () => stacks.turn(!on),
+                group: 'view',
+            },
         ];
     }
 

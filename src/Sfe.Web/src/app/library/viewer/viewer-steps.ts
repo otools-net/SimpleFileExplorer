@@ -10,9 +10,12 @@ import { ListingStore } from '../listing.store';
 export class ViewerSteps {
     private readonly loadingMore = signal(false);
 
-    /** Its place among the files the viewer steps through; -1 when it isn't one of them (opened as text). */
+    /**
+     * Its place among the files the viewer steps through (a stack's file: its stack's); -1 when it isn't one of them
+     * (opened as text).
+     */
     readonly index = computed(() => {
-        const path = this.item()?.path;
+        const path = this.tile();
         return path === undefined ? -1 : this.store.viewable().findIndex((item) => item.path === path);
     });
     /**
@@ -26,6 +29,12 @@ export class ViewerSteps {
     }));
     /** Nothing after the file shown, or the next page is loading. */
     readonly nextDisabled = computed(() => this.loadingMore() || (!this.neighbours().next && !this.store.hasMore()));
+
+    /** The path of the tile of the file shown: its stack's cover, or itself. */
+    private readonly tile = computed(() => {
+        const path = this.item()?.path;
+        return path === undefined ? undefined : this.store.stacks.tileOf(path);
+    });
 
     /** `item` is the file shown. */
     constructor(
@@ -63,10 +72,13 @@ export class ViewerSteps {
         return this.nearest(-1, accept);
     }
 
-    /** The loaded file nearest to the one shown, `step` away from it (-1 before, 1 after), that `accept` takes. */
+    /**
+     * The loaded file nearest to the one shown, `step` away from it (-1 before, 1 after), that `accept` takes. A stack
+     * counts once, by its cover: its other files are shown from its parts' buttons (`StackPartsComponent`).
+     */
     private nearest(step: number, accept: (item: LibraryItem) => boolean): LibraryItem | null {
-        const items = this.store.items();
-        const path = this.item()?.path;
+        const items = this.store.stacks.files();
+        const path = this.tile();
         const at = items.findIndex((item) => item.path === path);
         for (let i = at + step; at >= 0 && i >= 0 && i < items.length; i += step) {
             if (accept(items[i])) return items[i];

@@ -78,11 +78,17 @@ It was moved or deleted elsewhere.`,
         return {
             kind: item.kind === 'directory' ? 'folder' : 'file',
             key: `item:${item.path}`,
-            name: item.name,
+            name: this.nameOf(item),
             item,
             entries: () => (this.hasActions(item) ? this.entries(item) : []),
             touch: () => this.store.select(item, !this.store.isSelected(item.path)),
         };
+    }
+
+    /** The menu's title: the item's name, and how many files its tile stands for when it is a stack's. */
+    private nameOf(item: LibraryItem): string {
+        const count = this.store.stacks.pathsOf(item.path).length;
+        return count > 1 ? $localize`${item.name}:name: (a stack of ${count}:count: files)` : item.name;
     }
 
     /** Everyone who browses has the menu, for Properties at least (the browser's own menu with Shift). */
@@ -97,7 +103,12 @@ It was moved or deleted elsewhere.`,
 
     /** Several items selected that may be renamed: the batch rename opens for them. False when fewer than two. */
     renameSelection(): boolean {
-        return this.transferCommands.renameTogether(this.store.selectedItems());
+        return this.renameTogether(this.store.selectedItems());
+    }
+
+    /** `items`, two or more that may be renamed, in the batch rename; false when it doesn't open. */
+    renameTogether(items: LibraryItem[]): boolean {
+        return this.transferCommands.renameTogether(items);
     }
 
     /** May rename `item`: in the folder listed (its list of names changes) and on the item itself. */
@@ -107,12 +118,10 @@ It was moved or deleted elsewhere.`,
 
     /** The entries of `item`'s menu; on the selection when `item` is part of it, unless `single` (the viewer). */
     entries(item: LibraryItem, single = false): ItemMenuEntry[] {
-        return this.commands.menu({ item, targets: single ? [item] : this.targets(item) });
-    }
-
-    /** The selection when `item` is part of it (the menu acts on all of it, as in a file browser), else `item`. */
-    private targets(item: LibraryItem): LibraryItem[] {
-        return this.store.isSelected(item.path) ? this.store.selectedItems() : [item];
+        if (single) return this.commands.menu({ item, targets: [item] });
+        if (this.store.isSelected(item.path)) return this.commands.menu({ item, targets: this.store.selectedItems() });
+        const targets = this.store.stacks.withParts([item]);
+        return this.commands.menu({ item, targets, stack: targets.length > 1 });
     }
 }
 
