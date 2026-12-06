@@ -14,7 +14,12 @@ Jellyfin code is not read ([clean-room](../clean-room.md)). Every step also foll
   [webdav-server-security](../../features/webdav-server-security.md)); owner's answers recorded at its end. **The
   note's steps replace F1.1–F1.4 below where they differ** (rate limits, logs, exposure items and token presets move
   into F1.1).
-- [ ] **F1.1 Read-only.** OPTIONS, PROPFIND depth 0/1 (streamed, never buffered; depth infinity refused), GET/HEAD
+- [x] **F1.1 Read-only.** Done 2026-12-06 (`fba37b8a`, `15030164`): `/dav/{slug}/` OPTIONS, PROPFIND 0/1 streamed (a
+  synchronous `XmlWriter` into a buffer flushed every 200 items), GET/HEAD with ranges and ETags, `/dav/` lists the
+  spaces reached; Basic/Bearer through `TokenCheck` shared with the API; addresses read from `RawTarget`;
+  `X-Forwarded-Prefix` only from a known proxy (`DavPeer` before `UseForwardedHeaders`); WebDAV `OPTIONS` answered
+  everywhere but `/api`; a space reached without `files.webdav` → 403, every other refusal the same 404; writes 405
+  until F1.2; `webdav-check/sfe.sh` (rclone in Docker). Left: Windows `net use` over https by the owner. (Original:) OPTIONS, PROPFIND depth 0/1 (streamed, never buffered; depth infinity refused), GET/HEAD
   with ranges; the existing WebDAV *client* code as the first test client; a check tool in `agents/tools/` driving
   `rclone` or `curl` (and Windows' WebClient by hand).
 - [ ] **F1.2 Writes.** PUT streamed through the partial-file mechanism, MKCOL, DELETE to trash, MOVE/COPY through
