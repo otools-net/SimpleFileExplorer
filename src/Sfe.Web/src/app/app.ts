@@ -39,9 +39,11 @@ const OWN_UNDO =
         <router-outlet />
         <sfe-toasts />
         <sfe-context-menu />
-        <!-- One chunk for both, fetched soon after the start (Shortcuts.warm): the first Ctrl+K opens at once. -->
+        <!-- One chunk for both, fetched soon after the start (Shortcuts.warm): the first Ctrl+K opens at once.
+             Loaded by the main trigger, its contents empty until one opens: Angular flags a "prefetch when" beside
+             a main "when" trigger as useless (NG8021). -->
         @if (!guestPage) {
-            @defer (when shortcuts.sheet() || shortcuts.palette(); prefetch when shortcuts.warm()) {
+            @defer (when shortcuts.warm() || shortcuts.sheet() || shortcuts.palette()) {
                 @if (shortcuts.sheet()) {
                     <sfe-key-sheet />
                 }

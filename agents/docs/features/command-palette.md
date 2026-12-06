@@ -66,9 +66,9 @@ Code: `src/Sfe.Web/src/app/keys/` (`key-binding.ts`: `KeyBinding`, `pressed`, `i
 
 ## Bundle
 
-- Sheet and palette are one `@defer (when …; prefetch when shortcuts.warm())` chunk in `App`: `warm` turns true 3 s
-  after the start, so the first Ctrl+K opens at once (`prefetch on idle` brought 2.5 kB of Angular's idle trigger
-  into the first download). Keys typed before the box has the focus go to the page: the e2e waits for the focus. Their
+- Sheet and palette are one `@defer (when shortcuts.warm() || …)` chunk in `App`: `warm` turns true 3 s after the
+  start, so the first Ctrl+K opens at once (`prefetch on idle` brought 2.5 kB of Angular's idle trigger into the first
+  download; `prefetch when warm()` beside the main `when` drew Angular's warning NG8021). Keys typed before the box has the focus go to the page: the e2e waits for the focus. Their
   CSS (`styles/keys.css`) is the components' `styleUrl` with `ViewEncapsulation.None` (global class names as usual,
   but not in `styles.css`, so not in the first download).
 - First download (2026-12-05, built in this checkout, raw): base 1,066,218 B; the registries' refactor +2.1 kB; the
