@@ -16,9 +16,11 @@ emulation can't see is checked on real phones by hand ([below](#by-hand-on-real-
   ([change-feed](../features/change-feed.md)).
   After: those specs at 16 workers, four runs, no 429; two runs passed, two each had one other load flake
   (`menus.spec.ts:219` scroll moved, `video.spec.ts:138` full screen not left), both passing 10/10 alone.
-- Accounts of the global setup: `admin`, `sam` (the specs' shared sessions: never end them everywhere), `pat` (signed
-  out everywhere by `accounts.spec`), `tess` (has a second step; its secret beside the auth files; a code works once,
-  so a spec waits for the next time step when another device took it: `fixtures/totp.ts`).
+- Accounts of the global setup: `admin`, `sam` (the specs' shared sessions: never end them everywhere). A test that
+  ends sessions or signs in with a second step makes its own account per device and run (`accounts.spec.ts`
+  `makeAccount`): the devices run at once, so "sign out everywhere" on a shared account ended the others' sessions,
+  and a second-step code works only for a time step after the last one used (four devices waited 30 s each, past
+  the test's minute); `fixtures/totp.ts` gives the codes.
 - Devices (projects): `android` (Pixel 7, Edge), `android-small` (360 px), `android-slow` (CPU 4× slower, only
   `@timing` specs), `iphone` (WebKit, iPhone 13), `landscape` (800×360: menus are popups, not sheets), `desktop`
   (only `@desktop` specs).

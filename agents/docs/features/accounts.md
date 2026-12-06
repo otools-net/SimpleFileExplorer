@@ -67,8 +67,8 @@ Code: `src/Sfe.Core/Access/` (`AccessService`, `SignInService`, `IUserDirectory`
   (the QR code drawn by the `qrcode` package, loaded on demand: a CommonJS package, so its functions may sit under
   `default`; its own type declaration in `src/types/qrcode.d.ts`, since `@types/qrcode` brings Node's types into the
   app), the sign-in page's code form (`secondStep` of the answer), "Turn off its second step" in the account editor.
-  e2e: `tess` gets one in the global setup (`fixtures/totp.ts`); codes are taken once, so the spec waits for the next
-  step when another device took one. Required (5.3d): `Sfe:Security:RequireSecondStep` (configuration only, as
+  e2e: the spec makes an account per device and turns its second step on through the API (`fixtures/totp.ts`), then
+  types the next time step's code (the one that turned it on is used). Required (5.3d): `Sfe:Security:RequireSecondStep` (configuration only, as
   security options), `SecondStepGuard` after `RequestGuard`: a cookie session it concerns without one gets 403
   `second-step-required` on every `/api/v1` route but session, config, help and `me/second-step`; the client opens
   `/second-step` (`second-step-page.component`). `SecondSteps.IsOnAsync` keeps its answers in memory (set on confirm

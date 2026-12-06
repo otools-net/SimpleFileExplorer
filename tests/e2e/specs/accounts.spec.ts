@@ -6,7 +6,7 @@ import { expect, openFolder, test } from '../fixtures/test';
 import { expectFitsScreen, expectTapTargets } from '../fixtures/layout';
 import fs from 'node:fs';
 import path from 'node:path';
-import { accounts, auth, baseURL, mailFolder, secondStepSecret } from '../paths';
+import { accounts, auth, baseURL, mailFolder } from '../paths';
 import { totp } from '../fixtures/totp';
 
 /** Signs `sam` (or `account`) in through the page, by finger. */
@@ -27,9 +27,14 @@ async function signIn(page: Page, account: { userName: string; password: string 
 
 /**
  * Makes an account for this test and device, as an administrator does: with a confirmed address, and in `Users` (so
- * that it sees the library) when `askPasswordChange`, which asks it for its own password at the next sign-in.
+ * that it sees the library) when `inUsers` or `askPasswordChange`, which asks it for its own password at the next
+ * sign-in.
  */
-async function makeAccount(name: string, password: string, askPasswordChange = false): Promise<void> {
+async function makeAccount(
+    name: string,
+    password: string,
+    { askPasswordChange = false, inUsers = askPasswordChange }: { askPasswordChange?: boolean; inUsers?: boolean } = {},
+): Promise<void> {
     const admin = await request.newContext({
         baseURL,
         storageState: auth('admin'),
@@ -45,12 +50,24 @@ async function makeAccount(name: string, password: string, askPasswordChange = f
             isServerAdmin: false,
             disabled: false,
             email: `${name}@example.com`,
-            groupIds: askPasswordChange ? [users.id] : [],
+            groupIds: inUsers ? [users.id] : [],
             askPasswordChange,
         },
     });
     expect(response.status(), await response.text()).toBe(201);
     await admin.dispose();
+}
+
+/** Turns the second step of `account` on, as on My account (the code an app would show); returns its secret. */
+async function turnSecondStepOn(account: { userName: string; password: string }): Promise<string> {
+    const session = await request.newContext({ baseURL, extraHTTPHeaders: { 'X-SFE-Request': '1' } });
+    const signedIn = await session.post('api/v1/session/login', { data: account });
+    expect(signedIn.status(), await signedIn.text()).toBe(200);
+    const setup = (await (await session.post('api/v1/me/second-step', { data: {} })).json()) as { secret: string };
+    const confirmed = await session.post('api/v1/me/second-step/confirm', { data: { code: totp(setup.secret) } });
+    expect(confirmed.ok(), await confirmed.text()).toBe(true);
+    await session.dispose();
+    return setup.secret;
 }
 
 /** The reset code mailed to `to`, read from the `.eml` files the app writes (scripts/server.mjs). */
@@ -67,9 +84,8 @@ async function mailedCode(to: string): Promise<string> {
 }
 
 test.describe('accounts', () => {
-    // Signed out: the app's requests are refused (401) until the sign-in page shows; 400: a second step's code that
-    // another device of the run took first.
-    test.use({ storageState: { cookies: [], origins: [] }, allowedErrors: /status of 40[01]/ });
+    // Signed out: the app's requests are refused (401) until the sign-in page shows.
+    test.use({ storageState: { cookies: [], origins: [] }, allowedErrors: /status of 401/ });
 
     test('sign out from the main menu', async ({ page }) => {
         await page.goto('./');
@@ -93,25 +109,25 @@ test.describe('accounts', () => {
         await expect(page.locator('sfe-listing [data-path]').first()).toBeVisible();
     });
 
-    test('a second step: the code after the password, typed by finger', async ({ page }) => {
+    test('a second step: the code after the password, typed by finger', async ({ page }, testInfo) => {
+        // Its own account per device and run: a code works only for a time step after the last one used, so devices
+        // sharing one account waited 30 s for each other (four of them ran past the test's minute).
+        const userName = `step-${testInfo.project.name}-${Date.now() % 1_000_000}`;
+        const account = { userName, password: 'step-pass-1' };
+        await makeAccount(account.userName, account.password, { inUsers: true });
+        const secret = await turnSecondStepOn(account);
         await page.goto('./');
-        await signIn(page, accounts.tess);
+        await signIn(page, account);
         const code = page.getByLabel('Code', { exact: true });
         await expect(code).toBeVisible();
         await expectFitsScreen(page);
         await expectTapTargets(page, '.account-form');
-        // Each code works once: another device of the run may have taken this time step's, then the next one comes.
-        const secret = fs.readFileSync(secondStepSecret, 'utf8');
-        const listing = page.locator('sfe-listing [data-path]').first();
-        for (let attempt = 0; attempt < 4 && !(await listing.isVisible()); attempt++) {
-            if (attempt > 0) await page.waitForTimeout(30_000 - (Date.now() % 30_000) + 500);
-            await code.tap();
-            await code.fill(totp(secret, Date.now(), 1));
-            await page.getByRole('button', { name: 'Sign in', exact: true }).tap();
-            const answered = [listing, page.getByRole('alert')].map((shown) => shown.waitFor({ timeout: 5_000 }));
-            await Promise.race(answered).catch(() => {});
-        }
-        await expect(listing).toBeVisible();
+        await code.tap();
+        // The next time step's code: the step that turned the second step on has been used (the server takes one
+        // step either side of its own).
+        await code.fill(totp(secret, Date.now(), 1));
+        await page.getByRole('button', { name: 'Sign in', exact: true }).tap();
+        await expect(page.locator('sfe-listing [data-path]').first()).toBeVisible();
     });
 
     test('a forgotten password reset with the code mailed, by finger', async ({ page }, testInfo) => {
@@ -141,7 +157,7 @@ test.describe('accounts', () => {
         page,
     }, testInfo) => {
         const name = `asked-${testInfo.project.name}-${Date.now() % 1_000_000}`;
-        await makeAccount(name, 'given-by-admin-1', true);
+        await makeAccount(name, 'given-by-admin-1', { askPasswordChange: true });
         await page.goto('./');
         await signIn(page, { userName: name, password: 'given-by-admin-1' });
         await expect(page.getByRole('heading', { name: 'Choose a new password' })).toBeVisible();
@@ -155,15 +171,22 @@ test.describe('accounts', () => {
         await expect(page.locator('sfe-listing [data-path]').first()).toBeVisible();
     });
 
-    test('sign out everywhere: the other browser signs in again, this one stays', async ({ page, browser }) => {
+    test('sign out everywhere: the other browser signs in again, this one stays', async ({
+        page,
+        browser,
+    }, testInfo) => {
+        // Its own account per device and run: one shared by the devices running at once ended the others' sessions.
+        const userName = `everywhere-${testInfo.project.name}-${Date.now() % 1_000_000}`;
+        const account = { userName, password: 'everywhere-pass-1' };
+        await makeAccount(account.userName, account.password, { inUsers: true });
         const elsewhere = await browser.newContext({ baseURL: test.info().project.use.baseURL });
         const other = await elsewhere.newPage();
         await other.goto('./');
-        await signIn(other, accounts.pat);
+        await signIn(other, account);
         await expect(other.locator('sfe-listing [data-path]').first()).toBeVisible();
 
         await page.goto('./');
-        await signIn(page, accounts.pat);
+        await signIn(page, account);
         await expect(page.locator('sfe-listing [data-path]').first()).toBeVisible();
         await page.goto('./admin?section=account&page=password');
         page.once('dialog', (dialog) => void dialog.accept());
