@@ -61,16 +61,20 @@ test.describe('listing', () => {
         await expect.poll(async () => (await tile.boundingBox())!.y).toBeCloseTo(before, 0);
     });
 
-    // Phones show the active layout's button only: a tap moves on to the next (grid, list, one per row).
+    // Phones show the active layout's button only: a tap moves on to the next (grid, list, one per row, timeline).
     test('each layout by a tap: fits, its items open and have their menu', async ({ page }) => {
         await openFolder(page, 'Photos/2025 Mountains');
         const layout = page.getByRole('group', { name: 'Layout' });
-        for (const view of ['list', 'single', 'grid']) {
+        for (const view of ['list', 'single', 'timeline', 'grid']) {
             await layout.locator('button[aria-pressed="true"]').tap();
-            await expect(page.locator(`sfe-listing .files.${view}`)).toBeVisible();
+            // The timeline lists the pictures (these have no date taken: its last section) in a view of its own.
+            const shown = view === 'timeline' ? 'sfe-timeline' : 'sfe-listing';
+            await expect(
+                page.locator(view === 'timeline' ? '.timeline-cell' : `sfe-listing .files.${view}`).first(),
+            ).toBeVisible();
             await expectFitsScreen(page);
-            await expectTapTargets(page, 'sfe-listing');
-            const photo = item(page, 'Photos/2025 Mountains/Summit.jpg');
+            await expectTapTargets(page, shown);
+            const photo = page.locator(`${shown} [data-path="Photos/2025 Mountains/Summit.jpg"]`);
             await photo.locator('.item-menu-button').tap();
             await expect(page.locator('.item-menu[role="menu"]')).toBeVisible();
             await closeMenu(page);
