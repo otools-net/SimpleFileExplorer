@@ -1,9 +1,9 @@
 # Public shares (links for people without an account)
 
-Status: **being built**: A1.1 (data and owner API), A1.2 (guests' routes), A1.3 (guest page), A1.3b (preview) and A1.4
-(share dialog and lists) done 2026-12-06, A1.5 to come
-([02-sharing](../development/feature-epic-2026-12/02-sharing.md)); what was built and where it bent: "Built" below. Threats and their answers:
-[public-shares-security](public-shares-security.md). Code it will build on: `ShareLink` / `ShareLinkStore` and
+Status: **built** (2026-12-06): A1.1 (data and owner API), A1.2 (guests' routes), A1.3 (guest page), A1.3b
+(preview), A1.4 (share dialog and lists) and A1.5 (settings page, exposure check, security check, docs)
+([02-sharing](../development/feature-epic-2026-12/02-sharing.md)); what was built and where it bent: "Built" below.
+Threats and their answers: [public-shares-security](public-shares-security.md). Code it builds on: `ShareLink` / `ShareLinkStore` and
 `FileLinkEndpoints.SharedAsync` ([external-player](external-player.md)), `AccessTokenSecret`
 ([access-tokens](access-tokens.md)), `PasswordHashing`, `FolderChecks` / `AccessState`
 ([folder-access](folder-access.md)), `LibraryEndpoints.ServeFile`, `Archives` ([archives](archives.md)), `PathMoves`
@@ -398,3 +398,26 @@ Tests: `app/sharing/*.spec.ts`, `PublicShareRouteTests.TheConfigTellsTheShareDia
   Installation page (Local mode): point them at the settings page once it exists; `SharesConfig` is what the settings
   UI changes; the exposure items are still to do.
 
+## Built (A1.5)
+
+Code: client `settings/tabs/sharing-settings.ts` (`SHARE_SETTINGS`, tab `shares`, every field `onlyIn: 'external'`),
+page `settingsPage('shares', …, 'shareSettings')` in Spaces & accounts after Public links (`SETTINGS_RIGHTS.shares`
+= `shares.manage`; help anchor `public-link-settings`); `ExposureCheck.SharesItems` (`shares-on`,
+`shares-without-https`, setting `Sfe:Shares:Enabled`) fed by `SharedSpaces.NamesOnAsync` in `GetExposureAsync`;
+`exposure-texts.ts` (`shares-on` links to the settings page, the warning to "Use https only…"). Tests:
+`ExposureCheckTests.SpacesWithPublicLinksAreToldAndPlainHttpIsAWarning`, `Sharing/ShareExposureTests`,
+`exposure-check.component.spec.ts`, `share-list.component.spec.ts`. Security check: `shares.sh` of
+[security-check](../../tools/security-check/README.md). Screenshot: `admin-share-settings.png` (`run.mjs` scene
+`share-page`). Docs: Spaces & accounts › Public link settings, Sharing › Turning public links on, the exposure list,
+the internet checklist.
+
+- **Where the settings live:** a sub-page of Spaces & accounts beside the list of links (not a tab of Files), since
+  the same right (`shares.manage`) sees the links and turns them on; levels and locks as every library setting.
+- **Turning on explained** by the tab's intro, the checkbox's hint and its `help` (people without an account, https
+  on the internet, what turning off does), not by a confirmation: the docs say the rest.
+- **Not done:** "turning them on again says how many come back" (§7): the settings page has no per-key notice; the
+  Public links list shows the paused links instead.
+- The admin list's "off" notice links to the settings page (it named the key `shares.enabled` before).
+- **Exposure** as WebDAV's: External only, spaces read through `TenantRegistry` (running spaces, none while an update
+  waits), not in `NothingToFix` (the getting-started item reads no space): no getting-started item either, since
+  turning links on is a choice, not a set-up step.

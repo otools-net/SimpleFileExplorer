@@ -1,11 +1,14 @@
 # Public shares: threats and answers
 
-Status: **guests' routes built** (A1.2, 2026-12-06): tests in `tests/Sfe.Tests/Sharing/SharedSecurityTests` and
-`SharedRouteTests` unless the table says otherwise; the guest page's request list is checked by e2e
-`specs/share.spec.ts` (A1.3); the exposure items (A1.5) are still to come. The design: [public-shares](public-shares.md). Rules it keeps:
-[security](../development/security.md); the open-internet audit and its checklist:
+Status: **built** (A1.2, 2026-12-06; A1.5 the same day): tests in `tests/Sfe.Tests/Sharing/SharedSecurityTests`
+and `SharedRouteTests` unless the table says otherwise; the guest page's request list is checked by e2e
+`specs/share.spec.ts` (A1.3); the exposure items, and the guests' routes attacked through the documented proxy
+(`shares.sh` of [security-check](../../tools/security-check/README.md)), by A1.5. The design:
+[public-shares](public-shares.md). Rules it keeps: [security](../development/security.md); the open-internet audit and
+its checklist:
 [security-audit-2026-12](../development/security-audit-2026-12.md). Shares are the first content SFE gives to people
-with no account on purpose: the next security audit gets a section on them (A1.5).
+with no account on purpose: the next security audit gets a section on them (its line is in the audit note's
+"For the next audit").
 
 | Threat | Answer | Test (A1.2 unless said) |
 |---|---|---|
@@ -25,7 +28,7 @@ with no account on purpose: the next security audit gets a section on them (A1.5
 | **Scale abuse** (a huge folder, many items) | listings paged from the shared snapshot (≤ 200 a page), items capped (1 000), nothing per request proportional to a folder ([scale](../development/scale.md)) | a folder of 100 000 files pages |
 | **Robots and indexing** | `X-Robots-Tag: noindex, nofollow`; the token is not in the path, so a crawler fetching the page gets an empty shell | header present |
 | **Information in answers** | fixed sentences; the same 404 for unknown, ended, expired, paused, hidden; no version, path or exception text | `VersionDisclosureTests` style for `shared/*` |
-| **Exposure** | `shares-without-https` warning, `shares-on` notice; the docs' internet checklist names the setting | `ExposureCheckTests` (A1.5) |
+| **Exposure** | `shares-without-https` warning, `shares-on` notice; the docs' internet checklist names the setting | `ExposureCheckTests`, `ShareExposureTests` (A1.5) |
 
 Known limits, said in the user docs: "view only" is not copy protection (what a browser shows can be saved); the
 download count is per request, not per person; whoever has the link (and password) is the guest, so a forwarded

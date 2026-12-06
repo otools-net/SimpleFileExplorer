@@ -5,8 +5,8 @@ page describes how you make and manage these links, and what the person sees whe
 
 ## Making a share link
 
-You can make a share link only when an administrator has turned on public links for your space, and when your group
-has the right **Share with people without an account** (`files.share`). Without them, SFE doesn't show **Share…** at
+You can make a share link only when an administrator has [turned on public links](#turning-public-links-on) for your
+space, and when your group has the right **Share with people without an account** (`files.share`). Without them, SFE doesn't show **Share…** at
 all. Public links work only when SFE is in External mode, because in Local mode SFE answers its own computer only.
 
 You can share:
@@ -131,3 +131,24 @@ sharing it. The page gives no other reason. Ask the person who sent you the link
 
 Keep in mind that whoever has the link, and its password, can open it. "View only" doesn't stop a person from
 keeping what their browser shows, for example with a screenshot.
+
+## Turning public links on
+
+Public links are off in every new space. An administrator who has the right **Manage public shares**
+(`shares.manage`) turns them on in **Administration › Spaces & accounts › Public link settings**: tick **Let
+accounts make public links**, then click **Save**. The groups that have the right **Share with people without an
+account** then see **Share…** in their menus. By default, these are the Administrators and Users groups.
+
+![The settings of public links](../images/admin-share-settings.png)
+
+The same page can set the longest life of a link, require a password on every link, and limit how many files and
+folders one link can give. These limits apply when someone makes or changes a link. All the settings are described
+in [Public link settings](../administration/spaces-and-accounts.md#public-link-settings).
+
+Before you turn public links on, think about who receives them. A public link shows your files to people who have no
+account, and it works for anyone who has it. If SFE is on the internet, use https only, because over plain http the
+address of a link, its password and the shared files cross the network in clear
+([Putting SFE on the internet](../administration/internet.md)). Public links work only when SFE is in External mode.
+
+When an administrator turns public links off again, every link of the space is paused. The links work again when
+public links are back on, unless they have ended meanwhile.

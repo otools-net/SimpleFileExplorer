@@ -12,8 +12,8 @@ A **space** is one library with its own groups and accounts. Each space holds:
 Server administrators (right `server.tenants`) see every space; a space's administrators (right `tenant.members`) see
 their own.
 
-Its sub-pages: **Spaces**, **Accounts**, **Groups**, **Folder access**, **Visitors**, **Access tokens** and **Token
-settings**. Groups, Folder access and Visitors are about one space: the one you are browsing, or (server
+Its sub-pages: **Spaces**, **Accounts**, **Groups**, **Folder access**, **Visitors**, **Public links**, **Public link
+settings**, **Access tokens** and **Token settings**. Groups, Folder access and Visitors are about one space: the one you are browsing, or (server
 administrators) the one picked in **Space** at the top, which the other sub-pages keep. Accounts lists every account
 until a space is picked there. Each one is in the overview of the administration, so any of them is three clicks from
 the library: ⋮, **Administration**, then the sub-page (on phones, the section first).
@@ -221,10 +221,43 @@ many downloads they made. The page leaves out the links to files and folders tha
 links stay listed for 30 days. A server administrator can tick **Show the links of every space** to see the links of
 all the spaces at once.
 
-Public links are off in a new space. While they are off, nobody can make a link, and the links already made are
-paused: they work again when public links are back on. Public links also need SFE in External mode, because in Local
-mode SFE answers its own computer only. How people make and manage their own links is described in
-[Sharing](../user-guide/sharing.md).
+Public links are off in a new space. You turn them on in [Public link settings](#public-link-settings). While they
+are off, nobody can make a link, and the links already made are paused: they work again when public links are back
+on. Public links also need SFE in External mode, because in Local mode SFE answers its own computer only. How people
+make and manage their own links is described in [Sharing](../user-guide/sharing.md).
+
+### Public link settings
+
+![The settings of public links](../images/admin-share-settings.png)
+
+**Public link settings** decides whether the accounts of the space may make public links, and what every link must
+respect. The page needs the right **Manage public shares** (`shares.manage`). A server administrator can also set
+these settings for the whole server, and lock them there, so that no space can change them
+([Settings pages](README.md#settings-pages)). In Local mode, the settings are greyed out, because public links work
+only in External mode.
+
+| Setting | What it does |
+|---|---|
+| **Let accounts make public links** (`shares.enabled`) | When this is on, the groups that have the right **Share with people without an account** (`files.share`) can make links. By default, it is off. |
+| **Longest life of a link (days)** (`shares.maxDays`) | A link must stop working within this many days. 0, the default, lets a link work until its owner ends it. |
+| **Require a password on every link** (`shares.requirePassword`) | When this is on, nobody can make or change a link without giving it a password. By default, it is off. |
+| **Most items in one link** (`shares.maxItems`) | This is how many files and folders one link can give, when someone shares a selection or the results of a search. The default is 1000, which is also the highest value. |
+
+Before you turn public links on, keep in mind what they mean:
+
+- **People without an account see your files.** Anyone who has a link can open it without signing in, so a link
+  works for whoever receives it. Give the right to share only to the groups that need it, and end the links that
+  nobody needs any more.
+- **On the internet, use https only.** Over plain http, the address of a link, its password and the shared files
+  cross the network in clear. The [exposure check](README.md#exposure-check) warns about this, and
+  [Putting SFE on the internet](internet.md) says how to set up https.
+- **A link never shows more than its owner can see.** SFE checks the owner's rights at every request, so a link
+  stops working when its owner loses the right to see or to share its files, or when the owner's account is
+  disabled.
+
+The two limits and the password apply when someone makes or changes a link. Links that were made before keep their
+end and their password until someone changes them. When you turn public links off, every link of the space stops
+working. The links are kept, and they work again when public links are back on, unless they have ended meanwhile.
 
 ## Access tokens
 

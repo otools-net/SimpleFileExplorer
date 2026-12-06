@@ -37,5 +37,8 @@ Why: audit 2026-12 B1, B2 ([security-audit-2026-12](../development/security-audi
   each proxy's block (the same as `agents/tools/proxy-check/`'s configurations: change both), CDN, fail2ban, firewall.
 - **`local-name`** (notice, External only since the name is announced only there): from `LocalNameStatus`, while
   announced or starting; links to the installation page like `https-not-required` ([local-name](local-name.md)).
+- **`shares-on`** (notice: the spaces with public links on) and **`shares-without-https`** (warning, links to "Use
+  https only…"): `SharesItems`, fed by `SharedSpaces.NamesOnAsync` in `GetExposureAsync`, as WebDAV's two items;
+  `shares-on` links to Spaces & accounts › Public link settings ([public-shares](public-shares.md)).
 - **Adding an item:** a constant in `ExposureCheck`, its line in `List` (with its level and setting), its sentence in
   `exposure-texts.ts`, the route's description, the user docs' list, a test in `ExposureCheckTests`.

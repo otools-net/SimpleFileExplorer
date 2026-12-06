@@ -73,6 +73,12 @@ wrong. What it can find:
   clear. Put a reverse proxy with https in front.
 - **https not required**: visitors use https but **Use https only** is off ([Installation](system.md#installation)
   turns it on).
+- **Public links without https**: a space lets its accounts make public links, but SFE doesn't require https. Over
+  plain http, the address of a link, its password and the shared files cross the network in clear. Turn on **Use
+  https only**.
+- **Spaces with public links** (named): people without an account can open the links that the accounts of these
+  spaces make. Check which groups may share, and end the links that nobody needs any more
+  ([Public link settings](spaces-and-accounts.md#public-link-settings)).
 - **Any host name** (`AllowedHosts` is `*`), **spaces open to guests** (named), **links followed out of the libraries**
   (`Sfe:Security:LinksOutsideLibrary` is `Follow`), **the Windows service running as Local System**, **an old ffmpeg**
   (its source two years old or more), **administrators without a second step at sign-in**

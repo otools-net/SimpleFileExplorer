@@ -345,9 +345,21 @@ and [docs/configuration.md](../../../docs/configuration.md)):
 - Connections: leave the rights with Administrators; `Sfe:Connections:AllowPrivateAddresses` off; `Enabled` false
   when unused.
 - Access tokens: off (`Sfe:Security:AccessTokens:Enabled`) when unused; otherwise short lives and few rights.
+- Public links (2026-12-06): `shares.enabled` only in the spaces that need them (off by default), never without
+  `RequireHttps`; `files.share` only for the groups that need it; consider `shares.maxDays` and
+  `shares.requirePassword` (Administration › Spaces & accounts › Public link settings). The exposure check names the
+  spaces and warns without https.
 - Run as an unprivileged account (Docker image, or systemd with the hardening lines), never the Windows service as
   Local System on an internet server; `data/` readable by that account only.
 - Keep SFE and ffmpeg updated; keep the setup code file (`data/setup-code.txt`) private: it confirms updates and
   opens the installation page to a signed-in server administrator.
 - Watch Administration › Logs for "Sign-in refused" lines; back up `data/` (the keys in `data/keys` are not in the
   backup zip).
+
+## For the next audit
+
+- **Public shares** (2026-12-06, epic A1): the first content SFE gives on purpose to people with no account. Review
+  the guests' routes `api/v1/shared/*` and the `/share` page against
+  [public-shares-security](../features/public-shares-security.md) (token, pass cookie, owner checked per request, path
+  scope, throttles, headers), the owner and administrator routes (`me/shares`, `access/shares`), and run
+  [security-check](../../tools/security-check/README.md), whose `shares.sh` attacks them through the proxy.

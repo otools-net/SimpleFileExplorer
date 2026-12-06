@@ -257,7 +257,8 @@ async function shootSharePage() {
 
 /**
  * The owner's side of share links, in the browser of the administrator who made the links: the share dialog from a
- * folder's menu, the link it made, then the lists of My account and of the administration.
+ * folder's menu, the link it made, then the lists of My account and of the administration, and the public link
+ * settings.
  */
 async function shootOwnerSide(b, shareUrl) {
     const shot = name => b.shot(path.join(repo, 'docs/images', name));
@@ -283,6 +284,10 @@ async function shootOwnerSide(b, shareUrl) {
     await b.waitFor('[data-share-row]');
     await sleep(800);
     await shot('admin-public-links.png');
+    await b.goto(shareUrl + 'admin?section=access&page=shareSettings', 3000);
+    await b.waitFor('#settings-panel-shares input[type="checkbox"]:checked');
+    await sleep(800);
+    await shot('admin-share-settings.png');
 }
 
 step(`app on ${url}`);

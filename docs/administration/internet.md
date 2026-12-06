@@ -28,6 +28,9 @@ gathers them. Once done, the [exposure check](README.md#exposure-check) on the a
   ([Connections](connections.md)).
 - **Access tokens** off when unused (`Sfe:Security:AccessTokens:Enabled` = `false`), otherwise short lives and few
   rights ([Access tokens](spaces-and-accounts.md#access-tokens)).
+- **Public links** only in the spaces that need them (`shares.enabled`, off by default), never without https. Give
+  the right to share only to the groups that need it, and consider a longest life and a password for every link
+  ([Public link settings](spaces-and-accounts.md#public-link-settings)).
 - **An account of its own** for SFE: the Docker image, or systemd with its hardening lines
   ([Installation](../installation.md#linux-systemd)); never the Windows service as Local System on a server for
   others. Its data folder readable by that account only.

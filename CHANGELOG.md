@@ -157,25 +157,30 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 - **Play next in the audio player**: when an audio file ends, the viewer plays the next audio file of the listing.
   The button turns it off, and the browser remembers that. A headset's buttons, the keyboard's media keys and a
   phone's lock screen can play, pause and skip to the previous or next audio file.
-- **Public shares, in preparation**: SFE can now make links that let people without an account see a file, a
-  folder or a set of files. To make one, right-click a file or a folder and choose **Share…**, or click **Share** in
-  the selection bar. You can also share the folder that you are in, and the results of a search or of a saved search
-  (the files that it finds at that moment). The dialog asks for a title, when the link stops working (30 days is
-  proposed), a password, whether downloads are allowed and how many, and whether the folders inside are shown. It
-  then shows the link with **Copy** and a QR code. **My account › Share links** lists your links, with how often they
-  were opened and downloaded, and lets you copy, change or end each one. Administrators see every link of the space
-  in **Administration › Spaces & accounts › Public links**, and can end any of them. A person who opens such a link (`share#…`) sees a page of its own: the password when the
-  link has one, the shared files as tiles or a list, a viewer for pictures, videos, audio, text, documents (PDF,
-  Markdown, CSV, JSON) and EPUB books, and the downloads that the link allows, with **Download all** as a zip file.
-  The viewer shows the files even when the link allows no downloads, and only a download counts towards a link's
-  download limit. The page works on phones, and it shows nothing else of SFE. See
-  [docs/user-guide/sharing.md](docs/user-guide/sharing.md). The groups page shows two new rights, **Share with people without an account** (`files.share`) and
-  **Manage public shares** (`shares.manage`). They do nothing until an administrator turns on public shares for the
-  space (`Sfe:Shares:Enabled`), which is off by default. New routes `api/v1/me/shares` and `api/v1/access/shares`
-  for the owners and administrators (`api/v1/config` tells what the space allows, under `shares`), and
-  `api/v1/shared` for the people who open a link (with
-  `api/v1/shared/{id}/epub/…` for the files of a shared book). A link checks its owner's
-  rights at every request, so it stops working when the owner may no longer share what it gives.
+- **Public shares**: you can now give people who have no account a link to a file, a folder or a set of files.
+  Public links are off in every space until an administrator turns them on in **Administration › Spaces & accounts ›
+  Public link settings**. The same page can set the longest life of a link, require a password on every link, and
+  limit how many files and folders one link gives. To make a link, right-click a file or a folder and choose
+  **Share…**, or click **Share** in the selection bar. You can also share the folder that you are in, and the results
+  of a search or of a saved search (the files that it finds at that moment). The dialog asks for a title, when the
+  link stops working (30 days is proposed), a password, whether downloads are allowed and how many, and whether the
+  folders inside are shown. It then shows the link with **Copy** and a QR code. **My account › Share links** lists
+  your links, with how often they were opened and downloaded, and lets you copy, change or end each one.
+  Administrators see every link of the space in **Administration › Spaces & accounts › Public links**, and can end
+  any of them. A person who opens such a link (`share#…`) sees a page of its own: the password when the link has
+  one, the shared files as tiles or a list, a viewer for pictures, videos, audio, text, documents (PDF, Markdown,
+  CSV, JSON) and EPUB books, and the downloads that the link allows, with **Download all** as a zip file. The viewer
+  shows the files even when the link allows no downloads, and only a download counts towards a link's download
+  limit. The page works on phones, and it shows nothing else of SFE. A link checks its owner's rights at every
+  request, so it stops working when the owner may no longer share what it gives. The exposure check names the
+  spaces whose public links are on, and warns when SFE doesn't require https. See
+  [docs/user-guide/sharing.md](docs/user-guide/sharing.md). The groups page shows two new rights, **Share with
+  people without an account** (`files.share`) and **Manage public shares** (`shares.manage`). New settings
+  `shares.enabled`, `shares.maxDays`, `shares.requirePassword` and `shares.maxItems` (`Sfe:Shares:*`), and new
+  routes `api/v1/me/shares` and `api/v1/access/shares` for the owners and administrators (`api/v1/config` tells
+  what the space allows, under `shares`), and `api/v1/shared` for the people who open a link (with
+  `api/v1/shared/{id}/epub/…` for the files of a shared book). `api/v1/system/exposure` has two new items,
+  `shares-on` and `shares-without-https`.
 
 ### Changed
 
