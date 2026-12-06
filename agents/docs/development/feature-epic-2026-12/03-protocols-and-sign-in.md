@@ -44,13 +44,20 @@ Jellyfin code is not read ([clean-room](../clean-room.md)). Every step also foll
   `Destination`. Left: `net use` over https and a real Mac (owner), a lock list in the web app, KOReader's sequence.
   **For F1.4:** per-client lines (Office/Explorer lock before saving, Finder mounts read-write, davfs2 locks every
   write), the setting, who unlocks, proxies must pass LOCK/UNLOCK and keep `Host`; next security audit: a lock line.
-- [ ] **F1.4 Docs and help pages** per client (Windows: https and the 50 MB WebClient limit; macOS Finder; Linux;
+- [x] **F1.4 Docs and help pages** per client (Windows: https and the 50 MB WebClient limit; macOS Finder; Linux;
   Infuse, VLC, nPlayer, KOReader, FolderSync, PhotoSync) with screenshots.
+  Done 2026-12-06 (`0185a3b3`): `docs/user-guide/network-drive.md` (per client, Windows registry limits, locks),
+  proxy lines in `internet.md#the-network-drive-webdav`, the Network drive group in `file-management.md`, scene
+  `network-drive`, the token sheet's **How to connect**. Left: `proxy-check` with WebDAV (its SFE runs in Local mode,
+  which refuses `/dav` through a proxy: needs External mode), third-party app steps written from general knowledge
+  (owner to check menu names and take client screenshots on real devices).
 
 ## E8. Phone backup through standard apps — S, after F1
 
-- [ ] **E8.1 "Phones" help page**: PhotoSync, FolderSync, Möbius Sync set up against WebDAV with an access token and
+- [x] **E8.1 "Phones" help page**: PhotoSync, FolderSync, Möbius Sync set up against WebDAV with an access token and
   the home folder as target, screenshots. Optional per-account "camera uploads" folder; date sorting later via D6.
+  Done 2026-12-06 (`0185a3b3`): `docs/user-guide/phone-backup.md`. Möbius Sync is a Syncthing client (no WebDAV):
+  documented as "run Syncthing into a library folder". Left: the per-account camera uploads folder.
 
 ## F2. Single sign-on (OIDC) and proxy sign-in — M
 

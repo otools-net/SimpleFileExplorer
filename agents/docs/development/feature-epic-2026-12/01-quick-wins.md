@@ -317,13 +317,11 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
 - [x] **`AccessTokenSecret.TryParse`** (fixed 2026-12-06, `1eab6312`) may throw on a malformed bearer token (`Base64Url.TryDecodeFromChars` throws
   `FormatException` on a character outside its alphabet): a 500 instead of a 401. Check the alphabet first, as
   `PublicShareToken` does (found 2026-12-06).
-- [ ] **OpenAPI baseline written on Windows** turns `
-` into `
-
-` in raw-string descriptions (a CRLF working
-  copy): every agent and merge had to restore lines by hand (2026-12-05/06). Make the writer (`OpenApiBaselineTests`
-  write mode) normalise descriptions to `
-`, with a test.
+- [x] **OpenAPI baseline written on Windows** turned `\n` into `\r\n` in raw-string descriptions (a CRLF working
+  copy). Fixed 2026-12-06 with F1.3 (`d3978591`): `OpenApiDocuments.Normalise`, test `TheCommittedBaselineHoldsNoCrLf`.
+  After a merge conflict in `v1.json`, write it again (`SFE_OPENAPI_BASELINE=write`) rather than resolving by hand.
+- [ ] **Web unit flake: `key-sheet.spec.ts`** "opens with the keys of the page…" expected `[listing, global]`, got
+  `[listing, tree, global]` once in three runs (found 2026-12-06 by F1.4): the folder tree's state leaks in.
 - [ ] **e2e: sign out from the main menu fails** on `edge` (found 2026-12-06 by A1.4, fails on its base too):
   `configuration is not loaded yet`, from `ScrollProgress` reading `pageSize` (accounts specs, three projects).
 - [ ] **e2e: `accounts.spec.ts:96`** second-step TOTP timeout on iphone (the code shared between devices) under load.

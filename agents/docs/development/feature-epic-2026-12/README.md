@@ -89,7 +89,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | 0 | ~~Fixes: initial bundle back under its warning~~ done | 01 | – | |
 | 0 | Fixes: e2e flakes, `postgres-check/run.sh`, `NG0750` | 01 | – | |
 | 1 | ~~A1.0–A1.5 public shares~~ done | 02 | accounts | fixes |
-| 1 | F1.0–F1.4 WebDAV server (one agent per step; F1.0–F1.3 done, F1.4 with E8 next) | 03 | – | fixes |
+| 1 | ~~F1.0–F1.4 WebDAV server~~ done | 03 | – | fixes |
 | 1 | ~~E1 folder tree~~ done | 05 | – | fixes |
 | 2 | ~~B1.1–B1.5 photo metadata~~ done | 04 | index | QW3.6 |
 | 2 | F2 OIDC and proxy sign-in (F2.1 first; F2.2–F2.3 a second agent) | 03 | accounts | A1 |
@@ -97,7 +97,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | 3 | ~~E2 details panel~~ done | 05 | – | B1 |
 | 3 | ~~B2 timeline, B4 on this day~~ done | 04 | index | B1 |
 | 3 | A2 file drop | 02 | accounts | A1 |
-| 3 | E8 phone backup docs | 03 | – | F1 |
+| 3 | ~~E8 phone backup docs~~ done | 03 | – | F1 |
 | 4 | C1 watched state and resume (C1.1–C1.2 first; C1.3 a second agent) | 07 | index | |
 | 4 | B7.1–B7.7 formats (HEIC first) | 06 | – | B1.1 for RAW |
 | 4 | F3 passkeys | 03 | accounts | F2 |
@@ -128,7 +128,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 |---|---|---|
 | 01-quick-wins | QW1–QW6, QW3.5–QW3.6 rework | fixes found on the way, real-phone checks |
 | 02-sharing | A1 | A2, A3, A5.1, A6 |
-| 03-protocols | F1.0–F1.3 | F1.4, E8, F2–F8, F6.1, F6.3 |
+| 03-protocols | F1, E8 | F2–F8, F6.1, F6.3 |
 | 04-photo-metadata | B1, B2, B4 | B3 |
 | 05-browsing | E1, E2, E7 | E4, E5, E6, E10, E11, E12 |
 | 06 to 10 | 0 | everything (B6 and E9 wait for the owner) |
