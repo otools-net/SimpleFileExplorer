@@ -321,6 +321,9 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
   copy): every agent and merge had to restore lines by hand (2026-12-05/06). Make the writer (`OpenApiBaselineTests`
   write mode) normalise descriptions to `
 `, with a test.
+- [ ] **e2e: sign out from the main menu fails** on `edge` (found 2026-12-06 by A1.4, fails on its base too):
+  `configuration is not loaded yet`, from `ScrollProgress` reading `pageSize` (accounts specs, three projects).
+- [ ] **e2e: `accounts.spec.ts:96`** second-step TOTP timeout on iphone (the code shared between devices) under load.
 - [ ] **Remove from index counts tagged files only** (`taggedFiles`): files with a rating or favourites are kept as
   missing too since QW3.5–3.6; the dialog's count and wording should say so.
 - [ ] **Screenshot scenes failing**: `tags` (`selection-bar-phone.png`: `.selection-box input` null), `wizards` and `searchBox` (`getBoundingClientRect` of null; `search-help.png` out of date);

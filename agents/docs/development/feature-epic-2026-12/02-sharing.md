@@ -55,7 +55,13 @@ A1 opens SFE to people with no account: read [security](../security.md) and the
   archives, Flash and subtitles stay download-only (say so). Image/media 404s after the pass ends re-open too.
   (Original A1.3 text:) A lazy `share` route: stripped listing (no sidebar, no admin), the viewer, download
   buttons by option, a password page. Phone layout and e2e.
-- [ ] **A1.4 Share dialog and "My shares".** "Share…" on a file, folder, selection and search; the options; copy
+- [x] **A1.4 Share dialog and "My shares".** Done 2026-12-06 (`f6f500ce`…`3f6cb489`): "Share…" in the item menu,
+  selection bar, folder menu (not the library's top), searches and saved searches; ends 1/7/30 days, the space's
+  longest life, Never (only without a maximum) or a date; link with Copy and QR; My account › Share links lists
+  "Public links" above the player links; Administration › Spaces & accounts › Public links (`shares.manage`, every
+  space for server administrators); `api/v1/config` gained `shares {on, maxDays, requirePassword, maxItems}` (no
+  owner route told the dialog the space's rules); hidden while off, in connections and in a search everywhere.
+  The e2e specs turn `shares.enabled` on for the shared e2e server. (Original:) "Share…" on a file, folder, selection and search; the options; copy
   link; QR code (reuse QW4). My account › Share links lists them with counts; administrators see every link of a
   space and can revoke.
 - [ ] **A1.5 Exposure and settings.** A space setting turning shares on/off; the exposure check warns when shares
