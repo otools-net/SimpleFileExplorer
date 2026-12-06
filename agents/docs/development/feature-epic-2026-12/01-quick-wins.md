@@ -320,14 +320,24 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
 - [x] **OpenAPI baseline written on Windows** turned `\n` into `\r\n` in raw-string descriptions (a CRLF working
   copy). Fixed 2026-12-06 with F1.3 (`d3978591`): `OpenApiDocuments.Normalise`, test `TheCommittedBaselineHoldsNoCrLf`.
   After a merge conflict in `v1.json`, write it again (`SFE_OPENAPI_BASELINE=write`) rather than resolving by hand.
-- [ ] **Web unit flake: `key-sheet.spec.ts`** "opens with the keys of the page…" expected `[listing, global]`, got
-  `[listing, tree, global]` once in three runs (found 2026-12-06 by F1.4): the folder tree's state leaks in.
-- [ ] **e2e: sign out from the main menu fails** on `edge` (found 2026-12-06 by A1.4, fails on its base too):
-  `configuration is not loaded yet`, from `ScrollProgress` reading `pageSize` (accounts specs, three projects).
-  Likely cause (bundle trim agent, 2026-12-06): `SessionActions.signOut` calls `config.clear()`, then awaits
-  `forgetReceived()` before navigating, and the listing still on screen redraws in that gap. `accounts.spec.ts:74`,
-  `:96` and `:158` fail at `e7dac314`.
-- [ ] **e2e: `accounts.spec.ts:96`** second-step TOTP timeout on iphone (the code shared between devices) under load.
+- [x] **Web unit flake: `key-sheet.spec.ts`** fixed 2026-12-06 (`fe219745`): `SidebarComponent`'s host id
+  `sidebar` escapes Angular's teardown (it removes `root*` ids only), and Vitest runs with `isolate: false`, so the
+  sidebar and its folder tree stayed for the next spec files; the sidebar spec removes `#sidebar` after each test.
+- [x] **e2e: sign out from the main menu** fixed 2026-12-06 (`49be9057`, CHANGELOG Fixed): navigate to `/login`
+  first, clear the configuration only once the page changed (a proxy session leaves for its sign-out address, merged
+  by hand with F2.2). Users saw a console error only.
+- [x] **e2e: `accounts.spec.ts:96` and `:158`** fixed 2026-12-06 (`94de482a`): accounts shared between devices raced
+  (TOTP time steps, "sign out everywhere"); each test now makes its own account per device and run.
+- [x] **e2e flakes `listing.spec.ts:21` and `video.spec.ts:103`** fixed 2026-12-06: the scan panel moved the listing
+  for one frame (`a428519c`, app fix `scan/scan-panel-place.ts`, CHANGELOG); `openVideo` quiets other tests' scans
+  (`a0739365`). Not fixed: a shrinking scan panel still moves the listing up.
+- [ ] **e2e runs of two worktrees share port 5181 and `%TEMP%/sfe-e2e`** (and `SFE_E2E_SKIP_BUILD=1` reuses the
+  other's build): give each worktree its own port and work folder in `run.mjs`/the e2e server. Agents set
+  `SFE_E2E_PORT` and `SFE_E2E_WORK` meanwhile. Also machine-wide: `sfe:proxy-check` and the compose project
+  `sfe-security-check`.
+- [ ] **Web unit flake: `phone-card.component.spec.ts`** "offers the server's addresses…" got `…:5000/reset` once
+  (another spec's page address leaks in).
+- [ ] **WebKit taps never "stable" under load** (`accounts.spec.ts:156` on iPhone once).
 - [ ] **Remove from index counts tagged files only** (`taggedFiles`): files with a rating or favourites are kept as
   missing too since QW3.5–3.6; the dialog's count and wording should say so.
 - [ ] **Screenshot scenes failing**: `tags` (`selection-bar-phone.png`: `.selection-box input` null), `wizards` and `searchBox` (`getBoundingClientRect` of null; `search-help.png` out of date);
