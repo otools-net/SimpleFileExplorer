@@ -134,7 +134,7 @@ severity, and how long they are kept.`,
         title: $localize`System`,
         icon: 'power',
         description: $localize`The server's version, library folder and ffmpeg, what it does when it starts, how it \
-sends e-mail, its API and backups.`,
+sends e-mail, single sign-on, its API and backups.`,
         subpages: [
             page(
                 'about',
@@ -165,6 +165,16 @@ reference.`,
                 ),
                 words: $localize`:search words of the e-mail settings:mail email SMTP address sender password \
 Gmail Outlook test message`,
+            },
+            {
+                ...settingsPage(
+                    'singleSignOn',
+                    $localize`Sign in with an OpenID Connect provider, such as Authentik, Keycloak or Google.`,
+                    $localize`Single sign-on`,
+                    'single-sign-on',
+                ),
+                words: $localize`:search words of the single sign-on settings:SSO OIDC OpenID Connect OAuth \
+Authentik Authelia Keycloak Pocket ID Zitadel Google provider issuer client secret login`,
             },
             page(
                 'maintenance',

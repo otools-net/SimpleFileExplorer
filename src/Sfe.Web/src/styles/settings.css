@@ -334,3 +334,19 @@
     opacity: 0.55;
     cursor: not-allowed;
 }
+
+/* Administration › System › Single sign-on: the address to register (long, wraps anywhere) and the test's checks. */
+.single-sign-on-setup .copy-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.single-sign-on-setup .copy-row code {
+    overflow-wrap: anywhere;
+}
+.single-sign-on-setup .check-list {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+}

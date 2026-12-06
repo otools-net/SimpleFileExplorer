@@ -18,6 +18,7 @@ import { PLAYER_SETTINGS, STREAMING_SETTINGS } from './tabs/playback-settings';
 import { THUMBNAIL_SETTINGS, TRICKPLAY_SETTINGS } from './tabs/preview-settings';
 import { FILE_TYPE_SETTINGS, INDEXING_SETTINGS, SKIPPED_SETTINGS } from './tabs/scanning-settings';
 import { SHARE_SETTINGS } from './tabs/sharing-settings';
+import { SINGLE_SIGN_ON_SETTINGS } from './tabs/single-sign-on-settings';
 import { KEEP_ALIVE_SETTINGS, LOG_SETTINGS, STARTUP_SETTINGS, TASK_SETTINGS } from './tabs/system-settings';
 
 export type GroupAction = 'clearHistory' | 'clearSearchHistory' | 'trickplayStatus' | 'browserTheme';
@@ -144,6 +145,13 @@ export const SIMPLE_SETTINGS: ReadonlySet<string> = new Set([
     'mail.userName',
     'mail.resetFor',
     'publicAddress',
+    'singleSignOn.enabled',
+    'singleSignOn.name',
+    'singleSignOn.issuer',
+    'singleSignOn.clientId',
+    'singleSignOn.createAccounts',
+    'singleSignOn.linkByEmail',
+    'singleSignOn.groupsClaim',
 ]);
 
 /** The tabs, in the order of the administration page; each one's file says what it holds. */
@@ -163,6 +171,7 @@ export const TABS: SettingTab[] = [
     LOG_SETTINGS,
     STARTUP_SETTINGS,
     MAIL_SETTINGS,
+    SINGLE_SIGN_ON_SETTINGS,
     CONNECTION_SETTINGS,
     TAG_SETTINGS,
     EDITOR_SETTINGS,

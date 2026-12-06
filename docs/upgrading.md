@@ -33,6 +33,8 @@ to the earlier version by installing it again.
 
 ## To 2.1
 
+- **Single sign-on gets a table** (`ExternalLogins`, added by the update's migration; on SQLite at start). It stays
+  empty, and single sign-on stays off, until an administrator turns it on under System › Single sign-on.
 - **Network drive (WebDAV)**: the Administrators group of every space gets the new right `files.webdav` once. The
   network drive stays off in every space until an administrator turns it on (`Sfe:WebDav:Enabled`).
 - **Public shares get two tables** (`PublicShares` and `PublicShareItems`, added by the update's migration; on

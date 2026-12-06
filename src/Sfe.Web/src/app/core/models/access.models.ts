@@ -35,6 +35,11 @@ export interface SessionInfo {
     passwordResetByMail?: boolean;
     /** An administrator asked the account for a new password: nothing else answers until it changes it. */
     passwordChangeRequired?: boolean;
+    /**
+     * The sign-in page offers single sign-on: the provider's name for its button (empty for a generic one); null when
+     * it doesn't.
+     */
+    singleSignOn?: string | null;
 }
 
 /**

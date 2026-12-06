@@ -2,7 +2,8 @@
 
 **Administration › System**: the server's version, library folder, ffmpeg and API (**About**), the library folder,
 network address and ffmpeg of the installation (**Installation**), what SFE does when it starts (**Start-up**), how
-it sends e-mail (**E-mail**), and backups (**Maintenance**). The videos the server converts are in
+it sends e-mail (**E-mail**), signing in with another server's accounts ([**Single sign-on**](single-sign-on.md)), and
+backups (**Maintenance**). The videos the server converts are in
 [Playback › Video streams](playback.md#video-streams).
 
 ## About
@@ -200,3 +201,9 @@ Under the settings, **Sending now** says whether mail can go with what is saved,
 Other messages are sent in the background, one after the other: one that fails is tried again twice (after 10
 seconds, then a minute), then given up with a line in the [log](logs.md). Messages still waiting when SFE stops are
 not sent. Changing the password and sending a test message are written to the security log.
+
+## Single sign-on
+
+People can sign in with an account that they have at an OpenID Connect provider, such as Authentik, Keycloak or
+Google. This page is for server administrators (`server.settings`). How to set up the provider, and what happens to
+accounts and groups, is on its own page: [Single sign-on](single-sign-on.md).

@@ -106,4 +106,6 @@ export const SETTINGS_RIGHTS: Record<string, Right> = {
     startup: Rights.serverSettings,
     // Whether the server calls other storage: its administrators only.
     connections: Rights.serverSettings,
+    // Who may sign in through another server: its administrators only.
+    singleSignOn: Rights.serverSettings,
 };

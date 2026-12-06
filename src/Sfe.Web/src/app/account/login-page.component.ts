@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Api, ApiError } from '../core/api/api.service';
+import { Api, API_BASE, ApiError } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
 import { ToastService } from '../core/feedback/toast.service';
 import { SessionInfo } from '../core/models/access.models';
@@ -30,7 +30,8 @@ export class LoginPageComponent implements OnInit {
     private readonly router = inject(Router);
     private readonly toasts = inject(ToastService);
 
-    private readonly returnUrl = inject(ActivatedRoute).snapshot.queryParamMap.get('return');
+    private readonly query = inject(ActivatedRoute).snapshot.queryParamMap;
+    private readonly returnUrl = this.query.get('return');
 
     protected readonly session = signal<SessionInfo | null>(null);
     protected readonly userName = signal('');
@@ -89,6 +90,7 @@ where it runs`;
                 return;
             }
             this.session.set(session);
+            this.error.set(singleSignOnError(this.query.get('sso')));
             this.readResetLink();
         } catch (error) {
             this.session.set({
@@ -102,6 +104,13 @@ where it runs`;
             });
             this.error.set($localize`Could not load the sign-in page: ${(error as Error).message}:reason:`);
         }
+    }
+
+    /** Leaves for the single sign-on provider; the server brings the browser back to `return` once signed in. */
+    protected signInWithProvider(): void {
+        const back = this.returnUrl && this.returnUrl.startsWith('/') ? this.returnUrl : '/';
+        const query = new URLSearchParams({ return: back, remember: String(this.remember()) });
+        location.assign(`${API_BASE}session/sso/start?${query}`);
     }
 
     protected async signIn(event: Event): Promise<void> {
@@ -284,5 +293,26 @@ where it runs`;
         void this.router.navigateByUrl(this.returnUrl && this.returnUrl.startsWith('/') ? this.returnUrl : '/', {
             replaceUrl: true,
         });
+    }
+}
+
+/** What the sign-in page says when the server sent it back from the single sign-on provider (`login?sso=`). */
+export function singleSignOnError(code: string | null): string | null {
+    switch (code) {
+        case null:
+            return null;
+        case 'no-account':
+            return $localize`Your account at the provider isn't linked to an account in SFE. Ask an administrator to \
+create your account or to link it.`;
+        case 'disabled':
+            return $localize`This account is disabled. Ask an administrator.`;
+        case 'expired':
+            return $localize`The sign-in took too long, or it was started in another browser. Try again.`;
+        case 'refused':
+            return $localize`The provider didn't sign you in, or its answer couldn't be checked. Try again, or ask \
+an administrator to look at the server's log.`;
+        default:
+            return $localize`Single sign-on isn't working right now. Sign in with your password, or ask an \
+administrator to look at the server's log.`;
     }
 }

@@ -308,6 +308,9 @@
                         @if (settings === 'mail') {
                             <sfe-mail-setup />
                         }
+                        @if (settings === 'singleSignOn') {
+                            <sfe-single-sign-on-setup />
+                        }
                     } @else {
                         @switch (section().id) {
                             @case ('tags') {

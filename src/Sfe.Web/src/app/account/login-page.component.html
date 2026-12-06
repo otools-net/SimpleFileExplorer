@@ -170,6 +170,23 @@
             }
             <button type="submit" class="button primary account-submit" title="Sign in with this name and password"
                     i18n-title [disabled]="busy() || !userName().trim() || !password()" i18n>Sign in</button>
+            @if (info.singleSignOn != null) {
+                <button
+                    type="button"
+                    class="button account-submit"
+                    data-single-sign-on
+                    title="Sign in with your account at the provider that the administrators chose"
+                    i18n-title
+                    [disabled]="busy()"
+                    (click)="signInWithProvider()"
+                >
+                    @if (info.singleSignOn) {
+                        <ng-container i18n>Sign in with {{ info.singleSignOn }}</ng-container>
+                    } @else {
+                        <ng-container i18n>Sign in with single sign-on</ng-container>
+                    }
+                </button>
+            }
         </form>
         <p class="field-hint account-foot">
             <ng-container i18n>Locked out, or forgot your password?</ng-container> <a

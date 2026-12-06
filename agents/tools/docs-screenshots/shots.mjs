@@ -1712,6 +1712,38 @@ const scenes = {
         await b.close();
     },
     /**
+     * System › Single sign-on: a provider typed in (never reached: the status says why nobody can sign in yet, since
+     * the scratch server is in Local mode), the address to register, then the settings emptied again.
+     */
+    async 'single-sign-on'() {
+        const b = await session({ height: 1500 });
+        const provider = {
+            'singleSignOn.enabled': true,
+            'singleSignOn.name': 'Authentik',
+            'singleSignOn.issuer': 'https://auth.example.com/application/o/sfe/',
+            'singleSignOn.clientId': 'sfe',
+            'singleSignOn.createAccounts': true,
+            'singleSignOn.groupsClaim': 'groups',
+            publicAddress: 'https://files.example.com/',
+        };
+        await b.eval(api('PATCH', 'api/v1/settings?level=server', { values: provider }));
+        await b.open(admin('system', 'single-sign-on'), 2000);
+        await b.eval(`document.querySelector('#settings-level-server')?.click(); 1`);
+        await sleep(1500);
+        await b.shot(OUT + 'admin-system-single-sign-on.png');
+        const off = {
+            'singleSignOn.enabled': false,
+            'singleSignOn.name': '',
+            'singleSignOn.issuer': null,
+            'singleSignOn.clientId': null,
+            'singleSignOn.createAccounts': false,
+            'singleSignOn.groupsClaim': null,
+            publicAddress: null,
+        };
+        await b.eval(api('PATCH', 'api/v1/settings?level=server', { values: off }));
+        await b.close();
+    },
+    /**
      * Access tokens of the administrator (the server is in Local mode: only administrators sign in), two used with a
      * Bearer request, one revoked; the dialog showing a new token's secret (made by this scratch server), My account ›
      * Access tokens and the administration's list of every account's tokens. Run on a fresh seed: a rerun on the

@@ -1,0 +1,149 @@
+@if (status(); as status) {
+    <section class="settings-group">
+        <header class="settings-group-head">
+            <h3 i18n>Signing in now</h3>
+            <p class="field-hint" data-sso-state>
+                @if (status.on) {
+                    <ng-container i18n>The sign-in page offers single sign-on.</ng-container>
+                } @else {
+                    <ng-container i18n>Nobody can sign in with the provider: {{ status.problem }}</ng-container>
+                }
+            </p>
+        </header>
+        <div class="settings-grid">
+            <div class="field span">
+                <div class="help-row">
+                    <span class="field-label" i18n>Address to register at the provider</span>
+                </div>
+                @if (status.redirectUri; as address) {
+                    <div class="copy-row">
+                        <code data-redirect-uri>{{ address }}</code>
+                        <button
+                            type="button"
+                            class="button small"
+                            data-copy-redirect
+                            title="Copy the address to paste it into the provider's settings"
+                            i18n-title
+                            (click)="copyRedirect(address)"
+                            i18n
+                            >Copy</button
+                        >
+                    </div>
+                    <span class="field-hint" i18n
+                        >The provider sends people back to this address after they sign in. Paste it into the
+                        redirect URI field of the application that you made for SFE.</span
+                    >
+                } @else {
+                    <span class="field-hint" data-redirect-uri i18n
+                        >Set the server's public address first, under System › Start-up. The address to register is
+                        made from it.</span
+                    >
+                }
+            </div>
+            <div class="field span">
+                <div class="help-row">
+                    <label class="field-label" for="sso-secret" i18n>Client secret</label>
+                </div>
+                <input
+                    id="sso-secret"
+                    type="password"
+                    autocomplete="new-password"
+                    aria-describedby="sso-secret-hint"
+                    data-sso-secret
+                    [value]="secret()"
+                    (input)="secret.set(value($event))"
+                />
+                <span class="field-hint" id="sso-secret-hint" data-secret-state>
+                    @switch (status.secret) {
+                        @case ('configuration') {
+                            <ng-container i18n
+                                >The secret is set in the server's configuration, which wins over this
+                                one.</ng-container
+                            >
+                        }
+                        @case ('page') {
+                            <ng-container i18n
+                                >The secret is set, and SFE never shows it again. Type a new one to replace
+                                it.</ng-container
+                            >
+                        }
+                        @default {
+                            <ng-container i18n
+                                >No secret is set. Without one, SFE signs in as a public client, which the provider
+                                must allow.</ng-container
+                            >
+                        }
+                    }
+                </span>
+                @if (secretError(); as error) {
+                    <span class="field-error">{{ error }}</span>
+                }
+            </div>
+        </div>
+        <div class="settings-action">
+            <button
+                type="button"
+                class="button small"
+                data-save-secret
+                title="Save the client secret (the server keeps it protected and never shows it again)"
+                i18n-title
+                [sfeBusy]="busy()"
+                [disabled]="busy() || !secret()"
+                (click)="saveSecret()"
+                i18n
+                >Save secret</button
+            >
+            @if (status.secret === 'page') {
+                <button
+                    type="button"
+                    class="button small"
+                    data-remove-secret
+                    title="Remove the client secret (asks first)"
+                    i18n-title
+                    [disabled]="busy()"
+                    (click)="removeSecret()"
+                    i18n
+                    >Remove secret</button
+                >
+            }
+        </div>
+    </section>
+
+    <section class="settings-group">
+        <header class="settings-group-head">
+            <h3 i18n>Test</h3>
+            <p class="field-hint" i18n
+                >The test reads the provider's details and keys with the settings that are saved. It doesn't sign
+                anyone in.</p
+            >
+        </header>
+        <div class="settings-action">
+            <button
+                type="button"
+                class="button small"
+                data-test-sso
+                title="Check now that SFE can reach the provider and read its details"
+                i18n-title
+                [sfeBusy]="busy()"
+                [disabled]="busy()"
+                (click)="test()"
+                i18n
+                >Test the provider</button
+            >
+        </div>
+        @if (result(); as result) {
+            <ul class="check-list" data-test-result>
+                @for (line of result.passed; track $index) {
+                    <li class="field-hint">✓ {{ line }}</li>
+                }
+            </ul>
+            @if (result.ok) {
+                <p class="field-hint" i18n
+                    >The provider is ready. Sign in with it in a private window to try the whole sign-in.</p
+                >
+            } @else {
+                <p class="form-error" role="alert" data-test-error>{{ result.error }}</p>
+            }
+        }
+    </section>
+}

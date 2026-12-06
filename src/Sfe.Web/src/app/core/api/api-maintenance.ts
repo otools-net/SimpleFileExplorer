@@ -5,6 +5,8 @@ import {
     KeepAliveView,
     MailStatus,
     MailTestResult,
+    SingleSignOnStatus,
+    SingleSignOnTestResult,
     StreamingStatus,
     SystemInfo,
 } from '../../admin/admin.models';
@@ -70,6 +72,10 @@ export abstract class MaintenanceRoutes extends TagSettingsRoutes {
     readonly setMailPassword = (password: string) => this.put<void>('mail/password', { password });
     readonly removeMailPassword = () => this.delete<void>('mail/password');
     readonly testMail = (to: string) => this.post<MailTestResult>('mail/test', { to });
+    readonly singleSignOnStatus = () => this.get<SingleSignOnStatus>('sso');
+    readonly setSingleSignOnSecret = (secret: string) => this.put<void>('sso/secret', { secret });
+    readonly removeSingleSignOnSecret = () => this.delete<void>('sso/secret');
+    readonly testSingleSignOn = () => this.post<SingleSignOnTestResult>('sso/test');
 
     /** Whether the space's library folder is kept alive on its file server, and what the last pings found. */
     readonly keepAlive = () => this.get<KeepAliveView>('keep-alive');

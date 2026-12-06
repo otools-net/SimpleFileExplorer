@@ -39,6 +39,7 @@ import { TrickplayActivityComponent } from '../trickplay/trickplay-activity.comp
 import { ConnectionsSectionComponent } from '../connections/connections-section.component';
 import { KeepAliveStatusComponent } from './keep-alive-status.component';
 import { MailSetupComponent } from './mail/mail-setup.component';
+import { SingleSignOnSetupComponent } from './single-sign-on/single-sign-on-setup.component';
 import { AccountSectionComponent } from '../account/account-section.component';
 import { AccessSectionComponent } from '../access/access-section.component';
 import {
@@ -108,6 +109,7 @@ export { showChip } from './chip-in-view.directive';
         TrickplayActivityComponent,
         KeepAliveStatusComponent,
         MailSetupComponent,
+        SingleSignOnSetupComponent,
         GettingStartedComponent,
         PhoneCardComponent,
         SystemSectionComponent,

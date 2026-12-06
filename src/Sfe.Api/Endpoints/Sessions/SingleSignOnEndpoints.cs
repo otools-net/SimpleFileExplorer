@@ -138,6 +138,11 @@ public static class SingleSignOnEndpoints
         {
             return services.Refused(error.Error, error.Message);
         }
+        catch (Microsoft.EntityFrameworkCore.DbUpdateException)
+        {
+            // The same person's first sign-in twice at once: the other one made the link.
+            return services.Refused(SingleSignOnError.Failed, "the account was linked by another sign-in meanwhile");
+        }
     }
 
     /// <summary>

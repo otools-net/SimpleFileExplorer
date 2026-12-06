@@ -134,6 +134,24 @@ also on the administration page ([System › E-mail](administration/system.md#e-
 | `Sfe:Mail:ResetFor` | Which accounts can reset a forgotten password with a code that SFE mails to them: `Everyone` (default), `Users` (every account except the server administrators) or `Nobody`. Only accounts that sign in with a password kept by SFE, and that have a confirmed address, can do it |
 | `Sfe:Mail:Folder` | Where `Folder` writes the messages (default `data/mail`, relative to the content root), readable by the server's account only: they hold reset codes |
 
+## Single sign-on
+
+Signing in with an OpenID Connect provider ([Single sign-on](administration/single-sign-on.md)). Off by default. All
+but `ClientSecret` and `AllowPrivateAddresses` are also on the administration page (System › Single sign-on), as
+server settings; `Sfe:Locked` (`singleSignOn.*`) fixes them. Single sign-on also needs `Sfe:PublicAddress`.
+
+| Setting | Notes |
+|---|---|
+| `Sfe:SingleSignOn:Enabled` | `true` shows the button on the sign-in page (default `false`) |
+| `Sfe:SingleSignOn:Name` | The provider's name on the button ("Sign in with Authentik"); empty for a generic text |
+| `Sfe:SingleSignOn:Issuer` | The provider's issuer address (https); SFE reads `{Issuer}/.well-known/openid-configuration` |
+| `Sfe:SingleSignOn:ClientId`, `ClientSecret` | The application that the provider made for SFE. `ClientSecret` only here (for Docker: `Sfe__SingleSignOn__ClientSecret`); it wins over one typed on the administration page, which is kept protected beside the setup code (`sso/client-secret.txt`), never shown again and not in backups. No secret: SFE signs in as a public client |
+| `Sfe:SingleSignOn:Scopes` | What SFE asks for, separated by spaces (default `openid profile email`; `openid` is always added) |
+| `Sfe:SingleSignOn:GroupsClaim` | The claim that lists the person's groups (`groups`); empty: SFE doesn't change anyone's groups |
+| `Sfe:SingleSignOn:CreateAccounts` | `true` creates an account at a person's first sign-in (default `false`) |
+| `Sfe:SingleSignOn:LinkByEmail` | `true` links a person to the one account with the same confirmed address, when the provider says that the address is verified; never a server administrator (default `false`) |
+| `Sfe:SingleSignOn:AllowPrivateAddresses` | `true` lets SFE call a provider on this computer or its network (default `false`). Only here: it decides which computers the server may be asked to contact |
+
 ## Libraries on a network share (keep alive)
 
 A file server drops the connection to a share nobody used for a while (Windows file servers after 15 minutes, many

@@ -24,6 +24,11 @@ Enter your name and password (names ignore case).
   after you sign in. Type the password that you were given, then your new password twice. Until you change it, SFE
   opens nothing else. Programs that use an access token are not stopped.
 - When a space lets visitors in without an account, the page offers a button to browse it without signing in.
+- When an administrator turned on [single sign-on](../administration/single-sign-on.md), the page also shows a
+  button such as **Sign in with Authentik**. It takes you to the provider's own sign-in page, and the provider sends
+  you back to SFE once you are signed in. The provider asks for its own second step, so SFE doesn't ask for its
+  code. **Keep me signed in on this device** applies to this sign-in too. If the provider's sign-in fails, the page
+  says why.
 
 ### Locked out, or forgot the password
 

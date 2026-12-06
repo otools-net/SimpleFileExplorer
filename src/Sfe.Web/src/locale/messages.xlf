@@ -567,7 +567,7 @@
     <unit id="7626757601054221580">
       <notes>
         <note category="location">src/app/access/account-editor.component.html:341,342</note>
-        <note category="location">src/app/access/group-editor.component.html:191,192</note>
+        <note category="location">src/app/access/group-editor.component.html:195,196</note>
         <note category="location">src/app/access/space-editor.component.html:188,189</note>
         <note category="location">src/app/sync/sync-job-editor.component.html:140,141</note>
       </notes>
@@ -579,7 +579,7 @@
       <notes>
         <note category="location">src/app/access/account-editor.component.html:345,346</note>
         <note category="location">src/app/access/folder-access.component.html:140,141</note>
-        <note category="location">src/app/access/group-editor.component.html:195,196</note>
+        <note category="location">src/app/access/group-editor.component.html:199,200</note>
         <note category="location">src/app/access/space-editor.component.html:192,193</note>
         <note category="location">src/app/account/own-email.component.html:85,86</note>
         <note category="location">src/app/account/own-email.component.html:107,108</note>
@@ -622,7 +622,7 @@
     <unit id="5674286808255988565">
       <notes>
         <note category="location">src/app/access/account-editor.component.html:356</note>
-        <note category="location">src/app/access/group-editor.component.html:206</note>
+        <note category="location">src/app/access/group-editor.component.html:210</note>
         <note category="location">src/app/access/space-editor.component.html:203</note>
         <note category="location">src/app/files/name.dialog.ts:94</note>
         <note category="location">src/app/tokens/token-create.component.html:187,188</note>
@@ -634,7 +634,7 @@
     <unit id="3768927257183755959">
       <notes>
         <note category="location">src/app/access/account-editor.component.html:358</note>
-        <note category="location">src/app/access/group-editor.component.html:208</note>
+        <note category="location">src/app/access/group-editor.component.html:212</note>
         <note category="location">src/app/access/space-editor.component.html:205</note>
         <note category="location">src/app/account/account-section.component.html:101,102</note>
         <note category="location">src/app/admin/admin-savebar.component.html:43,44</note>
@@ -915,6 +915,7 @@
         <note category="location">src/app/access/space-members.component.html:5</note>
         <note category="location">src/app/access/spaces-page.component.ts:51,52</note>
         <note category="location">src/app/admin/admin-sections-access-server.ts:25</note>
+        <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:65</note>
       </notes>
       <segment>
         <source>Accounts</source>
@@ -1985,9 +1986,17 @@
         <source>Only for servers that check passwords against a sign-in directory such as LDAP or Active Directory. Name a group of that directory here (for example <pc id="0" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">CN=Media,OU=Groups,DC=home</pc>): its members join this group each time they sign in, and leave it when the directory drops them.</source>
       </segment>
     </unit>
+    <unit id="7663425785548027318">
+      <notes>
+        <note category="location">src/app/access/group-editor.component.html:169,172</note>
+      </notes>
+      <segment>
+        <source>With single sign-on, name a group of the provider here (for example <pc id="0" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">family</pc>). People who sign in with the provider join this group when the provider lists them in that group, and leave it when it doesn&apos;t. This needs the groups claim, under System › Single sign-on.</source>
+      </segment>
+    </unit>
     <unit id="8335853624256155335">
       <notes>
-        <note category="location">src/app/access/group-editor.component.html:169,170</note>
+        <note category="location">src/app/access/group-editor.component.html:173,174</note>
       </notes>
       <segment>
         <source>Leave it empty to choose the members by hand, above.</source>
@@ -3843,7 +3852,7 @@ Space “Holiday photos”
     <unit id="6802536849847579382">
       <notes>
         <note category="location">src/app/account/login-page.component.html:6</note>
-        <note category="location">src/app/account/login-page.component.html:183</note>
+        <note category="location">src/app/account/login-page.component.html:200</note>
       </notes>
       <segment>
         <source>Recover the account</source>
@@ -3997,9 +4006,33 @@ Space “Holiday photos”
         <source>Sign in with this name and password</source>
       </segment>
     </unit>
+    <unit id="5622443231348720143">
+      <notes>
+        <note category="location">src/app/account/login-page.component.html:178,179</note>
+      </notes>
+      <segment>
+        <source>Sign in with your account at the provider that the administrators chose</source>
+      </segment>
+    </unit>
+    <unit id="2945241864991726752">
+      <notes>
+        <note category="location">src/app/account/login-page.component.html:184,185</note>
+      </notes>
+      <segment>
+        <source>Sign in with <ph id="0" equiv="INTERPOLATION" disp="{{ info.singleSignOn }}"/></source>
+      </segment>
+    </unit>
+    <unit id="916600544937547912">
+      <notes>
+        <note category="location">src/app/account/login-page.component.html:186</note>
+      </notes>
+      <segment>
+        <source>Sign in with single sign-on</source>
+      </segment>
+    </unit>
     <unit id="6485607522426743439">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:175</note>
+        <note category="location">src/app/account/login-page.component.html:192</note>
       </notes>
       <segment>
         <source>Locked out, or forgot your password?</source>
@@ -4007,7 +4040,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8968304501713396863">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:181</note>
+        <note category="location">src/app/account/login-page.component.html:198</note>
       </notes>
       <segment>
         <source>Reset the password</source>
@@ -4015,7 +4048,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2940637820502273007">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:189,190</note>
+        <note category="location">src/app/account/login-page.component.html:206,207</note>
       </notes>
       <segment>
         <source>Or browse without an account</source>
@@ -4023,7 +4056,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1447298750255731521">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:195,196</note>
+        <note category="location">src/app/account/login-page.component.html:212,213</note>
       </notes>
       <segment>
         <source>Browse <ph id="0" equiv="INTERPOLATION" disp="{{ tenant.name }}"/> as a visitor: you can look, not change anything</source>
@@ -4031,7 +4064,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2238421228809512523">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:207</note>
+        <note category="location">src/app/account/login-page.component.html:224</note>
       </notes>
       <segment>
         <source>The server is in recovery mode.</source>
@@ -4039,7 +4072,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1620381608079040741">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:209,210</note>
+        <note category="location">src/app/account/login-page.component.html:226,227</note>
       </notes>
       <segment>
         <source>Reset an administrator&apos;s password, or create an administrator</source>
@@ -4047,7 +4080,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4418331024118293418">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:212,213</note>
+        <note category="location">src/app/account/login-page.component.html:229,230</note>
         <note category="location">src/app/account/setup-page.component.html:6</note>
       </notes>
       <segment>
@@ -4056,7 +4089,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2959413430999396534">
       <notes>
-        <note category="location">src/app/account/login-page.component.ts:59</note>
+        <note category="location">src/app/account/login-page.component.ts:60</note>
       </notes>
       <segment>
         <source>Reset the password with a code that SFE mails to the account&apos;s address</source>
@@ -4064,7 +4097,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3023454570444833683">
       <notes>
-        <note category="location">src/app/account/login-page.component.ts:60,61</note>
+        <note category="location">src/app/account/login-page.component.ts:61,62</note>
       </notes>
       <segment>
         <source>Recover a server administrator&apos;s account with a code the server shows where it runs</source>
@@ -4072,7 +4105,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6591690340135816417">
       <notes>
-        <note category="location">src/app/account/login-page.component.ts:77</note>
+        <note category="location">src/app/account/login-page.component.ts:78</note>
       </notes>
       <segment>
         <source>Sign in – SFE</source>
@@ -4080,7 +4113,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1566931777753257559">
       <notes>
-        <note category="location">src/app/account/login-page.component.ts:103</note>
+        <note category="location">src/app/account/login-page.component.ts:105</note>
       </notes>
       <segment>
         <source>Could not load the sign-in page: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
@@ -4088,7 +4121,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7319262880742741702">
       <notes>
-        <note category="location">src/app/account/login-page.component.ts:117</note>
+        <note category="location">src/app/account/login-page.component.ts:126</note>
       </notes>
       <segment>
         <source>Your password is changed. Your other sessions were signed out.</source>
@@ -4096,10 +4129,50 @@ Space “Holiday photos”
     </unit>
     <unit id="5772075302796591639">
       <notes>
-        <note category="location">src/app/account/login-page.component.ts:250</note>
+        <note category="location">src/app/account/login-page.component.ts:259</note>
       </notes>
       <segment>
         <source>Your account isn&apos;t in any space yet: ask an administrator to add it to one.</source>
+      </segment>
+    </unit>
+    <unit id="3653374394179356837">
+      <notes>
+        <note category="location">src/app/account/login-page.component.ts:305,306</note>
+      </notes>
+      <segment>
+        <source>Your account at the provider isn&apos;t linked to an account in SFE. Ask an administrator to create your account or to link it.</source>
+      </segment>
+    </unit>
+    <unit id="6617411661825104847">
+      <notes>
+        <note category="location">src/app/account/login-page.component.ts:308</note>
+      </notes>
+      <segment>
+        <source>This account is disabled. Ask an administrator.</source>
+      </segment>
+    </unit>
+    <unit id="8981283465648310770">
+      <notes>
+        <note category="location">src/app/account/login-page.component.ts:310</note>
+      </notes>
+      <segment>
+        <source>The sign-in took too long, or it was started in another browser. Try again.</source>
+      </segment>
+    </unit>
+    <unit id="4322456294115093665">
+      <notes>
+        <note category="location">src/app/account/login-page.component.ts:312,313</note>
+      </notes>
+      <segment>
+        <source>The provider didn&apos;t sign you in, or its answer couldn&apos;t be checked. Try again, or ask an administrator to look at the server&apos;s log.</source>
+      </segment>
+    </unit>
+    <unit id="7851777204062148780">
+      <notes>
+        <note category="location">src/app/account/login-page.component.ts:315,316</note>
+      </notes>
+      <segment>
+        <source>Single sign-on isn&apos;t working right now. Sign in with your password, or ask an administrator to look at the server&apos;s log.</source>
       </segment>
     </unit>
     <unit id="2374265083673239312">
@@ -5381,7 +5454,7 @@ Space “Holiday photos”
         <note category="location">src/app/admin/admin-page.component.html:121,122</note>
         <note category="location">src/app/admin/admin-page.component.html:188,189</note>
         <note category="location">src/app/admin/admin-page.component.html:198,199</note>
-        <note category="location">src/app/admin/admin-page.component.ts:211</note>
+        <note category="location">src/app/admin/admin-page.component.ts:213</note>
         <note category="location">src/app/dashboard/dashboard-page.component.html:39,40</note>
         <note category="location">src/app/help/help-search.ts:59</note>
         <note category="location">src/app/library/topbar/main-menu.component.html:166</note>
@@ -5465,7 +5538,7 @@ Space “Holiday photos”
     <unit id="2567928900463420486">
       <notes>
         <note category="location">src/app/admin/admin-page.component.html:276</note>
-        <note category="location">src/app/admin/admin-page.component.html:391</note>
+        <note category="location">src/app/admin/admin-page.component.html:394</note>
       </notes>
       <segment>
         <source> (needs fixing)</source>
@@ -5481,7 +5554,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6454231238185442756">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:390</note>
+        <note category="location">src/app/admin/admin-page.component.html:393</note>
       </notes>
       <segment>
         <source>Some settings here need fixing</source>
@@ -5489,7 +5562,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5261447906628082484">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:394</note>
+        <note category="location">src/app/admin/admin-page.component.html:397</note>
         <note category="location">src/app/admin/setting-levels.component.html:45,46</note>
       </notes>
       <segment>
@@ -5498,7 +5571,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8472403611476670392">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:395</note>
+        <note category="location">src/app/admin/admin-page.component.html:398</note>
         <note category="location">src/app/admin/setting-levels.component.html:47</note>
       </notes>
       <segment>
@@ -5507,7 +5580,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4576117176436794057">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:192</note>
+        <note category="location">src/app/admin/admin-page.component.ts:194</note>
       </notes>
       <segment>
         <source>Back to the sections</source>
@@ -5515,7 +5588,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7236929489494486140">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:192</note>
+        <note category="location">src/app/admin/admin-page.component.ts:194</note>
       </notes>
       <segment>
         <source>Back to the library</source>
@@ -5523,7 +5596,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2123805987941487613">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:214</note>
+        <note category="location">src/app/admin/admin-page.component.ts:216</note>
       </notes>
       <segment>
         <source>Administration – SFE</source>
@@ -5531,7 +5604,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4721602624937320440">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:218</note>
+        <note category="location">src/app/admin/admin-page.component.ts:220</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="page" disp="this.subpage().title"/> – <ph id="1" equiv="section" disp="section.title"/> – Administration – SFE</source>
@@ -5539,7 +5612,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7714903196521167137">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:219</note>
+        <note category="location">src/app/admin/admin-page.component.ts:221</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="section" disp="section.title"/> – Administration – SFE</source>
@@ -5547,7 +5620,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6647749126777119100">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:359</note>
+        <note category="location">src/app/admin/admin-page.component.ts:361</note>
       </notes>
       <segment>
         <source>Leave without saving? The settings you changed are lost.</source>
@@ -6123,12 +6196,12 @@ Space “Holiday photos”
         <source>System</source>
       </segment>
     </unit>
-    <unit id="7667748813885145958">
+    <unit id="1732108282796968078">
       <notes>
         <note category="location">src/app/admin/admin-sections-access-server.ts:136</note>
       </notes>
       <segment>
-        <source>The server&apos;s version, library folder and ffmpeg, what it does when it starts, how it sends e-mail, its API and backups.</source>
+        <source>The server&apos;s version, library folder and ffmpeg, what it does when it starts, how it sends e-mail, single sign-on, its API and backups.</source>
       </segment>
     </unit>
     <unit id="1726363342938046830">
@@ -6208,9 +6281,35 @@ Space “Holiday photos”
         <source>mail email SMTP address sender password Gmail Outlook test message</source>
       </segment>
     </unit>
+    <unit id="6257303327231723058">
+      <notes>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:172</note>
+      </notes>
+      <segment>
+        <source>Sign in with an OpenID Connect provider, such as Authentik, Keycloak or Google.</source>
+      </segment>
+    </unit>
+    <unit id="8547434482108418130">
+      <notes>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:173</note>
+        <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:11</note>
+      </notes>
+      <segment>
+        <source>Single sign-on</source>
+      </segment>
+    </unit>
+    <unit id="3950686569072169952">
+      <notes>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:176,177</note>
+        <note category="description">search words of the single sign-on settings</note>
+      </notes>
+      <segment>
+        <source>SSO OIDC OpenID Connect OAuth Authentik Authelia Keycloak Pocket ID Zitadel Google provider issuer client secret login</source>
+      </segment>
+    </unit>
     <unit id="3465942650835858981">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:171</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:181</note>
       </notes>
       <segment>
         <source>Maintenance</source>
@@ -6218,7 +6317,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8705453912255442572">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:172</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:182</note>
       </notes>
       <segment>
         <source>A backup of the databases and configuration files.</source>
@@ -7617,6 +7716,218 @@ Space “Holiday photos”
         <source>The server&apos;s settings: the defaults of every space, and what the whole server shares</source>
       </segment>
     </unit>
+    <unit id="4150271833458181347">
+      <notes>
+        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.html:4,5</note>
+      </notes>
+      <segment>
+        <source>Signing in now</source>
+      </segment>
+    </unit>
+    <unit id="2717818030683645886">
+      <notes>
+        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.html:7</note>
+      </notes>
+      <segment>
+        <source>The sign-in page offers single sign-on.</source>
+      </segment>
+    </unit>
+    <unit id="2968238734266882795">
+      <notes>
+        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.html:9,10</note>
+      </notes>
+      <segment>
+        <source>Nobody can sign in with the provider: <ph id="0" equiv="INTERPOLATION" disp="{{ status.problem }}"/></source>
+      </segment>
+    </unit>
+    <unit id="878259603252455024">
+      <notes>
+        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.html:16,17</note>
+      </notes>
+      <segment>
+        <source>Address to register at the provider</source>
+      </segment>
+    </unit>
+    <unit id="4158882388537399739">
+      <notes>
+        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.html:25,26</note>
+      </notes>
+      <segment>
+        <source>Copy the address to paste it into the provider&apos;s settings</source>
+      </segment>
+    </unit>
+    <unit id="4323470180912194028">
+      <notes>
+        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.html:29,30</note>
+        <note category="location">src/app/connections/provider-setup.component.html:69,70</note>
+        <note category="location">src/app/files/commands/transfer-commands.ts:69</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:42,43</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:170,171</note>
+        <note category="location">src/app/files/transfers/transfer.dialog.ts:73</note>
+        <note category="location">src/app/files/transfers/transfer.dialog.ts:110</note>
+        <note category="location">src/app/sharing/share-link.component.ts:46,47</note>
+        <note category="location">src/app/sync/sync-texts.ts:17</note>
+        <note category="location">src/app/tokens/token-create.component.html:27,28</note>
+      </notes>
+      <segment>
+        <source>Copy</source>
+      </segment>
+    </unit>
+    <unit id="6057984726115039124">
+      <notes>
+        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.html:33,34</note>
+      </notes>
+      <segment>
+        <source>The provider sends people back to this address after they sign in. Paste it into the redirect URI field of the application that you made for SFE.</source>
+      </segment>
+    </unit>
+    <unit id="2941759837098838741">
+      <notes>
+        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.html:38,39</note>
+      </notes>
+      <segment>
+        <source>Set the server&apos;s public address first, under System › Start-up. The address to register is made from it.</source>
+      </segment>
+    </unit>
+    <unit id="6535310354973070697">
+      <notes>
+        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.html:45,46</note>
+      </notes>
+      <segment>
+        <source>Client secret</source>
+      </segment>
+    </unit>
+    <unit id="6554495879249582337">
+      <notes>
+        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.html:60,61</note>
+      </notes>
+      <segment>
+        <source>The secret is set in the server&apos;s configuration, which wins over this one.</source>
+      </segment>
+    </unit>
+    <unit id="7382826168948272937">
+      <notes>
+        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.html:66,67</note>
+      </notes>
+      <segment>
+        <source>The secret is set, and SFE never shows it again. Type a new one to replace it.</source>
+      </segment>
+    </unit>
+    <unit id="6008710320588336778">
+      <notes>
+        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.html:72,73</note>
+      </notes>
+      <segment>
+        <source>No secret is set. Without one, SFE signs in as a public client, which the provider must allow.</source>
+      </segment>
+    </unit>
+    <unit id="6635425253952290627">
+      <notes>
+        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.html:88,89</note>
+      </notes>
+      <segment>
+        <source>Save the client secret (the server keeps it protected and never shows it again)</source>
+      </segment>
+    </unit>
+    <unit id="8603235770697157653">
+      <notes>
+        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.html:94,95</note>
+        <note category="location">src/app/connections/provider-setup.component.html:119,120</note>
+      </notes>
+      <segment>
+        <source>Save secret</source>
+      </segment>
+    </unit>
+    <unit id="345018858673217570">
+      <notes>
+        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.html:101,102</note>
+      </notes>
+      <segment>
+        <source>Remove the client secret (asks first)</source>
+      </segment>
+    </unit>
+    <unit id="3343422677813127233">
+      <notes>
+        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.html:106,107</note>
+        <note category="location">src/app/connections/provider-setup.component.html:130,131</note>
+      </notes>
+      <segment>
+        <source>Remove secret</source>
+      </segment>
+    </unit>
+    <unit id="6563391987554512024">
+      <notes>
+        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.html:114,115</note>
+        <note category="location">src/app/connections/provider-setup.component.html:145,146</note>
+      </notes>
+      <segment>
+        <source>Test</source>
+      </segment>
+    </unit>
+    <unit id="5645899627306307128">
+      <notes>
+        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.html:116,117</note>
+      </notes>
+      <segment>
+        <source>The test reads the provider&apos;s details and keys with the settings that are saved. It doesn&apos;t sign anyone in.</source>
+      </segment>
+    </unit>
+    <unit id="2215488573345843293">
+      <notes>
+        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.html:125,126</note>
+      </notes>
+      <segment>
+        <source>Check now that SFE can reach the provider and read its details</source>
+      </segment>
+    </unit>
+    <unit id="1954899687368209994">
+      <notes>
+        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.html:131,132</note>
+      </notes>
+      <segment>
+        <source>Test the provider</source>
+      </segment>
+    </unit>
+    <unit id="1079585677783357884">
+      <notes>
+        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.html:142,143</note>
+      </notes>
+      <segment>
+        <source>The provider is ready. Sign in with it in a private window to try the whole sign-in.</source>
+      </segment>
+    </unit>
+    <unit id="101303939856490471">
+      <notes>
+        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.ts:47</note>
+      </notes>
+      <segment>
+        <source>Client secret saved.</source>
+      </segment>
+    </unit>
+    <unit id="6155613148029725176">
+      <notes>
+        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.ts:55</note>
+      </notes>
+      <segment>
+        <source>Remove the client secret? If the provider needs it, nobody can sign in with it.</source>
+      </segment>
+    </unit>
+    <unit id="6441451765313000254">
+      <notes>
+        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.ts:74</note>
+      </notes>
+      <segment>
+        <source>Address copied.</source>
+      </segment>
+    </unit>
+    <unit id="4419062469474310066">
+      <notes>
+        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.ts:76</note>
+      </notes>
+      <segment>
+        <source>The browser didn&apos;t let SFE copy the address. Select it and copy it yourself.</source>
+      </segment>
+    </unit>
     <unit id="5621597867547268354">
       <notes>
         <note category="location">src/app/admin/system-section.component.html:7,8</note>
@@ -8597,22 +8908,6 @@ Space “Holiday photos”
         <source>Copy the address</source>
       </segment>
     </unit>
-    <unit id="4323470180912194028">
-      <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:69,70</note>
-        <note category="location">src/app/files/commands/transfer-commands.ts:69</note>
-        <note category="location">src/app/files/properties/properties.dialog.html:42,43</note>
-        <note category="location">src/app/files/properties/properties.dialog.html:170,171</note>
-        <note category="location">src/app/files/transfers/transfer.dialog.ts:73</note>
-        <note category="location">src/app/files/transfers/transfer.dialog.ts:110</note>
-        <note category="location">src/app/sharing/share-link.component.ts:46,47</note>
-        <note category="location">src/app/sync/sync-texts.ts:17</note>
-        <note category="location">src/app/tokens/token-create.component.html:27,28</note>
-      </notes>
-      <segment>
-        <source>Copy</source>
-      </segment>
-    </unit>
     <unit id="8816432904093617752">
       <notes>
         <note category="location">src/app/connections/provider-setup.component.html:76</note>
@@ -8645,14 +8940,6 @@ Space “Holiday photos”
         <source>Save the app secret (kept by the server, never shown again)</source>
       </segment>
     </unit>
-    <unit id="8603235770697157653">
-      <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:119,120</note>
-      </notes>
-      <segment>
-        <source>Save secret</source>
-      </segment>
-    </unit>
     <unit id="4353337007245491752">
       <notes>
         <note category="location">src/app/connections/provider-setup.component.html:125,126</note>
@@ -8661,28 +8948,12 @@ Space “Holiday photos”
         <source>Remove the app secret (asks first)</source>
       </segment>
     </unit>
-    <unit id="3343422677813127233">
-      <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:130,131</note>
-      </notes>
-      <segment>
-        <source>Remove secret</source>
-      </segment>
-    </unit>
     <unit id="894853152209714673">
       <notes>
         <note category="location">src/app/connections/provider-setup.component.html:139,140</note>
       </notes>
       <segment>
         <source>Check the app key and secret with the provider</source>
-      </segment>
-    </unit>
-    <unit id="6563391987554512024">
-      <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:145,146</note>
-      </notes>
-      <segment>
-        <source>Test</source>
       </segment>
     </unit>
     <unit id="1293823349689491544">
@@ -29414,6 +29685,198 @@ The search index is updated in the background. This can take a while on large fo
       </notes>
       <segment>
         <source>How many files and folders one link can give when someone shares a selection or the results of a search, from 1 to 1000.</source>
+      </segment>
+    </unit>
+    <unit id="8182303780257296190">
+      <notes>
+        <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:12</note>
+      </notes>
+      <segment>
+        <source>People can sign in with an account that they have at an OpenID Connect provider, such as Authentik, Authelia, Keycloak or Google. The password form stays on the sign-in page. These settings are the whole server&apos;s.</source>
+      </segment>
+    </unit>
+    <unit id="8232773653071363045">
+      <notes>
+        <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:17</note>
+      </notes>
+      <segment>
+        <source>Provider</source>
+      </segment>
+    </unit>
+    <unit id="871384256402443896">
+      <notes>
+        <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:21</note>
+      </notes>
+      <segment>
+        <source>Offer single sign-on</source>
+      </segment>
+    </unit>
+    <unit id="8616467816682490848">
+      <notes>
+        <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:23</note>
+      </notes>
+      <segment>
+        <source>When this is on, the sign-in page shows a button that signs people in with the provider.</source>
+      </segment>
+    </unit>
+    <unit id="5060141345516399887">
+      <notes>
+        <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:25</note>
+      </notes>
+      <segment>
+        <source>A server administrator can always sign in with a password, even when single sign-on is on. Single sign-on also needs the server&apos;s public address (System › Start-up), because the provider sends people back to it.</source>
+      </segment>
+    </unit>
+    <unit id="9185590910572926773">
+      <notes>
+        <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:31</note>
+      </notes>
+      <segment>
+        <source>Provider&apos;s name</source>
+      </segment>
+    </unit>
+    <unit id="3164537745111719295">
+      <notes>
+        <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:34</note>
+      </notes>
+      <segment>
+        <source>The name on the sign-in page&apos;s button, as in &quot;Sign in with Authentik&quot;.</source>
+      </segment>
+    </unit>
+    <unit id="6716769385134467671">
+      <notes>
+        <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:38</note>
+      </notes>
+      <segment>
+        <source>Issuer address</source>
+      </segment>
+    </unit>
+    <unit id="1020272054905153913">
+      <notes>
+        <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:41</note>
+      </notes>
+      <segment>
+        <source>The provider&apos;s issuer address, which starts with https://. The provider shows it on the page of the application that you made for SFE.</source>
+      </segment>
+    </unit>
+    <unit id="3432684578362570266">
+      <notes>
+        <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:43,44</note>
+      </notes>
+      <segment>
+        <source>SFE reads the provider&apos;s details at this address followed by /.well-known/openid-configuration. The provider must name exactly this issuer in its details.</source>
+      </segment>
+    </unit>
+    <unit id="3045064297068400120">
+      <notes>
+        <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:48</note>
+      </notes>
+      <segment>
+        <source>Client id</source>
+      </segment>
+    </unit>
+    <unit id="8671079271603197967">
+      <notes>
+        <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:50</note>
+      </notes>
+      <segment>
+        <source>The client id that the provider gave to SFE&apos;s application.</source>
+      </segment>
+    </unit>
+    <unit id="4762525426208239051">
+      <notes>
+        <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:54</note>
+      </notes>
+      <segment>
+        <source>Scopes</source>
+      </segment>
+    </unit>
+    <unit id="3067026769906571993">
+      <notes>
+        <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:57</note>
+      </notes>
+      <segment>
+        <source>What SFE asks the provider about the person, separated by spaces. SFE always asks for openid.</source>
+      </segment>
+    </unit>
+    <unit id="3653035638442679738">
+      <notes>
+        <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:59</note>
+      </notes>
+      <segment>
+        <source>Add the scope that makes your provider send the person&apos;s groups, if it needs one (for example groups).</source>
+      </segment>
+    </unit>
+    <unit id="134295551967433358">
+      <notes>
+        <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:69</note>
+      </notes>
+      <segment>
+        <source>Create accounts at the first sign-in</source>
+      </segment>
+    </unit>
+    <unit id="436797187275243682">
+      <notes>
+        <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:71</note>
+      </notes>
+      <segment>
+        <source>When a person who has no account in SFE signs in, SFE creates one for them.</source>
+      </segment>
+    </unit>
+    <unit id="8733113515875730864">
+      <notes>
+        <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:72</note>
+      </notes>
+      <segment>
+        <source>A new account is in no space until a group gives it one. Give it one by mapping a group of the provider (below), or add the account to a group yourself.</source>
+      </segment>
+    </unit>
+    <unit id="7244194551398541006">
+      <notes>
+        <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:77</note>
+      </notes>
+      <segment>
+        <source>Link accounts by e-mail address</source>
+      </segment>
+    </unit>
+    <unit id="2542811446547584945">
+      <notes>
+        <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:79</note>
+      </notes>
+      <segment>
+        <source>When a person signs in for the first time, SFE links them to the account that has the same confirmed e-mail address.</source>
+      </segment>
+    </unit>
+    <unit id="1648885697434068673">
+      <notes>
+        <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:81</note>
+      </notes>
+      <segment>
+        <source>SFE links the accounts only when the provider says that the address is verified, and only when exactly one account has that address. SFE never links a server administrator this way. Turn this on only if you trust the provider to check addresses.</source>
+      </segment>
+    </unit>
+    <unit id="7611106619637143231">
+      <notes>
+        <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:87</note>
+      </notes>
+      <segment>
+        <source>Groups claim</source>
+      </segment>
+    </unit>
+    <unit id="4980473308174011457">
+      <notes>
+        <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:90</note>
+      </notes>
+      <segment>
+        <source>The claim in which the provider lists the person&apos;s groups. Leave it empty if SFE should not change anyone&apos;s groups.</source>
+      </segment>
+    </unit>
+    <unit id="1338747217439209709">
+      <notes>
+        <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:92</note>
+      </notes>
+      <segment>
+        <source>To map a group of the provider, open a group in a space and type the provider&apos;s group in its Directory group field. At each sign-in, SFE adds the person to that group or removes them from it. Groups without a directory group don&apos;t change.</source>
       </segment>
     </unit>
     <unit id="4132100578515590852">

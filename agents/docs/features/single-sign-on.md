@@ -78,7 +78,8 @@ secret); no other project's code read.
    (client secret by HTTP Basic, or in the body when the provider only takes `client_secret_post`); the ID token is
    validated (§4); `userinfo_endpoint` is asked with the access token when the provider has one (its `sub` must be the
    ID token's; failures leave the ID token's claims alone); then the account (§5) and the session.
-3. **Session:** `SfeSession.SignInAsync` with the claim `sfe:via = sso` (kept by renewals). The sign-in is recorded
+3. **Session:** `SfeSession.SignInAsync` with `SessionOrigin.SingleSignOn`: the claim `sfe:via = sso` (kept by
+   renewals). The sign-in is recorded
    as a password sign-in is; no known-device cookie (that is for password throttling). The browser goes to the
    return path: a local path only (`/…`, not `//`, not `/\`, no scheme), else the app's start.
 4. **Errors** never show the provider's text to the visitor: the browser goes to `login?sso=<code>` (`refused`,
@@ -125,9 +126,9 @@ with `code`, and S256 among `code_challenge_methods_supported` when the list is 
 ## 6. Administration › System › Single sign-on
 
 `GET api/v1/sso` (status: on, problem, where the secret comes from, the redirect address to register),
-`PUT`/`DELETE api/v1/sso/secret` (session only), `POST api/v1/sso/test` (the saved settings: discovery fetched and
-checked, keys read, the token endpoint reachable through `OutboundPolicy`; 5 a minute per caller), all
-`server.settings`. The page shows the settings tab's fields, the secret field, the address to register at the
+`PUT`/`DELETE api/v1/sso/secret` (session only), `POST api/v1/sso/test` (the saved settings: discovery fetched again
+and checked, keys read, whether a secret is set; the token endpoint is not called, so the provider logs no failed
+sign-in; 5 a minute per caller, `RequestLimits.TestSingleSignOn`), all `server.settings`. The page shows the settings tab's fields, the secret field, the address to register at the
 provider (copy button) and the **Test** button with each check's result.
 
 ## 7. Later steps

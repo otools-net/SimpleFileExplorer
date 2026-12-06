@@ -45,7 +45,8 @@ public sealed partial class LegacyPathTests
     public async Task InitializeAsync()
     {
         _library = new TestLibrary();
-        _factory = ApiClients.CreateFactory(_library);
+        // Every route is called twice by one address: the sign-in routes' limit would refuse one call of a pair.
+        _factory = ApiClients.CreateFactory(_library, settings => settings["Sfe:Security:SignInsPerMinute"] = "1000");
         _admin = await ApiClients.SetUpAsync(_factory, Token);
     }
 
@@ -236,7 +237,7 @@ public sealed partial class LegacyPathTests
         var (newStatus, _) = await StatusAsync(client, method, "/" + v1Path);
         if (oldStatus != newStatus)
             differences.Add($"{method} {oldPath}: {oldStatus}, at v1 {newStatus}");
-        else if (!deprecated && !oldPath.StartsWith(ApiRoutes.OAuthCallback, StringComparison.Ordinal))
+        else if (!deprecated && !ApiRoutes.IsOAuthCallback(oldPath))
             differences.Add($"{method} {oldPath}: no Deprecation header");
     }
 

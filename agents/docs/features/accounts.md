@@ -102,6 +102,9 @@ Code: `src/Sfe.Core/Access/` (`AccessService`, `SignInService`, `IUserDirectory`
   security line: always for a new code, repeats at most once a minute per name, other names at most once a minute
   in all with how many were left out (`RecoveryNotices`, memory only). Completing = `UpdateUserAsync` with the new
   password + `Unlock` (new stamp ends other sessions). The request answers the same for every name.
+- **Single sign-on** (OpenID Connect, F2.1): not an `IUserDirectory` (no password reaches SFE); accounts it creates
+  have `Source = "oidc"`, links in `ExternalLogins`, groups through `DirectoryGroups.Sync` as directories; its
+  sessions carry `sfe:via = sso` and skip `SecondStepGuard`: [single-sign-on](single-sign-on.md).
 - Only `LocalUserDirectory` exists (account lockout after `AccountLockoutFailures`, PBKDF2-SHA512 210k with rehash of
   older hashes); the per-address throttle is the Api's `SignInThrottle`.
 - **Space administrators** (`tenant.members` without `server.users`) only touch accounts already in a group of their

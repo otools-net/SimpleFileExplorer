@@ -91,6 +91,27 @@ export interface MailTestResult {
     error: string | null;
 }
 
+/** `GET api/sso`: where single sign-on stands (agents/docs/features/single-sign-on.md). */
+export interface SingleSignOnStatus {
+    /** The sign-in page offers the provider's button now. */
+    on: boolean;
+    /** Why nobody can sign in with the provider; null when they can. */
+    problem: string | null;
+    /** Where the client secret comes from; never the secret. */
+    secret: 'none' | 'page' | 'configuration';
+    /** The address to register at the provider; null without the server's public address. */
+    redirectUri: string | null;
+    /** The configuration lets the provider be on this computer or its network. */
+    privateAddresses: boolean;
+}
+
+/** `POST api/sso/test`: the checks that passed, and the one that failed. */
+export interface SingleSignOnTestResult {
+    ok: boolean;
+    error: string | null;
+    passed: string[];
+}
+
 /** `api/access/getting-started`: the checklist's items the session sees, in order (getting-started-items.ts). */
 export interface GettingStartedView {
     items: { id: string; done: boolean }[];

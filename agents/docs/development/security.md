@@ -221,6 +221,9 @@ input, LIKE escaped, no `innerHTML` in the client.
   frame sends no cookie (`Origin: null`), `javascript:`/`_blank` do nothing (`FlashRouteTests`, spike in headless Edge).
 - **Connections:** see [Connections](#connections) below.
 - **Access tokens:** see [Access tokens](#access-tokens) below.
+- **Single sign-on** (OpenID Connect): every threat and its test in
+  [single-sign-on-security](../features/single-sign-on-security.md) (`SingleSignOnRouteTests`,
+  `SingleSignOnAccountTests`, `SingleSignOnSetupTests`).
 - **Public shares** (people without an account): every threat and its test in
   [public-shares-security](../features/public-shares-security.md) (`SharedSecurityTests`, `SharedRouteTests`).
 - **CSRF/framing/rebinding:** cross-site POST without the header, framing the app, foreign `Host`.
