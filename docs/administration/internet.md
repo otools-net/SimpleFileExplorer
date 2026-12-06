@@ -28,6 +28,8 @@ gathers them. Once done, the [exposure check](README.md#exposure-check) on the a
   ([Connections](connections.md)).
 - **Access tokens** off when unused (`Sfe:Security:AccessTokens:Enabled` = `false`), otherwise short lives and few
   rights ([Access tokens](spaces-and-accounts.md#access-tokens)).
+- **The network drive** only in the spaces that need it (it is off by default), never without https, and a proxy
+  that passes its requests ([below](#the-network-drive-webdav); [Network drive](../user-guide/network-drive.md)).
 - **Public links** only in the spaces that need them (`shares.enabled`, off by default), never without https. Give
   the right to share only to the groups that need it, and consider a longest life and a password for every link
   ([Public link settings](spaces-and-accounts.md#public-link-settings)).
@@ -163,6 +165,49 @@ Seen from inside the container, the host is on Docker's network, not on the same
 `TrustedProxies`. The same holds for a proxy in another container (Caddy or Traefik in the same compose file): name
 the compose network, and publish no port of SFE at all. [Docker](../docker.md) has the whole compose file.
 
+### The network drive (WebDAV)
+
+When the [network drive](../user-guide/network-drive.md) is on in a space, the proxy has more to pass on. The apps
+use the address `/dav/`, and they need four things from the proxy:
+
+- **Every method.** Besides GET and PUT, the apps send PROPFIND, PROPPATCH, MKCOL, COPY, MOVE, LOCK, UNLOCK, DELETE
+  and OPTIONS. nginx, Caddy, Traefik and Apache's `ProxyPass` pass them on as they are. IIS has a WebDAV module of its
+  own, which answers these methods itself: remove the WebDAV module and its handler from the site.
+- **The `Host` header as the visitor sent it, with the port.** A move, a rename, and a save of a locked file name the
+  file by its whole address, which includes the host name. SFE compares that name with `Host`. If the proxy changes
+  `Host`, moves and renames fail (502 Bad Gateway), and saves of locked files fail (412). The blocks above keep
+  `Host`. In nginx, `$host` leaves out the port: if people reach SFE on another port than 443, write
+  `proxy_set_header Host $http_host;` instead.
+- **No limit on the size of a request.** An app sends a whole file in one request, however large it is. The 16 MB
+  above are for the browser's uploads, which come in pieces.
+- **No buffering of requests,** so that a large file goes on to SFE as it arrives, rather than to the proxy's disk
+  first.
+
+For nginx, add this location beside `location /`, in the same `server`:
+
+```nginx
+    location /dav/ {
+        proxy_pass http://localhost:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        client_max_body_size 0;
+        proxy_request_buffering off;
+        proxy_read_timeout 120s;
+    }
+```
+
+For Apache, add `LimitRequestBody 0` in the `VirtualHost`: since Apache 2.4.54, Apache refuses requests larger than
+1 GB by default. For IIS, raise `maxAllowedContentLength` in the request filtering of the site (at most 4 GB). Caddy
+and Traefik set no limit by default.
+
+If the proxy serves SFE below a path of its own (`https://example.com/sfe/`) and removes that path before it passes
+the request on, it must send the removed path in the header `X-Forwarded-Prefix` (`/sfe`). The network drive then
+gives the apps addresses that work through the proxy. SFE reads this header only from a proxy that it trusts, as it
+does for the other headers.
+
+SFE's own tests of the proxies don't check these WebDAV lines yet.
+
 ## A CDN in front
 
 A CDN (Cloudflare and the like) in front of your proxy adds a hop: the address your proxy sees is the CDN's, and the
@@ -185,6 +230,8 @@ proxy_set_header X-Forwarded-For $remote_addr;
 
 Without either, all the visitors coming through one CDN node share a limit of wrong passwords. Check the CDN's limits
 too: requests of at least 16 MB (uploads), and a long request kept open (the change feed pings every 25 seconds).
+The network drive sends each file in one request, so a CDN that limits the size of a request (many do, on their
+free plans) also limits the size of the files that the apps can send.
 Keep its cache to what SFE marks as cacheable (the default).
 
 ## Refused sign-ins and fail2ban

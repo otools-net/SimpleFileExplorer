@@ -163,6 +163,9 @@ describe('MyTokensComponent', () => {
             new URL('dav/library/', document.baseURI).href,
         );
         expect(el().querySelector('.token-drive-user')!.textContent).toBe('admin');
+        expect(el().querySelector('.token-drive-help')!.getAttribute('href')).toBe(
+            'help?page=user-guide%2Fnetwork-drive.md',
+        );
     });
 
     it('offers no network drive without the right to use one', async () => {

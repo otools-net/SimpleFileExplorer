@@ -34,6 +34,8 @@ Everything about installing, using and administering **SFE — Simple File Explo
 | [Tags](user-guide/tags.md) | Tagging files, selections, folders and searches; the tag sidebar |
 | [Scanning](user-guide/scanning.md) | Keeping the index current, removing folders from it |
 | [Phones and the installed app](user-guide/phones.md) | Installing SFE as an app, adding it to an iPhone's home screen, what the app keeps on the device, sharing files to SFE from Android |
+| [Network drive](user-guide/network-drive.md) | Opening a space from Windows Explorer, macOS Finder, Linux, rclone and apps such as Infuse, VLC, nPlayer and KOReader (WebDAV): turning it on, the token as the password, the address, Windows' limits, locks |
+| [Backing up a phone](user-guide/phone-backup.md) | Copying a phone's camera to SFE with PhotoSync or FolderSync, through the network drive, and what to expect |
 | [Keyboard and command palette](user-guide/keyboard.md) | Every key of SFE, the list of keys (**?**) and the command palette (Ctrl+K) |
 | [Help](user-guide/help.md) | These pages inside SFE: the contents, searching them, the **?** of the administration pages |
 
@@ -46,7 +48,7 @@ Everything about installing, using and administering **SFE — Simple File Explo
 | [Interface](administration/interface.md) | Theme, listings, search box |
 | [Playback](administration/playback.md) | Video player, external player, data server |
 | [Scanning](administration/scanning.md) | What scans skip, file types, what scans read |
-| [File management](administration/file-management.md) | The trash, deleting, which names are accepted, the work folder |
+| [File management](administration/file-management.md) | The trash, deleting, which names are accepted, the network drive's settings, the work folder |
 | [Keep alive](administration/keep-alive.md) | Keeping a library folder on a network share from being dropped |
 | [Tags](administration/tags.md) | The tag list and editor, the sidebar's history |
 | [Duplicates & moves](administration/duplicates-and-moves.md) | Duplicates, similar videos, moved files |
@@ -58,7 +60,7 @@ Everything about installing, using and administering **SFE — Simple File Explo
 | [Background tasks](administration/background-tasks.md) | Tasks, schedules, history and logs, sync jobs |
 | [Logs](administration/logs.md) | The server's messages, warnings and errors, searched by text, date and severity |
 | [System](administration/system.md) | Version, API reference, installation, backups |
-| [Putting SFE on the internet](administration/internet.md) | The checklist, a reverse proxy (nginx, Caddy, Traefik, Apache, IIS, Docker), a CDN, fail2ban, the firewall |
+| [Putting SFE on the internet](administration/internet.md) | The checklist, a reverse proxy (nginx, Caddy, Traefik, Apache, IIS, Docker) and the network drive behind it, a CDN, fail2ban, the firewall |
 | [My account](administration/my-account.md) | Personal preferences, password |
 
 ## Reference

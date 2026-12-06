@@ -1784,6 +1784,39 @@ const scenes = {
         await b.close();
     },
     /**
+     * The network drive (WebDAV): File management › Settings at its group, once turned on in the space, then a token
+     * made for a drive that reads and changes files, its sheet showing the address and the user name. After the
+     * tokens scene (the new token would show in its lists); the drive is turned off again.
+     */
+    async 'network-drive'() {
+        const b = await session({ height: 900 });
+        await b.goto(BASE, 1500);
+        await b.eval(api('PATCH', 'api/v1/settings?level=tenant', { values: { 'webDav.enabled': true } }));
+        await b.open(admin('files', 'settings'), 3000);
+        await b.eval(`[...document.querySelectorAll('.settings-group h3')].find(h => h.textContent.trim() === 'Network drive')
+            .closest('.settings-group').scrollIntoView({ block: 'center' }); 1`);
+        await sleep(500);
+        await b.shot(OUT + 'admin-files-network-drive.png');
+        await b.open(admin('account', 'tokens'), 3000);
+        await b.clickTitle('Make a token for a program');
+        await b.realClick('#token-name');
+        await b.type('Phone');
+        await b.eval(`(() => {
+            const use = document.querySelector('#token-use');
+            use.value = 'driveWrite';
+            use.dispatchEvent(new Event('change'));
+            return 1;
+        })()`);
+        await sleep(300);
+        await b.clickTitle('Make the token');
+        await b.waitFor('#token-secret');
+        await sleep(800);
+        await b.shot(OUT + 'token-network-drive.png');
+        await b.clickTitle("Close: the token isn't shown again");
+        await b.eval(api('PATCH', 'api/v1/settings?level=tenant', { values: { 'webDav.enabled': false } }));
+        await b.close();
+    },
+    /**
      * Background tasks › Sync jobs: a copy job run once and scheduled every day, a mirror tried by a dry run, the
      * schedule form under the mirror, then the sheet changing the mirror with its target's picker open. Run on a
      * fresh seed: a rerun lists the jobs twice.

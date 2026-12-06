@@ -4,6 +4,8 @@ You can install SFE on a phone, a tablet or a computer. SFE then opens in its ow
 home screen or in the list of apps, and without the bars of the browser. On an Android phone, the installed app can
 also receive photos and other files that you share from another app.
 
+To copy the photos of a phone's camera to SFE by themselves, see [Backing up a phone](phone-backup.md).
+
 ## Install SFE
 
 On an Android phone, and in Chrome or Edge on a computer, open the ⋮ menu and choose **Install SFE**. The entry is

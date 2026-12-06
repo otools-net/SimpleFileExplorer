@@ -1,7 +1,7 @@
 # WebDAV server (the libraries as a network drive)
 
 Status: **F1.1 (read), F1.2 (writes) and F1.3 (locks) built, 2026-12-06**, see [Built (F1.1)](#built-f11),
-[Built (F1.2)](#built-f12) and [Built (F1.3)](#built-f13); docs to come
+[Built (F1.2)](#built-f12) and [Built (F1.3)](#built-f13); user docs written (F1.4, E8.1), see [Docs](#docs)
 (design: epic step F1.0, 2026-12-06;
 [03-protocols-and-sign-in](../development/feature-epic-2026-12/03-protocols-and-sign-in.md)). Threats and their
 answers: [webdav-server-security](webdav-server-security.md). Code it will build on: `AccessTokens`,
@@ -459,3 +459,12 @@ server level, 1–1440). Tests: `NetworkDrive/` `DavLockTests`, `DavLockPartsTes
   passes `Host` as sent.
 - Not done: real Windows (`net use` over https), Office and Finder sequences (written from documented behaviour in
   `DavClientSequenceTests`, not recorded); KOReader's; locks shown in the web app; an administrator's unlock.
+
+## Docs
+
+- **Docs:** `docs/user-guide/network-drive.md` (turning on, token, address, one section per client, locks, what to
+  expect), `docs/user-guide/phone-backup.md` (PhotoSync, FolderSync; Möbius Sync is a Syncthing client: no WebDAV),
+  the Network drive group in `docs/administration/file-management.md`, proxy lines in
+  `docs/administration/internet.md#the-network-drive-webdav` (not run by `proxy-check`: its SFE is in Local mode,
+  which refuses `/dav` through a proxy). Screenshots: scene `network-drive` of `docs-screenshots/shots.mjs`. The token
+  sheet's **How to connect** opens the page. Third-party clients have text steps only (no screenshots).

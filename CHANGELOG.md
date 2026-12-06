@@ -44,6 +44,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   opens the space with write access. A lock ends when the app removes it, or after at most 60 minutes unless the app
   renews it. A new server setting, **Longest lock (minutes)**, changes that length. Locks don't stop changes made in
   the browser, and they end when the server restarts.
+- **Help for the network drive**: a new help page shows how to connect Windows, macOS, Linux, rclone, Infuse, VLC,
+  nPlayer and KOReader to the network drive. It also explains Windows' limits on large files and folders and how to
+  raise them, and what a reverse proxy needs to pass on. Another new page shows how to back up a phone's camera to
+  SFE with PhotoSync or FolderSync. When you make a token for a network drive, the **How to connect** button opens
+  the help.
 - **Folder tree**: the sidebar has a new **Folders** section that shows the folders of the library as a tree. Click
   a folder to open it, or click its arrow to see the folders inside it. The folder that you are in is marked, and
   the tree opens the folders above it. The tree remembers the folders that you opened, in this browser, and loads

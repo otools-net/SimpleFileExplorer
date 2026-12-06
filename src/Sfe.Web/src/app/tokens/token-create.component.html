@@ -160,6 +160,17 @@
             i18n
         >Cancel</button>
     }
+    @if (drive()) {
+        <a
+            sheetFooter
+            class="button token-drive-help"
+            target="_blank"
+            title="Open the help about network drives in a new tab. It shows the steps for each computer and app."
+            i18n-title
+            [href]="driveHelp"
+            i18n
+        >How to connect</a>
+    }
     @if (!secret()) {
         <span sheetFooter class="spacer"></span>
     }

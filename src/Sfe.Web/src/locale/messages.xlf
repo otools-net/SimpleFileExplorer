@@ -625,7 +625,7 @@
         <note category="location">src/app/access/group-editor.component.html:206</note>
         <note category="location">src/app/access/space-editor.component.html:203</note>
         <note category="location">src/app/files/name.dialog.ts:94</note>
-        <note category="location">src/app/tokens/token-create.component.html:176,177</note>
+        <note category="location">src/app/tokens/token-create.component.html:187,188</note>
       </notes>
       <segment>
         <source>Create</source>
@@ -33893,9 +33893,25 @@ The search index is updated in the background. This can take a while on large fo
         <source>Close without making a token (Esc)</source>
       </segment>
     </unit>
+    <unit id="7415933083528768862">
+      <notes>
+        <note category="location">src/app/tokens/token-create.component.html:168,169</note>
+      </notes>
+      <segment>
+        <source>Open the help about network drives in a new tab. It shows the steps for each computer and app.</source>
+      </segment>
+    </unit>
+    <unit id="8301520753115794176">
+      <notes>
+        <note category="location">src/app/tokens/token-create.component.html:172,173</note>
+      </notes>
+      <segment>
+        <source>How to connect</source>
+      </segment>
+    </unit>
     <unit id="5771509887327098476">
       <notes>
-        <note category="location">src/app/tokens/token-create.component.html:171,172</note>
+        <note category="location">src/app/tokens/token-create.component.html:182,183</note>
       </notes>
       <segment>
         <source>Make the token</source>
@@ -33903,7 +33919,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6366248053361625317">
       <notes>
-        <note category="location">src/app/tokens/token-create.component.ts:75</note>
+        <note category="location">src/app/tokens/token-create.component.ts:76</note>
       </notes>
       <segment>
         <source>Your new token</source>
@@ -33911,7 +33927,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1190117656763632308">
       <notes>
-        <note category="location">src/app/tokens/token-create.component.ts:75</note>
+        <note category="location">src/app/tokens/token-create.component.ts:76</note>
       </notes>
       <segment>
         <source>New access token</source>
@@ -33919,7 +33935,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="802554930474642565">
       <notes>
-        <note category="location">src/app/tokens/token-create.component.ts:168</note>
+        <note category="location">src/app/tokens/token-create.component.ts:172</note>
       </notes>
       <segment>
         <source>Token copied.</source>
@@ -33927,7 +33943,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4547232690724539796">
       <notes>
-        <note category="location">src/app/tokens/token-create.component.ts:170</note>
+        <note category="location">src/app/tokens/token-create.component.ts:174</note>
       </notes>
       <segment>
         <source>Could not copy the token: select it and copy it by hand.</source>

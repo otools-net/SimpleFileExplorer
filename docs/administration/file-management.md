@@ -46,6 +46,20 @@ Right: `settings.files`.
 | **Only names Windows accepts** (`Sfe:Files:PortableNames`) | on | New names must also work on Windows: no `< > : " \ \| ? *`, no name ending with a dot or a space, no device names (`CON`, `NUL`, `COM1`…). Keep it on when the library is shared with Windows computers or may move to one. A Windows server always refuses them |
 | **Where SFE keeps its work files** (`Sfe:Files:WorkFolder`) | On the server | **In the library** (`Library`): a hidden folder `.sfe` at the library's root. **On the server** (`Server`): the server's data folder, beside the thumbnails (`work`) |
 
+### Network drive
+
+The **Network drive** group turns on WebDAV for the space, so that Windows Explorer, macOS Finder and other apps can
+open its files. [Network drive](../user-guide/network-drive.md) explains how to turn it on and how to connect each
+computer and app.
+
+![The Network drive group](../images/admin-files-network-drive.png)
+
+| Setting | Default | |
+|---|---|---|
+| **Open the space as a network drive (WebDAV)** (`Sfe:WebDav:Enabled`) | off | When it is on, the accounts that have the right **Use the space as a network drive** can open the space at `/dav/` followed by its short name. They sign in with an access token, so access tokens must be allowed too |
+| **macOS Finder's own files** (`Sfe:WebDav:MacMetadata`) | Throw them away | This decides what SFE should do with the `._name` and `.DS_Store` files that Finder writes. When SFE throws them away, Finder tags are lost |
+| **Longest lock (minutes)** (`Sfe:WebDav:LockMinutes`) | 60 | A setting of the server. A lock that an app took ends after this time, unless the app renews it. It can be 1 to 1440 minutes |
+
 ## The work folder
 
 File management keeps work files of its own: the trash, and uploads not finished yet (`uploads`).

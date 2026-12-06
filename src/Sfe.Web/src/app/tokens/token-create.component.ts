@@ -16,6 +16,7 @@ import { ConfigService } from '../core/config.service';
 import { copyText } from '../core/copy-path.service';
 import { Rights } from '../core/rights';
 import { ToastService } from '../core/feedback/toast.service';
+import { helpLink } from '../help/help-files';
 import { checkedOf, valueOf } from '../shared/events';
 import { SheetComponent } from '../shared/sheet.component';
 import {
@@ -86,6 +87,9 @@ export class TokenCreateComponent {
         const slug = this.tenants().find((tenant) => tenant.id === this.tenantId())?.slug ?? null;
         return { address: webDavAddress(slug), userName: this.config.config()?.user?.userName ?? '' };
     });
+
+    /** The help page on connecting each computer and app to the network drive. */
+    protected readonly driveHelp = helpLink('user-guide/network-drive.md');
 
     constructor() {
         inject(DestroyRef).onDestroy(() => this.forget());
