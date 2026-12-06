@@ -113,6 +113,36 @@ public sealed class FileEntry : IndexEntry, ISearchableFile<FileEntry>
     /// </summary>
     public int? PictureHashVersion { get; set; }
 
+    /// <summary>An audio file's title, from its music tags (agents/docs/features/music-tags.md).</summary>
+    public string? TrackTitle { get; set; }
+
+    /// <summary>Who performs an audio file's music, from its tags.</summary>
+    public string? Artist { get; set; }
+
+    /// <summary>The artist of the album an audio file is on, from its tags.</summary>
+    public string? AlbumArtist { get; set; }
+
+    /// <summary>The album an audio file is on, from its tags.</summary>
+    public string? Album { get; set; }
+
+    /// <summary>An audio file's number on its album, from its tags.</summary>
+    public int? TrackNumber { get; set; }
+
+    /// <summary>The disc of its album an audio file is on, from its tags.</summary>
+    public int? DiscNumber { get; set; }
+
+    /// <summary>The year an audio file's music was released, from its tags.</summary>
+    public int? ReleaseYear { get; set; }
+
+    /// <summary>An audio file's genre, from its tags.</summary>
+    public string? Genre { get; set; }
+
+    /// <summary>
+    /// The <see cref="Indexing.Music.MusicTagsReader.Version"/> that read the music tags above; null when not read
+    /// yet (audio files indexed before 2.1, a file that couldn't be opened): the "Read music tags" task reads those.
+    /// </summary>
+    public int? MusicTagsVersion { get; set; }
+
     /// <summary>Its tags.</summary>
     public List<FileTag> TagLinks { get; set; } = [];
 
@@ -181,4 +211,10 @@ public sealed class FileEntry : IndexEntry, ISearchableFile<FileEntry>
 
     /// <inheritdoc/>
     public static Expression<Func<FileEntry, bool>> PhotoDetail(PhotoFilter filter) => SearchPhotoTerms.Of(filter);
+
+    /// <inheritdoc/>
+    public static Expression<Func<FileEntry, string?>> SortArtist { get; } = f => f.Artist;
+
+    /// <inheritdoc/>
+    public static Expression<Func<FileEntry, bool>> MusicTag(MusicFilter filter) => SearchMusicTerms.Of(filter);
 }

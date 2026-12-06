@@ -36,6 +36,9 @@ namespace Otools.Net.Sfe.Core.Search;
 /// <item><c>taken:2024-07</c>, <c>taken:&gt;=2024</c>, <c>taken:2024-07-01..2024-07-31</c>, <c>camera:"X100V"</c>,
 /// <c>iso:&gt;3200</c>, <c>gps:yes</c> find pictures and videos by the details read from them
 /// (<see cref="PhotoFilter"/>, <see cref="TakenPeriod"/>, <see cref="SearchPhotoTerms"/>).</item>
+/// <item><c>artist:"Nina Simone"</c>, <c>album:blue</c>, <c>genre:jazz</c>, <c>year:1994</c>, <c>year:&lt;2000</c>,
+/// <c>year:1990..1999</c> find audio files by their tags (<see cref="MusicFilter"/>, <see cref="SearchMusicTerms"/>).
+/// </item>
 /// <item>double quotes keep spaces and commas in a term: <c>t:"Science Fiction"</c>. In tag names, <c>_</c> also
 /// stands for a space.</item>
 /// </list>
@@ -217,6 +220,7 @@ public sealed record SearchQuery(bool MatchFullPath, IReadOnlyList<SearchGroup> 
         public List<MarkFilter> Marks { get; } = [];
         public List<HealthFilter> Health { get; } = [];
         public List<PhotoFilter> Photos { get; } = [];
+        public List<MusicFilter> Music { get; } = [];
 
         public SearchGroup ToGroup(
             List<string> include,
@@ -229,6 +233,7 @@ public sealed record SearchQuery(bool MatchFullPath, IReadOnlyList<SearchGroup> 
                 Marks = Marks,
                 Health = Health,
                 Photos = Photos,
+                Music = Music,
             };
     }
 
@@ -247,11 +252,12 @@ public sealed record SearchQuery(bool MatchFullPath, IReadOnlyList<SearchGroup> 
         FilterPrefixes.Any(p => token.StartsWith(p, StringComparison.OrdinalIgnoreCase))
         || MarkFilter.IsMarkTerm(token)
         || HealthFilter.IsHealthTerm(token)
-        || PhotoFilter.IsPhotoTerm(token);
+        || PhotoFilter.IsPhotoTerm(token)
+        || MusicFilter.IsMusicTerm(token);
 
     /// <summary>
-    /// Adds a size, resolution, duration, extension, type, mark, health or photo details filter; false when the token
-    /// is none. Malformed ones are ignored.
+    /// Adds a size, resolution, duration, extension, type, mark, health, photo details or music filter; false when the
+    /// token is none. Malformed ones are ignored.
     /// </summary>
     private static bool AddFilter(string token, Filters filters)
     {
@@ -272,6 +278,11 @@ public sealed record SearchQuery(bool MatchFullPath, IReadOnlyList<SearchGroup> 
         {
             if (PhotoFilter.TryParse(token, out var photo))
                 filters.Photos.Add(photo);
+        }
+        else if (MusicFilter.IsMusicTerm(token))
+        {
+            if (MusicFilter.TryParse(token, out var music))
+                filters.Music.Add(music);
         }
         else if (token.StartsWith(SizePrefix, StringComparison.OrdinalIgnoreCase))
         {

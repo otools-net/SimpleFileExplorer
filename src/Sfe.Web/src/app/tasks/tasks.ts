@@ -20,6 +20,7 @@ export const TASK_NAMES: Record<TaskKind, string> = {
     photoDetails: $localize`:background task:Read photo details`,
     pictureHashes: $localize`:background task:Picture fingerprints`,
     similarPictures: $localize`:background task:Similar pictures`,
+    musicTags: $localize`:background task:Read music tags`,
 };
 
 export const TASK_PURPOSES: Record<TaskKind, string> = {
@@ -38,6 +39,9 @@ before SFE read these details. Scans read them for new files. Also runs by itsel
 files are left to read.`,
     pictureHashes: $localize`Makes the fingerprints of the pictures. Also runs after scans.`,
     similarPictures: $localize`Compares the pictures to find those that look alike.`,
+    musicTags: $localize`Reads the artist, the album, the title and the other tags of the audio files that were \
+indexed before SFE read these tags. Scans read them for new files. Also runs by itself after an update, when some \
+files are left to read.`,
 };
 
 export const TASK_ICONS: Record<TaskKind, string> = {
@@ -52,6 +56,7 @@ export const TASK_ICONS: Record<TaskKind, string> = {
     photoDetails: 'image',
     pictureHashes: 'image',
     similarPictures: 'copy',
+    musicTags: 'audio',
 };
 
 /** The tasks a schedule can start, in the order of the form's list. */
@@ -64,6 +69,7 @@ export const SCHEDULABLE: TaskKind[] = [
     'photoDetails',
     'pictureHashes',
     'similarPictures',
+    'musicTags',
 ];
 
 export const OUTCOMES: Record<TaskOutcome, string> = {

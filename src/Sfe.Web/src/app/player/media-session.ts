@@ -1,7 +1,10 @@
 /** What the system's media controls (lock screen, headset buttons, media keys) ask of the player playing. */
 export interface MediaSessionHost {
-    /** The name shown by the system (the file's name). */
+    /** The name shown by the system: the title that the file's tags give, or the file's name. */
     title(): string;
+    /** The artist and the album that the file's tags give, when they do. */
+    artist?(): string;
+    album?(): string;
     play(): void;
     pause(): void;
     /** Jumps by `seconds` (negative: back). */
@@ -31,7 +34,7 @@ export class MediaSessionLink {
         const session = mediaSession();
         if (!session) return;
         this.owned = true;
-        if (typeof MediaMetadata !== 'undefined') session.metadata = new MediaMetadata({ title: this.host.title() });
+        if (typeof MediaMetadata !== 'undefined') session.metadata = new MediaMetadata(this.metadata());
         for (const [action, handler] of this.handlers()) setHandler(session, action, handler);
         session.playbackState = 'playing';
     }
@@ -61,6 +64,11 @@ export class MediaSessionLink {
         for (const [action] of this.handlers()) setHandler(session, action, null);
         session.metadata = null;
         session.playbackState = 'none';
+    }
+
+    private metadata(): MediaMetadataInit {
+        const host = this.host;
+        return { title: host.title(), artist: host.artist?.() ?? '', album: host.album?.() ?? '' };
     }
 
     private handlers(): Handler[] {

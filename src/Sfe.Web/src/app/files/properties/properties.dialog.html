@@ -87,6 +87,8 @@
 
     @if (!p.details.isFolder && (p.item.kind === 'image' || p.item.kind === 'video')) {
     <sfe-photo-details [path]="p.item.path" [video]="p.item.kind === 'video'" />
+    } @if (!p.details.isFolder && p.item.kind === 'audio') {
+    <sfe-music-details [tags]="p.item.music" />
     } @if (p.access; as a) {
     <sfe-item-access [access]="a" [folder]="p.details.isFolder" [root]="rootName()" />
     } @if (p.details.isFolder) {

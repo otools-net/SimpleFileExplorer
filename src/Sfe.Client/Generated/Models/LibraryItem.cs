@@ -60,6 +60,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public global::Otools.Net.Sfe.Client.Generated.Models.ItemKind? Kind { get; set; }
         /// <summary>The modified property</summary>
         public DateTimeOffset? Modified { get; set; }
+        /// <summary>The music property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Otools.Net.Sfe.Client.Generated.Models.MusicTags? Music { get; set; }
+#nullable restore
+#else
+        public global::Otools.Net.Sfe.Client.Generated.Models.MusicTags Music { get; set; }
+#endif
         /// <summary>The name property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -138,6 +146,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "indexedItems", n => { IndexedItems = n.GetIntValue(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.ItemKind>(); } },
                 { "modified", n => { Modified = n.GetDateTimeOffsetValue(); } },
+                { "music", n => { Music = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.MusicTags>(global::Otools.Net.Sfe.Client.Generated.Models.MusicTags.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "path", n => { Path = n.GetStringValue(); } },
                 { "playback", n => { Playback = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.PlaybackSummary>(global::Otools.Net.Sfe.Client.Generated.Models.PlaybackSummary.CreateFromDiscriminatorValue); } },
@@ -167,6 +176,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteIntValue("indexedItems", IndexedItems);
             writer.WriteEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.ItemKind>("kind", Kind);
             writer.WriteDateTimeOffsetValue("modified", Modified);
+            writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.MusicTags>("music", Music);
             writer.WriteStringValue("name", Name);
             writer.WriteStringValue("path", Path);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.PlaybackSummary>("playback", Playback);

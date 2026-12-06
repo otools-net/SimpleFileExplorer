@@ -15,6 +15,7 @@ import { formatDate, formatDuration, formatResolution, joinParts } from '../../c
 import { FileDetails, LibraryItem } from '../../core/models/models';
 import { FolderTotals } from '../../files/file.models';
 import { PhotoDetailsComponent } from '../../files/properties/photo-details.component';
+import { MusicDetailsComponent } from '../../files/properties/music-details.component';
 import { folderOf, itemKind, sizeText, totalsText } from '../../files/properties/properties-texts';
 import { versionCount } from '../../files/properties/version-texts';
 import { Rights } from '../../core/rights';
@@ -57,6 +58,7 @@ interface Loaded {
         IconComponent,
         RouterLink,
         PhotoDetailsComponent,
+        MusicDetailsComponent,
         ViewerMarksComponent,
         DetailsTagsComponent,
         DetailsResizeDirective,

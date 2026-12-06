@@ -196,6 +196,7 @@ export class FileTileComponent extends FileItemBase {
     );
     protected readonly meta = computed(() =>
         joinParts([
+            this.store.sort() === 'artist' ? this.item().music?.artist : '',
             this.config.resolution(this.item()),
             this.durationBadge() ? '' : this.duration(),
             formatSize(this.item().size),

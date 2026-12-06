@@ -45,6 +45,20 @@ export interface LibraryItem {
      * (`2024-07-14T10:30:15`: format it in UTC, see `formatTaken`); absent when not known.
      */
     takenAt?: string | null;
+    /** What an indexed audio file's tags say (agents/docs/features/music-tags.md); absent when not read or empty. */
+    music?: MusicTags | null;
+}
+
+/** The tags of an audio file, as the index keeps them (MusicTags in Sfe.Core); each value null when not known. */
+export interface MusicTags {
+    title: string | null;
+    artist: string | null;
+    albumArtist: string | null;
+    album: string | null;
+    track: number | null;
+    disc: number | null;
+    year: number | null;
+    genre: string | null;
 }
 
 /**

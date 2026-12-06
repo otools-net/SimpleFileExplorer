@@ -88,4 +88,13 @@ public interface ISearchableFile<TSelf>
     /// <c>gps:</c>); never those whose details don't say.
     /// </summary>
     static abstract Expression<Func<TSelf, bool>> PhotoDetail(PhotoFilter filter);
+
+    /// <summary>An audio file's artist, as the artist sort orders it; null when not known.</summary>
+    static abstract Expression<Func<TSelf, string?>> SortArtist { get; }
+
+    /// <summary>
+    /// Files whose music tags match <paramref name="filter"/> (<c>artist:</c>, <c>album:</c>, <c>genre:</c>,
+    /// <c>year:</c>); never those whose tags don't say.
+    /// </summary>
+    static abstract Expression<Func<TSelf, bool>> MusicTag(MusicFilter filter);
 }

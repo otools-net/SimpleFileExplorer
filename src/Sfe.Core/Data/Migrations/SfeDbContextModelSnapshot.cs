@@ -76,6 +76,18 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Album")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("AlbumArtist")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Artist")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<string>("CameraMake")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -93,6 +105,9 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.Property<int>("DirectoryId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("DiscNumber")
+                        .HasColumnType("int");
+
                     b.Property<double?>("Duration")
                         .HasColumnType("float");
 
@@ -105,6 +120,10 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(260)
                         .HasColumnType("nvarchar(260)");
+
+                    b.Property<string>("Genre")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<int?>("HealthFlags")
                         .HasColumnType("int");
@@ -126,6 +145,9 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
 
                     b.Property<double?>("Longitude")
                         .HasColumnType("float");
+
+                    b.Property<int?>("MusicTagsVersion")
+                        .HasColumnType("int");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -149,6 +171,9 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.Property<DateTime>("RegisterTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("ReleaseYear")
+                        .HasColumnType("int");
+
                     b.Property<string>("Sha1")
                         .HasMaxLength(40)
                         .IsUnicode(false)
@@ -168,10 +193,19 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                         .HasColumnType("int")
                         .HasComputedColumnSql("MONTH([TakenAt]) * 100 + DAY([TakenAt])", false);
 
+                    b.Property<int?>("TrackNumber")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TrackTitle")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<int?>("Width")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Artist");
 
                     b.HasIndex("DirectoryId");
 
@@ -201,6 +235,8 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.HasIndex("TakenMonthDay", "TakenAt");
 
                     b.HasIndex("Extension", "DetailsVersion", "Id");
+
+                    b.HasIndex("Extension", "MusicTagsVersion", "Id");
 
                     b.HasIndex("Extension", "PictureHashVersion", "Id");
 

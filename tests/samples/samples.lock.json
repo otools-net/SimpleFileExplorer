@@ -1,6 +1,6 @@
 {
   "library": {
-    "generator": "f1d76c89052e64f8"
+    "generator": "ae04869e90b7629c"
   },
   "archives": {
     "generator": "64bda0c39a9f6bd9"
@@ -31,7 +31,15 @@
     "mandelbrot-640x480-low.jpg": "57f045b4634f585b",
     "mandelbrot-cropped.jpg": "22bffcee9739a026",
     "testsrc2-640x480.jpg": "f3b54fd8f5c9098e",
-    "grey-64x48.jpg": "9e289bdeb55bab86"
+    "grey-64x48.jpg": "9e289bdeb55bab86",
+    "tags-id3v24.mp3": "4f56ba4e27dda4ee",
+    "tags-id3v23.mp3": "c6fdd8624abd4c93",
+    "tags.flac": "637f53d63825d3c4",
+    "tags.ogg": "7e8aa49dda3a8386",
+    "tags.opus": "8bc51035be045434",
+    "tags.m4a": "bd47b593cb047aaa",
+    "tags.wav": "42b54bf683dafd7d",
+    "tags.wma": "5578d25b3b9daaea"
   },
   "photos": {
     "generator": "cc783da6fb7bfe70"

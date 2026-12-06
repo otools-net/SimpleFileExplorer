@@ -14,7 +14,10 @@
     (error)="unsupported.emit()"
 ></audio>
 <div class="audio-cover" aria-hidden="true"><svg sfeIcon="audio"></svg></div>
-<div class="audio-name">{{ name() }}</div>
+<div class="audio-name" [title]="name()">{{ title() }}</div>
+@if (byline(); as byline) {
+    <div class="audio-byline">{{ byline }}</div>
+}
 @if (kept.offer(); as at) {
     <sfe-resume-offer [at]="at" (startOver)="kept.startOver()" (dismiss)="kept.dismiss()" />
 }

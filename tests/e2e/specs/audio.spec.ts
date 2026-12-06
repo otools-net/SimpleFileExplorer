@@ -42,7 +42,9 @@ const playing = (page: Page) =>
 test.describe('audio player', () => {
     test('plays, pauses and jumps forward with its buttons', async ({ page }) => {
         await openSong(page, 'Evening walk.mp3');
-        await expect(player(page).locator('.audio-name')).toHaveText('Evening walk.mp3');
+        // The title, the artist and the album that the file's tags give (music-tags.md).
+        await expect(player(page).locator('.audio-name')).toHaveText('Evening Walk');
+        await expect(player(page).locator('.audio-byline')).toHaveText('The Sample Band — Sounds of Home');
         await expect(player(page).locator('.audio-times span').last()).toHaveText('1:35');
         await expectFitsScreen(page);
         await expectNothingCut(page, 'dialog.viewer[open] sfe-audio-player');

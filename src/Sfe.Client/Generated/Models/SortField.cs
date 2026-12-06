@@ -44,5 +44,9 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         #pragma warning disable CS1591
         Taken,
         #pragma warning restore CS1591
+        [EnumMember(Value = "artist")]
+        #pragma warning disable CS1591
+        Artist,
+        #pragma warning restore CS1591
     }
 }

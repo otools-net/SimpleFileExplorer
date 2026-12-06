@@ -85,7 +85,7 @@ done.} scan {The index scan of “{path}” is done.} trickplay {Trickplay is up
 similar videos is done.} trashPurge {The trash purge is done.} connectionIndex {The index of “{path}” is up to date.} \
 sync {The sync job “{path}” is done.} photoDetails {The photo details of the library have been read.} \
 pictureHashes {The fingerprints of the pictures are up to date.} similarPictures {The search for similar pictures is \
-done.} other {A background task is done.}}`,
+done.} musicTags {The music tags of the library have been read.} other {A background task is done.}}`,
                 values,
             );
         case 'cancelled':
@@ -95,8 +95,8 @@ cancelled.} scan {The index scan of “{path}” was cancelled.} trickplay {Maki
 similarVideos {The search for similar videos was cancelled.} trashPurge {The trash purge was cancelled.} \
 connectionIndex {Bringing the index of “{path}” up to date was cancelled.} sync {The sync job “{path}” was \
 stopped.} photoDetails {Reading the photo details was cancelled.} pictureHashes {Making the fingerprints of the \
-pictures was cancelled.} similarPictures {The search for similar pictures was cancelled.} other {A background task \
-was cancelled.}}`,
+pictures was cancelled.} similarPictures {The search for similar pictures was cancelled.} musicTags {Reading the \
+music tags was cancelled.} other {A background task was cancelled.}}`,
                 values,
             );
         default:
@@ -106,7 +106,7 @@ failed.} scan {The index scan of “{path}” failed.} trickplay {Making trickpl
 for similar videos failed.} trashPurge {The trash purge failed.} connectionIndex {The index of “{path}” could not \
 be brought up to date.} sync {The sync job “{path}” failed.} photoDetails {Reading the photo details failed.} \
 pictureHashes {Making the fingerprints of the pictures failed.} similarPictures {The search for similar pictures \
-failed.} other {A background task failed.}}`,
+failed.} musicTags {Reading the music tags failed.} other {A background task failed.}}`,
                 values,
             );
     }

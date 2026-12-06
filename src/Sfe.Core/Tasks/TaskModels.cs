@@ -52,6 +52,12 @@ public enum BackgroundTaskKind
 
     /// <summary>Comparison of the indexed pictures (<see cref="FileTracking.SimilarPictureFinder"/>).</summary>
     SimilarPictures,
+
+    /// <summary>
+    /// Reads the music tags of the audio files indexed before SFE read them
+    /// (<see cref="Indexing.Music.MusicTagsTask"/>); runs by itself once after an update when some are due.
+    /// </summary>
+    MusicTags,
 }
 
 /// <summary>Where a task of the list stands.</summary>

@@ -25,6 +25,7 @@ import { SeekBar, SeekBarPreview, SeekSource } from './seek-bar';
 import { MediaPlayback } from './playback/media-playback';
 import { ResumeOfferComponent } from './playback/resume-offer.component';
 import { LibraryItem } from '../core/models/models';
+import { joinParts } from '../core/format';
 
 const PLAY_NEXT_KEY = 'sfe.player.playNext';
 
@@ -69,6 +70,15 @@ export class AudioPlayerComponent {
     private readonly seekRef = viewChild.required<ElementRef<HTMLInputElement>>('seek');
     private readonly menu = inject(ContextMenu);
 
+    /** What the file's tags say, when the index has read them (music-tags.md). */
+    private readonly tags = computed(() => this.playbackOf()?.music ?? null);
+    /** The title that the tags give, or the file's name. */
+    protected readonly title = computed(() => this.tags()?.title || this.name());
+    /** The artist (or the album's artist) and the album, under the title. */
+    protected readonly byline = computed(() => {
+        const tags = this.tags();
+        return joinParts([tags?.artist ?? tags?.albumArtist, tags?.album], ' — ');
+    });
     protected readonly texts = texts;
     protected readonly own = audioOnlyTexts;
     protected readonly paused = signal(true);
@@ -132,7 +142,9 @@ export class AudioPlayerComponent {
     /** The phone's lock screen, a headset's buttons and the media keys (`navigator.mediaSession`). */
     private readonly session = new MediaSessionLink(
         {
-            title: () => this.name(),
+            title: () => this.title(),
+            artist: () => this.tags()?.artist ?? this.tags()?.albumArtist ?? '',
+            album: () => this.tags()?.album ?? '',
             play: () => void this.audio.play().catch(() => this.updatePlayState()),
             pause: () => this.audio.pause(),
             seekBy: (seconds) => this.source.seekTo(this.audio.currentTime + seconds),

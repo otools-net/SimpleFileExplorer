@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Otools.Net.Sfe.Core.Access.FolderPolicies;
 using Otools.Net.Sfe.Core.Data;
+using Otools.Net.Sfe.Core.Indexing.Music;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Tagging;
@@ -35,6 +36,17 @@ public sealed class FileSearchService(
         f.Pixels,
         f.Rating,
         f.TakenAt,
+        new MusicColumns(
+            f.MusicTagsVersion,
+            f.TrackTitle,
+            f.Artist,
+            f.AlbumArtist,
+            f.Album,
+            f.TrackNumber,
+            f.DiscNumber,
+            f.ReleaseYear,
+            f.Genre
+        ),
         f.TagLinks.Select(l => l.TagId).ToList()
     );
 
@@ -195,7 +207,8 @@ public sealed class FileSearchService(
             Height: sized ? row.Height : null,
             Duration: row.Duration > 0 ? row.Duration : null,
             Rating: row.Rating,
-            TakenAt: row.TakenAt
+            TakenAt: row.TakenAt,
+            Music: row.Music.Tags()
         );
     }
 
@@ -219,9 +232,12 @@ public sealed class FileSearchService(
         long? Pixels,
         int? Rating,
         DateTime? TakenAt,
+        MusicColumns Music,
         List<int> TagIds
     ) : ISearchRow
     {
         string? ISearchRow.SortName => Name;
+
+        string? ISearchRow.Artist => Music.Artist;
     }
 }

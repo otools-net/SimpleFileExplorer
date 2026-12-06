@@ -19,6 +19,7 @@ import { placeProperties, providerName } from './place-properties';
 import { versionCount } from './version-texts';
 import { ItemAccessComponent } from './item-access.component';
 import { PhotoDetailsComponent } from './photo-details.component';
+import { MusicDetailsComponent } from './music-details.component';
 import {
     attributesText,
     checksumText,
@@ -51,7 +52,7 @@ const ALGORITHMS: [ChecksumAlgorithm, string][] = [
  */
 @Component({
     selector: 'sfe-properties-dialog',
-    imports: [SheetComponent, TagChipComponent, ItemAccessComponent, PhotoDetailsComponent],
+    imports: [SheetComponent, TagChipComponent, ItemAccessComponent, PhotoDetailsComponent, MusicDetailsComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './properties.dialog.html',
 })

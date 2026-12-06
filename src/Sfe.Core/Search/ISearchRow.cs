@@ -29,4 +29,7 @@ public interface ISearchRow
 
     /// <summary>When it was taken, on the camera's clock; null when not known (date taken sort).</summary>
     DateTime? TakenAt { get; }
+
+    /// <summary>Who performs an audio file's music; null when not known (artist sort).</summary>
+    string? Artist { get; }
 }

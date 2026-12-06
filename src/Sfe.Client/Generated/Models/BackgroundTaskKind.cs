@@ -52,5 +52,9 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         #pragma warning disable CS1591
         SimilarPictures,
         #pragma warning restore CS1591
+        [EnumMember(Value = "musicTags")]
+        #pragma warning disable CS1591
+        MusicTags,
+        #pragma warning restore CS1591
     }
 }

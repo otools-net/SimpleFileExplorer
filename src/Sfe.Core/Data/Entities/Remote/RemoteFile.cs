@@ -130,5 +130,15 @@ public sealed class RemoteFile : ISearchableFile<RemoteFile>
     public static Expression<Func<RemoteFile, bool>> PhotoDetail(PhotoFilter filter) => _ => false;
 
     /// <inheritdoc/>
+    /// <remarks>
+    /// Syncs read no content: no music tags, so their searches never sort by them (RemoteIndexSearch).
+    /// </remarks>
+    public static Expression<Func<RemoteFile, string?>> SortArtist { get; } = _ => null;
+
+    /// <inheritdoc/>
+    /// <remarks>Syncs read no content: a connection's files have no music tags, none matches.</remarks>
+    public static Expression<Func<RemoteFile, bool>> MusicTag(MusicFilter filter) => _ => false;
+
+    /// <inheritdoc/>
     public override string ToString() => DisplayPath;
 }

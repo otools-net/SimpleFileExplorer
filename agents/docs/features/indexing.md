@@ -7,7 +7,8 @@ SHA1), `MediaDimensions`); client `src/app/library/scan/` (`ScanPanelComponent`)
 - What a scan reads per file: resolution ([resolution.md](resolution.md)), duration ([duration.md](duration.md)),
   fingerprint (SHA1 of the first MB, [duplicates.md](duplicates.md)), health flags from the name and the
   fingerprint's first bytes ([library-health.md](library-health.md)), photo details of new and changed pictures and
-  videos ([photo-details.md](photo-details.md)).
+  videos ([photo-details.md](photo-details.md)), music tags of new and changed audio files
+  ([music-tags.md](music-tags.md)).
 - Missing-file matching runs once per scan after `IndexAsync` ([missing-files.md](missing-files.md)).
 - **Index folder removal:** `DELETE api/index/folder?path=&exclude=` → `ScanCoordinator.RemoveFromIndexAsync` (409
   while a scan runs) → `DirectoryIndexer.RemoveTreeAsync` (the scan's `DeleteTreeAsync`, so tagged files become

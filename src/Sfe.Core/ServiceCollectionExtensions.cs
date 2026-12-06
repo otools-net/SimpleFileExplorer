@@ -161,6 +161,9 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Indexing.PhotoMetadata.PhotoDetailsReader>();
         services.AddSingleton<Indexing.PhotoMetadata.PhotoDetailsBackfill>();
         services.AddSingleton<Indexing.PhotoMetadata.PhotoDetailsTask>();
+        services.AddSingleton<Indexing.Music.MusicTagsReader>();
+        services.AddSingleton<Indexing.Music.MusicTagsBackfill>();
+        services.AddSingleton<Indexing.Music.MusicTagsTask>();
         services.AddSingleton<Indexing.PictureHashes.PictureHashReader>();
         services.AddSingleton<Indexing.PictureHashes.PictureHashBackfill>();
         services.AddSingleton<Indexing.PictureHashes.PictureHashTask>();

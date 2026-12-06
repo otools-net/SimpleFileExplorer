@@ -78,6 +78,7 @@ public sealed class TenantHost : IAsyncDisposable
         services.AddSingleton<IHostedService, ConnectionIndexWorker>();
         services.AddSingleton<IHostedService, FavouriteCleanupWorker>();
         services.AddSingleton<IHostedService, PhotoDetailsWorker>();
+        services.AddSingleton<IHostedService, MusicTagsWorker>();
         services.AddSingleton<IHostedService, PictureHashWorker>();
         var provider = services.BuildServiceProvider();
 

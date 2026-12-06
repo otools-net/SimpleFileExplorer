@@ -64,6 +64,16 @@ onwards, or between two dates.`,
                 examples: ['camera:"X100V"', 'iso:>3200', 'gps:yes'],
                 meaning: $localize`The camera's make or model, the ISO, and whether the file says where it was taken.`,
             },
+            {
+                examples: ['artist:"Nina Simone"', 'album:blue', 'genre:jazz'],
+                meaning: $localize`The artist or the album's artist, the album and the genre that the tags of an \
+audio file name.`,
+            },
+            {
+                examples: ['year:1994', 'year:<2000', 'year:1990..1999'],
+                meaning: $localize`The year that the music of an audio file was released: a year, before or after a \
+year, or between two years.`,
+            },
         ],
     },
     {

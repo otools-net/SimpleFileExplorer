@@ -45,6 +45,20 @@
     white-space: nowrap;
 }
 
+.audio-name:has(+ .audio-byline) {
+    margin-bottom: 2px;
+}
+
+.audio-byline {
+    max-width: 100%;
+    margin-bottom: 8px;
+    overflow: hidden;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0.85;
+}
+
 .audio-seek {
     margin: 0;
 }

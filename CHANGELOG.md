@@ -7,6 +7,15 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Music tags**: scans now read the tags of audio files: the title, the artist, the album and its artist, the track
+  and disc numbers, the year and the genre. SFE reads them in MP3, FLAC, Ogg Vorbis, Opus, M4A, WAV and WMA files, with
+  its own reader, and never changes them. The audio player shows the title, with the artist and the album under it,
+  and so do the media controls of a phone's lock screen. The properties and the details panel of an audio file have a
+  **Music** section. New search terms find songs by their tags: `artist:` (which also looks in the album's artist),
+  `album:`, `genre:` and `year:`, for example `artist:"Nina Simone"` or `year:1990..1999`. A minus before them works
+  as for the other terms. A search can be sorted by **Artist**. A new background task, **Read music tags**, reads the
+  tags of the audio files that were indexed before, and starts by itself after the update. The update adds columns
+  to the index database. For programs that use the API, each listed file has `music`, and the sort `artist` is new.
 - **Reading progress and the Continue card**: SFE now remembers how far you read each PDF document and EPUB book, as
   it remembers how far you played a video, and each account keeps its own. A document opens at the page where you
   stopped, on any device where you sign in, and a book opens at the exact place. A PDF counts as read when you reach

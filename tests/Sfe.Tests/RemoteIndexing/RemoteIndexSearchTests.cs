@@ -96,6 +96,10 @@ public class RemoteIndexSearchTests
     [DataRow("gps:yes", 0)]
     [DataRow("-gps:yes", 15)]
     [DataRow("-taken:>=1900", 15)]
+    // Nor music tags.
+    [DataRow("artist:a", 0)]
+    [DataRow("year:>0", 0)]
+    [DataRow("-genre:a", 15)]
     public async Task TheLibrarysTermsFindTheConnectionsFiles(string query, int count)
     {
         var page = await SearchAsync(new RemoteSearchAsk { Target = Target, Query = query });

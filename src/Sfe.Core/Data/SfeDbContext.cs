@@ -131,11 +131,7 @@ public class SfeDbContext(DbContextOptions<SfeDbContext> options) : DbContext(op
             entity.HasIndex(f => f.Duration);
             dialect.Pixels(entity.Property(f => f.Pixels));
             entity.HasIndex(f => f.Pixels);
-            // Search results sorted by rating; the rated files only, through the index (rating:4). An existing SQLite
-            // index gets the column and the index from DatabaseInitializer.
-            entity.HasIndex(f => f.Rating);
-            PhotoDetailsModel.Configure(entity, dialect);
-            PictureHashModel.Configure(entity);
+            ConfigureMediaColumns(entity, dialect);
             entity
                 .HasOne(f => f.Directory)
                 .WithMany(d => d.Files)
@@ -153,6 +149,20 @@ public class SfeDbContext(DbContextOptions<SfeDbContext> options) : DbContext(op
         FileMarkModel.Configure(modelBuilder);
         if (dialect.IsPostgres)
             PostgresDates.Configure(modelBuilder);
+    }
+
+    /// <summary>
+    /// The columns that scans and tasks read from the files' content: rating, photo details, picture hashes and music
+    /// tags.
+    /// </summary>
+    private static void ConfigureMediaColumns(EntityTypeBuilder<FileEntry> entity, ModelDialect dialect)
+    {
+        // Search results sorted by rating; the rated files only, through the index (rating:4). An existing SQLite
+        // index gets the column and the index from DatabaseInitializer.
+        entity.HasIndex(f => f.Rating);
+        PhotoDetailsModel.Configure(entity, dialect);
+        PictureHashModel.Configure(entity);
+        MusicTagsModel.Configure(entity, dialect);
     }
 
     /// <summary>

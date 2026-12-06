@@ -2,12 +2,16 @@ using Otools.Net.Sfe.Core.FileTracking;
 
 namespace Otools.Net.Sfe.Core.Tasks;
 
-/// <summary>The tasks reading the library's photos further than scans do (<see cref="MediaTasks"/>).</summary>
+/// <summary>The tasks reading the library's photos and music beyond scans (<see cref="MediaTasks"/>).</summary>
 public sealed partial class BackgroundTasks
 {
     private const string PhotoDetailsPurpose =
         "Reads the date taken, the camera and the place of the photos and videos that were indexed before SFE read "
         + "these details.";
+
+    private const string MusicTagsPurpose =
+        "Reads the artist, the album, the title and the other tags of the audio files that were indexed before SFE "
+        + "read them.";
 
     private const string PictureHashesPurpose =
         "Makes the fingerprint of each picture from its thumbnail, so that similar pictures can be found. It runs by "
@@ -22,6 +26,17 @@ public sealed partial class BackgroundTasks
             : LastResult(last);
         double? progress = status.Running && status.Total > 0 ? (double)status.Read / status.Total : null;
         return Counted(BackgroundTaskKind.PhotoDetails, status.Running ? status.Started : null, progress, detail, last);
+    }
+
+    private TaskInfo DescribeMusicTags(TaskRunSummary? last)
+    {
+        var status = media.MusicTags.Status;
+        var detail =
+            status.Running ? $"{status.Read:N0} of {status.Total:N0} audio files read"
+            : last is null ? MusicTagsPurpose
+            : LastResult(last);
+        double? progress = status.Running && status.Total > 0 ? (double)status.Read / status.Total : null;
+        return Counted(BackgroundTaskKind.MusicTags, status.Running ? status.Started : null, progress, detail, last);
     }
 
     private TaskInfo DescribePictureHashes(TaskRunSummary? last)
@@ -90,6 +105,7 @@ public sealed partial class BackgroundTasks
         {
             BackgroundTaskKind.PhotoDetails => media.PhotoDetails.TryStart(trigger, scheduleId),
             BackgroundTaskKind.PictureHashes => media.PictureHashes.TryStart(trigger, scheduleId),
+            BackgroundTaskKind.MusicTags => media.MusicTags.TryStart(trigger, scheduleId),
             _ => media.SimilarPictures.TryStart(trigger, scheduleId),
         };
         return started ? TaskStartResult.Started : TaskStartResult.AlreadyRunning;

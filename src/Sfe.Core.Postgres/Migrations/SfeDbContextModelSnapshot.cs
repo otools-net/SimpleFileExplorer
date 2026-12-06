@@ -78,6 +78,21 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Album")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .UseCollation("sfe_nocase");
+
+                    b.Property<string>("AlbumArtist")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .UseCollation("sfe_nocase");
+
+                    b.Property<string>("Artist")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .UseCollation("sfe_nocase");
+
                     b.Property<string>("CameraMake")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
@@ -97,6 +112,9 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                     b.Property<int>("DirectoryId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("DiscNumber")
+                        .HasColumnType("integer");
+
                     b.Property<double?>("Duration")
                         .HasColumnType("double precision");
 
@@ -111,6 +129,11 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                         .HasMaxLength(260)
                         .HasColumnType("character varying(260)")
                         .UseCollation("sfe_path");
+
+                    b.Property<string>("Genre")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .UseCollation("sfe_nocase");
 
                     b.Property<int?>("HealthFlags")
                         .HasColumnType("integer");
@@ -132,6 +155,9 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
 
                     b.Property<double?>("Longitude")
                         .HasColumnType("double precision");
+
+                    b.Property<int?>("MusicTagsVersion")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -156,6 +182,9 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                     b.Property<DateTime>("RegisterTime")
                         .HasColumnType("timestamp without time zone");
 
+                    b.Property<int?>("ReleaseYear")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Sha1")
                         .HasMaxLength(40)
                         .IsUnicode(false)
@@ -175,10 +204,19 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                         .HasColumnType("integer")
                         .HasComputedColumnSql("CAST(date_part('month', \"TakenAt\") * 100 + date_part('day', \"TakenAt\") AS integer)", true);
 
+                    b.Property<int?>("TrackNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TrackTitle")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
                     b.Property<int?>("Width")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Artist");
 
                     b.HasIndex("DirectoryId");
 
@@ -208,6 +246,8 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                     b.HasIndex("TakenMonthDay", "TakenAt");
 
                     b.HasIndex("Extension", "DetailsVersion", "Id");
+
+                    b.HasIndex("Extension", "MusicTagsVersion", "Id");
 
                     b.HasIndex("Extension", "PictureHashVersion", "Id");
 

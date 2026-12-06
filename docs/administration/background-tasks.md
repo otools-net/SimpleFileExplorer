@@ -27,6 +27,11 @@ exact time, how long until then, and why (which schedule, or trickplay's own per
   read these details. Scans read them for every new or changed file, so the task is needed mostly after an update.
   It starts by itself about two minutes after a space starts, when some files are left to read. It reads one file at
   a time, and only the start of each file. If you cancel it, the next run goes on from where it stopped.
+- **Read music tags** reads the title, the artist, the album and the other tags of the audio files that were indexed
+  before SFE read these tags ([Music tags](../user-guide/video-player.md#music-tags)). Scans read them for every new
+  or changed file, so the task is needed mostly after an update. It starts by itself about three minutes after a
+  space starts, when some files are left to read. It reads one file at a time, and only its tags. If you cancel it,
+  the next run goes on from where it stopped.
 - **Picture fingerprints** makes the fingerprint of each picture that **Similar pictures** compares
   ([Duplicates & moves](duplicates-and-moves.md#similar-pictures)). It makes the fingerprint from the picture's
   thumbnail, and it makes the thumbnail first when the picture has none. It starts by itself about two minutes after a

@@ -25,6 +25,8 @@ sub-folders; it only finds indexed files.
 | `camera:"X100V"`, `camera:canon` | taken with a camera whose make or model contains the text |
 | `iso:>3200`, `iso:100` | taken at an ISO above 3200 / at ISO 100 (`<`, `<=`, `>`, `>=`, `=`; none = exactly) |
 | `gps:yes`, `gps:no` | photos and videos that say where they were taken / the other files |
+| `artist:"Nina Simone"`, `album:blue`, `genre:jazz` | audio files whose artist (or album artist) / album / genre contains the text ([Music tags](#music-tags)) |
+| `year:1994`, `year:<2000`, `year:1990..1999` | audio files released in 1994 / before 2000 / from 1990 to 1999 (`<`, `<=`, `>`, `>=`, `=`; none = exactly) |
 | `health:temp`, `health:broken`, `health:badext`, `health:name` | temporary and junk files / media that can't be read / content that doesn't match its extension / names that other systems refuse ([Library health](#library-health)) |
 | `-t:work`, `-e:jpg`, `-s:>1gb`, `-r:1920x1080`, `-d:>1h`, `-type:video`, `-special:untagged`, `-gps:yes` | a `-` before any term finds the files that term doesn't: not tagged with it, any other extension, not larger than 1 GB, not exactly 1920×1080, not longer than an hour, not a video, with at least one tag, without a place |
 | `"a, b"` | double quotes keep spaces and commas in a term |
@@ -132,6 +134,27 @@ place ([Photo details](../user-guide/browsing.md#photo-details)). These terms se
 - The files of connections have no photo details, so these terms find none of them, and the **Date taken** sort keeps
   them in path order.
 - To list the photos in the order they were taken, sort a search by **Date taken**.
+
+## Music tags
+
+Scans read the tags that music files hold: the title, the artist, the album, the track number, the year and the
+genre ([Music tags](../user-guide/video-player.md#music-tags)). These terms search those tags.
+
+- `artist:` finds the text in the artist's name, without case: `artist:simone`, `artist:"Nina Simone"`. It also looks
+  in the artist of the whole album, so `artist:"various artists"` finds the songs of a compilation.
+- `album:` finds the text in the album's title, and `genre:` in the genre: `album:"kind of blue"`, `genre:jazz`.
+- `year:` compares the year of release with a year: `year:1994` finds the songs of 1994, `year:<2000` those released
+  before 2000, and `year:>=2000` those released in 2000 or later. Two years joined by `..` find both years and every
+  year between them: `year:1990..1999` finds the songs of the nineties.
+- A term only finds the files that have the tag. `-genre:jazz` also finds the photos, the documents, the songs
+  without a genre and the songs whose tags haven't been read yet.
+- A malformed term, such as `year:soon`, `year:1999..1990` or `artist:` without a text, is left out of the search.
+- Right after an update to 2.1, SFE reads the tags of the audio files that are already in the library, in the
+  background ([Background tasks](../administration/background-tasks.md)). Until that task ends, these terms don't
+  find every song.
+- The files of connections have no music tags, so these terms find none of them, and the **Artist** sort keeps them
+  in path order.
+- To list the songs by artist, sort a search by **Artist**.
 
 ## Library health
 

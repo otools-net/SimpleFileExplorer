@@ -14940,7 +14940,8 @@
           "sync",
           "photoDetails",
           "pictureHashes",
-          "similarPictures"
+          "similarPictures",
+          "musicTags"
         ]
       },
       "BackupLink": {
@@ -19704,6 +19705,16 @@
                 "$ref": "#/components/schemas/PlaybackSummary"
               }
             ]
+          },
+          "music": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MusicTags"
+              }
+            ]
           }
         }
       },
@@ -20298,6 +20309,78 @@
             }
           },
           "target": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "MusicTags": {
+        "required": [
+          "title",
+          "artist",
+          "albumArtist",
+          "album",
+          "track",
+          "disc",
+          "year",
+          "genre"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "artist": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "albumArtist": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "album": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "track": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "disc": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "year": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "genre": {
             "type": [
               "null",
               "string"
@@ -25157,7 +25240,8 @@
           "duration",
           "resolution",
           "rating",
-          "taken"
+          "taken",
+          "artist"
         ],
         "default": "name"
       },

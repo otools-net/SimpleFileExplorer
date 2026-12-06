@@ -76,7 +76,7 @@ lists what you started and haven't finished.
 ## Audio files
 
 Audio files (MP3, FLAC, OGG, WAV and the others that the server lists as audio) play in the viewer, in SFE's audio
-player. It shows the file's name, a seek bar with the position and the length under it, and one row of controls.
+player. It shows the file's title, a seek bar with the position and the length under it, and one row of controls.
 Audio files inside an [archive](archives.md) play in it too.
 
 ![An audio file in the viewer](../images/audio-player.png)
@@ -102,6 +102,24 @@ When the player is too narrow for all its controls, the volume slider leaves the
 leave from the right into a **⋯ More actions** button. **Play** and **Mute** always stay.
 
 ![The audio player on a phone](../images/audio-player-phone.png)
+
+### Music tags
+
+Most music files hold tags that say what the music is: the title, the artist, the album, the track number, the year
+and the genre. Scans read these tags in MP3, FLAC, Ogg Vorbis, Opus, M4A, WAV and WMA files (ID3, APE, Vorbis
+comments, MP4 and RIFF tags).
+
+- The player shows the title from the tags instead of the file's name, with the artist and the album under it. Hover
+  the title to see the file's name. The media controls of a phone's lock screen show the title, the artist and the
+  album too.
+- The **Music** section of the [Properties](managing-files.md#properties) sheet and of the details panel lists every
+  tag that the file has.
+- Search the tags with `artist:`, `album:`, `genre:` and `year:`, and sort a search by **Artist**
+  ([Music tags](../reference/search-syntax.md#music-tags)).
+
+A scan reads the tags of new and changed files. After an update to 2.1, the **Read music tags** task reads the tags of
+the files that were already in the library ([Background tasks](../administration/background-tasks.md)). SFE never
+changes the tags of a file.
 
 ## Formats the browser can't play
 

@@ -57,6 +57,7 @@ public sealed partial class BackgroundTasks(
             BackgroundTaskKind.PhotoDetails => DescribePhotoDetails(last),
             BackgroundTaskKind.PictureHashes => DescribePictureHashes(last),
             BackgroundTaskKind.SimilarPictures => DescribeSimilarPictures(last),
+            BackgroundTaskKind.MusicTags => DescribeMusicTags(last),
             _ => DescribeThumbnails(last),
         };
 
@@ -279,6 +280,7 @@ public sealed partial class BackgroundTasks(
             case BackgroundTaskKind.PhotoDetails:
             case BackgroundTaskKind.PictureHashes:
             case BackgroundTaskKind.SimilarPictures:
+            case BackgroundTaskKind.MusicTags:
                 return StartMedia(task, trigger, scheduleId);
             default:
                 return TaskStartResult.Unavailable;
@@ -298,6 +300,7 @@ public sealed partial class BackgroundTasks(
             BackgroundTaskKind.PhotoDetails => media.PhotoDetails.Cancel(),
             BackgroundTaskKind.PictureHashes => media.PictureHashes.Cancel(),
             BackgroundTaskKind.SimilarPictures => media.SimilarPictures.Cancel(),
+            BackgroundTaskKind.MusicTags => media.MusicTags.Cancel(),
             _ => thumbnails.CancelAll(),
         };
 }

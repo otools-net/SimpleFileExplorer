@@ -70,6 +70,11 @@ public class SearchSqlTests
         "-iso:<=100",
         "gps:yes",
         "-gps:yes",
+        "artist:\"AC/DC\"",
+        "-album:blue",
+        "genre:jazz",
+        "year:1990..1999",
+        "-year:<2000",
     ];
 
     public TestContext TestContext { get; set; } = null!;
@@ -198,8 +203,8 @@ public class SearchSqlTests
     }
 
     /// <summary>
-    /// Indexes the library, tags two files, gives two files a resolution and a duration, rates three files and gives
-    /// photo.jpg photo details.
+    /// Indexes the library, tags two files, gives two files a resolution and a duration, rates three files, gives
+    /// photo.jpg photo details and two files music tags.
     /// </summary>
     private async Task PrepareAsync(CoreServices services)
     {
@@ -237,6 +242,16 @@ public class SearchSqlTests
                         .SetProperty(f => f.Iso, 3200)
                         .SetProperty(f => f.Latitude, 38.7)
                         .SetProperty(f => f.Longitude, -9.1),
+                token
+            );
+        await db
+            .Files.Where(f => f.Extension == ".mkv")
+            .ExecuteUpdateAsync(
+                s =>
+                    s.SetProperty(f => f.Artist, f => f.Name == "Episode 2" ? "AC/DC" : "Nina Simone")
+                        .SetProperty(f => f.Album, "Blue")
+                        .SetProperty(f => f.ReleaseYear, 1994)
+                        .SetProperty(f => f.MusicTagsVersion, 1),
                 token
             );
     }

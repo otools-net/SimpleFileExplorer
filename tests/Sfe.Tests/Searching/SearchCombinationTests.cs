@@ -34,7 +34,7 @@ namespace Otools.Net.Sfe.Tests.Searching;
 /// Episode 10.mkv unreadable (0×0), every other file unknown; all HR by the default thresholds (photos 1500, videos
 /// 720). Durations: Holiday 2020.mp4 1:30:00.4, Episode 2.mkv 25:00, Episode 10.mkv unreadable (0), others unknown.
 /// Favourites of the searching account and the files' ratings: <see cref="MarkLibraryAsync"/>. Photo details:
-/// <see cref="SetPhotoDetailsAsync"/>.
+/// <see cref="SetPhotoDetailsAsync"/>. Music tags: <see cref="SetMusicTagsAsync"/>.
 /// </remarks>
 [TestClass]
 public sealed partial class SearchCombinationTests
@@ -115,6 +115,7 @@ public sealed partial class SearchCombinationTests
         await SetResolutionsAsync();
         await MarkLibraryAsync();
         await SetPhotoDetailsAsync();
+        await SetMusicTagsAsync();
     }
 
     [TestCleanup]

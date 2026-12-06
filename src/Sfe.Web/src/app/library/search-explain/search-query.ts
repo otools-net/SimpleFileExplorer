@@ -2,6 +2,7 @@ import { icu } from '../../core/i18n/icu';
 import { extensionNote, ignoredNote } from './search-notes';
 import { HealthClause, readHealth } from './search-health';
 import { MarkClause, readMark } from './search-marks';
+import { MusicClause, readMusic } from './search-music';
 import { PhotoClause, readPhoto } from './search-photo';
 import { phrase, Segment, slot, term } from './search-segments';
 
@@ -58,7 +59,9 @@ export type Clause =
     /** `health:`: temporary files, unreadable media, content or names that are wrong (search-health.ts). */
     | HealthClause
     /** `taken:`, `camera:`, `iso:`, `gps:`: the details read from photos and videos (search-photo.ts). */
-    | PhotoClause;
+    | PhotoClause
+    /** `artist:`, `album:`, `genre:`, `year:`: the tags read from audio files (search-music.ts). */
+    | MusicClause;
 
 export interface Group {
     clauses: Clause[];
@@ -184,12 +187,13 @@ function plainWord(token: string, body: string, negated: boolean, fullPath: bool
     return { word, note: extension ? extensionNote(word, extension) : null };
 }
 
-/** A `fav:`, `rating:`, `health:` or photo details term (each read in its own file); null for any other. */
+/** A `fav:`, `rating:`, `health:`, photo details or music term (each read in its own file); null for any other. */
 function readOwnTerm(body: string, token: string, negated: boolean, notes: Segment[][]) {
     return (
         readMark(body, token, negated, notes) ??
         readHealth(body, token, negated, notes) ??
-        readPhoto(body, token, negated, notes)
+        readPhoto(body, token, negated, notes) ??
+        readMusic(body, token, negated, notes)
     );
 }
 

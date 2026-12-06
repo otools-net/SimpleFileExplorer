@@ -1,0 +1,30 @@
+<section class="properties-section music-details" [attr.aria-label]="label">
+    <h3 i18n>Music</h3>
+    @if (tags(); as t) {
+        <dl class="properties">
+            @if (t.title) {
+                <dt i18n>Title</dt><dd class="music-title">{{ t.title }}</dd>
+            }
+            @if (t.artist) {
+                <dt i18n>Artist</dt><dd class="music-artist">{{ t.artist }}</dd>
+            }
+            @if (t.albumArtist && t.albumArtist !== t.artist) {
+                <dt i18n>Album artist</dt><dd>{{ t.albumArtist }}</dd>
+            }
+            @if (t.album) {
+                <dt i18n>Album</dt><dd class="music-album">{{ t.album }}</dd>
+            }
+            @if (track()) {
+                <dt i18n>Track</dt><dd>{{ track() }}</dd>
+            }
+            @if (t.year) {
+                <dt i18n>Year</dt><dd>{{ t.year }}</dd>
+            }
+            @if (t.genre) {
+                <dt i18n>Genre</dt><dd>{{ t.genre }}</dd>
+            }
+        </dl>
+    } @else {
+        <p class="music-details-empty" i18n>SFE has found no tags in this file, or no scan has read them yet.</p>
+    }
+</section>

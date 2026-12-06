@@ -144,7 +144,7 @@ describe('LocationComponent', () => {
         expect(nav()).toEqual([]);
     });
 
-    it('offers the path, duration, resolution, rating and date taken orders in searches only', async () => {
+    it('offers the path, duration, resolution, rating, date taken and artist orders in searches only', async () => {
         await show('Media');
         expect(sortOptions()).toEqual(['name', 'modified', 'size', 'type']);
 
@@ -158,6 +158,7 @@ describe('LocationComponent', () => {
             'resolution',
             'rating',
             'taken',
+            'artist',
             'path',
         ]);
     });

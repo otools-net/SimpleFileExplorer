@@ -64,11 +64,9 @@ public sealed partial class SearchCombinationTests
     [DataRow(SortField.Rating, true, Photo + "|" + Episode2 + "|" + Holiday)]
     [DataRow(SortField.Taken, false, Holiday + "|" + Photo + "|" + Episode2)]
     [DataRow(SortField.Taken, true, Episode2 + "|" + Photo + "|" + Holiday)]
-    public async Task SortsByDurationResolutionRatingAndDateTakenWithUnknownValuesLast(
-        SortField sort,
-        bool descending,
-        string known
-    )
+    [DataRow(SortField.Artist, false, RDFile1 + "|" + RepeatedRDFile1 + "|" + RDFile2)]
+    [DataRow(SortField.Artist, true, RDFile2 + "|" + RepeatedRDFile1 + "|" + RDFile1)]
+    public async Task SortsByMediaValuesWithUnknownValuesLast(SortField sort, bool descending, string known)
     {
         // Known values in order, then every other file (unknown or unreadable) by path, whichever the direction.
         var search = _services.Get<FileSearchService>();
@@ -342,6 +340,14 @@ public sealed partial class SearchCombinationTests
             "iso:<=6400",
             "gps:yes",
             "gps:no",
+            "artist:nina",
+            "artist:\"miles davis\"",
+            "album:blue",
+            "genre:jazz",
+            "year:1959",
+            "year:<1960",
+            "year:1970..1989",
+            "year:>=1980",
         ];
         foreach (var term in terms)
         {

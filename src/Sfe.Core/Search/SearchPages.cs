@@ -67,7 +67,7 @@ public static class SearchPages
 
     private static bool HasTwoParts<T>(SortField sort)
         where T : class, ISearchableFile<T> =>
-        sort is SortField.Duration or SortField.Resolution or SortField.Rating or SortField.Taken
+        sort is SortField.Duration or SortField.Resolution or SortField.Rating or SortField.Taken or SortField.Artist
         || sort == SortField.Name && T.SortNameMayBeMissing;
 
     /// <summary>The files whose value of the sort is known, and the others.</summary>
@@ -87,6 +87,10 @@ public static class SearchPages
             SortField.Taken => (
                 files.Where(WithKey<T, DateTime?>(T.SortTakenAt, (taken, f) => taken != null)),
                 files.Where(WithKey<T, DateTime?>(T.SortTakenAt, (taken, f) => taken == null))
+            ),
+            SortField.Artist => (
+                files.Where(WithKey<T, string?>(T.SortArtist, (artist, f) => artist != null)),
+                files.Where(WithKey<T, string?>(T.SortArtist, (artist, f) => artist == null))
             ),
             _ => (
                 files.Where(WithName<T>((name, f) => name != null)),
@@ -122,6 +126,8 @@ public static class SearchPages
             (SortField.Rating, true) => files.OrderByDescending(T.SortRating).ThenBy(f => f.FullName),
             (SortField.Taken, false) => files.OrderBy(T.SortTakenAt).ThenBy(f => f.FullName),
             (SortField.Taken, true) => files.OrderByDescending(T.SortTakenAt).ThenBy(f => f.FullName),
+            (SortField.Artist, false) => files.OrderBy(T.SortArtist).ThenBy(f => f.FullName),
+            (SortField.Artist, true) => files.OrderByDescending(T.SortArtist).ThenBy(f => f.FullName),
             (_, false) => files.OrderBy(f => f.FullName),
             (_, true) => files.OrderByDescending(f => f.FullName),
         };
@@ -139,6 +145,7 @@ public static class SearchPages
             SortField.Name or SortField.Type => AfterText(files, sort, descending, cursor),
             SortField.Rating => AfterRating(files, descending, cursor),
             SortField.Taken => AfterTaken(files, descending, cursor),
+            SortField.Artist => AfterArtist(files, descending, cursor),
             SortField.Modified or SortField.Size or SortField.Duration or SortField.Resolution => AfterValue(
                 files,
                 sort,
@@ -253,6 +260,25 @@ public static class SearchPages
             : files.Where(
                 WithKey<T, DateTime?>(T.SortTakenAt, (taken, f) =>
                     taken > time || taken == time && string.Compare(f.FullName, path) > 0
+                )
+            );
+    }
+
+    /// <summary><see cref="After{T}"/> by artist: the cursor's text, then the path.</summary>
+    private static IQueryable<T> AfterArtist<T>(IQueryable<T> files, bool descending, SearchCursor cursor)
+        where T : class, ISearchableFile<T>
+    {
+        var path = cursor.FullName;
+        var text = cursor.Text;
+        return descending
+            ? files.Where(
+                WithKey<T, string?>(T.SortArtist, (artist, f) =>
+                    string.Compare(artist, text) < 0 || artist == text && string.Compare(f.FullName, path) > 0
+                )
+            )
+            : files.Where(
+                WithKey<T, string?>(T.SortArtist, (artist, f) =>
+                    string.Compare(artist, text) > 0 || artist == text && string.Compare(f.FullName, path) > 0
                 )
             );
     }

@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { settle } from '../../testing/fakes';
 import { ContextMenu, ContextMenuComponent } from '../menus/context-menu';
+import { LibraryItem } from '../core/models/models';
 import { AudioPlayerComponent } from './audio-player.component';
 
 describe('AudioPlayerComponent', () => {
@@ -13,6 +14,7 @@ describe('AudioPlayerComponent', () => {
             [seekStep]="10"
             [loop]="loop()"
             [listed]="listed()"
+            [playbackOf]="item()"
             (finished)="finished = finished + 1"
             (unsupported)="unsupported = true"
         />`,
@@ -20,6 +22,7 @@ describe('AudioPlayerComponent', () => {
     class Host {
         readonly loop = signal(false);
         readonly listed = signal(false);
+        readonly item = signal<LibraryItem | null>(null);
         finished = 0;
         unsupported = false;
     }
@@ -72,6 +75,7 @@ describe('AudioPlayerComponent', () => {
 
         expect(audio().getAttribute('src')).toBe('api/v1/files/raw?path=song.mp3');
         expect(element().querySelector('.audio-name')!.textContent).toBe('song.mp3');
+        expect(element().querySelector('.audio-byline')).toBeNull();
         expect(play).toHaveBeenCalledTimes(1);
 
         media({ paused: false });
@@ -84,6 +88,27 @@ describe('AudioPlayerComponent', () => {
         media({ paused: true });
         expect(key('k')).toBe(true);
         expect(play).toHaveBeenCalledTimes(2);
+    });
+
+    it("shows the title, the artist and the album that the file's tags give", async () => {
+        TestBed.createComponent(ContextMenuComponent);
+        fixture = TestBed.createComponent(Host);
+        const tags = { title: 'Morning Light', artist: null, albumArtist: 'Various', album: 'Test Pressings' };
+        fixture.componentInstance.item.set({
+            name: 'song.mp3',
+            path: 'song.mp3',
+            kind: 'audio',
+            extension: 'mp3',
+            size: 1,
+            modified: null,
+            music: { ...tags, track: 3, disc: null, year: 2004, genre: 'Rock' },
+        });
+        await settle();
+
+        const name = element().querySelector<HTMLElement>('.audio-name')!;
+        expect(name.textContent).toBe('Morning Light');
+        expect(name.title).toBe('song.mp3');
+        expect(element().querySelector('.audio-byline')!.textContent).toBe('Various — Test Pressings');
     });
 
     it('shows the position and the length, and jumps by the step with its buttons and J / L', async () => {

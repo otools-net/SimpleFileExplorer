@@ -401,6 +401,8 @@ The properties show:
   indexed it yet;
 - for a photo or a video, the details that the camera saved in it: when it was taken, the camera and the lens, the
   exposure, the place, the title and the keywords ([Photo details](browsing.md#photo-details));
+- for an audio file, its tags in a **Music** section: the title, the artist, the album and its artist, the track, the
+  year and the genre ([Music tags](video-player.md#music-tags));
 - for a file of the library, how many [previous versions](#previous-versions) it has, with **Show…**;
 - **Access**: what you may do with it (open, download, save changes over a file, add files and folders to a folder,
   rename, move, move to the trash), with a ✓ or, for what you can't, the reason under it: the server's or the space's

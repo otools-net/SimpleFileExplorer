@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.FileTracking;
-using Otools.Net.Sfe.Core.Indexing.PhotoMetadata;
 using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Core.Indexing;
@@ -36,7 +35,8 @@ public sealed partial class DirectoryIndexer
         int? Height,
         double? Duration,
         int? HealthFlags,
-        int? DetailsVersion
+        int? DetailsVersion,
+        int? MusicTagsVersion
     );
 
     private async Task SynchronizeFilesAsync(FolderFiles folder, CancellationToken cancellationToken)
@@ -55,7 +55,8 @@ public sealed partial class DirectoryIndexer
                 f.Height,
                 f.Duration,
                 f.HealthFlags,
-                f.DetailsVersion
+                f.DetailsVersion,
+                f.MusicTagsVersion
             ))
             .ToDictionaryAsync(f => f.FullName, LibraryPaths.PathComparer, cancellationToken);
 
@@ -122,12 +123,7 @@ public sealed partial class DirectoryIndexer
                 resolution: resolution && LacksMediaProperties(file, entry.Width, entry.Duration),
                 cancellationToken
             );
-            if (ReadsDetails(file) && (changed || PhotoDetailsColumns.AreDue(known!.DetailsVersion)))
-            {
-                CopyDetails(file, entry, isNew: known is null);
-                if (known is not null)
-                    PhotoDetailsColumns.MarkWritten(db.Entry(entry));
-            }
+            ReadMetadata(db, file, entry, known, changed);
             folder.Progress.AddFile();
 
             // Saved in batches: the work done on a huge folder is kept as it goes, and the change tracker stays small.

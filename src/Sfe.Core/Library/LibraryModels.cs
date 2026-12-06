@@ -61,6 +61,12 @@ public enum SortField
     /// the same as <see cref="Name"/> when browsing.
     /// </summary>
     Taken,
+
+    /// <summary>
+    /// The artist of audio files (<see cref="Data.FileEntry.Artist"/>), from the index: searches only; the same as
+    /// <see cref="Name"/> when browsing.
+    /// </summary>
+    Artist,
 }
 
 /// <summary>A file or folder of a listing or of search results.</summary>
@@ -113,6 +119,10 @@ public enum SortField
 /// For a file of the library the signed-in account played (and may keep that for): where it stopped and whether it
 /// finished it; null otherwise (agents/docs/features/watched-and-resume.md).
 /// </param>
+/// <param name="Music">
+/// For an indexed audio file of the library, what its tags say (artist, album, title…); null when they weren't read
+/// yet or say nothing (agents/docs/features/music-tags.md).
+/// </param>
 public sealed record LibraryItem(
     string Name,
     string Path,
@@ -133,7 +143,8 @@ public sealed record LibraryItem(
     bool? Favourite = null,
     int? Rating = null,
     DateTime? TakenAt = null,
-    Marking.PlaybackSummary? Playback = null
+    Marking.PlaybackSummary? Playback = null,
+    Indexing.Music.MusicTags? Music = null
 );
 
 /// <summary>A step of the way from the library root to a folder.</summary>

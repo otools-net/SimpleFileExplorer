@@ -23,6 +23,8 @@ wording). Schedules: [schedules.md](schedules.md).
   [api-routes.md](../development/api-routes.md)).
 - `PhotoDetails` (2026-12, "Read photo details"): starts by itself when files are due
   ([photo-details](photo-details.md#the-task-read-photo-details-backgroundtaskkindphotodetails)).
+- `MusicTags` (2026-12, "Read music tags"): the same for audio files, 3 minutes after a space starts
+  ([music-tags](music-tags.md#scans-and-the-task-read-music-tags-backgroundtaskkindmusictags)).
 - `ConnectionIndex` (2026-11-15): one run per connection synced (`ConnectionIndexes`, `ConnectionIndexJob`); Path =
   the connection's name, null for an account's own; Run now / schedules sync every connection the library indexes
   ([connection-index](connection-index.md#sync-connectionindexer)).

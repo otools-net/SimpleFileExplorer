@@ -173,7 +173,10 @@ wav(path.join(root, 'Music/Lullaby.wav'), [262, 330, 392, 330], 12);
 wav(path.join(root, 'Music/Morning tune.wav'), [392, 440, 494, 523], 9);
 if (ffmpeg) {
     wav(path.join(root, 'Music/Evening walk.wav'), [330, 294, 262, 196], 95);
-    run(['-i', path.join(root, 'Music/Evening walk.wav'), '-c:a', 'libmp3lame', '-b:a', '96k', path.join(root, 'Music/Evening walk.mp3')]);
+    // Tagged, as music usually is: the player, the details and the artist: search show the tags (music-tags.md).
+    const tags = { title: 'Evening Walk', artist: 'The Sample Band', album: 'Sounds of Home', track: '1', date: '2024', genre: 'Ambient' };
+    const metadata = Object.entries(tags).flatMap(([key, value]) => ['-metadata', `${key}=${value}`]);
+    run(['-i', path.join(root, 'Music/Evening walk.wav'), '-c:a', 'libmp3lame', '-b:a', '96k', ...metadata, path.join(root, 'Music/Evening walk.mp3')]);
     fs.rmSync(path.join(root, 'Music/Evening walk.wav'));
 }
 fs.mkdirSync(path.join(root, 'Documents'), { recursive: true });

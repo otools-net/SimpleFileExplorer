@@ -15,6 +15,9 @@ client `library/library-route.ts` (`currentSort`, `SEARCH_SORTS`). Tests: `Searc
   rest by ascending path in both directions; their cursor is `/{path}` (empty value) once in the second part.
 - `Rating` (search only) reads two parts as these two do: rated files first (`IX_Files_Rating`, read through
   `ISearchableFile.SortRating`), unrated by path; a connection's search keeps the path order (no ratings there).
+- `Artist` (search only, `sort=artist`) the same way: files with an artist by `ISearchableFile.SortArtist`
+  (`IX_Files_Artist`) then path, the rest by path; cursor `{escaped artist}/{path}` (percent-escaped: an artist may
+  hold `/`); connections keep the path order ([music-tags](music-tags.md#search-terms-and-the-artist-sort)).
 - `Taken` (Date taken, search only, `sort=taken`) the same way: dated files by `ISearchableFile.SortTakenAt`
   (`IX_Files_TakenAt`), undated by path; cursor `{ticks}/{path}`; connections keep the path order
   ([photo-details](photo-details.md)).

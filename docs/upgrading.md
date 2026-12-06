@@ -33,6 +33,12 @@ to the earlier version by installing it again.
 
 ## To 2.1
 
+- **Music tags.** The update's migration adds nine empty columns to the `Files` table of each space's database
+  (`TrackTitle`, `Artist`, `AlbumArtist`, `Album`, `TrackNumber`, `DiscNumber`, `ReleaseYear`, `Genre` and
+  `MusicTagsVersion`), with two indexes. On SQLite, SFE adds them at start. About three minutes after each space
+  starts, the **Read music tags** background task reads the tags of the audio files that are already indexed. It
+  reads only the tags at the start and at the end of each file. Until it ends, `artist:` and the other music terms
+  don't find every song.
 - **Single sign-on gets a table** (`ExternalLogins`, added by the update's migration; on SQLite at start). It stays
   empty, and single sign-on stays off, until an administrator turns it on under System › Single sign-on.
 - **HEIC photos and camera RAW files** (`.heic`, `.heif`, `.hif`, `.cr2`, `.cr3`, `.nef`, `.arw`, `.dng`, `.raf`)

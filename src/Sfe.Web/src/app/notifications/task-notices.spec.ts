@@ -99,5 +99,11 @@ describe('TaskNotices', () => {
         expect(taskEndedMessage(ended({ task: 'photoDetails', path: null, outcome: 'failed' }))).toBe(
             'Reading the photo details failed.',
         );
+        expect(taskEndedMessage(ended({ task: 'musicTags', path: null }))).toBe(
+            'The music tags of the library have been read.',
+        );
+        expect(taskEndedMessage(ended({ task: 'musicTags', path: null, outcome: 'cancelled' }))).toBe(
+            'Reading the music tags was cancelled.',
+        );
     });
 });

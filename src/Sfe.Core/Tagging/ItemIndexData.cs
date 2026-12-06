@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Otools.Net.Sfe.Core.Data;
+using Otools.Net.Sfe.Core.Indexing.Music;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Paths;
 
@@ -50,7 +51,7 @@ internal static class ItemIndexData
 
     /// <summary>
     /// Marks the indexed files among <paramref name="byFullName"/> in <paramref name="result"/>, with the resolution
-    /// and duration of media, their rating and their tags.
+    /// and duration of media, their rating, their date taken, their music tags and their tags.
     /// </summary>
     /// <param name="db">The library's index.</param>
     /// <param name="byFullName">Place in <paramref name="items"/> of each listed file, by its full path.</param>
@@ -83,6 +84,17 @@ internal static class ItemIndexData
                 f.Duration,
                 f.Rating,
                 f.TakenAt,
+                Music = new MusicColumns(
+                    f.MusicTagsVersion,
+                    f.TrackTitle,
+                    f.Artist,
+                    f.AlbumArtist,
+                    f.Album,
+                    f.TrackNumber,
+                    f.DiscNumber,
+                    f.ReleaseYear,
+                    f.Genre
+                ),
             })
             .ToListAsync(cancellationToken);
         foreach (var row in rows)
@@ -90,7 +102,7 @@ internal static class ItemIndexData
             if (byFullName.TryGetValue(row.FullName, out var index))
             {
                 var item = WithIndexData(result[index], items[index].Kind, row.Width, row.Height, row.Duration);
-                result[index] = item with { Rating = row.Rating, TakenAt = row.TakenAt };
+                result[index] = item with { Rating = row.Rating, TakenAt = row.TakenAt, Music = row.Music.Tags() };
             }
         }
 

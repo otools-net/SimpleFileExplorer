@@ -8,12 +8,12 @@ namespace Otools.Net.Sfe.Core.Search;
 /// gives it ("{value}/{path}", or the bare path of the path sort).
 /// </summary>
 /// <param name="FullName">The key of the last file of the previous page.</param>
-/// <param name="Text">Its name or extension (name and type sorts).</param>
+/// <param name="Text">Its name, extension or artist (name, type and artist sorts).</param>
 /// <param name="Number">Its size, modification ticks, pixels, stars or date taken's ticks (size, date, resolution,
 /// rating and date taken sorts).</param>
 /// <param name="Seconds">Its duration (duration sort).</param>
-/// <param name="Unknown">Its duration, resolution, rating, date taken or sort name is not known: the page goes on with
-/// the files without one.</param>
+/// <param name="Unknown">Its duration, resolution, rating, date taken, artist or sort name is not known: the page goes
+/// on with the files without one.</param>
 public sealed record SearchCursor(
     string FullName,
     string? Text = null,
@@ -24,8 +24,9 @@ public sealed record SearchCursor(
 {
     /// <summary>
     /// Reads "{value}/{path}", or the bare path of the path sort. The value never holds a '/': names, name keys and
-    /// extensions are parts of a file name, numbers have none. An empty duration or resolution stands for an unknown
-    /// one, and so does an empty name where names may be missing (<paramref name="nameMayBeMissing"/>).
+    /// extensions are parts of a file name, numbers have none, an artist's is escaped (<see cref="EscapeText"/>). An
+    /// empty duration or resolution stands for an unknown one, and so does an empty name where names may be missing
+    /// (<paramref name="nameMayBeMissing"/>).
     /// </summary>
     /// <param name="after">The <c>after</c> text of the API.</param>
     /// <param name="sort">The sort the page is read in: it says what the value is.</param>
@@ -68,6 +69,7 @@ public sealed record SearchCursor(
                 ? new SearchCursor(fullName, Number: pixels)
                 : null,
             SortField.Name or SortField.Type => new SearchCursor(fullName, value),
+            SortField.Artist => UnescapeText(value) is { } artist ? new SearchCursor(fullName, artist) : null,
             SortField.Size or SortField.Modified or SortField.Taken => long.TryParse(
                 value,
                 NumberStyles.AllowLeadingSign,
@@ -103,11 +105,31 @@ public sealed record SearchCursor(
             SortField.Taken => last.TakenAt is { } taken
                 ? $"{taken.Ticks.ToString(CultureInfo.InvariantCulture)}/{path}"
                 : $"/{path}",
+            SortField.Artist => $"{EscapeText(last.Artist)}/{path}",
             _ => path,
         };
 
     private static bool HasUnknown(SortField sort) =>
-        sort is SortField.Duration or SortField.Resolution or SortField.Rating or SortField.Taken;
+        sort is SortField.Duration or SortField.Resolution or SortField.Rating or SortField.Taken or SortField.Artist;
+
+    /// <summary>
+    /// A text that may hold a '/' (an artist: "AC/DC") as a cursor's value: percent-escaped; empty for none (an empty
+    /// artist is never kept).
+    /// </summary>
+    private static string EscapeText(string? text) => text is null ? string.Empty : Uri.EscapeDataString(text);
+
+    /// <summary>The text of <see cref="EscapeText"/>; null when it isn't one.</summary>
+    private static string? UnescapeText(string value)
+    {
+        try
+        {
+            return Uri.UnescapeDataString(value);
+        }
+        catch (UriFormatException)
+        {
+            return null;
+        }
+    }
 
     private static bool IsName(SortField sort, bool nameMayBeMissing) => nameMayBeMissing && sort == SortField.Name;
 }

@@ -23,4 +23,6 @@ internal sealed record RemoteSearchRow(
     int? ISearchRow.Rating => null;
 
     DateTime? ISearchRow.TakenAt => null;
+
+    string? ISearchRow.Artist => null;
 }

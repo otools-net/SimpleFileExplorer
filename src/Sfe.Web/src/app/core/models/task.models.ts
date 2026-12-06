@@ -56,7 +56,8 @@ export type TaskKind =
     | 'sync'
     | 'photoDetails'
     | 'pictureHashes'
-    | 'similarPictures';
+    | 'similarPictures'
+    | 'musicTags';
 
 export type TaskState = 'idle' | 'running' | 'disabled' | 'unavailable';
 

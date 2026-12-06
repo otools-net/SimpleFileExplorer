@@ -70,6 +70,8 @@ public sealed partial class DirectoryIndexer
         );
         if (ReadsDetails(file))
             CopyDetails(file, entry, isNew: false);
+        else if (ReadsMusicTags(file))
+            CopyMusicTags(file, entry);
         // The old content's picture hash: the "Hash pictures" task makes it again.
         entry.PictureHash = null;
         entry.PictureHashVersion = null;
@@ -110,6 +112,8 @@ public sealed partial class DirectoryIndexer
             );
             if (ReadsDetails(file))
                 CopyDetails(file, entry, isNew: true);
+            else if (ReadsMusicTags(file))
+                CopyMusicTags(file, entry);
             db.Files.Add(entry);
         }
 
