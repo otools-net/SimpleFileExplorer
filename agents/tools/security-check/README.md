@@ -32,12 +32,14 @@ bash agents/tools/security-check/run.sh --keep     # leaves it up (then: docker 
     (404); a download the link refuses (403); the right password after five wrong ones (429); the link while its
     owner is disabled (404), then enabled again (200); after a minute, 21 made-up links (404), then the real one
     (429: the address waits).
-  - **links that receive files** (`shares.sh`, A2.1): the owner makes one on `Album` (30 bytes in all, 20 per file).
+  - **links that receive files** (`shares.sh`, A2.1; `Album` made writable for SFE's account): the owner makes one on
+    `Album` (30 bytes in all, 20 per file).
     Its summary names no file and every reading route answers 404; names that leave the folder or mean another file
     (`..`, `/`, `\`, absolute, `::$DATA`, an 8.3 short name) are refused (400), a file over 20 bytes too (413); a
     chunk past the size given (400); the upload's chunk through the reading link or the owner's own upload routes
     (404); a file sent as `a.txt` keeps the one there and both are kept; four files of 10 bytes started at once with
-    25 bytes left: two start, two are refused as full (409).
+    25 bytes left: two start, two are refused as full (409). An empty POST goes with `--data ''` (Content-Length 0,
+    as browsers send it): nginx answers 400 to a POST without any length.
 - Light: SFE under 768 MB; a run takes about three minutes once the image exists (two waits of a minute for the
   rate limits).
 - Afterwards, free the machine: `docker image rm sfe:proxy-check nginx:1.27-alpine curlimages/curl:8.10.1`,

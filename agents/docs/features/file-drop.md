@@ -10,7 +10,7 @@ both folders), `Access/Sharing/` `DropNews` (+ `DropNewsItem`), `DropArrivals`, 
 (`uploadOnly`, `dropMegabytes`, `fileMegabytes`), the dialog's **Guests can only send files**, `share-status.ts`
 `receivedText`; `notifications/drop-notices.ts` (`DropNotices`, asked by `ChangeFeed`). Tests:
 `Sharing/SharedDropTests`, `SharedDropSecurityTests`, `SharedDropUpgradeTests`, `share-drop.spec.ts`,
-`share-form.spec.ts`, `drop-notices.spec.ts`, e2e `share-drop.spec.ts`; `security-check/shares.sh`. Docs:
+`share-form.spec.ts`, `drop-notices.spec.ts`, e2e `share-drop.spec.ts`; `security-check/shares.sh` (114 checks passed, 2026-12-06). Docs:
 `docs/user-guide/sharing.md#receiving-files`. Step A2.1 of the feature epic (2026-12-06). Threats:
 [public-shares-security](public-shares-security.md). Clean room: built from SFE's uploads and shares only.
 

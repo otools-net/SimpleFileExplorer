@@ -7,7 +7,8 @@ post() { hit -H 'X-SFE-Request: 1' -H 'Content-Type: application/json' "$@"; }
 field() { grep -o "\"$1\":\"\\?[^\",}]*" | head -1 | sed 's/.*:"\?//'; } # first value of a JSON field (no jq)
 
 "${compose[@]}" exec -T -u 0 sfe sh -c 'mkdir -p /library/Album/Inside && echo holiday > /library/Album/a.txt \
-    && echo inside > /library/Album/Inside/b.txt && echo private > /library/secret.txt && chmod -R a+rX /library'
+    && echo inside > /library/Album/Inside/b.txt && echo private > /library/secret.txt && chmod -R a+rX /library \
+    && chmod a+w /library/Album'
 
 # The owner makes an account in the Users group (it has files.share); that account makes the links.
 post -c /tmp/owner.jar -o /dev/null --data "{\"userName\":\"owner\",\"password\":\"$password\"}" \
@@ -85,6 +86,7 @@ drop_id=$(field id <<<"$drop_share")
 drop_token=$(field link <<<"$drop_share" | sed 's/^share#//')
 post -c /tmp/dropper.jar -o /dev/null --data "{\"token\":\"$drop_token\"}" "$api/shared/open"
 dpost() { post -b /tmp/dropper.jar "$@"; }
+chunk() { status -X PUT -H 'X-SFE-Request: 1' -H 'Content-Type: application/octet-stream' "$@"; } # cookie, bytes, url
 check "a guest opens the link that receives files" 200 "$(status -b /tmp/dropper.jar "$api/shared/$drop_id")"
 check "its summary names no file of the folder" 0 "$(hit -b /tmp/dropper.jar "$api/shared/$drop_id" | grep -c 'a\.txt')"
 for route in items 'items?path=Inside' 'raw?path=a.txt' 'raw?path=a.txt&download=true' 'thumbnail?path=a.txt' zip \
@@ -98,16 +100,18 @@ done
 check "a file larger than the link takes" 413 "$(dpost -o /dev/null -w '%{http_code}' \
     --data '{"name":"big.txt","size":21}' "$api/shared/$drop_id/uploads")"
 upload=$(dpost --data '{"name":"a.txt","size":5}' "$api/shared/$drop_id/uploads" | field id)
-check "a chunk past the size given" 400 "$(status -b /tmp/dropper.jar -X PUT -H 'X-SFE-Request: 1' \
-    --data-binary 'other!' "$api/shared/$drop_id/uploads/$upload?offset=0")"
-check "a chunk of the size given" 200 "$(status -b /tmp/dropper.jar -X PUT -H 'X-SFE-Request: 1' \
-    --data-binary 'other' "$api/shared/$drop_id/uploads/$upload?offset=0")"
-check "a chunk of this upload through a reading link" 404 "$(status -b /tmp/guest.jar -X PUT -H 'X-SFE-Request: 1' \
-    --data-binary 'other' "$api/shared/$open_id/uploads/$upload?offset=0")"
-check "a file sent under a name taken is finished" 204 "$(dpost -o /dev/null -w '%{http_code}' -X POST \
+chunk() { status -X PUT -H 'X-SFE-Request: 1' -H 'Content-Type: application/octet-stream' "$@"; } # as browsers send
+check "a chunk past the size given" 400 "$(chunk -b /tmp/dropper.jar --data-binary 'other!' \
+    "$api/shared/$drop_id/uploads/$upload?offset=0")"
+check "a chunk of the size given" 200 "$(chunk -b /tmp/dropper.jar --data-binary 'other' \
+    "$api/shared/$drop_id/uploads/$upload?offset=0")"
+check "a chunk of this upload through a reading link" 404 "$(chunk -b /tmp/guest.jar --data-binary 'other' \
+    "$api/shared/$open_id/uploads/$upload?offset=0")"
+# An empty POST with Content-Length 0, as browsers send it (nginx answers 400 to one without any length).
+check "a file sent under a name taken is finished" 204 "$(dpost -o /dev/null -w '%{http_code}' --data '' \
     "$api/shared/$drop_id/uploads/$upload/finish")"
 check "the file there is never replaced" holiday "$("${compose[@]}" exec -T sfe cat /library/Album/a.txt | tr -d '\r')"
-check "both are kept" 2 "$("${compose[@]}" exec -T sfe ls /library/Album | grep -c '^a.*\.txt$')"
+check "both are kept" 2 "$("${compose[@]}" exec -T sfe find /library/Album -maxdepth 1 -name 'a*.txt' | grep -c .)"
 # 25 bytes are left: of four files of 10 bytes started at once, two fit.
 for i in 1 2 3 4; do
     dpost -o /dev/null -w '%{http_code}' --data "{\"name\":\"p$i.txt\",\"size\":10}" "$api/shared/$drop_id/uploads" \
@@ -117,8 +121,8 @@ wait
 starts=$(cat /tmp/drop-start-* | tr '\n' ' ')
 check "files started at once can't pass the total (201 twice)" 2 "$(grep -o 201 <<<"$starts" | wc -l | tr -d ' ')"
 check "the others are refused as full (409 twice)" 2 "$(grep -o 409 <<<"$starts" | wc -l | tr -d ' ')"
-check "an upload of the drop link through the owner's own routes" 404 "$(status -b /tmp/owner.jar -X PUT \
-    -H 'X-SFE-Request: 1' --data-binary 'x' "$api/files/uploads/$upload?offset=0")"
+check "an upload of the drop link through the owner's own routes" 404 "$(chunk -b /tmp/owner.jar --data-binary 'x' \
+    "$api/files/uploads/$upload?offset=0")"
 
 # Guessing links: after the minute of the opening limit (30 a minute per address), 21 made-up links, each another
 # lookup; by the twentieth the address waits, so the real link is refused too.
