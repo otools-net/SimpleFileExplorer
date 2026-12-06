@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication;
+using Otools.Net.Sfe.Api.Endpoints.WebDav;
 using Otools.Net.Sfe.Api.Maintenance;
 using Otools.Net.Sfe.Api.Security.BearerAccess;
 using Otools.Net.Sfe.Api.Security.InstallChecks;
@@ -24,6 +25,8 @@ namespace Otools.Net.Sfe.Api.Security;
 /// with an access token needs none);</item>
 /// <item>a request with an access token whose token wasn't accepted gets 401, and one calling a route for sessions
 /// only 403 (<see cref="SessionOnlyRoutes"/>);</item>
+/// <item>the network drive (<c>/dav</c>, agents/docs/features/webdav-server.md) gets the update, setup and Local
+/// checks above, and checks its access token itself;</item>
 /// <item>the API's documentation pages (served by Swagger UI, not routes) need <see cref="Rights.ApiDocs"/>.</item>
 /// </list>
 /// </summary>
@@ -48,7 +51,8 @@ public sealed class RequestGuard(RequestDelegate next)
     )
     {
         var path = context.Request.Path;
-        if (!ApiRoutes.IsApiOrDocument(path))
+        var dav = DavPaths.IsDav(path);
+        if (!ApiRoutes.IsApiOrDocument(path) && !dav)
         {
             await next(context);
             return;
@@ -57,6 +61,13 @@ public sealed class RequestGuard(RequestDelegate next)
         if (await RefusalAsync(context, setup, migration, configuration) is { } refusal)
         {
             await refusal.ExecuteAsync(context);
+            return;
+        }
+
+        // The network drive checks its token itself, and answers 401 with its own challenge (DavEndpoints).
+        if (dav)
+        {
+            await next(context);
             return;
         }
 

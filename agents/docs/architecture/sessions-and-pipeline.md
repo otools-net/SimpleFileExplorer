@@ -10,7 +10,8 @@ client `src/Sfe.Web/src/app/core/api/api.service.ts`.
   `RequestGuard`, `SecondStepGuard` refuses an account the server requires a second step of until it has one. Data
   Protection keys persist in `Sfe:Security:KeysDirectory`.
 - **Access tokens:** the default scheme is a policy scheme (`Sfe`) choosing `AccessTokenAuthentication` when the
-  request sends `Authorization: Bearer`, else the cookie: a bearer request ignores cookies and needs no
+  request sends `Authorization: Bearer`, else the cookie (on `/dav`, always `DavAuthentication`:
+  [webdav-server](../features/webdav-server.md#built-f11)): a bearer request ignores cookies and needs no
   `X-SFE-Request`; the handler re-reads the account each request (no `OnValidatePrincipal`). Details:
   [access-tokens](../features/access-tokens.md#authentication).
 - **Cookie names per port** (`InstanceCookies`, `InstanceCookieManager`): browsers keep cookies per host, not per port,
@@ -23,7 +24,7 @@ client `src/Sfe.Web/src/app/core/api/api.service.ts`.
   `agents/tools/visual-check/two-instances.mjs`.
 - **Pipeline:** `LegacyApiPaths` (old `/api/x` paths rewritten to `/api/v1/x`,
   [api-versioning](../development/api-versioning.md)) → `UseRouting` (explicit, so that it sees the rewritten path)
-  → `UseForwardedHeaders` (loopback proxies, plus `Sfe:Security:TrustedProxies`) → HSTS when
+  → `DavPeer` (a WebDAV request's proxy trusted, before its address is replaced) → `UseForwardedHeaders` (loopback proxies, plus `Sfe:Security:TrustedProxies`) → HSTS when
   `RequireHttps` → `SecurityHeaders` (CSP, nosniff, `X-Frame-Options`, `Referrer-Policy` on every answer; a route's
   own CSP wins, e.g. library files' sandbox) → authentication → `AccessTokenAudit` (bearer changes logged) →
   `RequestGuard` (503 `migration-required` while an update is due, except `api/migration`; 503 `setup-required` until an

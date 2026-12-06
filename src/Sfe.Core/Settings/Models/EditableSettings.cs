@@ -89,6 +89,9 @@ public sealed class EditableSettings
     /// <summary>Public shares: whether the space's accounts may give links, and their limits.</summary>
     public ShareSettings Shares { get; set; } = new();
 
+    /// <summary>The space as a network drive (WebDAV).</summary>
+    public WebDavSettings WebDav { get; set; } = new();
+
     /// <summary>The values of <paramref name="options"/>.</summary>
     public static EditableSettings From(SfeOptions options) =>
         WithOutsideParts(
@@ -158,6 +161,7 @@ public sealed class EditableSettings
         settings.Security = SecuritySettings.From(options.Security);
         settings.Mail = MailSettings.From(options.Mail);
         settings.Shares = ShareSettings.From(options.Shares);
+        settings.WebDav = WebDavSettings.From(options.WebDav);
         return settings;
     }
 
@@ -168,5 +172,6 @@ public sealed class EditableSettings
         Security.ApplyTo(options.Security);
         Mail.ApplyTo(options.Mail);
         Shares.ApplyTo(options.Shares);
+        WebDav.ApplyTo(options.WebDav);
     }
 }

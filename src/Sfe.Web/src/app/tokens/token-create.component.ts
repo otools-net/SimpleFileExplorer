@@ -18,7 +18,15 @@ import { Rights } from '../core/rights';
 import { ToastService } from '../core/feedback/toast.service';
 import { checkedOf, valueOf } from '../shared/events';
 import { SheetComponent } from '../shared/sheet.component';
-import { expiryChoices, expiryOf, rightAreas, tokensConfig } from './token-parts';
+import {
+    expiryChoices,
+    expiryOf,
+    rightAreas,
+    rightsForUse,
+    TokenUse,
+    tokensConfig,
+    webDavAddress,
+} from './token-parts';
 
 /** The fields of the form, under which the server's refusals show. */
 const FORM_FIELDS = ['name', 'expires', 'tenantId', 'rights'];
@@ -50,6 +58,8 @@ export class TokenCreateComponent {
     protected readonly days = signal<number | null>(null);
     protected readonly tenantId = signal<number | null>(null);
     protected readonly everyRight = signal(true);
+    /** What the token is for: a program, or a network drive (which fills in the rights and the space). */
+    protected readonly use = signal<TokenUse>('program');
     protected readonly chosen = signal<ReadonlySet<string>>(new Set());
     private readonly catalog = signal<RightDefinition[] | null>(null);
     protected readonly errors = signal<Record<string, string>>({});
@@ -68,6 +78,14 @@ export class TokenCreateComponent {
     protected readonly choices = computed(() => expiryChoices(tokensConfig(this.config.config())?.maxLifetimeDays));
     protected readonly tenants = computed(() => this.config.config()?.tenants ?? []);
     protected readonly areas = computed(() => rightAreas(this.config.config()?.rights ?? [], this.catalog()));
+    /** The network drive is offered when the session may use it in its space. */
+    protected readonly offersDrive = computed(() => this.config.can(Rights.webDav));
+    /** How a network drive signs in with the token just made; null for a program's token. */
+    protected readonly drive = computed(() => {
+        if (this.use() === 'program' || !this.secret()) return null;
+        const slug = this.tenants().find((tenant) => tenant.id === this.tenantId())?.slug ?? null;
+        return { address: webDavAddress(slug), userName: this.config.config()?.user?.userName ?? '' };
+    });
 
     constructor() {
         inject(DestroyRef).onDestroy(() => this.forget());
@@ -81,6 +99,7 @@ export class TokenCreateComponent {
         this.tenantId.set(null);
         this.everyRight.set(true);
         this.chosen.set(new Set());
+        this.use.set('program');
         this.errors.set({});
         this.problem.set(null);
         this.sheet().open();
@@ -95,6 +114,24 @@ export class TokenCreateComponent {
     protected chooseTenant(event: Event): void {
         const value = valueOf(event);
         this.tenantId.set(value ? Number(value) : null);
+    }
+
+    /**
+     * Chooses what the token is for. A network drive gets the rights it needs (those the session has) and the
+     * space shown, so that a lost device's token reaches one space only; both can still be changed.
+     */
+    protected chooseUse(event: Event): void {
+        const use = valueOf(event) as TokenUse;
+        this.use.set(use);
+        const rights = rightsForUse(use, this.config.config()?.rights ?? []);
+        if (rights === null) {
+            this.everyRight.set(true);
+            this.chosen.set(new Set());
+            return;
+        }
+        this.everyRight.set(false);
+        this.chosen.set(new Set(rights));
+        this.tenantId.set(this.config.config()?.tenant?.id ?? null);
     }
 
     protected toggleRight(id: string, on: boolean): void {

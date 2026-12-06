@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Api.Endpoints.Sessions;
+using Otools.Net.Sfe.Api.Endpoints.WebDav;
 using Otools.Net.Sfe.Api.LocalName;
 using Otools.Net.Sfe.Api.Security.BearerAccess;
 using Otools.Net.Sfe.Api.Security.ExposureChecks;
@@ -64,6 +65,8 @@ public static class SecurityServiceCollectionExtensions
 
         AddForwardedHeaders(services, security);
         services.AddSingleton<SignInThrottle>();
+        services.AddSingleton<TokenCheck>();
+        services.AddSingleton<DavSpaces>();
         services.AddSingleton<RecoveryNotices>();
         services.AddSingleton<PasswordResetLimits>();
         services.AddSingleton<PasswordResetRequests>();
@@ -108,21 +111,28 @@ public static class SecurityServiceCollectionExtensions
         services.AddSingleton<Otools.Net.Sfe.Core.Mail.IMailPasswordProtector, MailPasswordProtection>();
     }
 
+    /// <summary>
+    /// Who a request is: on <c>/dav</c> the network drive's token alone (cookies are never read there), elsewhere the
+    /// access token of a bearer, or the sign-in cookie.
+    /// </summary>
+    private static string SchemeOf(HttpContext context) =>
+        DavPaths.IsDav(context.Request.Path) ? DavAuthentication.SchemeName
+        : BearerTokens.IsBearer(context.Request) ? AccessTokenAuthentication.SchemeName
+        : CookieAuthenticationDefaults.AuthenticationScheme;
+
     /// <summary>The sign-in cookie, or the access token of a request that carries a bearer.</summary>
     private static void AddSignIn(IServiceCollection services, SecurityOptions security) =>
         services
             .AddAuthentication(AccessTokenAuthentication.SelectingScheme)
             // A request with a bearer is the token's alone (its cookies are ignored); any other, the cookie's.
             .AddPolicyScheme(AccessTokenAuthentication.SelectingScheme, "Session or access token", options =>
-                options.ForwardDefaultSelector = context =>
-                    BearerTokens.IsBearer(context.Request)
-                        ? AccessTokenAuthentication.SchemeName
-                        : CookieAuthenticationDefaults.AuthenticationScheme
+                options.ForwardDefaultSelector = SchemeOf
             )
             .AddScheme<AuthenticationSchemeOptions, AccessTokenAuthentication>(
                 AccessTokenAuthentication.SchemeName,
                 null
             )
+            .AddScheme<AuthenticationSchemeOptions, DavAuthentication>(DavAuthentication.SchemeName, null)
             .AddCookie(options => ConfigureCookie(options, security));
 
     private static void ConfigureCookie(CookieAuthenticationOptions options, SecurityOptions security)
@@ -194,6 +204,7 @@ public static class SecurityServiceCollectionExtensions
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             RequestLimits.AddPolicies(options);
             SharedLimits.AddPolicies(options);
+            DavLimits.AddPolicies(options);
             options.AddPolicy(SessionEndpoints.SignInRateLimit, context =>
                 RateLimitPartition.GetFixedWindowLimiter(AddressKeys.Of(context), _ => new FixedWindowRateLimiterOptions
                 {

@@ -118,6 +118,8 @@ public static class SettingCatalog
         ("mail.", Rights.ServerSettings),
         // Public shares: those who see and end the space's links turn them on (agents/docs/features/public-shares.md).
         ("shares.", Rights.ManageShares),
+        // The network drive (WebDAV): a way to the space's files, as the File management tab's other settings.
+        ("webDav.", Rights.FileSettings),
     ];
 
     /// <summary>Every setting the web client may change, by key, with its level, right and scope.</summary>

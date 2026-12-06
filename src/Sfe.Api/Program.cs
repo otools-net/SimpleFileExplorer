@@ -8,6 +8,7 @@ using Otools.Net.Sfe.Api.Endpoints;
 using Otools.Net.Sfe.Api.Endpoints.Browsing;
 using Otools.Net.Sfe.Api.Endpoints.ChangeFeed;
 using Otools.Net.Sfe.Api.Endpoints.Scanning;
+using Otools.Net.Sfe.Api.Endpoints.WebDav;
 using Otools.Net.Sfe.Api.Maintenance;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Api.Security.BearerAccess;
@@ -118,6 +119,10 @@ app.Services.GetRequiredService<ExposureCheck>().LogAtStart();
 app.UseMiddleware<LegacyApiPaths>();
 app.UseRouting();
 
+// Whether a WebDAV request came through a trusted proxy (its X-Forwarded-Prefix), before the visitor's address
+// replaces the proxy's.
+app.UseMiddleware<DavPeer>();
+
 // The visitor's address and scheme behind a trusted reverse proxy, before anything reads them (sign-in limits, cookie).
 app.UseForwardedHeaders();
 app.UseMiddleware<ExposureNotes>();
@@ -128,6 +133,9 @@ if (app.Services.GetRequiredService<IOptions<SecurityOptions>>().Value.RequireHt
 app.UseMiddleware<SecurityHeaders>();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+
+// WebDAV clients' probes of the server's root (OPTIONS /, Office's /_vti_bin).
+app.UseMiddleware<DavServerRoot>();
 
 // Who asks, then what the setup, the CSRF header and the documentation pages require, then each route's rights.
 app.UseAuthentication();
@@ -158,6 +166,9 @@ app.MapStaticAssets();
 // Answers explaining a refusal or a failure go into the log (ProblemLog).
 var api = app.MapGroup(ApiRoutes.Base).LogProblems();
 api.MapApiEndpoints();
+
+// The network drive (WebDAV), outside the API.
+app.MapDavEndpoints();
 
 // Any other path under /api, of any version: not the client's index.html.
 app.MapFallback(ApiRoutes.LegacyBase + "/{*path:nonfile}", () => TypedResults.NotFound()).AllowAnonymous();

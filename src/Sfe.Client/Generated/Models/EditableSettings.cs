@@ -204,6 +204,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public global::Otools.Net.Sfe.Client.Generated.Models.TrickplaySettings Trickplay { get; set; }
 #endif
+        /// <summary>The webDav property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Otools.Net.Sfe.Client.Generated.Models.WebDavSettings? WebDav { get; set; }
+#nullable restore
+#else
+        public global::Otools.Net.Sfe.Client.Generated.Models.WebDavSettings WebDav { get; set; }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Otools.Net.Sfe.Client.Generated.Models.EditableSettings"/> and sets the default values.
         /// </summary>
@@ -255,6 +263,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "tasks", n => { Tasks = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.TaskSettings>(global::Otools.Net.Sfe.Client.Generated.Models.TaskSettings.CreateFromDiscriminatorValue); } },
                 { "thumbnails", n => { Thumbnails = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ThumbnailSettings>(global::Otools.Net.Sfe.Client.Generated.Models.ThumbnailSettings.CreateFromDiscriminatorValue); } },
                 { "trickplay", n => { Trickplay = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.TrickplaySettings>(global::Otools.Net.Sfe.Client.Generated.Models.TrickplaySettings.CreateFromDiscriminatorValue); } },
+                { "webDav", n => { WebDav = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.WebDavSettings>(global::Otools.Net.Sfe.Client.Generated.Models.WebDavSettings.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -290,6 +299,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.TaskSettings>("tasks", Tasks);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ThumbnailSettings>("thumbnails", Thumbnails);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.TrickplaySettings>("trickplay", Trickplay);
+            writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.WebDavSettings>("webDav", WebDav);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

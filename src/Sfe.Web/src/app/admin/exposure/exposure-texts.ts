@@ -15,6 +15,7 @@ export interface ExposureLine {
 function pageOf(id: string): ExposureLine['page'] {
     const installation = { section: 'system', page: 'installation' };
     if (id === 'https-not-required') return { label: $localize`Use https only…`, params: installation };
+    if (id === 'webdav-without-https') return { label: $localize`Use https only…`, params: installation };
     if (id === 'local-name') return { label: $localize`Name on the network…`, params: installation };
     return null;
 }
@@ -56,6 +57,13 @@ cross the network in clear. Choose an encryption (System › E-mail).`;
         case 'local-name':
             return $localize`SFE announces itself on your local network as ${detail}:name:, so every device there \
 can see it. If nobody needs this name, turn it off on the installation page.`;
+        case 'webdav-on':
+            return $localize`These spaces can be opened as a network drive (WebDAV) with an access token: \
+${detail}:spaces:. Make sure that only the people who need it have the right to use a space as \
+a network drive.`;
+        case 'webdav-without-https':
+            return $localize`WebDAV is on, but SFE doesn't require https. Over plain http, a network drive sends \
+its access token in clear, so anyone on the way can read it. Use https only.`;
         case 'old-ffmpeg':
             return $localize`ffmpeg's source dates from ${detail}:year:. Unless the system's updates keep it patched, \
 use a newer build: it reads files people upload.`;

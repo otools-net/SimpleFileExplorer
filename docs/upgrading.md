@@ -33,6 +33,8 @@ to the earlier version by installing it again.
 
 ## To 2.1
 
+- **Network drive (WebDAV)**: the Administrators group of every space gets the new right `files.webdav` once. The
+  network drive stays off in every space until an administrator turns it on (`Sfe:WebDav:Enabled`).
 - **Public shares get two tables** (`PublicShares` and `PublicShareItems`, added by the update's migration; on
   SQLite at start). The Administrators group of every space gets the new rights `files.share` and `shares.manage`
   once, and the Users group gets `files.share`. Public shares stay off in every space until an administrator turns

@@ -1,6 +1,7 @@
 # WebDAV server (the libraries as a network drive)
 
-Status: **design, not built** (epic step F1.0, 2026-12-06;
+Status: **F1.1 built (read only, 2026-12-06)**, see [Built (F1.1)](#built-f11); writes, locks and docs to come
+(design: epic step F1.0, 2026-12-06;
 [03-protocols-and-sign-in](../development/feature-epic-2026-12/03-protocols-and-sign-in.md)). Threats and their
 answers: [webdav-server-security](webdav-server-security.md). Code it will build on: `AccessTokens`,
 `AccessTokenAuthentication`, `SignInThrottle`, `CurrentAccess`, `FolderChecks` / `AccessState`
@@ -255,3 +256,77 @@ administrator); access tokens only, never the account password; Finder's `._*` a
 (`WebDav:MacMetadata`), hidden items always listed over WebDAV; a folder move that would give others access is
 **allowed** (logged as a security line, as the web app's confirmed move is), not refused — this replaces the note's
 recommendation where it differs.
+
+## Built (F1.1)
+
+Code: `Sfe.Api/Endpoints/WebDav/` (`DavEndpoints` + `.Propfind`, `DavTarget`, `DavSpaces`, `DavSpace`, `DavPlaces`,
+`DavListing`, `DavMultiStatus`, `DavProperties`, `DavBodies`, `DavFiles`, `DavQuotas`, `DavHrefs`, `DavPeer`,
+`DavServerRoot`, `DavAnswers`); `Security/BearerAccess/` `DavAuthentication`, `TokenCheck` (shared with
+`AccessTokenAuthentication`), `TokenAttempt`; `Security/RateLimits/DavLimits`; `CurrentAccess.UseSpace`; Core
+`WebDavRights` (since 22), `WebDavOptions`, `WebDavSettings`; client: setting `webDav.enabled` (File management ›
+Network drive), token sheet's "What it is for" (`token-parts.ts` `rightsForUse`, `webDavAddress`), exposure texts.
+Tests: `tests/Sfe.Tests/NetworkDrive/` (base `DavTestBase`, `DavWorld`).
+
+- **Right** `files.webdav`: Administrators only (owner), space scope, `Read`, no folder level (checked with
+  `state.Has`, the paths with `library.browse` / `files.view` + `files.download`). Without it in a space the caller
+  reaches: 403 with a sentence and a security warning; unknown, off, disabled, unreached or another space than the
+  token's: the same 404.
+- **Pipeline:** the selector (`SchemeOf`) gives `/dav` to `DavAuthentication` whatever the request carries (cookies
+  never read). `RequestGuard` applies its migration, setup and Local checks to `/dav` (Local from another computer:
+  403 problem), then lets the route answer its own 401 (`Basic realm="SFE", charset="UTF-8"`, plus `Bearer` when
+  one was sent). `SecondStepGuard` / `PasswordChangeGuard` only look at `/api/v1`, `TenantMiddleware` only at `/api`:
+  nothing to change. `SecurityHeaders`: CORP `same-origin`, `X-Robots-Tag`, `private, no-cache` when the route set
+  none. `AccessTokenAudit` now skips PROPFIND too (it logs Basic requests like bearers: writes, from F1.2).
+- **Route:** `app.Map("/dav/{**path}")` (matches `/dav` too), `AllowAnonymous` + `RightMetadata(files.webdav)` +
+  `FolderScoped` + `RequireRateLimiting("dav")` + `NeverRunByPages` + `ExcludeFromDescription`; listed in
+  `AnonymousRouteTests`. Order in the handler: token (401) → address (400) → method (405 for anything but OPTIONS,
+  PROPFIND, GET, HEAD: `Allow` says so) → `/dav/` or the space → right → OPTIONS → path → PROPFIND / GET.
+- **Address** (`DavTarget`): read from `IHttpRequestFeature.RawTarget` (the request line as sent; `PathBase`'s
+  segments skipped), each segment decoded once; empty, `.`, `..`, or holding `/`, `\`, NUL: 400. Fallback when there
+  is no raw target: `PathBase + Path` re-encoded. HttpClient removes dot segments (even `%2e%2e`) before sending and
+  ASP.NET refuses `%00` itself, so those cases are unit tests on a `DefaultHttpContext` (`DavTargetTests`).
+- **Space** (`DavSpaces.OpenAsync`): slug (case ignored) → running host (`TenantRegistry`) with `WebDav.Enabled` →
+  `CurrentAccess.UseSpace(id)` → state must be of that space. Services come from the host, not the request
+  (`TenantMiddleware` is never run for `/dav`). `/dav/` lists, per space, reached ∩ token's space ∩ on ∩
+  `files.webdav` (rights evaluated directly, not through `CurrentAccess`); displayname = slug.
+- **Places** (`DavPlaces.Find`): no segment ending `.sfe-partial` / `.sfe-tmp`, `TryResolve`, exists, not
+  `FileEndpoints.Protected` (server files, work folder where links lead), `state.At` (both spellings and the real
+  path): a folder needs `IsVisible` (path-only counts), a file `library.browse`. Anything else 404.
+- **PROPFIND:** `Depth` missing = 1, `infinity` 403 `propfind-finite-depth`, other values 400; body read whole up to
+  64 KB (413), parsed with no DTD / resolver / entities, depth ≤ 16, ≤ 100 names (400). Modes `allprop` (with
+  `include`), `propname`, `prop`. `DavMultiStatus` writes with a **synchronous `XmlWriter` into a buffer sent with
+  `WriteAsync` every 200 items** (not an async `XmlWriter`: one sync call on the response body would throw under
+  Kestrel; this keeps it simple and as flat); 207 and headers are sent first, an IO error halfway closes the document
+  and is logged. Listing (`DavListing`): `EnumerateFileSystemInfos` with nothing skipped (hidden items listed),
+  `ListingFilterOf` via `BrowseEndpoints.FolderListing`, `ToItem` to drop the work folder; a path-only folder looks up
+  only its `Only` names. Names XML can't hold become U+FFFD in `displayname` (hrefs are percent-encoded).
+- **Listings at once:** `dav-listing` is a `ShareGates` key per caller (`DavLimits.ListingKey`, 4 places, 60 s wait,
+  then 503 `Retry-After: 30`): one route serves every method, so it can't be a rate-limit policy.
+- **Properties** (`DavProperties`): `displayname`, `resourcetype`, `getcontentlength`, `getlastmodified` (RFC 1123),
+  `creationdate`, `getetag` (`"<size hex>-<ticks hex>"`, files), `getcontenttype` (`LibraryEndpoints.ContentTypeOf`);
+  by name only: quotas (folders; read once per request for the folder asked, `StorageUsageCache` key shared with the
+  storage bar), `Win32FileAttributes` (hidden, read-only bits), `Win32CreationTime`, `Win32LastModifiedTime`.
+  Others: 404 `propstat`. Prefixes `d:` and `z:`.
+- **GET/HEAD** (`DavFiles`): `TypedResults.PhysicalFile` with ranges, `If-None-Match`, `If-Range`, strong ETag,
+  `FilePolicy` CSP, attachment outside `OpensInline` types; no `no-store` (not `ServeFile`, which sets it on
+  pictures). A folder: 200 with a sentence. Needs `files.view` and `files.download` at the file (403 otherwise).
+- **Hrefs** (`DavHrefs`): `X-Forwarded-Prefix` + `PathBase` + `/dav/…`, each name `Uri.EscapeDataString`d. The
+  prefix counts only when `DavPeer` (a middleware **before** `UseForwardedHeaders`, so it still sees the proxy's
+  address) found the connection's peer among `ForwardedHeadersOptions.KnownProxies` / `KnownIPNetworks` (loopback by
+  default); a prefix that isn't a plain path or climbs is ignored.
+- **Server root** (`DavServerRoot`, after `UseStatusCodePages`): `/_vti_bin…` and `/_vti_inf.html` always 404;
+  `OPTIONS` outside `/dav` **and `/api`** (bent from the design: API OPTIONS keep their answers) without
+  `Access-Control-Request-Method` answers 200 with `DAV`, `MS-Author-Via`, `Allow` while some space has WebDAV on
+  (`DavSpaces.NamesOnAsync`, never while the install waits for its update: starting a space updates its index).
+- **Exposure:** `webdav-on` (notice, the spaces' names) and `webdav-without-https` (warning, links to "Use https
+  only…") from `ExposureCheck.WebDavItems`, External only, added by `GetExposureAsync`. Not in `NothingToFix` (the
+  getting-started item reads no space).
+- **Token sheet:** "What it is for" (shown with `files.webdav`): a program, or a network drive that reads / reads and
+  changes files; a drive fills the rights (those the session holds) and the current space; after creation the sheet
+  shows the address (`dav/<slug>/` under `document.baseURI`, `dav/` for every space), the user name and "the token
+  above" as the password.
+- Seams for F1.2: `DavAnswers.Allowed` / `Classes`, `DavEndpoints.IsRead` (the 405), `DavPlaces.IsBeingWritten`,
+  `DavSpace.Services` (the space's `FileOperations`, `FileJobs`…), `DavBodies.ReadAsync` (PROPPATCH's 64 KB),
+  `DavLimits` (add `dav-put`), the audit (PROPPATCH at debug). F1.3: `Classes` to `1, 2`, `DavProperties` gets
+  `supportedlock` / `lockdiscovery`. Kestrel's body limit is still the default (30 MB): F1.2 lifts it for PUT.
+- `webdav-check --sfe` (rclone against a running SFE) is not built yet: see the tool's README.

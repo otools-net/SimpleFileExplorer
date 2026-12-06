@@ -143,6 +143,35 @@ describe('MyTokensComponent', () => {
         expect(api.createToken.mock.calls[0][0]).toMatchObject({ tenantId: 1, rights: [Rights.viewFiles] });
     });
 
+    it("fills in a network drive's rights and space, and shows how the drive signs in", async () => {
+        await create({ rights: [Rights.browse, Rights.viewFiles, Rights.download, Rights.webDav, Rights.ownTokens] });
+        api.createToken.mockResolvedValue({ token: token(), secret: 'sfe_drive' });
+        await openCreator();
+        await nameToken('Laptop');
+        const use = el().querySelector<HTMLSelectElement>('#token-use')!;
+        use.value = 'driveWrite';
+        use.dispatchEvent(new Event('change'));
+        await settle();
+        buttonNamed(el(), 'Create')!.click();
+        await settle();
+
+        expect(api.createToken.mock.calls[0][0]).toMatchObject({
+            tenantId: 1,
+            rights: [Rights.browse, Rights.viewFiles, Rights.download, Rights.webDav],
+        });
+        expect(el().querySelector('.token-drive-address')!.textContent).toBe(
+            new URL('dav/library/', document.baseURI).href,
+        );
+        expect(el().querySelector('.token-drive-user')!.textContent).toBe('admin');
+    });
+
+    it('offers no network drive without the right to use one', async () => {
+        await create({ rights: [Rights.browse, Rights.ownTokens] });
+        await openCreator();
+
+        expect(el().querySelector('#token-use')).toBeNull();
+    });
+
     it("shows the server's refusals by field", async () => {
         await create();
         api.createToken.mockRejectedValue(new ApiError(400, 'Invalid', { name: ['A token needs a name.'] }));

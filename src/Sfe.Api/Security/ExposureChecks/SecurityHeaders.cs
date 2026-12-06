@@ -112,6 +112,7 @@ public sealed class SecurityHeaders(RequestDelegate next, AppPolicySource appPol
         var ruffle = path.StartsWithSegments(RuffleFiles, StringComparison.OrdinalIgnoreCase);
         var openToFlash = LoadedByFlashFrame.Any(p => path.StartsWithSegments(p, StringComparison.OrdinalIgnoreCase));
         var shared = ApiRoutes.IsSharePageOrRoute(path);
+        var dav = Endpoints.WebDav.DavPaths.IsDav(path);
         context.Response.OnStarting(() =>
         {
             var headers = context.Response.Headers;
@@ -121,10 +122,12 @@ public sealed class SecurityHeaders(RequestDelegate next, AppPolicySource appPol
             headers["Cross-Origin-Opener-Policy"] = "same-origin";
             headers["Cross-Origin-Resource-Policy"] =
                 openToFlash ? "cross-origin"
-                : shared ? "same-origin"
+                : shared || dav ? "same-origin"
                 : appPolicy.ResourcePolicy;
             if (shared)
                 AddSharedHeaders(headers);
+            if (dav)
+                AddDavHeaders(headers);
             headers["Permissions-Policy"] = PermissionsPolicy;
             if (ruffle)
                 headers.AccessControlAllowOrigin = "*";
@@ -146,6 +149,17 @@ public sealed class SecurityHeaders(RequestDelegate next, AppPolicySource appPol
         headers["X-Robots-Tag"] = "noindex, nofollow";
         if (!headers.ContainsKey(HeaderNames.CacheControl))
             headers[HeaderNames.CacheControl] = "private, no-store";
+    }
+
+    /// <summary>
+    /// What the network drive adds (agents/docs/features/webdav-server.md): no search engine lists it, and only the
+    /// client itself keeps its answers (files by their ETag), never a shared cache.
+    /// </summary>
+    private static void AddDavHeaders(IHeaderDictionary headers)
+    {
+        headers["X-Robots-Tag"] = "noindex, nofollow";
+        if (!headers.ContainsKey(HeaderNames.CacheControl))
+            headers[HeaderNames.CacheControl] = "private, no-cache";
     }
 
     /// <summary>The app's origin as the visitor reached it (behind a proxy, as it forwards it).</summary>

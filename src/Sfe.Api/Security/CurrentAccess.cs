@@ -26,6 +26,7 @@ public sealed class CurrentAccess(
 
     private Task<AccessState>? _state;
     private string? _guestTenant;
+    private int? _space;
 
     /// <summary>The request's library, account and access, read once per request.</summary>
     public Task<AccessState> GetAsync() => _state ??= ResolveAsync();
@@ -45,6 +46,17 @@ public sealed class CurrentAccess(
         _guestTenant = guestTenant ?? _guestTenant;
     }
 
+    /// <summary>
+    /// Makes <paramref name="tenantId"/> the request's space before anything reads it (the network drive names it in
+    /// its address, agents/docs/features/webdav-server.md): no space at all, and no rights, when the request's token
+    /// isn't for it or its account doesn't reach it. Never from a cookie or a header.
+    /// </summary>
+    public void UseSpace(int tenantId)
+    {
+        _state = null;
+        _space = tenantId;
+    }
+
     private async Task<AccessState> ResolveAsync()
     {
         var context = accessor.HttpContext ?? throw new InvalidOperationException("No request.");
@@ -61,7 +73,9 @@ public sealed class CurrentAccess(
             return Nobody;
 
         TenantInfo? tenant;
-        if (user is null)
+        if (_space is { } space)
+            tenant = user is null ? null : await NamedSpaceAsync(user, token, space, tenants, cancellationToken);
+        else if (user is null)
             tenant = GuestTenant(context, tenants);
         else if (token is null)
             tenant = await SessionTenantAsync(context, user, tenants, cancellationToken);
@@ -109,6 +123,21 @@ public sealed class CurrentAccess(
         if (wanted is null)
             return await SessionTenantAsync(context, user, tenants, cancellationToken);
         return reachable.Contains(wanted.Value) ? tenants.FirstOrDefault(t => t.Id == wanted) : null;
+    }
+
+    /// <summary>The space named by <see cref="UseSpace"/>, when the token is for it and the account reaches it.</summary>
+    private async Task<TenantInfo?> NamedSpaceAsync(
+        SessionUser user,
+        PresentedAccessToken? token,
+        int space,
+        IReadOnlyList<TenantInfo> tenants,
+        CancellationToken cancellationToken
+    )
+    {
+        if (token?.TenantId is { } only && only != space)
+            return null;
+        var reachable = await rights.GetTenantIdsAsync(user.Id, cancellationToken);
+        return reachable.Contains(space) ? tenants.FirstOrDefault(t => t.Id == space && !t.Disabled) : null;
     }
 
     private TenantInfo? GuestTenant(HttpContext context, IReadOnlyList<TenantInfo> tenants)

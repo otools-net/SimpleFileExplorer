@@ -127,6 +127,21 @@ CON, NUL, COM1… A Windows server always refuses them.`,
             ],
         },
         {
+            title: $localize`Network drive`,
+            fields: [
+                {
+                    key: 'webDav.enabled',
+                    label: $localize`Open the space as a network drive (WebDAV)`,
+                    type: 'checkbox',
+                    hint: $localize`When this is on, people can open the space's files from Windows Explorer, macOS \
+Finder or a WebDAV app. They sign in with an access token, so access tokens must be allowed too.`,
+                    help: $localize`Only the groups that have the right “Use the space as a network drive” can do \
+it, and folder rules apply as in the browser. For now, the network drive can only read files. \
+The address is shown when someone makes an access token for WebDAV (My account › Access tokens).`,
+                },
+            ],
+        },
+        {
             title: $localize`Work folder`,
             fields: [
                 {

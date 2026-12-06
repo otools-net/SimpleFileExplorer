@@ -10,6 +10,7 @@ export const Rights = {
     externalPlayer: 'files.external',
     share: 'files.share',
     manageShares: 'shares.manage',
+    webDav: 'files.webdav',
     copyPaths: 'files.copyPaths',
     editImages: 'files.edit',
     stream: 'files.stream',

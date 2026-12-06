@@ -10,6 +10,7 @@ public static class RightCatalog
     [
         .. LibraryRights.All,
         .. ShareRights.All,
+        .. WebDavRights.All,
         .. IndexRights.All,
         .. TaskRights.All,
         .. SettingsRights.All,

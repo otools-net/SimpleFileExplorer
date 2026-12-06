@@ -10559,7 +10559,7 @@
           "System"
         ],
         "summary": "What the server knows about how it is exposed to the internet, as items to look at.",
-        "description": "Each item has an `id` (`unannounced-proxy`, `http-from-internet`, `https-not-required`, `any-host`, `guests`,\r\n`links-followed`, `service-local-system`, `old-ffmpeg`, `administrators-without-second-step`,\r\n`mail-without-tls`, `local-name`), a `level` (`warning`: to fix, `notice`: worth a look on a server for\r\nothers), a `detail` (the proxy's public address, the spaces open to guests, the year of ffmpeg's source, the\r\nnumber of administrators, the SMTP server, the name announced) and the `setting` that changes it. A Local server\r\nonly reports `unannounced-proxy`. What requests showed (https, plain http from the internet, a proxy that\r\ndoesn't say so) is kept in memory since the start.",
+        "description": "Each item has an `id` (`unannounced-proxy`, `http-from-internet`, `https-not-required`, `any-host`, `guests`,\r\n`links-followed`, `service-local-system`, `old-ffmpeg`, `administrators-without-second-step`,\r\n`mail-without-tls`, `local-name`, `webdav-on`, `webdav-without-https`), a `level` (`warning`: to fix,\r\n`notice`: worth a look on a server for others), a `detail` (the proxy's public address, the spaces open to\r\nguests, the year of ffmpeg's source, the number of administrators, the SMTP server, the name announced, the\r\nspaces with WebDAV on) and the `setting` that changes it. A Local server\r\nonly reports `unannounced-proxy`. What requests showed (https, plain http from the internet, a proxy that\r\ndoesn't say so) is kept in memory since the start.",
         "operationId": "GetExposure",
         "responses": {
           "200": {
@@ -15469,6 +15469,9 @@
           },
           "shares": {
             "$ref": "#/components/schemas/ShareSettings"
+          },
+          "webDav": {
+            "$ref": "#/components/schemas/WebDavSettings"
           }
         }
       },
@@ -25500,6 +25503,14 @@
         "properties": {
           "path": {
             "type": "string"
+          }
+        }
+      },
+      "WebDavSettings": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
           }
         }
       },

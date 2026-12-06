@@ -4,6 +4,7 @@ import { ClientConfig } from '../core/models/config.models';
 import { formatDate, joinParts } from '../core/format';
 import { icu } from '../core/i18n/icu';
 import { RightDefinition } from '../access/access.models';
+import { Rights } from '../core/rights';
 
 /** Where a token stands: usable, past its expiry, or revoked. */
 export type TokenState = 'active' | 'expired' | 'revoked';
@@ -107,4 +108,33 @@ export function rightAreas(own: readonly string[], catalog: readonly RightDefini
         areas.set(right.area, area);
     }
     return [...areas.values()];
+}
+
+/** What a new token is for: a program choosing its rights, or a network drive (WebDAV) that reads or also writes. */
+export type TokenUse = 'program' | 'driveRead' | 'driveWrite';
+
+/** The rights a network drive needs to read: list folders, read and download files, and use WebDAV. */
+const DRIVE_READ: readonly string[] = [Rights.browse, Rights.viewFiles, Rights.download, Rights.webDav];
+
+/** The rights a network drive needs to change files too. */
+const DRIVE_WRITE: readonly string[] = [
+    ...DRIVE_READ,
+    Rights.uploadFiles,
+    Rights.createFolders,
+    Rights.renameFiles,
+    Rights.moveFiles,
+    Rights.copyFiles,
+    Rights.deleteFiles,
+];
+
+/** The rights a token for `use` gets, among those of the session (`own`); null for a program, which chooses. */
+export function rightsForUse(use: TokenUse, own: readonly string[]): string[] | null {
+    if (use === 'program') return null;
+    const wanted = use === 'driveRead' ? DRIVE_READ : DRIVE_WRITE;
+    return wanted.filter((right) => own.includes(right));
+}
+
+/** The network drive's address of the space `slug` (all the spaces reached when null), under the app's address. */
+export function webDavAddress(slug: string | null, base: string = document.baseURI): string {
+    return new URL(slug === null ? 'dav/' : `dav/${encodeURIComponent(slug)}/`, base).href;
 }

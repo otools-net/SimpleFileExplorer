@@ -27,6 +27,12 @@ public static class Rights
     /// <summary>See and end every public share of the space, and turn public shares on or off.</summary>
     public const string ManageShares = "shares.manage";
 
+    /// <summary>
+    /// Open the space as a network drive (WebDAV) with an access token, while the space allows it
+    /// (agents/docs/features/webdav-server.md).
+    /// </summary>
+    public const string WebDav = "files.webdav";
+
     /// <summary>See and copy where files are on the server's disk.</summary>
     public const string CopyPaths = "files.copyPaths";
 

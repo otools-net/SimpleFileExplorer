@@ -62,6 +62,17 @@ public sealed class ExposureCheck(
     /// <summary>SFE announces its name on the local network (mDNS): every device there learns it is here.</summary>
     public const string LocalNameAnnounced = "local-name";
 
+    /// <summary>Spaces answer WebDAV (the network drive).</summary>
+    public const string WebDavOn = "webdav-on";
+
+    /// <summary>
+    /// WebDAV is on while https isn't required: Basic sign-in carries the access token in clear over plain http.
+    /// </summary>
+    public const string WebDavWithoutHttps = "webdav-without-https";
+
+    /// <summary>The setting that turns WebDAV on.</summary>
+    public const string WebDavEnabledKey = "Sfe:WebDav:Enabled";
+
     /// <summary>ffmpeg's source counts as old from this many years before the current one.</summary>
     public const int FfmpegAgeYears = 2;
 
@@ -137,6 +148,19 @@ public sealed class ExposureCheck(
         && !IsThisComputer(host.Trim())
             ? new ExposureItem(MailWithoutTls, ExposureLevel.Notice, host.Trim(), "Sfe:Mail:Security")
             : null;
+
+    /// <summary>
+    /// The items of the network drive on an External server (agents/docs/features/webdav-server.md, §5): the spaces
+    /// with WebDAV on (<paramref name="spaces"/>, their names), and a warning while https isn't required.
+    /// </summary>
+    public IEnumerable<ExposureItem> WebDavItems(IReadOnlyList<string> spaces)
+    {
+        if (!IsExternal || spaces.Count == 0)
+            yield break;
+        if (!RequiresHttps)
+            yield return new ExposureItem(WebDavWithoutHttps, ExposureLevel.Warning, Setting: RequireHttpsKey);
+        yield return new ExposureItem(WebDavOn, ExposureLevel.Notice, string.Join(", ", spaces), WebDavEnabledKey);
+    }
 
     /// <summary>What makes the server exposed, as the page lists it.</summary>
     public IReadOnlyList<ExposureItem> List(IReadOnlyList<TenantInfo> tenants, int? ffmpegSourceYear, int year)

@@ -26,10 +26,25 @@
                     i18n
                 >Copy</button>
             </div>
-            <p class="field-hint" i18n>
-                A program sends it in the header <code>Authorization: Bearer</code> followed by the token. It acts as
-                you, within what you chose; your password stays yours.
-            </p>
+            @if (drive(); as drive) {
+                <dl class="token-drive">
+                    <dt i18n>Address</dt>
+                    <dd><code class="token-drive-address">{{ drive.address }}</code></dd>
+                    <dt i18n>User name</dt>
+                    <dd><code class="token-drive-user">{{ drive.userName }}</code></dd>
+                    <dt i18n>Password</dt>
+                    <dd i18n>The token above</dd>
+                </dl>
+                <p class="field-hint" i18n>
+                    Connect the network drive to this address, with your user name and the token as the password.
+                    Your own password never works there. Windows Explorer signs in this way only over https.
+                </p>
+            } @else {
+                <p class="field-hint" i18n>
+                    A program sends it in the header <code>Authorization: Bearer</code> followed by the token. It acts
+                    as you, within what you chose; your password stays yours.
+                </p>
+            }
         </div>
     } @else {
         <form class="access-form" novalidate (submit)="create($event)">
@@ -80,6 +95,20 @@
                     }
                 </div>
             </div>
+            @if (offersDrive()) {
+                <div class="field">
+                    <label class="field-label" for="token-use" i18n>What it is for</label>
+                    <select id="token-use" (change)="chooseUse($event)">
+                        <option value="program" [selected]="use() === 'program'" i18n>A program</option>
+                        <option value="driveRead" [selected]="use() === 'driveRead'" i18n
+                            >A network drive (WebDAV) that only reads</option>
+                        <option value="driveWrite" [selected]="use() === 'driveWrite'" i18n
+                            >A network drive (WebDAV) that reads and changes files</option>
+                    </select>
+                    <span class="field-hint" i18n>A network drive gets the rights it needs and works in the space
+                    chosen. Make one token for each device, so that you can revoke a lost one alone.</span>
+                </div>
+            }
             <label class="check">
                 <input type="checkbox" [checked]="everyRight()" (change)="everyRight.set(checkedOf($event))">
                 <span><ng-container i18n>All your rights</ng-container><span class="field-hint" i18n>The token may do

@@ -72,6 +72,19 @@ describe('Exposure check', () => {
         expect(link.getAttribute('href')).toBe('/admin?section=system&page=installation');
     });
 
+    it('names the spaces open as a network drive, and leads to https when WebDAV goes over plain http', async () => {
+        const items = [
+            { id: 'webdav-on', level: 'notice', detail: 'Family, Work', setting: 'Sfe:WebDav:Enabled' },
+            { id: 'webdav-without-https', level: 'warning', setting: 'Sfe:Security:RequireHttps' },
+        ];
+        await create({ items } as ExposureReport);
+
+        const lines = [...element().querySelectorAll('li')];
+        expect(lines[0].textContent).toContain('a network drive sends its access token in clear');
+        expect(lines[0].querySelector('a')!.textContent).toBe('Use https only…');
+        expect(lines[1].textContent).toContain('with an access token: Family, Work.');
+    });
+
     it('says nothing was found on an External server set up well', async () => {
         await create({ items: [] });
 

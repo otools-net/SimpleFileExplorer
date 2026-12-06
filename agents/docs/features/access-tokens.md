@@ -49,6 +49,10 @@ Personal access tokens let a program call any v1 route with `Authorization: Bear
 
 ## Authentication
 
+- The check itself is `TokenCheck` (parse, throttle, `FindAsync`, account, Local mode, logs), shared by
+  `AccessTokenAuthentication` and the network drive's `DavAuthentication` (Basic: the account's name, case ignored,
+  and the token as the password; another name counts as a wrong token), so both count wrong tokens alike
+  ([webdav-server](webdav-server.md#built-f11)).
 - `AccessTokenAuthentication` (scheme `AccessToken`) sits behind the default policy scheme `Sfe`: its selector takes
   it whenever `BearerTokens.IsBearer` (the header starts with `Bearer `), else the cookie.
 - A bearer request never reads the cookie and needs no `X-SFE-Request` (no ambient credential to abuse).

@@ -19,6 +19,7 @@ public sealed class AnonymousRouteTests
     private static readonly Dictionary<string, string> Anonymous = new(StringComparer.Ordinal)
     {
         ["ANY /api/{*path:nonfile}"] = "an unknown API path: 404, not the client's page",
+        ["ANY /dav/{**path}"] = "the network drive: checks its access token itself (Basic or Bearer, throttled), 401",
         ["GET /api/v1/files/flash/{token}/{**entry}"] = "the Flash frame of no origin: the signed link is the key",
         ["GET /api/v1/files/shared/{token}/{**name}"] = "a share link: the signed token is the key",
         ["GET /api/v1/help/"] = "the help before sign-in (sign-in, setup pages); its own reader rule",

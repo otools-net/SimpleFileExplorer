@@ -162,6 +162,24 @@ public sealed class ExposureCheckTests
     }
 
     [TestMethod]
+    public void SpacesWithWebDavAreToldAndPlainHttpIsAWarning()
+    {
+        string[] spaces = ["Family", "Work"];
+        var local = new Dictionary<string, string?>(Safe()) { [ServerModes.Key] = "Local" };
+
+        var overHttps = Check(Safe()).WebDavItems(spaces).ToList();
+        var overHttp = Check(Safe(), security => security.RequireHttps = false).WebDavItems(spaces).ToList();
+
+        var on = overHttps.Single();
+        Assert.AreEqual((ExposureCheck.WebDavOn, ExposureLevel.Notice), (on.Id, on.Level));
+        Assert.AreEqual("Family, Work", on.Detail);
+        Assert.AreEqual(ExposureCheck.WebDavEnabledKey, on.Setting);
+        Assert.IsTrue(overHttp.Any(i => i is { Id: ExposureCheck.WebDavWithoutHttps, Level: ExposureLevel.Warning }));
+        Assert.IsEmpty(Check(Safe(), security => security.RequireHttps = false).WebDavItems([]));
+        Assert.IsEmpty(Check(local).WebDavItems(spaces));
+    }
+
+    [TestMethod]
     public void ALocalServerOnlyTellsAProxyBringingItTheInternet()
     {
         var settings = Safe();

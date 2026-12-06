@@ -120,6 +120,7 @@ export const SIMPLE_SETTINGS: ReadonlySet<string> = new Set([
     'logs.writeFiles',
     'editor.outputFolder',
     'files.portableNames',
+    'webDav.enabled',
     'files.workFolder',
     'files.deletePermanently',
     'files.trash.retentionDays',
