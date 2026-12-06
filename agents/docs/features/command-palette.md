@@ -2,7 +2,7 @@
 
 Code: `src/Sfe.Web/src/app/keys/` (`key-binding.ts`: `KeyBinding`, `pressed`, `isKeyOf`; `global-keys.ts`;
 `shortcuts.service.ts`: `?` and Ctrl+K; `sheet/`; `palette/`), the area registries `library/listing-key-bindings.ts`,
-`library/viewer/viewer-key-bindings.ts`, `library/viewer/slideshow/slideshow-key-bindings.ts`,
+`library/viewer/viewer-key-bindings.ts`, `library/timeline/timeline-key-bindings.ts`, `library/viewer/slideshow/slideshow-key-bindings.ts`,
 `player/player-key-bindings.ts` (`PLAYER_KEYS`, `AUDIO_KEYS`), `editor/editor-key-bindings.ts`,
 `formats/text/text-key-bindings.ts`, `formats/reading/reading-key-bindings.ts`; `App` (the `@defer`), the ⋮ menu's
 `library/topbar/shortcut-entry.directive.ts`; styles `styles/keys.css`. Tests: `keys/**/*.spec.ts`, e2e

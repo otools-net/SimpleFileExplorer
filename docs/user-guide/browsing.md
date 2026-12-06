@@ -6,7 +6,7 @@ file to open it in the [viewer](viewer.md).
 ![A folder in the grid layout](../images/library-grid.png)
 
 The top bar holds, from left to right: the sidebar's button ([quick links](#quick-links), the [folder tree](#folder-tree) and [tags](tags.md#the-tag-sidebar)), **SFE** (back to the library's top folder), the
-[search box](search.md), the three layouts, the [notifications](#notifications) bell and the [⋮ menu](signing-in.md#the--menu). Every button shows a hint (and
+[search box](search.md), the layouts, the [notifications](#notifications) bell and the [⋮ menu](signing-in.md#the--menu). Every button shows a hint (and
 its keyboard shortcut, if any) when you rest the mouse on it.
 
 ## Dashboard
@@ -26,6 +26,9 @@ side, one under the other on a phone.
   number of files that it finds. A search opens its results.
 - **My favourites**: the first ten of your [favourite files](#favourites-and-ratings), sorted by folder. Each file
   opens as a quick link does. **See all … in the library** opens the search of all your favourites.
+- **On this day**: the photos and videos that were taken on today's date in earlier years, grouped by year, newest
+  year first. SFE knows when a photo was taken from its [photo details](#photo-details). Each photo opens in its
+  folder, in the viewer. The number beside a year opens a search for every photo and video of that day in that year.
 - **Recent files**: the last ten files of the space you opened (in the viewer or a tab of their own), newest first,
   with when. Each opens as a quick link does; one moved or renamed in SFE follows, one deleted shows faded.
   **Forget** empties the list (the files stay). SFE keeps your last 50, for your account only (right
@@ -77,13 +80,14 @@ stay out of its dashboard, wherever the layout puts them.
 
 ## Layouts
 
-The three buttons at the top right switch between:
+The buttons at the top right switch between these layouts:
 
 | Layout | |
 |---|---|
 | **Grid** | Previews in rows, folders as cards with their first pictures (above) |
 | **List** | One line per file with a small thumbnail, type, size, resolution and date; best for long folders |
 | **One per row** | Large previews, one per row |
+| **Timeline** | The photos and videos of the folder and its sub-folders, by the date they were taken ([below](#timeline)) |
 
 ![The list layout](../images/library-list.png)
 
@@ -105,6 +109,35 @@ them.
 An indexed folder shows how many items the index has **directly inside it** (its files and sub-folders, not what the
 sub-folders hold, as of the last scan): in the bottom-right corner of its card, or at the end of its line in the list
 layout. Hover the number for its meaning.
+
+## Timeline
+
+The **Timeline** layout shows the photos and videos of the folder that you are in and of all its sub-folders, in the
+order in which they were taken, newest first. After a search, it shows the photos and videos that the search found.
+The other files and the folders are not shown. SFE knows when a photo was taken from its
+[photo details](#photo-details): the date that the camera's clock showed.
+
+![The timeline of a folder of photos](../images/timeline.png)
+
+The photos are grouped by month, with the month's name and how many photos and videos it has. The first photo of
+each day shows the day in its top-left corner. Photos and videos that don't say when they were taken come last, under
+**Without a date taken**.
+
+The bar at the right shows the years. Click the bar, or drag along it, to go to that place at once: the month under the
+mouse shows beside the bar. The timeline loads only the photos around the place that you see, so it goes to any month
+quickly, even when there are many thousands of photos.
+
+To move by month, press **.** for the month before and **,** for the month after. With Shift (**>** and **<**), you
+move by year. The [viewer](viewer.md) and the [slideshow](viewer.md#slideshow) go through the photos in the
+timeline's order.
+
+<img src="../images/phone-timeline.png" alt="The timeline on a phone, with the thumb at the right edge" width="300">
+
+On a phone, a thumb at the right edge shows where you are. Drag it up or down to go to another month: the years show
+beside it while you drag.
+
+The timeline is your choice in this browser, as the other layouts are. It stays on when you open another folder.
+Choose another layout to see the folders again.
 
 ## Moving around
 
@@ -344,7 +377,9 @@ displays are switched in [Interface › Browsing](../administration/interface.md
 Cameras and phones save details in the photos and videos that they take: when the photo was taken, the camera and the
 lens, the exposure, and often the place. Programs that organise photos can add a title and keywords. Scans
 read these details, so that you can search by them and sort a search by **Date taken**
-([Photo details in the search](../reference/search-syntax.md#photo-details)).
+([Photo details in the search](../reference/search-syntax.md#photo-details)). When a search is sorted by **Date
+taken**, each file shows the date that it was taken instead of the date that it was last changed. The
+[timeline](#timeline) shows photos and videos by the date they were taken.
 
 To see the details of a photo or a video, open its **Properties** (in its menu, or Alt+Enter). The **Photo details**
 section (**Video details** for a video) shows what the file holds:

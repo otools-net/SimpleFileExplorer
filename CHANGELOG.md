@@ -49,6 +49,18 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   that say where they were taken. A `-` before a term finds the other files. A new sort, **Date taken**, lists the
   results in the order they were taken, with the files without a date at the end. The search's explanation and the
   **?** summary know the new terms.
+- **Timeline**: a new layout, **Timeline**, shows the photos and videos of the folder and all its sub-folders (or
+  those that a search finds) in the order they were taken, newest first, grouped by month. The first photo of each
+  day shows the day. A bar at the right shows the years: click or drag it to go to any month at once, even in a
+  library of many thousands of photos, because SFE loads only the photos around the place you see. On a phone, drag
+  the thumb at the right edge. The keys **,** and **.** move by month, **<** and **>** by year. The viewer and the
+  slideshow go through the photos in the timeline's order. Photos without a date taken come last. For programs that
+  use the API, `GET api/v1/timeline` counts the photos and videos of each month, and `GET api/v1/search` takes
+  `picturesAndVideos=true`.
+- **On this day**: a new card of the dashboard shows the photos and videos that were taken on today's date in
+  earlier years, grouped by year. `GET api/v1/timeline/on-this-day` gives them to programs.
+- **Date taken on the tiles**: when a search is sorted by **Date taken**, each file shows the date it was taken
+  instead of the date it was last changed. Listings and search results of the API give `takenAt`.
 - **Photo details in the properties**: the properties of a photo or a video now show the details that the camera
   saved in it. They show when it was taken (on the camera's clock, with its offset from UTC when the file gives it),
   the camera and the lens, the exposure, the aperture, the focal length and the ISO. They also show the place as

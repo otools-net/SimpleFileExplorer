@@ -50,6 +50,8 @@ User docs: `docs/user-guide/browsing.md#dashboard`, `docs/administration/interfa
   - `searches` (`account.quickLinks` and `library.browse`): the saved searches of the quick links, each with its
     match count (`SearchCounts`, a minute's cache); spec `widgets/saved-searches-widget.spec.ts`
     ([quick-links](quick-links.md#saved-searches-search-links-21)).
+  - `onThisDay` (`library.browse`): the pictures taken on today's month and day in earlier years, by year
+    ([timeline](timeline.md#on-this-day-b41)).
   - `recent` (`account.recentFiles`): [recent files](recent-files.md), the latest 10.
   - `notifications` (`library.browse`): the latest 5 of `Notifications`, read only (the header's bell acts on them);
     reading them marks nothing read.

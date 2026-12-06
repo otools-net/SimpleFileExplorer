@@ -147,40 +147,43 @@
             }
         }
     </p>
-    <div class="sort">
-        <label for="sort-select" class="visually-hidden" i18n>Sort by</label>
-        <select id="sort-select" (change)="changeSort($event)">
-            @for (option of sortOptions; track option[0]) {
-                <!-- Only searches have a path, duration or resolution order. -->
-                @if (!searchSorts.has(option[0]) || store.searching()) {
-                    <option [value]="option[0]" [selected]="option[0] === store.sort()">{{ option[1] }}</option>
+    <!-- The timeline has one order: by date taken, newest first. -->
+    @if (!store.timeline()) {
+        <div class="sort">
+            <label for="sort-select" class="visually-hidden" i18n>Sort by</label>
+            <select id="sort-select" (change)="changeSort($event)">
+                @for (option of sortOptions; track option[0]) {
+                    <!-- Only searches have a path, duration or resolution order. -->
+                    @if (!searchSorts.has(option[0]) || store.searching()) {
+                        <option [value]="option[0]" [selected]="option[0] === store.sort()">{{ option[1] }}</option>
+                    }
                 }
-            }
-        </select>
-        <button
-            type="button"
-            class="icon-button small sort-direction"
-            aria-label="Sort direction"
-            i18n-aria-label
-            [title]="store.descending() ? sortDescending : sortAscending"
-            [class.desc]="store.descending()"
-            (click)="toggleDirection()"
-        >
-            <svg sfeIcon="up"></svg>
-        </button>
-        <!-- An order of this folder's own (folder-order.md): it stays when the other folders change theirs. -->
-        @if (order.available()) {
+            </select>
             <button
                 type="button"
-                class="icon-button small sort-keep"
-                [class.active]="order.kept()"
-                [attr.aria-pressed]="!!order.kept()"
-                [attr.aria-label]="keepLabel"
-                [title]="order.kept() ? keptHint : keepHint"
-                (click)="toggleKeep()"
+                class="icon-button small sort-direction"
+                aria-label="Sort direction"
+                i18n-aria-label
+                [title]="store.descending() ? sortDescending : sortAscending"
+                [class.desc]="store.descending()"
+                (click)="toggleDirection()"
             >
-                <svg sfeIcon="sort-keep"></svg>
+                <svg sfeIcon="up"></svg>
             </button>
-        }
-    </div>
+            <!-- An order of this folder's own (folder-order.md): it stays when the other folders change theirs. -->
+            @if (order.available()) {
+                <button
+                    type="button"
+                    class="icon-button small sort-keep"
+                    [class.active]="order.kept()"
+                    [attr.aria-pressed]="!!order.kept()"
+                    [attr.aria-label]="keepLabel"
+                    [title]="order.kept() ? keptHint : keepHint"
+                    (click)="toggleKeep()"
+                >
+                    <svg sfeIcon="sort-keep"></svg>
+                </button>
+            }
+        </div>
+    }
 </div>

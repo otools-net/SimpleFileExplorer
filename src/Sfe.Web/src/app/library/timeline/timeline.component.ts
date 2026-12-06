@@ -195,7 +195,8 @@ export class TimelineComponent {
 
     private watchSize(destroyRef: DestroyRef): void {
         const observer = new ResizeObserver(() => {
-            this.width.set(this.host.clientWidth);
+            // Without the room kept for the scrubber at the right.
+            this.width.set(this.host.clientWidth - parseFloat(getComputedStyle(this.host).paddingRight || '0'));
             this.measureScreen();
         });
         observer.observe(this.host);

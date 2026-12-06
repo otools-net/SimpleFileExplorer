@@ -20984,7 +20984,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7699622144571229146">
       <notes>
-        <note category="location">src/app/library/location/location.component.html:151,152</note>
+        <note category="location">src/app/library/location/location.component.html:153,154</note>
       </notes>
       <segment>
         <source>Sort by</source>
@@ -20992,7 +20992,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4386296856930513376">
       <notes>
-        <note category="location">src/app/library/location/location.component.html:163,164</note>
+        <note category="location">src/app/library/location/location.component.html:165,166</note>
       </notes>
       <segment>
         <source>Sort direction</source>

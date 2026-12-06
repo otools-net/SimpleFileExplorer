@@ -144,7 +144,7 @@ client `files/properties/photo-details.component.*`, `photo-texts.ts`, `api.phot
 
 ## Left for later
 
-- Search results don't carry `TakenAt` (sorted by date taken, tiles still show the modification date).
+- The timeline, `takenAt` on items and On this day (`TakenMonthDay`): [timeline](timeline.md).
 - Connections: no details (syncs read no content); their properties show none.
 - No setting turns the reading off (it doesn't depend on `Scan:ReadResolution`).
 - HEIC sample (ffmpeg can't write HEIF) and RAW; Android's `©xyz` place and ffmpeg's `udta/meta` keys are not read

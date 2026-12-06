@@ -100,7 +100,7 @@ public sealed class TimelineService(
         return $"{end.ToString(CultureInfo.InvariantCulture)}/";
     }
 
-    /// <summary>The cursor of the files without a date: after the library's top, in the second part of the sort.</summary>
+    /// <summary>The cursor of the files without a date: the library's top, in the second part of the sort.</summary>
     private const string UndatedCursor = "/";
 
     private async Task<OnThisDay> ReadDayAsync(DateOnly date, SearchAsk ask, CancellationToken cancellationToken)

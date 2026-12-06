@@ -8,7 +8,8 @@ namespace Otools.Net.Sfe.Tests.Searching;
 
 /// <summary>
 /// The timeline (agents/docs/features/timeline.md): counts per month taken, the cursors that start a page at a month,
-/// "on this day" and the month-and-day column it seeks on. Photo details of the fixture: <see cref="SetPhotoDetailsAsync"/>.
+/// "on this day" and the month-and-day column it seeks on. Photo details of the fixture:
+/// <see cref="SetPhotoDetailsAsync"/>.
 /// </summary>
 public sealed partial class SearchCombinationTests
 {

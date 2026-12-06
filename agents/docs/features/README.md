@@ -95,6 +95,7 @@ Index, search, tags:
 | [resolution](resolution.md) | width/height, HR/LR marks, `w:`/`h:`/`r:` | `MediaDimensions`, `Core/Search/` |
 | [duration](duration.md) | durations, badges, `d:` | `MediaDimensions`, `DirectoryIndexer` |
 | [photo-details](photo-details.md) | EXIF/XMP/IPTC read at scan time, its columns, the Read photo details task | `PhotoDetailsReader`, `PhotoDetailsTask`, `PhotoDetailsModel` |
+| [timeline](timeline.md) | the timeline view by date taken, its counts per month, On this day | `TimelineService`, `library/timeline/`, `ListingTimeline` |
 | [search-terms](search-terms.md) | query language, negation rule, quirks | `Core/Search/` |
 | [search-sort](search-sort.md) | sorts, keyset cursors, match count | `FileSearchService` |
 | [search-explain](search-explain.md) | live wording of the query | `library/search-explain/` |

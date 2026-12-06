@@ -67,6 +67,10 @@ to the earlier version by installing it again.
   after the space starts. It reads the start of each of these files once, one file at a time, so on a large library
   it can run for some hours. You can browse and search meanwhile, and you can cancel the task in
   [Background tasks](administration/background-tasks.md): the next start goes on from where it stopped.
+- **On this day.** The update also adds a column `TakenMonthDay` to the `Files` table, with an index. The database
+  computes it from the date taken, so it needs no scan. On SQLite and SQL Server, adding it is quick, and creating its
+  index can take a moment on a large library. On PostgreSQL, the database writes the whole `Files` table again once
+  to add it, which can take a few minutes on a library of millions of files.
 - **Ratings written in files.** When SFE reads a file's details for the first time, and nobody has rated the file in
   SFE, it takes the rating that another program wrote in the file (XMP or Windows, 1 to 5 stars). SFE never
   changes a rating that someone gave in SFE, and it never writes ratings into the files.

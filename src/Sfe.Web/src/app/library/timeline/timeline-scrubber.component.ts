@@ -40,7 +40,7 @@ const MARK_ROOM = 3;
         @for (mark of years(); track mark.label) {
             <span class="timeline-year" [style.top.%]="mark.at">{{ mark.label }}</span>
         }
-        <span class="timeline-thumb" [style.top.%]="thumbAt()" [title]="thumbTitle"></span>
+        <span class="timeline-thumb" [style.--at]="thumbAt()" [title]="thumbTitle"></span>
         @if (bubble(); as bubble) {
             <span class="timeline-bubble" [style.top.%]="bubble.at">{{ bubble.label }}</span>
         }
@@ -85,7 +85,7 @@ export class TimelineScrubberComponent {
     protected press(event: PointerEvent): void {
         if (event.button !== 0) return;
         event.preventDefault();
-        (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
+        holdPointer(event);
         this.dragging.set(true);
         this.go(event);
     }
@@ -99,7 +99,8 @@ export class TimelineScrubberComponent {
         if (!this.dragging()) return;
         this.dragging.set(false);
         this.pointer.set(null);
-        (event.currentTarget as Element).releasePointerCapture?.(event.pointerId);
+        if ((event.currentTarget as Element).hasPointerCapture?.(event.pointerId))
+            (event.currentTarget as Element).releasePointerCapture(event.pointerId);
     }
 
     protected leave(): void {
@@ -121,5 +122,14 @@ export class TimelineScrubberComponent {
         const layout = this.layout();
         const section = layout.sections[sectionAt(layout, y)];
         return section ? sectionShortTitle(section) : '';
+    }
+}
+
+/** The bar keeps the pointer while it is dragged, also past its edges (a pointer the browser doesn't know: left). */
+function holdPointer(event: PointerEvent): void {
+    try {
+        (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
+    } catch {
+        /* not an active pointer (an event made by a script) */
     }
 }

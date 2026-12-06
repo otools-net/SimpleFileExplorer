@@ -72,17 +72,24 @@
     display: none;
 }
 
+.timeline-cell:has(.timeline-day) .preview-marks.start {
+    bottom: 30px;
+}
+
 .timeline-placeholder {
     height: 100%;
     border-radius: var(--radius-xs);
     background: var(--surface-2);
 }
 
-/* The first picture of a day says which day, over its top-left corner. */
+/*
+ * The first picture of a day says which day, over its bottom-left corner (the top holds the select box and the
+ * buttons, always shown on a touch screen); a video's duration goes above it.
+ */
 .timeline-day {
     position: absolute;
-    top: 6px;
-    left: 6px;
+    bottom: 8px;
+    left: 8px;
     padding: 1px 7px;
     border-radius: var(--radius-pill);
     background: var(--media-mark);
@@ -114,11 +121,13 @@
     pointer-events: none;
 }
 
+/* Kept whole on the bar at both ends (`--at`: percent of the bar's height). */
 .timeline-thumb {
     position: absolute;
-    right: 2px;
-    width: 26px;
-    height: 4px;
+    top: clamp(4px, calc(var(--at) * 1%), calc(100% - 4px));
+    right: 4px;
+    width: 32px;
+    height: 6px;
     border-radius: var(--radius-pill);
     background: var(--accent);
     transform: translateY(-50%);
@@ -144,9 +153,17 @@
         --timeline-scrubber: 0px;
     }
 
+    /* The pictures under it stay tappable: only the thumb takes a finger (a drag then holds the bar). */
     .timeline-scrubber {
+        /* Below the path's row, whose ⋯ button is at the right edge too. */
+        top: calc(var(--topbar-h) + 64px);
         width: 40px;
         background: none;
+        pointer-events: none;
+    }
+
+    .timeline-thumb {
+        pointer-events: auto;
     }
 
     .timeline-scrubber:not(.dragging) .timeline-year {
@@ -159,6 +176,7 @@
     }
 
     .timeline-thumb {
+        top: clamp(22px, calc(var(--at) * 1%), calc(100% - 22px));
         right: 4px;
         width: 30px;
         height: 44px;

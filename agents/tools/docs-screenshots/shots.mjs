@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launch, sleep } from './cdp.mjs';
+import { datePhotos } from './photo-dates.mjs';
 
 const BASE = process.env.SFE_URL ?? 'http://localhost:5093/';
 const OUT = fileURLToPath(new URL('../../../docs/images/', import.meta.url));
@@ -68,6 +69,20 @@ const admin = (section, page) => `admin?section=${section}` + (page ? `&page=${p
 /** The files the scenes `favourites` and `dashboard` mark as favourites, and take out after. */
 const FAVOURITES = ['Photos/2025 Mountains/Blue hour.jpg', 'Photos/2025 Mountains/Valley at noon.jpg', 'Photos/Sunrise.jpg'];
 const api = (method, url, data) => `fetch('${url}', { method: '${method}', headers: { 'Content-Type': 'application/json', 'X-SFE-Request': '1' }, body: ${data === undefined ? 'undefined' : `JSON.stringify(${JSON.stringify(data)})`} }).then(r => r.status)`;
+
+/**
+ * The sample photos given dates taken (`photo-dates.mjs`), then Photos scanned so that the index reads them: the
+ * timeline's months and the dashboard's On this day. Done once; a later call finds the dates there.
+ */
+async function datedPhotos(b) {
+    datePhotos(process.env.SFE_LIBRARY);
+    await b.eval(api('POST', 'api/v1/scan', { path: 'Photos' }));
+    for (let i = 0; i < 100; i++) {
+        const state = await b.eval(`fetch('api/v1/scan').then(r => r.json()).then(s => s.state)`);
+        if (state !== 'running') break;
+        await sleep(300);
+    }
+}
 
 /**
  * Turns the default space's Files read-only switch on (Local mode signs in administrators only: what another user
@@ -153,6 +168,7 @@ const scenes = {
     async dashboard() {
         const b = await session({ height: 840 });
         await b.open('?path=Photos');
+        await datedPhotos(b);
         await b.eval(api('PUT', 'api/v1/me/home-folder', { path: 'Photos/2025 Mountains' }));
         // Recent files: opened oldest first, so the trip diary tops the list (forgotten after, as Home).
         for (const path of ['Documents/Huts.csv', 'Documents/Hut handbook.pdf', 'Documents/Trip diary.txt'])
@@ -1459,6 +1475,27 @@ const scenes = {
             fs.rmSync(tram, { force: true });
         }
         await b.close();
+    },
+    /**
+     * The timeline of Photos (the sample photos given dates taken): months, days, the scrubber with its bubble; on a
+     * phone, the thumb dragged. The view is this browser's choice (`sfe.view`), set before the page opens.
+     */
+    async timeline() {
+        const b = await session();
+        await b.open('?path=Photos');
+        await datedPhotos(b);
+        await b.eval(`localStorage.setItem('sfe.view', 'timeline'); 1`);
+        await b.open('?path=Photos', 4000);
+        const bar = await b.rect('sfe-timeline-scrubber');
+        await b.mouse('mouseMoved', bar.x + bar.width / 2, bar.y + bar.height * 0.3);
+        await sleep(600);
+        await b.shot(OUT + 'timeline.png');
+        await b.close();
+        const phone = await session({ width: 390, height: 844, mobile: true });
+        await phone.eval(`localStorage.setItem('sfe.view', 'timeline'); 1`);
+        await phone.open('?path=Photos', 4000);
+        await phone.shot(OUT + 'phone-timeline.png');
+        await phone.close();
     },
     async admin() {
         const b = await session({ height: 900 });
