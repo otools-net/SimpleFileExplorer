@@ -9,7 +9,6 @@ import { LibraryItem } from '../core/models/models';
 import { FileTags, TagDetails, TagScope, TagSummary } from '../core/models/tag.models';
 import { FolderSiblings, ListingEdit, ListingPage } from './library.models';
 import { parentPath, pathDepth } from '../core/paths';
-import { readPreference, writePreference } from '../core/browser/preferences';
 import { ToastService } from '../core/feedback/toast.service';
 import { restorePosition } from './items/listing-position';
 import { SidebarService } from './sidebar/sidebar.service';
@@ -22,12 +21,12 @@ import { ListingPages } from './listing-pages';
 import { ItemChange, fileTagsChange, scopeTagsChange, tagChangedChange, tagDeletedChange } from './listing-tags';
 import { browseAgain } from './listing-refresh';
 import { folderAllows } from './listing-access';
+import { readView, View, writeView } from './listing-view';
 
 export { REVEAL_LIMIT } from './listing-reveal';
 
-export type View = 'grid' | 'list' | 'single';
-export const VIEWS: readonly View[] = ['grid', 'list', 'single'];
-const VIEW_KEY = 'sfe.view';
+export { VIEWS } from './listing-view';
+export type { View } from './listing-view';
 
 /**
  * The listing page's state: the route (folder or search), the items loaded so far page by page, the folders around
@@ -144,7 +143,7 @@ export class ListingStore {
 
     setView(view: View): void {
         this.view.set(view);
-        writePreference(VIEW_KEY, view);
+        writeView(view);
     }
 
     /** Loads the first page of the route; `restore` brings back the amount of items and scroll position. */
@@ -389,9 +388,4 @@ export class ListingStore {
         this.navigate({ path: this.start() }, { replace: true });
         return true;
     }
-}
-
-function readView(): View {
-    const view = readPreference(VIEW_KEY);
-    return VIEWS.includes(view as View) ? (view as View) : 'grid';
 }
