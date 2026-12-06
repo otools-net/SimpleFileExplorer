@@ -16,11 +16,15 @@ Code: `src/Sfe.Web/angular.json` (`budgets`, `styles`), `app/app.routes.ts`, `ap
   rxjs, 145 kB the global CSS, 43 kB intl-messageformat and its parsers (`core/i18n/icu.ts`), the rest the listing
   page and the viewer. What grew between two commits: `compare.mjs` ([tools](../../tools/bundle-size/README.md)).
   The warning stays at 980 kB: ~28 kB of room for the epic's features left, a warning again means look.
+- 2026-12-06, later: 979.5 kB / 251 kB after the details panel (+3 kB), HEIC/RAW (+3) and the watched state (+8: tile
+  marks, `PlaybackMarks`, the menu command); the ⋮ menu's entries (-29 kB) and the search explanation (-23 kB) then
+  deferred: **926.9 kB raw, 238.8 kB gzipped**, 37 initial files (`main` 273 kB, `styles` 148 kB). ~53 kB of room
+  under the 980 kB warning.
 - **Style bundles linked later** (`"inject": false` in angular.json, not in `styles.css`): `reader.css` (27 kB: the
-  text views of formats/ and the help) `editor.css` (9 kB: the picture editor) and `share.css` (2 kB: the page of a share link, linked by its route's
-  guard), through `LazyStyles`. A view waits
-  for its bundle before it shows (`FormatViewLoader`, `ViewPageComponent`, the help route's guard), so it never shows
-  unstyled; the listing dialogs link the editor's. A bundle out of `styles.css` changes the cascade between equal
+  text views of formats/ and the help) `editor.css` (9 kB: the picture editor) and `share.css` (2 kB: the page of a
+  share link, linked by its route's guard), through `LazyStyles`. A view waits for its bundle before it shows
+  (`FormatViewLoader`, `ViewPageComponent`, the help route's guard), so it never shows unstyled; the listing dialogs
+  link the editor's. A bundle out of `styles.css` changes the cascade between equal
   selectors: linked after the page's styles it beats the partials that followed it, linked before them it loses to
   those that preceded it (`css-overlap.mjs reader first|last` lists the rules concerned). The reader's is linked
   before: linked after, its toolbars' items beat `overflow.css` (`.overflow-row > * { flex-shrink: 0 }`), shrank,
