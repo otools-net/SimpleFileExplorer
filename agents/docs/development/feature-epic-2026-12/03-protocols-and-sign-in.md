@@ -22,7 +22,14 @@ Jellyfin code is not read ([clean-room](../clean-room.md)). Every step also foll
   until F1.2; `webdav-check/sfe.sh` (rclone in Docker). Left: Windows `net use` over https by the owner. (Original:) OPTIONS, PROPFIND depth 0/1 (streamed, never buffered; depth infinity refused), GET/HEAD
   with ranges; the existing WebDAV *client* code as the first test client; a check tool in `agents/tools/` driving
   `rclone` or `curl` (and Windows' WebClient by hand).
-- [ ] **F1.2 Writes.** PUT streamed through the partial-file mechanism, MKCOL, DELETE to trash, MOVE/COPY through
+- [x] **F1.2 Writes.** Done 2026-12-06 (`1f5f42a9`…`87a72c81`): PUT into a partial file; overwrite moves the old file
+  into the trash as a version (one per space, token and path per 15 min, in memory), else `File.Replace`;
+  `ContentSwaps` shared with the editors; MOVE/COPY through `FileJobs.RunAsync` with `NewName` (`[JsonIgnore]`: not in
+  the API) and `ConflictChoice.Skip`; another host/space as destination 502; widening moves logged as security
+  warnings; PROPPATCH dates only (all or nothing); Finder files discarded per `webDav.macMetadata`; scans waited 30 s
+  then 503; `dav-put` 4 at once per caller then 503 after 2 minutes (the design's queue of 32 bent). Whole
+  `FileStoreContract` passes through `WebDavProvider`; `sfe.sh` syncs both ways. Left: a 207 for items a folder copy
+  skipped; Windows 50 MB limit and client recordings (F1.3). (Original:) PUT streamed through the partial-file mechanism, MKCOL, DELETE to trash, MOVE/COPY through
   file jobs (so undo, versions and rules still apply), `Overwrite` header, PROPPATCH accepted for times only.
 - [ ] **F1.3 Locks.** LOCK/UNLOCK (class 2) in memory with timeouts, enough for Office, Finder and Windows; tests per
   client quirk. Rate limits; audit lines.
