@@ -80,6 +80,23 @@ Moving and selecting work once an item has the focus: press Tab until one has it
 | Esc | Clear the selection |
 <!-- /keys -->
 
+## Folder tree
+
+These keys work once a folder of the folder tree has the focus: click a folder of the tree, or press Tab until one has
+the focus.
+
+<!-- keys: tree -->
+| Keys | What they do |
+|---|---|
+| ↑ | Go to the folder above (once a folder of the tree has the focus) |
+| ↓ | Go to the folder below |
+| → | Open the folder in the tree, or go to the first folder in it |
+| ← | Close the folder in the tree, or go to the folder it is in |
+| Home | Go to the top of the tree |
+| End | Go to the last folder shown |
+| Enter | List the folder |
+<!-- /keys -->
+
 ## Viewer
 
 <!-- keys: viewer -->

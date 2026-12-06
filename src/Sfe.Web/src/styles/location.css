@@ -28,6 +28,17 @@
     flex: none;
     color: var(--text-muted);
 }
+/* The folder tree's button: where the sidebar is a drawer, the tree opens in a sheet (folder-tree.md). */
+.location-head .location-tree {
+    display: none;
+    flex: none;
+    color: var(--text-muted);
+}
+@media (max-width: 760px) {
+    .location-head .location-tree {
+        display: grid;
+    }
+}
 @media (max-width: 640px) {
     .location-head .location-action {
         display: none;

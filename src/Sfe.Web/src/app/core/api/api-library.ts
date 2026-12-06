@@ -6,6 +6,7 @@ import {
     ExclusionKind,
     FolderCover,
     FolderSiblings,
+    SubFolderPage,
     IndexedFolder,
     RemovedFromIndex,
     ScanStatus,
@@ -39,6 +40,9 @@ export abstract class LibraryRoutes extends ApiRequests {
     /** The folders around `path` in its parent, in the given sort. */
     readonly siblings = (query: { path: string; sort: SortField; desc: boolean }, signal?: AbortSignal) =>
         this.get<FolderSiblings>('browse/siblings', query, signal);
+    /** A page of the folders of `path` (the folder tree); `after`: the `next` of the page before. */
+    readonly subFolders = (query: { path: string; after?: string; limit?: number }, signal?: AbortSignal) =>
+        this.get<SubFolderPage>('browse/folders', query, signal);
     /** The first pictures of each folder of `paths` that exists (folder cards). */
     readonly folderCovers = (paths: string[], signal?: AbortSignal) =>
         this.post<FolderCover[]>('browse/covers', { paths }, signal);

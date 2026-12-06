@@ -20,11 +20,16 @@ export class SidebarService {
 
     readonly data = signal<TagSidebar | null>(null);
     readonly open = signal(this.preferredOpen());
+    /** The sidebar is a drawer over the page (`narrow`), as a signal. */
+    readonly narrowScreen = signal(this.narrowQuery.matches);
     /** What the trash holds, for its link; null until read. */
     readonly trash = signal<TrashCount | null>(null);
 
     constructor() {
-        this.narrowQuery.addEventListener('change', () => this.open.set(this.preferredOpen()));
+        this.narrowQuery.addEventListener('change', () => {
+            this.narrowScreen.set(this.narrowQuery.matches);
+            this.open.set(this.preferredOpen());
+        });
     }
 
     get narrow(): boolean {

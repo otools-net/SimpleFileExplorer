@@ -1,4 +1,6 @@
 <div class="location-head" #head>
+    <!-- Narrow screens: the folder tree in a sheet (the sidebar's pane elsewhere). -->
+    <button sfeTreeButton></button>
     @if (links.folderNav(); as nav) {
         <nav [sfeFolderNav]="nav"></nav>
     }

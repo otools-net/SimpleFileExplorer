@@ -1,0 +1,129 @@
+/*
+ * Folder tree (agents/docs/features/folder-tree.md): the sidebar's Folders section and the phones' sheet. Linked with
+ * FolderTreeComponent (its styleUrl), not with the first page.
+ */
+
+.folder-tree {
+    display: block;
+}
+
+/* Only the lines in view are drawn: each sits at its place in a space as tall as all of them. */
+.tree-viewport {
+    position: relative;
+    max-height: min(50vh, 440px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.tree-space {
+    position: relative;
+}
+
+.tree-row,
+.tree-more {
+    position: absolute;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+.tree-row {
+    gap: 2px;
+    border-radius: var(--radius-xs);
+}
+.tree-row:hover {
+    background: var(--surface-2);
+}
+.tree-row.current {
+    background: var(--accent-tint);
+}
+.tree-row.current .tree-link {
+    color: var(--text);
+    font-weight: 600;
+}
+.tree-row.drop-over {
+    outline: 2px dashed var(--accent);
+    outline-offset: -2px;
+    background: var(--accent-tint);
+}
+
+.tree-toggle,
+.tree-toggle-space {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+}
+.tree-toggle {
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-xs);
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+.tree-toggle:hover {
+    color: var(--text);
+}
+.tree-toggle .icon {
+    width: 14px;
+    height: 14px;
+    transition: transform var(--duration-short);
+}
+.tree-toggle.open .icon {
+    transform: rotate(90deg);
+}
+
+.tree-link {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    height: 100%;
+    padding-right: 4px;
+    color: var(--text-muted);
+    font-size: 13px;
+    text-decoration: none;
+    border-radius: var(--radius-xs);
+}
+.tree-link:hover {
+    color: var(--text);
+}
+.tree-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+.tree-link .icon {
+    flex: none;
+    width: 15px;
+    height: 15px;
+}
+.tree-link[aria-busy='true'] .icon {
+    opacity: 0.5;
+}
+.tree-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tree-more {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+/* The phones' sheet: the tree takes the sheet's height, lines tall enough for a finger. */
+.folder-tree-sheet .tree-viewport {
+    height: min(60dvh, 520px);
+    max-height: none;
+}
+.folder-tree-sheet .tree-link {
+    font-size: 15px;
+}
+.folder-tree-sheet .tree-toggle,
+.folder-tree-sheet .tree-toggle-space {
+    width: 36px;
+    height: 36px;
+}

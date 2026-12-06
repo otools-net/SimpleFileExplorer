@@ -1,0 +1,71 @@
+<div
+    #viewport
+    class="tree-viewport"
+    role="tree"
+    [attr.aria-label]="label"
+    (scroll)="onScroll()"
+    (keydown)="onKeydown($event)"
+>
+    <div class="tree-space" role="none" [style.height.px]="rows().length * rowHeight()">
+        @for (shown of shown(); track key(shown)) {
+            @let row = shown.row;
+            @if (row.kind === 'folder') {
+                @let path = row.node.path;
+                <!-- data-drop: items dropped on it move there; data-drop-library: into the library, whatever is
+                     listed (a connection). -->
+                <div
+                    class="tree-row"
+                    role="none"
+                    [class.current]="path === current()"
+                    [style.top.px]="shown.index * rowHeight()"
+                    [style.height.px]="rowHeight()"
+                    [style.padding-left.px]="row.depth * indent"
+                    [attr.data-drop]="path"
+                    data-drop-library
+                >
+                    @if (row.node.hasChildren !== false && row.depth > 0) {
+                        <button
+                            type="button"
+                            class="tree-toggle"
+                            tabindex="-1"
+                            [class.open]="row.expanded"
+                            [attr.aria-label]="toggleTitle(row)"
+                            [title]="toggleTitle(row)"
+                            (click)="tree.toggle(path)"
+                        >
+                            <svg sfeIcon="right"></svg>
+                        </button>
+                    } @else {
+                        <span class="tree-toggle-space"></span>
+                    }
+                    <a
+                        class="tree-link"
+                        role="treeitem"
+                        [attr.data-tree]="path"
+                        [attr.href]="href(path)"
+                        [attr.tabindex]="path === active() ? 0 : -1"
+                        [attr.aria-level]="row.depth + 1"
+                        [attr.aria-expanded]="row.node.hasChildren === false ? null : row.expanded"
+                        [attr.aria-current]="path === current() ? 'page' : null"
+                        [attr.aria-busy]="row.loading || null"
+                        [title]="row.node.name"
+                        [sfeContextMenu]="menuOf(path)"
+                        (focus)="active.set(path)"
+                        (click)="open($event, path)"
+                    >
+                        <svg sfeIcon="folder"></svg><span class="tree-name">{{ row.node.name }}</span>
+                    </a>
+                </div>
+            } @else {
+                <div
+                    class="tree-more"
+                    aria-hidden="true"
+                    [style.top.px]="shown.index * rowHeight()"
+                    [style.height.px]="rowHeight()"
+                    [style.padding-left.px]="row.depth * indent + rowHeight()"
+                    i18n
+                >Loading more folders…</div>
+            }
+        }
+    </div>
+</div>

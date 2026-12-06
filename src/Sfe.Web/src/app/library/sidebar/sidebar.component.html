@@ -4,6 +4,10 @@
 }
 <section sfeQuickLinks></section>
 <section sfeConnectionLinks></section>
+<!-- A chunk of its own, fetched right after the page: the first download stays as it was. -->
+@defer (on immediate) {
+    <section sfeFolderTree></section>
+}
 @for (section of sections; track section.key) {
     @let usages = sidebar.data()?.[section.key] ?? [];
     @let open = !isFolded(section);

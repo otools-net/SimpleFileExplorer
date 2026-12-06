@@ -26,6 +26,7 @@ import { FolderOrderService } from '../folder-order/folder-order.service';
 import { SearchBoxState, SearchExplainComponent } from '../search-explain/search-explain.component';
 import { PinButtonComponent } from '../quick-links/pin-button.component';
 import { FolderNavComponent } from './folder-nav.component';
+import { TreeButtonComponent } from './tree-button.component';
 import { LocationLinks } from './location-links.service';
 import { READ_ONLY_LABEL, readOnlyReason, readOnlyText } from '../read-only';
 
@@ -49,6 +50,7 @@ const SORT_OPTIONS: [SortField, string][] = [
         ContextMenuDirective,
         SearchExplainComponent,
         FolderNavComponent,
+        TreeButtonComponent,
         PinButtonComponent,
         DefaultTagsBadgeComponent,
     ],

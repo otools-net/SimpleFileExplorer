@@ -16,6 +16,7 @@ import { QuickLinksComponent } from '../quick-links/quick-links.component';
 import { HomeLinkComponent } from '../home-folder/home-link.component';
 import { FavouritesLinkComponent } from '../marks/favourites-link.component';
 import { ConnectionLinksComponent } from './connection-links.component';
+import { FolderTreePaneComponent } from '../folder-tree/folder-tree-pane.component';
 import { StorageBarComponent } from './storage-bar.component';
 import { ListingStore } from '../listing.store';
 import { tagQuery } from '../../tags/tags';
@@ -61,10 +62,9 @@ const SECTIONS: Section[] = [
 ];
 
 /**
- * Collapsible sidebar: the user's quick links, then the tags (those the settings show): most used tags, last searched
- * tags, tags of the last viewed files and random others, each list folding under its heading; at the bottom, the space
- * used and free
- * (`StorageBarComponent`), Manage tags and the trash.
+ * Collapsible sidebar: the user's quick links, the connections, the folder tree, then the tags (those the settings
+ * show): most used tags, last searched tags, tags of the last viewed files and random others, each list folding under
+ * its heading; at the bottom, the space used and free (`StorageBarComponent`), Manage tags and the trash.
  */
 @Component({
     selector: 'sfe-sidebar',
@@ -75,6 +75,7 @@ const SECTIONS: Section[] = [
         FavouritesLinkComponent,
         QuickLinksComponent,
         ConnectionLinksComponent,
+        FolderTreePaneComponent,
         StorageBarComponent,
         ContextMenuDirective,
         RouterLink,

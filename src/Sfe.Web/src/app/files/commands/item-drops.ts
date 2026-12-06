@@ -11,7 +11,10 @@ import { uploadConnection } from '../uploads/upload-places';
 import { dragItemsData, parseDragItems } from './drag-items';
 import { PlaceTransfers } from '../transfers/place-transfers';
 
-/** Drop targets: listed folders and the folders of the location bar (`data-drop` holding their path). */
+/**
+ * Drop targets: listed folders, the folders of the location bar and of the folder tree (`data-drop` holding their
+ * path). The tree's are the library's whatever is listed (`data-drop-library`).
+ */
 const DROP_TARGET = '[data-drop]';
 
 /**
@@ -81,7 +84,7 @@ export class ItemDrops {
         if (!this.allowed(target, kind)) return;
         const into = this.dropPath(target);
         const dragged = parseDragItems(data);
-        const places = { from: dragged.connection, to: this.places.here() };
+        const places = { from: dragged.connection, to: this.placeOf(target) };
         // Within one place, a folder can't go into itself (nor where it is).
         const paths = dragged.paths.filter(
             (path) => places.from !== places.to || (path !== into && !into.startsWith(`${path}/`)),
@@ -98,9 +101,9 @@ export class ItemDrops {
 
     private dropFiles(event: DragEvent): void {
         const place = this.uploadPlace(event);
-        const connection = uploadConnection(this.config);
         this.end();
         if (!place || !event.dataTransfer) return;
+        const connection = place.element?.hasAttribute('data-drop-library') ? null : uploadConnection(this.config);
         event.preventDefault();
         // The items are read at once: the browser empties them once the event is over. They go to the place listed
         // now (the library's or a connection's), even if the listing changes meanwhile.
@@ -127,6 +130,11 @@ export class ItemDrops {
         }
         const page = event.target instanceof Element ? event.target.closest<HTMLElement>('main.page') : null;
         return page && this.uploads.canUploadInto() ? { path: this.store.route().path, element: page } : null;
+    }
+
+    /** The place of the folder a drop target stands for: the library (null), or the connection listed. */
+    private placeOf(target: HTMLElement): number | null {
+        return target.hasAttribute('data-drop-library') ? null : this.places.here();
     }
 
     /** The folder a drop target stands for: `DROP_TARGET` finds only elements with a `data-drop`. */

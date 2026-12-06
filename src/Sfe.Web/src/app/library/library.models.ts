@@ -166,6 +166,22 @@ export interface FolderSiblings {
     count: number;
 }
 
+/** A folder of the folder tree (`GET browse/folders`). */
+export interface SubFolder {
+    name: string;
+    path: string;
+    /** Whether it holds folders; null when the server couldn't tell cheaply (shown as one that may open). */
+    hasChildren: boolean | null;
+}
+
+/** A page of a folder's sub-folders, in name order; `next` is the next page's `after`, null on the last one. */
+export interface SubFolderPage {
+    path: string;
+    items: SubFolder[];
+    total: number;
+    next: string | null;
+}
+
 export interface FolderCover {
     path: string;
     items: LibraryItem[];

@@ -56,6 +56,8 @@ export class ChangeFeed {
     private retryTimer: ReturnType<typeof setTimeout> | undefined;
     private hiddenTimer: ReturnType<typeof setTimeout> | undefined;
     private readonly listeners = new Set<(change: FolderChange) => void>();
+    /** Listeners that hear this tab's changes too (`listen` with `own`). */
+    private readonly allListeners = new Set<(change: FolderChange) => void>();
 
     /** How keep alive goes in the space: sent first when the feed opens, then each time it changes. */
     readonly keepAlive = signal<KeepAliveState>('none');
@@ -142,11 +144,12 @@ export class ChangeFeed {
 
     /**
      * Tells `listener` of the folders changed elsewhere (not by this tab): an open file in the viewer checks whether it
-     * is one of them. Returns the way to stop.
+     * is one of them. With `own`, this tab's changes too (the folder tree). Returns the way to stop.
      */
-    listen(listener: (change: FolderChange) => void): () => void {
-        this.listeners.add(listener);
-        return () => this.listeners.delete(listener);
+    listen(listener: (change: FolderChange) => void, { own = false } = {}): () => void {
+        const listeners = own ? this.allListeners : this.listeners;
+        listeners.add(listener);
+        return () => listeners.delete(listener);
     }
 
     /**
@@ -157,7 +160,10 @@ export class ChangeFeed {
         if (change.outside && !this.live()) return;
         const connection = change.connection ?? null;
         if (!change.outside && connection === (this.store.route().c ?? null)) this.spaceChanges.update((n) => n + 1);
-        if (change.origin !== TAB_ID && connection === null) this.listeners.forEach((listener) => listener(change));
+        if (connection === null) {
+            if (change.origin !== TAB_ID) this.listeners.forEach((listener) => listener(change));
+            this.allListeners.forEach((listener) => listener(change));
+        }
         const route = this.store.route();
         if (change.origin === TAB_ID || route.q || change.path !== route.path) return;
         if (connection !== (route.c ?? null)) return;
