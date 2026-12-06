@@ -9,11 +9,20 @@ builds on it.
 
 ## C1. Watched state and resume position — M
 
-- [ ] **C1.1 Data and API.** `PlaybackStates` (user, file id, position, duration, finished, updated) per space;
+- [x] **C1.1 Data and API.** `PlaybackStates` (user, file id, position, duration, finished, updated) per space;
   `PUT api/me/playback` throttled (the player reports every ~15 s and on pause/leave); attached to listing pages in
   one batch like tags; followed through moves. Right `account.playback`.
-- [ ] **C1.2 Player and tiles.** Video and audio resume (ask or resume silently: a setting), progress bar and
+- [x] **C1.2 Player and tiles.** Video and audio resume (ask or resume silently: a setting), progress bar and
   "watched" tick on tiles, "Mark as watched / unwatched" in menus, `watched:no` term (negatable).
+
+C1.1–C1.2 done 2026-12-06 ([watched-and-resume](../../features/watched-and-resume.md); `ca00f707`, `ae4d2f76`, index
+migration `PlaybackStates`): own table (a `FileMarks` row is a favourite), key (FileId, UserId), index (UserId,
+UpdatedAt) for C1.3; kept through moves, not for missing files or the trash; right `account.playback` (since 23,
+not for guests); reports < 5 s apart not written unless they finish; finished = within max(30 s, 5 %) of the end
+and past the middle, or ended; `PUT me/playback` and `me/playback/batch` (≤ 1000); `ListingFavourites` renamed
+`ListingMarks`; resume setting per browser (`sfe.player.resume`: ask (default) / always / never), "Start over" for
+8 s, files stopped before 10 s start over; leaving reports by `fetch` keepalive (`sendBeacon` can't send
+`X-SFE-Request`); Mark as watched in item menus (not the selection bar). +8 kB first download.
 - [ ] **C1.3 Reading progress** for PDF and EPUB pages (and C4 comics) on the same table; "Continue" dashboard
   widget. Docs.
 

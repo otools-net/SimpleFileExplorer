@@ -98,6 +98,7 @@ Index, search, tags:
 | [resolution](resolution.md) | width/height, HR/LR marks, `w:`/`h:`/`r:` | `MediaDimensions`, `Core/Search/` |
 | [duration](duration.md) | durations, badges, `d:` | `MediaDimensions`, `DirectoryIndexer` |
 | [photo-details](photo-details.md) | EXIF/XMP/IPTC read at scan time, its columns, the Read photo details task | `PhotoDetailsReader`, `PhotoDetailsTask`, `PhotoDetailsModel` |
+| [heic-and-raw](heic-and-raw.md) | HEIC through ffmpeg from extracted tiles, RAW through the camera's JPEG preview, the pictures route and cache | `PictureDecoding`, `ShownPictures`, `HeifReader` |
 | [timeline](timeline.md) | the timeline view by date taken, its counts per month, On this day | `TimelineService`, `library/timeline/`, `ListingTimeline` |
 | [search-terms](search-terms.md) | query language, negation rule, quirks | `Core/Search/` |
 | [search-sort](search-sort.md) | sorts, keyset cursors, match count | `FileSearchService` |
@@ -105,6 +106,7 @@ Index, search, tags:
 | [search-history](search-history.md) | last searches per browser | `search-history.service.ts` |
 | [tags](tags.md) | tag model, tag dialogs, picker | `Core/Tagging/`, `app/tags/` |
 | [favourites-and-ratings](favourites-and-ratings.md) | each account's favourites, one shared rating per file, `fav:` / `rating:`, Rating sort | `FavouriteService`, `RatingService`, `library/marks/` |
+| [watched-and-resume](watched-and-resume.md) | each account's playback: resume, watched tick and bar, `watched:` | `PlaybackService`, `PlaybackEndpoints`, `MediaPlayback` |
 | [scope-tagging](scope-tagging.md) | tagging a whole folder or search | `ScopeTagger`, `ScopeTagsDialog` |
 | [default-tags](default-tags.md) | default tags of folders | `FolderDefaultTags`, `DirectoryIndexer.NewEntry` |
 | [missing-files](missing-files.md) | missing tagged files, relink | `Core/FileTracking/` |

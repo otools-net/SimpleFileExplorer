@@ -6,11 +6,21 @@ Research items B7 and B5 ([research](../feature-research-2026-12.md)). Seen in I
 
 ## B7. HEIC, RAW, PSD, office, 3D — S to M each
 
-- [ ] **B7.1 HEIC/HEIF.** Thumbnails and viewing through ffmpeg (already used; no libheif, LGPL); serve a converted
+- [x] **B7.1 HEIC/HEIF.** Thumbnails and viewing through ffmpeg (already used; no libheif, LGPL); serve a converted
   JPEG/WebP to browsers that can't show HEIC, cached like thumbnails; dimensions in the index. Sample in
   `tests/samples/`.
-- [ ] **B7.2 RAW** (CR2/CR3/NEF/ARW/DNG/RAF): the embedded full-size JPEG preview (offsets read by MetadataExtractor,
+- [x] **B7.2 RAW** (CR2/CR3/NEF/ARW/DNG/RAF): the embedded full-size JPEG preview (offsets read by MetadataExtractor,
   so after B1.1) as thumbnail and viewer picture, with a "RAW" mark.
+
+B7.1–B7.2 done 2026-12-06 ([heic-and-raw](../../features/heic-and-raw.md); `310ca20b`…`0cf1d7b6`, no migration, no
+new dependency): the Docker image's ffmpeg 6.1 can't open HEIF (grids need 7.1+), so SFE reads the HEIF `meta` box
+itself (`Core/Pictures/Heif/`, from ISO/IEC 23008-12 / 14496-12/-15) and pipes the HEVC tiles to ffmpeg (`-f hevc
+-i pipe:0`, `-protocol_whitelist pipe`; tile + crop + irot/imir); non-HEVC HEIC goes to ffmpeg as is. RAW: the
+largest baseline JPEG preview (TIFF IFDs; CR3 tracks and RAF header read directly), turned by an EXIF block. `GET
+api/v1/pictures/{**path}` (`files.view`, `media` limit) from `{cache}/pictures` (2 GB cap, follows moves), HEIC
+capped 4096 px, Safari too; nine extensions added to the defaults (installs with their own list: docs say add them);
+samples from `agents/tools/samples/make-formats.mjs`. Left: screenshot, connections' HEIC, AVIF/alpha/HDR, real
+camera files untested.
 - [ ] **B7.3 Pairs and stacks.** `IMG_1.CR2` + `IMG_1.JPG`, bursts, Live Photos (`.HEIC` + `.MOV`) shown as one tile
   with a stack badge, grouped at listing time by name pattern on the page (setting per user); hover plays the motion
   part. Decide what a selection/delete of a stack does (all parts: say so).
