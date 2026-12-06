@@ -310,7 +310,8 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
   explanation 23 kB, the ⋮ menu 17 kB + admin sections 11 kB.
 
 - [ ] **.NET flake**: `ConnectionWriteRouteTests.ItemsAreDeletedIntoTheProvidersTrash` (line 171, the listing after
-  the delete still had another item) failed once in a full suite under load (2026-12-06); 3/3 alone.
+  the delete still had another item) failed in full suites under load twice on 2026-12-06 (and once in the photo
+  details agent's run); 3/3 alone. **Recurring: fix next.**
 - [x] **`AccessTokenSecret.TryParse`** (fixed 2026-12-06, `1eab6312`) may throw on a malformed bearer token (`Base64Url.TryDecodeFromChars` throws
   `FormatException` on a character outside its alphabet): a 500 instead of a 401. Check the alphabet first, as
   `PublicShareToken` does (found 2026-12-06).
