@@ -23,8 +23,17 @@ and past the middle, or ended; `PUT me/playback` and `me/playback/batch` (≤ 10
 `ListingMarks`; resume setting per browser (`sfe.player.resume`: ask (default) / always / never), "Start over" for
 8 s, files stopped before 10 s start over; leaving reports by `fetch` keepalive (`sendBeacon` can't send
 `X-SFE-Request`); Mark as watched in item menus (not the selection bar). +8 kB first download.
-- [ ] **C1.3 Reading progress** for PDF and EPUB pages (and C4 comics) on the same table; "Continue" dashboard
+- [x] **C1.3 Reading progress** for PDF and EPUB pages (and C4 comics) on the same table; "Continue" dashboard
   widget. Docs.
+  Done 2026-12-06 (`19619bd3`, index migration `ReadingPlaces`: `PlaybackStates.Place`, ≤ 512): PDF page/pages,
+  book percent/100 + EPUB CFI in `Place` (stays right whatever the layout); documents (pdf, epub by extension) read
+  only at the last page or when the reader reports the end, never the films' near-the-end rule; no row on just
+  opening; `read:` = `watched:`; documents follow `sfe.player.resume` (never → start, otherwise silent resume), the
+  account's row over the browser's own place (kept for guests, connections, archive entries); Mark as read/unread
+  when every target is a document; card `continue` (`GET me/playback/continue`, 12 by default, ≤ 50; one query on
+  (UserId, UpdatedAt) with the folder-rule filter, `limit × 2`, rights per item), first in the default layout's
+  second column; task notices for B5's tasks. +3.2 kB first download (930.5 kB). SFE has no comic reader: C4 stores
+  page/pages like a PDF. Note: `measure.mjs --check` counts the `\r` of CRLF worktrees in line lengths.
 
 ## C2. Music — M/L
 
