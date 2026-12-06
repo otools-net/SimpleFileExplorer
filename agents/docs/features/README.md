@@ -114,6 +114,7 @@ Index, search, tags:
 | [library-health](library-health.md) | `health:` terms, scan health flags, the Library health page | `SearchHealthTerms`, `FileHealthCheck`, `app/health/` |
 | [duplicates](duplicates.md) | duplicate groups and removal | `DuplicateFinder`, `DuplicateRemover` |
 | [similar-videos](similar-videos.md) | video fingerprints and matching | `VideoFingerprint`, `VideoMatcher` |
+| [similar-pictures](similar-pictures.md) | pictures that look alike: dHash of thumbnails, multi-index matching, removal | `PictureHashBackfill`, `PictureMatcher`, `SimilarPictureFinder` |
 
 Media, viewers, players:
 

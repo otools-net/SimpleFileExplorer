@@ -34,8 +34,20 @@ camera files untested.
 
 ## B5. Similar pictures (perceptual hash) — M
 
-- [ ] **B5.1 Hash.** 64-bit dHash (or pHash) from the thumbnail SFE already makes (no extra decode), stored on the
+- [x] **B5.1 Hash.** 64-bit dHash (or pHash) from the thumbnail SFE already makes (no extra decode), stored on the
   index (migration + backfill task). Tests on committed near-duplicates (resized, re-encoded, cropped).
-- [ ] **B5.2 Matching.** Hamming distance through a BK-tree or multi-index buckets (never all-pairs), threshold
+- [x] **B5.2 Matching.** Hamming distance through a BK-tree or multi-index buckets (never all-pairs), threshold
   setting; groups as the similar-videos finder makes them.
-- [ ] **B5.3 UI.** Reuse the similar-videos page and the duplicate remover; docs with screenshots.
+- [x] **B5.3 UI.** Reuse the similar-videos page and the duplicate remover; docs with screenshots.
+
+B5 done 2026-12-06 ([similar-pictures](../../features/similar-pictures.md); `3b6ce112`…`76d00c88`, index migration
+`PictureHashes`, no new dependency): dHash (same 9×8 code as video fingerprints, moved to `Pictures/DifferenceHash`;
+re-encoded 0–2 bits, half size 4, 3 % crop 4, other pictures 32–40) of the **thumbnail** (made and kept when missing:
+20–40 KB per picture on upgrade), one ffmpeg run per batch; "Picture fingerprints" task 2 min after start and after
+each scan (`ScanCoordinator.Ended`), not inside scans; flat pictures (contrast < 16) get no hash; exact multi-index
+matching, 4 × 16-bit bands ± 2 bits, union-find; `FileTracking:SimilarPictures:MinimumPercent` 90 (lowest 84);
+buckets over 4 096 passed, at most 8.4 M pictures; right `tracking.similar` reused ("videos and pictures"),
+removal `tracking.duplicatesRemove` only for pairs grouped by the last comparison; sibling page
+`admin?section=tracking&page=pictures`; finder base `SimilarComparison` shared with videos. Left: sentences for the
+two tasks in `notifications/task-notices.ts` (skipped for first-download room, now available), rotated/mirrored
+copies, connections.

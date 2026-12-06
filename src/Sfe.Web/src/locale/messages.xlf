@@ -613,7 +613,7 @@
         <note category="location">src/app/tasks/tasks-section.component.html:33,34</note>
         <note category="location">src/app/tokens/token-create.component.html:161,162</note>
         <note category="location">src/app/tracking/duplicate-group.component.html:59,60</note>
-        <note category="location">src/app/tracking/similar-picture-group.component.html:74,75</note>
+        <note category="location">src/app/tracking/similar-picture-group.component.html:77,78</note>
         <note category="location">src/app/wizards/wizard.component.html:118,119</note>
       </notes>
       <segment>
@@ -32645,7 +32645,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="87723741596185646">
       <notes>
         <note category="location">src/app/tags/scope-tags-texts.ts:33</note>
-        <note category="location">src/app/tracking/similar-picture-texts.ts:45</note>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:48</note>
         <note category="location">src/app/tracking/tracking-texts.ts:25</note>
         <note category="location">src/app/tracking/tracking-texts.ts:105</note>
         <note category="description">where files are</note>
@@ -35330,7 +35330,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="2048798344356757326">
       <notes>
         <note category="location">src/app/tracking/duplicate-group.component.html:71</note>
-        <note category="location">src/app/tracking/similar-picture-group.component.html:86</note>
+        <note category="location">src/app/tracking/similar-picture-group.component.html:89</note>
       </notes>
       <segment>
         <source>Move to trash</source>
@@ -35796,7 +35796,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="292945589195227046">
       <notes>
-        <note category="location">src/app/tracking/similar-picture-group.component.html:70,71</note>
+        <note category="location">src/app/tracking/similar-picture-group.component.html:73,74</note>
       </notes>
       <segment>
         <source>Keep this picture.</source>
@@ -35804,7 +35804,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="349399459651519243">
       <notes>
-        <note category="location">src/app/tracking/similar-picture-group.component.html:84</note>
+        <note category="location">src/app/tracking/similar-picture-group.component.html:87</note>
       </notes>
       <segment>
         <source>Delete this picture</source>
@@ -35861,7 +35861,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4322718165353508993">
       <notes>
-        <note category="location">src/app/tracking/similar-picture-texts.ts:22</note>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:25</note>
         <note category="location">src/app/tracking/tracking-texts.ts:83</note>
       </notes>
       <segment>
@@ -35870,7 +35870,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6990835448778431317">
       <notes>
-        <note category="location">src/app/tracking/similar-picture-texts.ts:24</note>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:27</note>
       </notes>
       <segment>
         <source>Thumbnails are turned off or ffmpeg can&apos;t be found, so pictures get no new fingerprints.</source>
@@ -35878,7 +35878,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3143098657969792771">
       <notes>
-        <note category="location">src/app/tracking/similar-picture-texts.ts:38,39</note>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:41,42</note>
       </notes>
       <segment>
         <source>Comparing pictures… {checked, number} of {total, plural, one {# picture} other {# pictures}} read.</source>
@@ -35886,7 +35886,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6309999349461459928">
       <notes>
-        <note category="location">src/app/tracking/similar-picture-texts.ts:42</note>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:45</note>
       </notes>
       <segment>
         <source>Comparing pictures…</source>
@@ -35894,7 +35894,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2069653517722948104">
       <notes>
-        <note category="location">src/app/tracking/similar-picture-texts.ts:43</note>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:46</note>
         <note category="location">src/app/tracking/tracking-texts.ts:103</note>
       </notes>
       <segment>
@@ -35903,7 +35903,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7720433747038439898">
       <notes>
-        <note category="location">src/app/tracking/similar-picture-texts.ts:44</note>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:47</note>
       </notes>
       <segment>
         <source>The pictures have not been compared since SFE started.</source>
@@ -35911,7 +35911,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3164527439871085530">
       <notes>
-        <note category="location">src/app/tracking/similar-picture-texts.ts:45</note>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:48</note>
       </notes>
       <segment>
         <source>with a picture in “<ph id="0" equiv="folder" disp="result.path"/>”</source>
@@ -35919,7 +35919,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1476237738387819743">
       <notes>
-        <note category="location">src/app/tracking/similar-picture-texts.ts:48</note>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:51</note>
       </notes>
       <segment>
         <source>{groups, plural, one {# group of similar pictures <ph id="0" equiv="where"/>: <ph id="1" equiv="size"/> more than the biggest of each.} other {# groups of similar pictures <ph id="2" equiv="where"/>: <ph id="3" equiv="size"/> more than the biggest of each.}}</source>
@@ -35927,7 +35927,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8620287002451941002">
       <notes>
-        <note category="location">src/app/tracking/similar-picture-texts.ts:52</note>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:55</note>
       </notes>
       <segment>
         <source>No similar pictures <ph id="0" equiv="where" disp="where"/>.</source>
@@ -35935,7 +35935,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1427401329761427805">
       <notes>
-        <note category="location">src/app/tracking/similar-picture-texts.ts:57</note>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:60</note>
       </notes>
       <segment>
         <source>{compared, plural, one {# picture was compared.} other {# pictures were compared.}}</source>
@@ -35943,7 +35943,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3111243849373283327">
       <notes>
-        <note category="location">src/app/tracking/similar-picture-texts.ts:62</note>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:65</note>
       </notes>
       <segment>
         <source>{waiting, plural, one {# picture had no fingerprint yet.} other {# pictures had no fingerprint yet.}} SFE makes the fingerprints in the background, from the thumbnails.</source>
@@ -35951,7 +35951,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1341942479532570742">
       <notes>
-        <note category="location">src/app/tracking/similar-picture-texts.ts:71</note>
+        <note category="location">src/app/tracking/similar-picture-texts.ts:74</note>
       </notes>
       <segment>
         <source>{count, plural, one {And # more picture.} other {And # more pictures.}}</source>
