@@ -133,13 +133,18 @@ describe('Share…', () => {
         await setUp();
         store.route.set({ path: 'Media', q: 'beach', sort: '', desc: false });
 
+        // The search's wording, proposed as the name, is loaded when the entry runs.
         entryOf(TestBed.inject(FolderMenu).entries(), 'share').run!();
-        expect(open).toHaveBeenLastCalledWith(
-            expect.objectContaining({ kind: 'query', query: 'beach', folder: 'Media' }),
+        await vi.waitFor(() =>
+            expect(open).toHaveBeenLastCalledWith(
+                expect.objectContaining({ kind: 'query', query: 'beach', folder: 'Media', name: expect.any(String) }),
+            ),
         );
 
         const saved = { id: 3, path: 'Media', name: 'Sea', kind: 'directory', exists: true, query: 'sea', order: null };
         entryOf(TestBed.inject(SearchLinkMenu).entries(saved as never), 'share').run!();
-        expect(open).toHaveBeenLastCalledWith({ kind: 'query', query: 'sea', folder: 'Media', name: 'Sea' });
+        await vi.waitFor(() =>
+            expect(open).toHaveBeenLastCalledWith({ kind: 'query', query: 'sea', folder: 'Media', name: 'Sea' }),
+        );
     });
 });

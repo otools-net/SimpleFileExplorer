@@ -1,33 +1,14 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, Injectable, signal } from '@angular/core';
-import { ConfigService } from '../../core/config.service';
-import { readPreference, writePreference } from '../../core/browser/preferences';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { IconComponent } from '../../shared/icon.component';
 import { ListingStore } from '../listing.store';
+import { SearchBoxState } from './search-box-state';
 import { explain } from './search-explain';
 
-const PREFERENCE = 'sfe.searchExplain';
-
 /**
- * What the search box holds, as typed (the route only changes once the search runs), and whether its explanation
- * is open (remembered per browser).
+ * The "explain" panel: the query in the search box put into words, updated as it is typed. The location bar shows it
+ * in a `@defer` block: it and `explain` stay out of the first download (agents/docs/development/bundle-size.md).
  */
-@Injectable({ providedIn: 'root' })
-export class SearchBoxState {
-    private readonly config = inject(ConfigService);
-
-    readonly text = signal('');
-    readonly explainOpen = signal(readPreference(PREFERENCE) === 'open');
-    /** The explain button shows while the box has a query and the feature is on (`config.searchExplain`). */
-    readonly canExplain = computed(() => Boolean(this.config.config()?.searchExplain && this.text().trim()));
-
-    setExplainOpen(open: boolean): void {
-        this.explainOpen.set(open);
-        writePreference(PREFERENCE, open ? 'open' : 'closed');
-    }
-}
-
-/** The "explain" panel: the query in the search box put into words, updated as it is typed. */
 @Component({
     selector: 'sfe-search-explain',
     imports: [IconComponent, NgTemplateOutlet],

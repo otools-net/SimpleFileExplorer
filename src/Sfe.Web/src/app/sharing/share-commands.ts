@@ -6,7 +6,6 @@ import { ItemCommand, ItemCommandId, ItemMenuEntry, ItemScope, namesOf, refused 
 import { MenuEntry } from '../menus/context-menu';
 import { Dialogs } from '../library/dialogs.service';
 import { ListingStore } from '../library/listing.store';
-import { searchName } from '../library/search-explain/search-explain';
 import { ShareAsk } from './share.models';
 
 /**
@@ -59,8 +58,11 @@ export class ShareCommands {
         ];
     }
 
-    /** "Share the results…" of a search (the one listed, or a saved one): its results now, kept as items. */
-    searchEntry(query: string, folder: string, name = searchName(query)): MenuEntry[] {
+    /**
+     * "Share the results…" of a search (the one listed, or a saved one): its results now, kept as items. Without a
+     * name, the search's wording is proposed.
+     */
+    searchEntry(query: string, folder: string, name?: string): MenuEntry[] {
         if (!query || !this.available()) return [];
         return [
             {
@@ -69,10 +71,19 @@ export class ShareCommands {
                 icon: 'share',
                 title: $localize`Make a link that lets people without an account see the files that this search \
 finds now.`,
-                run: () => this.open({ kind: 'query', query, folder, name }),
+                run: () => void this.openSearch(query, folder, name),
                 group: 'save',
             },
         ];
+    }
+
+    /**
+     * Opens the share dialog on a search. Its wording is loaded here, not imported: it brings the whole search
+     * explanation (agents/docs/development/bundle-size.md).
+     */
+    private async openSearch(query: string, folder: string, name: string | undefined): Promise<void> {
+        const { searchName } = await import('../library/search-explain/search-explain');
+        this.open({ kind: 'query', query, folder, name: name ?? searchName(query) });
     }
 
     private items(scope: ItemScope): ItemMenuEntry | null {

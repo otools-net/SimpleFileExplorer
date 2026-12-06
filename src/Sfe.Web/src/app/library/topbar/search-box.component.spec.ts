@@ -4,7 +4,7 @@ import { TagSearchResults } from '../../core/models/tag.models';
 import { ApiMock, deferred, fakeConfig, loadConfig, mockApi, settle, tag, testProviders } from '../../../testing/fakes';
 import { ContextMenu } from '../../menus/context-menu';
 import { ListingStore } from '../listing.store';
-import { SearchBoxState } from '../search-explain/search-explain.component';
+import { SearchBoxState } from '../search-explain/search-box-state';
 import { matchedParts, SearchHistory } from '../search-history.service';
 import { Dialogs } from '../dialogs.service';
 import { SearchBoxComponent } from './search-box.component';

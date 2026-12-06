@@ -18,7 +18,7 @@ import { TagChipComponent } from '../../tags/tag-chip.component';
 import { describeTag, TagTerm, tagTermAt, termValue } from '../../tags/tags';
 import { routeParams } from '../library-route';
 import { ListingStore } from '../listing.store';
-import { SearchBoxState } from '../search-explain/search-explain.component';
+import { SearchBoxState } from '../search-explain/search-box-state';
 import { matchedParts, SearchHistory } from '../search-history.service';
 import { SearchHelpDialog } from './search-help.dialog';
 import { Dialogs } from '../dialogs.service';
@@ -119,7 +119,7 @@ export class SearchBoxComponent {
     }
 
     protected save(): void {
-        saveSearch(this.store.route(), this.dialogs);
+        void saveSearch(this.store.route(), this.dialogs);
     }
 
     protected parts(query: string) {

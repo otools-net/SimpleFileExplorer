@@ -123,7 +123,9 @@
     </button>
 </div>
 @if (search.canExplain() && search.explainOpen()) {
-    <sfe-search-explain id="search-explain" />
+    @defer (on immediate) {
+        <sfe-search-explain id="search-explain" />
+    }
 }
 <div class="location-bar">
     <p class="summary">{{ summary() }}@if (readOnly(); as readOnly) {

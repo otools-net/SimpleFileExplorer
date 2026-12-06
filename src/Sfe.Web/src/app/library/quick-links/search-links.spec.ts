@@ -172,9 +172,11 @@ describe('Saved searches', () => {
         await search('holiday e:jpg');
         expect(saveButton().hidden).toBe(false);
         saveButton().click();
-        await settle();
-        fixture.detectChanges();
-        expect(nameField().value).toBe(searchName('holiday e:jpg'));
+        // The search's wording, proposed as the name, is loaded when the button is clicked.
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(nameField().value).toBe(searchName('holiday e:jpg'));
+        });
         nameField().value = ' Holidays ';
         nameField().dispatchEvent(new Event('input'));
         fixture.detectChanges();
