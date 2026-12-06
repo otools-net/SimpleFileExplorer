@@ -77,7 +77,8 @@ Code: `src/Sfe.Web/src/app/menus/context-menu.ts` (`ContextMenu`, `MenuTarget`, 
   targets, the selection when the item is in it) and `menu(scope)`, laid out by `LAYOUT` in the order of Windows
   Explorer: open (Open, Open in new tab, Open containing folder, **Open as ▸**) → edit (Edit, Crop…) → clipboard (Cut,
   Copy, Paste into) → organise (Rename…, Move to…, Copy to…, Tags…, quick link, Scans and previews…, Folder access…) →
-  **Archive ▸** (Extract to “…”, Extract each here, Extract…, Compress…) → save (Download, Copy full path) → Delete… →
+  **Archive ▸** (Extract to “…”, Extract each here, Extract…, Compress…) → save (Download, Share…, Copy full path) →
+  Delete… →
   Properties. A submenu with one entry left is shown flat (a picture: Compress… alone; a `.dat`: Open as text alone).
 - The item menu (`ItemMenu.entries`), the selection bar (its buttons and its "⋯" entries: `actions`, `more`) and the
   folder menu (quick link, Folder access…, Copy full path of a folder, through `FolderMenu.shared`) take their entries

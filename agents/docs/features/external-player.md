@@ -13,7 +13,8 @@ Code: `src/Sfe.Core/Options/SfeOptions.cs` (`PlayerOptions.IsAllowedExternalUrl`
 - **Rows** (audit B9, `ShareLinkStore`, table `ShareLinks`): `POST api/files/links` records a row (tenant, account,
   path, made, expires) and puts its id in the token (`FileLinkClaims.Link`, `"i"`); `Shared` refuses a revoked or
   missing row (an account deleted takes its rows). Tokens made before (no id) work until they expire.
-  `GET/DELETE api/v1/me/share-links[/{id}]` (`files.external`; My account › Share links, `my-share-links.component`),
+  `GET/DELETE api/v1/me/share-links[/{id}]` (`files.external`; My account › Share links, `my-share-links.component`, under "Links to external players",
+  below the public links of [public-shares](public-shares.md)),
   `GET/DELETE api/v1/access/users/{id}/share-links` (administrators, rule of passwords: `OwnedBy`). `ExpiredRowSweep`
   removes rows expired a day, hourly. Flash links (`FlashLinks`) have no rows: 12 hours, ended by a new stamp.
 - `PlayerOptions.IsAllowedExternalUrl` refuses `javascript:`/`data:`… schemes (the link runs in every user's page);

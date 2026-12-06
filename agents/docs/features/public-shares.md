@@ -1,7 +1,7 @@
 # Public shares (links for people without an account)
 
-Status: **being built**: A1.1 (data and owner API), A1.2 (guests' routes), A1.3 (guest page) and A1.3b (preview) done 2026-12-06, A1.4–A1.5
-to come
+Status: **being built**: A1.1 (data and owner API), A1.2 (guests' routes), A1.3 (guest page), A1.3b (preview) and A1.4
+(share dialog and lists) done 2026-12-06, A1.5 to come
 ([02-sharing](../development/feature-epic-2026-12/02-sharing.md)); what was built and where it bent: "Built" below. Threats and their answers:
 [public-shares-security](public-shares-security.md). Code it will build on: `ShareLink` / `ShareLinkStore` and
 `FileLinkEndpoints.SharedAsync` ([external-player](external-player.md)), `AccessTokenSecret`
@@ -351,3 +351,50 @@ Code: `SharedEndpoints.Files` (`RawAsync`: `downloads = download`), `SharedEndpo
   the pass working (thumbnails missing for good don't each read the summary); a file asked with an older pass than
   the current one is just asked again. Each element retries once: the viewer re-creates it (`attempt`, `track item`
   on a copy), a thumbnail sets its `src` again. Texts read by `readBytes` retry once the same way.
+
+## Built (A1.4)
+
+Code: client `app/sharing/` — `ShareCommands` (the `share` item command of `ItemCommands`, group `save` after
+Download; `folderEntry` for `FolderMenu`, `searchEntry` for the search's menu and `SearchLinkMenu`), `ShareDialog`
+(`share.dialog.ts/.html`, in `ListingDialogsComponent`, `Dialogs.share`; `open(ask)`, `edit(share)`, output `saved`),
+`share-form.ts` (`ShareForm`, `formProblem`, `inputOf`, `updateOf`), `share-expiry.ts` (choices, `lastDate`,
+`dateProblem`), `ShareLinkComponent` (address, Copy, QR through `shared/qr/qr-code.ts`), `ShareListComponent`
+(`scope` `mine` | `space`), `share-status.ts`, `SharesApi` (its own `ApiRequests`), style bundle `styles/sharing.css`
+(`LazyStyles` `sharing`). Pages: My account › Share links (`account-section`: "Public links" above "Links to external
+players"; the sub-page now also needs `files.share`), Administration › Spaces & accounts › Public links
+(`access-section` `shares`, `shares.manage`; help anchor `public-links`). Server: `api/v1/config` `shares`
+(`SharesConfig`: `on`, `maxDays`, `requirePassword`, `maxItems`) for a session with `files.share` or `shares.manage`.
+Tests: `app/sharing/*.spec.ts`, `PublicShareRouteTests.TheConfigTellsTheShareDialogWhatTheSpaceAllows`, e2e
+`share-dialog.spec.ts` (every phone, `@smoke`). Screenshots: `run.mjs` scene `share-page` (`shootOwnerSide`):
+`share-dialog.png`, `share-link-ready.png`, `account-public-links.png`, `admin-public-links.png`.
+
+- **Why the config changed:** the owner routes don't say whether the space's links are on nor its limits; the
+  dialog must hide "Share…" while off and offer only the ends that `Shares:MaxDays` allows. `on` is the setting and
+  not Local mode (as `PublicShareServices.SharesOn`).
+- **Hidden / greyed:** "Share…" is hidden without `shares.on`, without `files.share` in the space, in a connection,
+  in a search everywhere (`all`), and until the dialog's chunk registered; greyed (`refused`, action `share`) where a
+  folder rule takes `files.share` from one of the targets. The folder menu never offers the library's top (the server
+  refuses it).
+- **What is shared:** one item → `path`; several → `paths` in the listing's order (the selection's order); "Share
+  this folder…" → the folder listed; a search or a saved search → `query` + `folder` (the server freezes the results;
+  more than `maxItems` is its 400, said in the dialog). The selection is cleared once a link is made.
+- **Ends:** 1, 7, 30 days, the space's `maxDays` when not one of them, Never (only without `maxDays`), On a date…
+  (23:59 of that day in the browser's time; the last date allowed is the last whose 23:59 is within `maxDays`).
+  Proposed: 30 days, or `maxDays` when shorter. Changing a link offers "As it is now" first (nothing sent).
+- **Change:** `PATCH` sends title, downloads, folders, new address always; the end and the password only when
+  changed; the limit as `downloadLimit` or `noDownloadLimit`. Without "new address" the dialog closes with a toast;
+  with it, it shows the new link. The download limit is kept when downloads are turned off (shown only with them).
+- **Errors:** 409 `shares-off` and 404 have sentences of their own; a 400's detail is shown as the server wrote it.
+  The password is cleared only once the link has it (a refusal keeps it typed).
+- **Lists:** keyset pages of 50 ("Show more"); an ended link is updated in place (no reload). "Paused" is the client's
+  word for `working` while the current space's `shares.on` is false (other spaces' rows aren't judged: the config
+  tells nothing of them). Server administrators get "Show the links of every space" (`allSpaces`). Copy and Change…
+  only for the owner; End for both while not ended.
+- **Phones:** the dialog is a `sfe-sheet` (a bottom sheet ≤ 640 px); the selection bar's **Share** leaves for its
+  "⋯" first, with Download.
+- Bundle: first download +2.1 kB (964.2 kB: `share-commands.ts` 1.9 kB, the icon `share`, menu wiring); the dialog
+  is in the listing dialogs' chunk, the lists in the administration's, `sharing.css` ~1.5 kB lazy.
+- Seams for A1.5: the "off" notices of `share-list.component.html` name the setting `shares.enabled` and the
+  Installation page (Local mode): point them at the settings page once it exists; `SharesConfig` is what the settings
+  UI changes; the exposure items are still to do.
+

@@ -236,6 +236,7 @@ async function shootSharePage() {
                 password: await make({ path: 'Photos/Family', password: 'summer-picnic-25' }),
             });
         })()`));
+        await shootOwnerSide(owner, shareUrl);
         await owner.close();
         const shoot = async (link, file, size, ready) => {
             const b = await launch(size);
@@ -252,6 +253,36 @@ async function shootSharePage() {
     } finally {
         app.kill();
     }
+}
+
+/**
+ * The owner's side of share links, in the browser of the administrator who made the links: the share dialog from a
+ * folder's menu, the link it made, then the lists of My account and of the administration.
+ */
+async function shootOwnerSide(b, shareUrl) {
+    const shot = name => b.shot(path.join(repo, 'docs/images', name));
+    await b.goto(shareUrl + '?path=Photos', 3000);
+    await b.waitFor('[data-path="Photos/2024 Beach trip"]');
+    await b.eval(`document.querySelector('[data-path="Photos/2024 Beach trip"]').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 420, clientY: 320 })); 1`);
+    await b.waitFor('[data-entry="share"]');
+    await b.click('[data-entry="share"]');
+    await b.waitFor('dialog.share-dialog[open] [data-share-label]');
+    await b.eval(`document.querySelector('[data-share-label]').focus(); 1`);
+    await b.type('Beach trip 2024');
+    await sleep(800);
+    await shot('share-dialog.png');
+    await b.click('[data-share-save]');
+    await b.waitFor('[data-share-qr]');
+    await sleep(800);
+    await shot('share-link-ready.png');
+    await b.goto(shareUrl + 'admin?section=account&page=links', 3000);
+    await b.waitFor('[data-share-row]');
+    await sleep(800);
+    await shot('account-public-links.png');
+    await b.goto(shareUrl + 'admin?section=access&page=shares', 3000);
+    await b.waitFor('[data-share-row]');
+    await sleep(800);
+    await shot('admin-public-links.png');
 }
 
 step(`app on ${url}`);

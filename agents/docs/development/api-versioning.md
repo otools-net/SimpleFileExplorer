@@ -143,8 +143,9 @@ Code: `tests/Sfe.Tests/PublicApi/OpenApiBaselineTests.cs`, `ApiBreaksTests.cs`, 
   SFE_OPENAPI_BASELINE=write dotnet test tests/Sfe.Tests --filter FullyQualifiedName~OpenApiBaselineTests.WritesTheBaselineWhenAsked
   ```
 
-  After an addition only. After a break, never inside v1: the change goes to `/api/v2` for its route group, or waits
-  for a major version of SFE.
+  After an addition only. Written in a Windows checkout (CRLF files), descriptions from raw string literals come
+  out with `\r\n`: put back the lines that differ only by that before committing (found 2026-12-06). After a break,
+  never inside v1: the change goes to `/api/v2` for its route group, or waits for a major version of SFE.
 - The rights are in the document because of the net: `ApiDocument` adds `x-sfe-rights` to each operation (one list
   per requirement, any one of its rights; none on an anonymous route) and `x-sfe-problem-types` to the document.
 - Schemas are told apart by the way they travel (`ApiSchemas.FlowsOf`: reached from bodies and parameters, from
