@@ -17,10 +17,11 @@ function addDatedPhotos(scratch: string): void {
     fs.copyFileSync(path.join(photos, 'exif-local-iptc.jpg'), path.join(library, scratch, 'Harbour.jpg'));
 }
 
-/** Waits until the index holds the folder's five pictures (listing it scans it in the background). */
+/**
+ * Waits until the index holds the folder's five pictures: listing it indexes it in the background. No scan is
+ * started: its panel would come into the other tests' pages (the shared administrator) and move their listings.
+ */
 async function waitForIndex(page: Page, folder: string): Promise<void> {
-    const headers = { 'X-SFE-Request': '1' };
-    await page.request.post('api/v1/scan', { data: { path: folder }, headers });
     await expect
         .poll(
             async () => {
