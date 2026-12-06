@@ -6,6 +6,7 @@ using Microsoft.Kiota.Abstractions;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Session.Guest;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Session.Login;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Session.Logout;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Session.Passkey;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Session.Password;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Session.PasswordReset;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Session.Recovery;
@@ -42,6 +43,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Session
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Session.Logout.LogoutRequestBuilder Logout
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Session.Logout.LogoutRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The passkey property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Session.Passkey.PasskeyRequestBuilder Passkey
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Session.Passkey.PasskeyRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The password property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Session.Password.PasswordRequestBuilder Password

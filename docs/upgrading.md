@@ -62,6 +62,9 @@ to the earlier version by installing it again.
   `TrashFavourites`), so that ratings and favourites last as long as tags do. On SQLite, SFE adds them at start. Creating the index can take a moment on a large library. The Administrators
   and Users groups of every space get the new rights `account.favourites` and `files.rate` once. Nothing else
   changes until an account adds a favourite or rates a file.
+- **Passkeys.** The update's migration adds a table, `Passkeys`, to the accounts database (on SQLite, SFE adds it at
+  start). Nothing changes until an account adds a passkey. Once it has one, a sign-in with its password asks for a
+  passkey as the second step.
 - **What you watched.** The update's migration adds a table, `PlaybackStates`, to each space's database (on SQLite,
   SFE adds it at start). It keeps how far each account played each video and audio file. The Administrators and
   Users groups of every space get the new right `account.playback` once. Nothing else changes until someone plays a

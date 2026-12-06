@@ -41,6 +41,14 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   by default), limits the total that a link can have. For programs that use the API, the guests' routes are
   `api/v1/shared/{id}/uploads`, and `POST api/v1/me/shares/received` takes the news of files that arrived. The
   accounts database gets a few new columns (migration `PublicShareDrops`).
+- **Passkeys**: you can sign in with a passkey on your phone, your computer or a security key, without a name or
+  a password. Add one under Administration › My account › Passkeys: type a name for it and your password, and the
+  browser makes the passkey. Once you have a passkey, SFE also asks for it after your password, as a second step, in
+  place of the code of an authenticator app or beside it. Passkeys need SFE to be opened with https at its public
+  address, or at localhost on the server's own computer, and they are only for accounts that have a password in SFE.
+  An administrator's reset of an account's second step also removes its passkeys. The accounts database gets a new
+  table (migration `Passkeys`). For programs that use the API, the routes are `api/v1/me/passkeys`,
+  `api/v1/session/passkey` and `api/v1/session/second-step/passkey`.
 - **Single sign-on (OpenID Connect)**: people can sign in with an account of an OpenID Connect provider, such as
   Authentik, Authelia, Keycloak, Pocket ID, Zitadel or Google. A server administrator sets up the provider under
   Administration › System › Single sign-on. Single sign-on is off until an administrator turns it on. SFE can create

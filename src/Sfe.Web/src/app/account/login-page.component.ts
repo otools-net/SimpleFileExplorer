@@ -9,6 +9,8 @@ import { checkedOf, valueOf } from '../shared/events';
 import { IconComponent } from '../shared/icon.component';
 import { tellWeakPassword } from './weak-password';
 import { PasswordResetComponent, PasswordResetDone } from './password-reset.component';
+import { passkeySecondStepSession, passkeySession, passkeySignInError } from './passkeys/passkey-sign-in';
+import { passkeysSupported } from './passkeys/webauthn';
 
 /**
  * The sign-in page (`login?return=`): a name and password, and the libraries open to visitors without an account.
@@ -54,6 +56,11 @@ export class LoginPageComponent implements OnInit {
     protected readonly linkCode = signal('');
     /** The ticket of a right password, while the second step's code is asked. */
     protected readonly secondStep = signal<string | null>(null);
+    /** How the account answers its second step: a code of its app, one of its passkeys, or either. */
+    protected readonly secondStepCode = signal(true);
+    protected readonly secondStepPasskey = signal(false);
+    /** Passkeys can be used on this page (a secure page, a browser that has them). */
+    protected readonly passkeysHere = passkeysSupported();
     protected readonly confirm = signal('');
     protected readonly errors = signal<Record<string, string>>({});
 
@@ -145,6 +152,17 @@ where it runs`;
         } finally {
             this.busy.set(false);
         }
+    }
+
+    /** Signs in with a passkey, without a name or password. */
+    protected async signInWithPasskey(): Promise<void> {
+        await this.withPasskey(() => passkeySession(this.api, this.remember()));
+    }
+
+    /** Answers the second step with one of the account's passkeys. */
+    protected async completeSecondStepWithPasskey(): Promise<void> {
+        const ticket = this.secondStep();
+        if (ticket) await this.withPasskey(() => passkeySecondStepSession(this.api, ticket));
     }
 
     protected leaveSecondStep(): void {
@@ -252,6 +270,8 @@ where it runs`;
             if (session.secondStep) {
                 // The password was right: the second step's code finishes the sign-in (5.3b).
                 this.secondStep.set(session.secondStep);
+                this.secondStepPasskey.set(!!session.secondStepPasskey);
+                this.secondStepCode.set(session.secondStepCode ?? !session.secondStepPasskey);
                 this.password.set('');
                 return;
             }
@@ -263,6 +283,25 @@ where it runs`;
         } catch (error) {
             this.error.set((error as Error).message);
             this.password.set('');
+        } finally {
+            this.busy.set(false);
+        }
+    }
+
+    /** A sign-in by passkey (`signIn`: the browser's ceremony and the server's answer). */
+    private async withPasskey(signIn: () => Promise<SessionInfo>): Promise<void> {
+        this.busy.set(true);
+        this.error.set(null);
+        try {
+            const session = await signIn();
+            if (!session.canBrowse) {
+                this.error.set($localize`Your account isn't in any space yet: ask an administrator to add it to one.`);
+                return;
+            }
+            this.done(session);
+        } catch (error) {
+            this.error.set(passkeySignInError(error));
+            if ((error as Error).message.includes('expired: enter your name')) this.secondStep.set(null);
         } finally {
             this.busy.set(false);
         }

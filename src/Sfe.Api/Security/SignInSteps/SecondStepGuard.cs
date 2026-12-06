@@ -12,7 +12,7 @@ namespace Otools.Net.Sfe.Api.Security.SignInSteps;
 /// reaches only what turns it on (the session, the configuration, the help, its second step's routes); every other API
 /// route answers 403 <c>second-step-required</c>, and the client opens the page that sets it up. Access tokens are not
 /// concerned (decision D3), nor sessions opened by single sign-on or a proxy's header. Checked from memory
-/// (<see cref="SecondSteps.IsOnAsync"/> and the session's account).
+/// (<see cref="SecondStepWays.IsOnAsync"/>: a code or a passkey, and the session's account).
 /// </summary>
 public sealed class SecondStepGuard(RequestDelegate next)
 {
@@ -23,6 +23,8 @@ public sealed class SecondStepGuard(RequestDelegate next)
         ApiRoutes.Base + "/config",
         ApiRoutes.Base + "/help",
         ApiRoutes.Base + "/me/second-step",
+        // A passkey answers the second step too.
+        ApiRoutes.Base + "/me/passkeys",
         // Public shares never act as the visitor's account.
         ApiRoutes.SharedRoutes,
     ];
@@ -31,7 +33,7 @@ public sealed class SecondStepGuard(RequestDelegate next)
     public async Task InvokeAsync(
         HttpContext context,
         IOptionsMonitor<SecurityOptions> security,
-        SecondSteps steps,
+        SecondStepWays steps,
         AccessService accounts
     )
     {
@@ -64,7 +66,7 @@ public sealed class SecondStepGuard(RequestDelegate next)
     private static async Task<bool> IsMissingAsync(
         SecondStepRequirement requirement,
         int userId,
-        SecondSteps steps,
+        SecondStepWays steps,
         AccessService accounts,
         CancellationToken cancellationToken
     )

@@ -123,11 +123,12 @@ public static partial class SessionEndpoints
         }
 
         throttle.Succeeded(input.UserName, AddressKeys.Of(context));
-        // Whoever reads the server's console runs the server: its recovery turns the second step off too (5.3b).
+        // Whoever reads the server's console runs the server: its recovery turns the second step off too (5.3b), and
+        // removes the account's passkeys, which answer it as well.
         if (
             await context
-                .RequestServices.GetRequiredService<SecondSteps>()
-                .TurnOffAsync(result.Value!.Id, cancellationToken)
+                .RequestServices.GetRequiredService<SecondStepWays>()
+                .ResetAsync(result.Value!.Id, cancellationToken)
         )
         {
             context

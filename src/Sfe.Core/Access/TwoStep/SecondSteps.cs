@@ -38,7 +38,9 @@ public sealed class SecondSteps(
         return on;
     }
 
-    /// <summary>How many enabled local administrators have no second step on (the exposure check).</summary>
+    /// <summary>
+    /// How many enabled local administrators have no second step on, neither a code nor a passkey (the exposure check).
+    /// </summary>
     public async Task<int> AdministratorsWithoutAsync(CancellationToken cancellationToken)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
@@ -48,6 +50,7 @@ public sealed class SecondSteps(
                 u.IsServerAdmin
                 || db.GroupMembers.Any(m => m.UserId == u.Id && m.Group!.BuiltIn == BuiltInGroup.Administrators)
             )
+            .Where(u => !db.Passkeys.Any(p => p.UserId == u.Id))
             .CountAsync(u => !db.SecondSteps.Any(s => s.UserId == u.Id && s.Confirmed != null), cancellationToken);
     }
 

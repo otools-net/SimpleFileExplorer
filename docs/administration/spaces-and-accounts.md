@@ -190,7 +190,8 @@ that you trust. They type it on the sign-in page, under **Have a code from an ad
 The code works once, for 24 hours, and stops working if the password changes meanwhile. A space's administrator can do
 this for an account of that space alone, as for its password.
 
-**Reset its second step** is for an account whose phone and recovery codes are lost. With **Ask them to set up a new
+**Reset its second step** is for an account whose phone and recovery codes are lost, or whose passkeys are lost. It
+removes the account's authenticator app and all of its [passkeys](my-account.md#passkeys). With **Ask them to set up a new
 one at next sign-in** (ticked by default), the person must turn a new second step on before they can do anything
 else. Without it, the password alone signs the account in until the person turns the second step on again. You can
 also tick it for an account that has no second step, to ask for one. SFE tells the account's address, if it has a

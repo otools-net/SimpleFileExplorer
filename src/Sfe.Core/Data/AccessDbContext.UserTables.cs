@@ -9,7 +9,7 @@ public partial class AccessDbContext
 {
     /// <summary>
     /// Each user's quick links, home folder, folder orders and recent files, by library; sessions, second steps,
-    /// providers' accounts and links.
+    /// passkeys, providers' accounts and links.
     /// </summary>
     private static void ConfigureUserTables(ModelBuilder modelBuilder)
     {
@@ -19,6 +19,7 @@ public partial class AccessDbContext
         ConfigureSecondSteps(modelBuilder);
         ConfigureSessions(modelBuilder);
         ConfigureExternalLogins(modelBuilder);
+        ConfigurePasskeys(modelBuilder);
         ConfigureShareLinks(modelBuilder);
         ConfigureRecentFiles(modelBuilder);
     }
@@ -119,6 +120,25 @@ public partial class AccessDbContext
             entity.HasIndex(l => l.Key).IsUnique();
             entity.HasIndex(l => l.UserId);
             entity.HasOne<UserAccount>().WithMany().HasForeignKey(l => l.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+    }
+
+    /// <summary>The passkeys of each account.</summary>
+    private static void ConfigurePasskeys(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Passkey>(entity =>
+        {
+            entity.ToTable("Passkeys");
+            entity.Property(p => p.Key).HasMaxLength(64).IsUnicode(false).IsRequired();
+            entity.Property(p => p.CredentialId).HasMaxLength(Passkey.MaxCredentialIdLength).IsRequired();
+            entity.Property(p => p.PublicKey).HasMaxLength(Passkey.MaxPublicKeyLength).IsRequired();
+            entity.Property(p => p.UserHandle).HasMaxLength(Passkey.MaxUserHandleLength).IsRequired();
+            entity.Property(p => p.Name).HasMaxLength(Passkey.MaxNameLength).IsRequired();
+            entity.Property(p => p.Transports).HasMaxLength(100).IsUnicode(false);
+            // A credential is found by its key at sign-in; an account's passkeys, to list them.
+            entity.HasIndex(p => p.Key).IsUnique();
+            entity.HasIndex(p => p.UserId);
+            entity.HasOne<UserAccount>().WithMany().HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 

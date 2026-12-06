@@ -5,15 +5,16 @@ import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
 import { IconComponent } from '../shared/icon.component';
 import { SecondStepComponent } from './second-step.component';
+import { PasskeysComponent } from './passkeys/passkeys.component';
 
 /**
  * The page a signed-in account reaches when the server requires a second step it hasn't turned on
  * (`Sfe:Security:RequireSecondStep`, 403 `second-step-required`, plan 5.3d): nothing else answers it until it does.
- * Once on, back to the app; or sign out.
+ * A passkey added there meets it too. Once on, back to the app; or sign out.
  */
 @Component({
     selector: 'sfe-second-step-page',
-    imports: [IconComponent, SecondStepComponent],
+    imports: [IconComponent, SecondStepComponent, PasskeysComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'account-page' },
     template: `
@@ -25,9 +26,11 @@ import { SecondStepComponent } from './second-step.component';
             <p class="account-hint" i18n>
                 Your account needs a second step at sign-in: this server asks it of accounts like yours, or an
                 administrator asked you for a new one. It is a code from an app on your phone, typed after the
-                password. Turn it on to go on.
+                password, or a passkey. Turn one of them on to go on.
             </p>
             <sfe-second-step (turnedOn)="goOn()" />
+            <h2 class="access-subhead" i18n>Or use a passkey</h2>
+            <sfe-passkeys (added)="goOn()" />
             <button type="button" class="button" (click)="signOut()" i18n>Sign out</button>
         </section>
     `,

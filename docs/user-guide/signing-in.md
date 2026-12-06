@@ -19,7 +19,13 @@ Enter your name and password (names ignore case).
   own five wrong passwords make it wait as any address would. A new password or **Sign out everywhere** forgets it.
 - A new password, a disabled account or a deleted one ends its sessions at once, on every device.
 - With a [second step](../administration/my-account.md#second-step-at-sign-in), the page then asks for the code of
-  your authenticator app, or one of your recovery codes. Wrong codes count as wrong passwords.
+  your authenticator app, or one of your recovery codes. Wrong codes count as wrong passwords. If you have
+  [passkeys](../administration/my-account.md#passkeys), the page shows **Use a passkey** instead, or as well.
+- When at least one account has a passkey, the page also shows **Sign in with a passkey**. Click it, and choose your
+  passkey in the browser's window: you don't type a name or a password, and SFE doesn't ask for a second step,
+  because your device checks your fingerprint, your face or its PIN. Each passkey sign-in counts as two of the ten
+  tries that an address has each minute. Passkeys work only on pages whose address starts with `https`, or at
+  `localhost` on the server's own computer.
 - If an administrator set your password and asked you to choose your own, the page **Choose a new password** opens
   after you sign in. Type the password that you were given, then your new password twice. Until you change it, SFE
   opens nothing else. Programs that use an access token are not stopped.

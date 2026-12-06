@@ -221,6 +221,7 @@ input, LIKE escaped, no `innerHTML` in the client.
   frame sends no cookie (`Origin: null`), `javascript:`/`_blank` do nothing (`FlashRouteTests`, spike in headless Edge).
 - **Connections:** see [Connections](#connections) below.
 - **Access tokens:** see [Access tokens](#access-tokens) below.
+- **Passkeys** (WebAuthn): every threat and its test in [passkeys](../features/passkeys.md#threats-and-answers).
 - **Single sign-on** (OpenID Connect): every threat and its test in
   [single-sign-on-security](../features/single-sign-on-security.md) (`SingleSignOnRouteTests`,
   `SingleSignOnAccountTests`, `SingleSignOnSetupTests`).
@@ -301,8 +302,8 @@ it). They hold for later work:
 
 - **Nothing protective is switched on silently on an existing install** (`RequireHttps`, `AllowedHosts`, the second
   step, `LinksOutsideLibrary`): the exposure check proposes; new installs may start safer (links read-only).
-- **The second step is TOTP only** (offline, fully local): no SMS, e-mail or passkeys. Optional per account, required
-  only by `Sfe:Security:RequireSecondStep`.
+- **The second step is TOTP or a passkey** (offline, fully local): no SMS or e-mail. Optional per account, required
+  only by `Sfe:Security:RequireSecondStep`. Passkeys came with F3 (2026-12-06, [passkeys](../features/passkeys.md)).
 - **Access tokens and the fast sign-in link skip the second step**: a token is made by a signed-in account and is
   itself a long secret; the link works once, from this computer, with a token only its starter has.
 - **The lock by failures stays**, softened by the known-device cookie rather than replaced by growing delays: no

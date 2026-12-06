@@ -1,7 +1,7 @@
 # My account
 
 **Administration › My account**: your own preferences, your password, your e-mail address, the second step at
-sign-in and your access tokens. It is the only section an account without any right to change something sees. Clicking your name at the top of the ⋮ menu opens it directly.
+sign-in, your passkeys and your access tokens. It is the only section an account without any right to change something sees. Clicking your name at the top of the ⋮ menu opens it directly.
 
 ## Settings
 
@@ -80,6 +80,33 @@ Lost the phone and the recovery codes? An administrator resets your second step 
 opens the page that turns it on, and nothing else until you do. A server administrator can also recover through the
 console ([Locked out](../first-start.md#locked-out-or-lost-administrator-password)), which turns it off too. Programs using an
 [access token](#access-tokens) and the fast sign-in link of the computer SFE runs on don't ask for it.
+
+## Passkeys
+
+![The passkeys of an account](../images/admin-account-passkeys.png)
+
+A passkey signs you in with your phone, your computer or a security key, without your password. Your device keeps
+the passkey and asks for your fingerprint, your face or its PIN before it uses it. SFE keeps only the passkey's public
+key, so nobody can sign in with what SFE stores. This page needs the right `account.password`.
+
+To add a passkey, type a name that tells you which device holds it (for example **Phone**), type your current
+password, and click **Add a passkey**. The browser then asks where to save the passkey: on this device, on your phone
+(it shows a QR code), or on a security key. You can have up to 20 passkeys. **Rename** gives a passkey another name.
+**Remove** asks for your password, and then that passkey no longer signs you in. The list says when each passkey was
+added and when it was last used.
+
+Once you have a passkey, it is also your [second step](#second-step-at-sign-in): after your password, the sign-in page
+asks for one of your passkeys, or for the code of your authenticator app if you also have one. A passkey also meets a
+second step that the server requires.
+
+Passkeys work only when SFE is opened with an address that starts with `https`, at the address that the
+administrator set as SFE's public address (**System › Start-up**). On the server's own computer, they also work at
+`localhost`. Elsewhere, the page says why you can't add one. Passkeys are only for accounts that have a password in
+SFE: an account that comes from a sign-in directory or a single sign-on provider signs in there.
+
+If you lose every device that holds your passkeys, an administrator can reset your second step in your account's
+editor. The reset removes your passkeys and the authenticator app's code. The console recovery of a server
+administrator removes them too.
 
 ## Share links
 

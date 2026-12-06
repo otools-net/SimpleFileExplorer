@@ -74,6 +74,8 @@ public static class ApiEndpoints
         api.MapSharedEndpoints();
         api.MapSessionListEndpoints();
         api.MapSecondStepEndpoints();
+        api.MapPasskeyEndpoints();
+        api.MapOwnPasskeyEndpoints();
         api.MapOwnEmailEndpoints();
         api.MapAccountResetEndpoints();
         api.MapSystemEndpoints();

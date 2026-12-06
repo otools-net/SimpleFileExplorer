@@ -77,12 +77,20 @@ public static partial class SessionEndpoints
         var weak =
             PasswordRules.Error(request.Password, user.UserName, accounts.MinimumPasswordLength(administrator))
             is not null;
-        if (await context.RequestServices.GetRequiredService<SecondSteps>().IsOnAsync(user.Id, cancellationToken))
+        var ways = await context
+            .RequestServices.GetRequiredService<SecondStepWays>()
+            .OfAsync(user.Id, cancellationToken);
+        if (ways.Any)
         {
             var ticket = context
                 .RequestServices.GetRequiredService<SecondStepTickets>()
                 .Issue(user, request.Remember, device, weak);
-            return await DescribeAsync(context) with { SecondStep = ticket };
+            return await DescribeAsync(context) with
+            {
+                SecondStep = ticket,
+                SecondStepCode = ways.Code,
+                SecondStepPasskey = ways.Passkey,
+            };
         }
         return await SignInCompletion.CompleteAsync(context, user, request.Remember, device, weak);
     }

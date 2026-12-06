@@ -78,6 +78,9 @@ public partial class AccessDbContext(DbContextOptions<AccessDbContext> options) 
     /// <summary>The accounts of sign-in providers (single sign-on) linked to SFE accounts.</summary>
     public DbSet<ExternalLogin> ExternalLogins => Set<ExternalLogin>();
 
+    /// <summary>The passkeys of each account.</summary>
+    public DbSet<Passkey> Passkeys => Set<Passkey>();
+
     /// <summary>Access rules of folders.</summary>
     public DbSet<FolderRule> FolderRules => Set<FolderRule>();
 

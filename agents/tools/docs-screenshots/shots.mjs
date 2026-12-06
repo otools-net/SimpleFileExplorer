@@ -1838,6 +1838,30 @@ const scenes = {
         await b.shot(OUT + 'admin-account-second-step.png');
         await b.close();
     },
+    /**
+     * My account › Passkeys: one passkey added through Chromium's virtual authenticator (CDP `WebAuthn`; the page is
+     * at localhost on the server's own computer, where passkeys work without a public address), then the list.
+     */
+    async passkeys() {
+        const b = await session({ height: 900 });
+        await b.send('WebAuthn.enable');
+        await b.send('WebAuthn.addVirtualAuthenticator', {
+            options: {
+                protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true,
+                isUserVerified: true, automaticPresenceSimulation: true,
+            },
+        });
+        await b.open(admin('account', 'passkeys'), 2500);
+        // Focused by script: a click by script doesn't move the focus that typing goes to.
+        await b.eval(`document.querySelector('#passkey-name').focus(); 1`);
+        await b.type('Laptop');
+        await b.eval(`document.querySelector('#passkey-password').focus(); 1`);
+        await b.type('admin-password-1');
+        await b.clickTitle('Make a passkey');
+        await sleep(2500);
+        await b.shot(OUT + 'admin-account-passkeys.png');
+        await b.close();
+    },
     /** My account › Share links: three links given to the external player, one of them revoked. */
     async 'share-links'() {
         const link = path => `fetch('api/v1/files/links', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-SFE-Request': '1' }, body: JSON.stringify({ path: ${JSON.stringify(path)} }) }).then(r => r.status)`;

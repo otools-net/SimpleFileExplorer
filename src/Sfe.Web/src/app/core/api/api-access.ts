@@ -13,6 +13,13 @@ import type { SessionRow } from '../../account/sessions.component';
 import type { NewSignIn } from '../../account/new-sign-ins';
 import type { SecondStepSetup, SecondStepStatus } from '../../account/second-step.component';
 import type { OwnEmailStatus } from '../../account/own-email.component';
+import type {
+    OwnPasskeys,
+    PasskeyCreationOptions,
+    PasskeyCredentialJson,
+    PasskeyInfo,
+    PasskeyRequestOptions,
+} from '../../account/passkeys/passkey.models';
 import {
     FolderRuleChange,
     GroupInput,
@@ -61,6 +68,23 @@ export abstract class AccessRoutes extends FileContentRoutes {
     /** Finishes a sign-in whose password was right with the second step's code (the ticket of its answer). */
     readonly completeSecondStep = (ticket: string, code: string) =>
         this.post<SessionInfo>('session/second-step', { ticket, code }, undefined, false);
+    /** The account's passkeys (`password`: typed again to add or remove one). */
+    readonly ownPasskeys = () => this.get<OwnPasskeys>('me/passkeys');
+    readonly passkeyCreation = (password: string) =>
+        this.post<PasskeyCreationOptions>('me/passkeys/options', { password });
+    readonly addPasskey = (name: string, credential: PasskeyCredentialJson) =>
+        this.post<PasskeyInfo>('me/passkeys', { name, credential });
+    readonly renamePasskey = (id: number, name: string) => this.put<void>(`me/passkeys/${id}`, { name });
+    readonly removePasskey = (id: number, password: string) => this.delete<void>(`me/passkeys/${id}`, { password });
+    /** A sign-in with a passkey: its challenge, then the browser's answer (no name, no password). */
+    readonly passkeySignIn = () => this.post<PasskeyRequestOptions>('session/passkey/options', {}, undefined, false);
+    readonly signInWithPasskey = (credential: PasskeyCredentialJson, remember: boolean) =>
+        this.post<SessionInfo>('session/passkey', { credential, remember }, undefined, false);
+    /** The second step with a passkey, after a right password (the ticket of its answer). */
+    readonly passkeySecondStep = (ticket: string) =>
+        this.post<PasskeyRequestOptions>('session/second-step/passkey/options', { ticket }, undefined, false);
+    readonly completeSecondStepWithPasskey = (ticket: string, credential: PasskeyCredentialJson) =>
+        this.post<SessionInfo>('session/second-step/passkey', { ticket, credential }, undefined, false);
     /** Turns another account's second step off (its administrators: a lost phone). */
     /** A reset code mailed to the account (`byMail`), or made to hand over (answered once). */
     readonly resetAccountPassword = (account: number, byMail: boolean) =>

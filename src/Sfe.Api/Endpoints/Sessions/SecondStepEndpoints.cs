@@ -25,6 +25,42 @@ public static class SecondStepEndpoints
     /// </summary>
     private const string ThrottleSuffix = "\u0001second-step";
 
+    /// <summary>The name an account's wrong second steps are counted under.</summary>
+    internal static string ThrottleNameOf(SessionUser user) => user.UserName + ThrottleSuffix;
+
+    /// <summary>Who a second step's failures are counted for: the known browser, else the address.</summary>
+    internal static string CallerOf(HttpContext context, SecondStepTicket ticket) =>
+        ticket.Device is { } device ? KnownDevices.ThrottleKey(device) : AddressKeys.Of(context);
+
+    /// <summary>
+    /// A sign-in's ticket and its account, when the ticket is genuine, in time, and its account enabled with the same
+    /// password; null otherwise.
+    /// </summary>
+    internal static async Task<(SecondStepTicket Ticket, SessionUser User)?> ReadTicketAsync(
+        HttpContext context,
+        SecondStepTickets tickets,
+        string? text
+    )
+    {
+        var accounts = context.RequestServices.GetRequiredService<AccessService>();
+        if (
+            tickets.Read(text) is not { } ticket
+            || await accounts.GetSessionUserAsync(ticket.UserId, context.RequestAborted) is not { Disabled: false } user
+            || user.SecurityStamp != ticket.Stamp
+        )
+        {
+            return null;
+        }
+        return (ticket, user);
+    }
+
+    /// <summary>The answer to a ticket that is no longer good.</summary>
+    internal static ProblemHttpResult ExpiredTicket() =>
+        TypedResults.Problem(
+            "This sign-in has expired: enter your name and password again.",
+            statusCode: StatusCodes.Status400BadRequest
+        );
+
     /// <summary>Maps the second step routes (<c>/session/second-step</c>…).</summary>
     public static RouteGroupBuilder MapSecondStepEndpoints(this RouteGroupBuilder api)
     {
@@ -77,24 +113,12 @@ public static class SecondStepEndpoints
         CancellationToken cancellationToken
     )
     {
-        var services = context.RequestServices;
-        var accounts = services.GetRequiredService<AccessService>();
-        var throttle = services.GetRequiredService<SignInThrottle>();
-        var refused = TypedResults.Problem(
-            "This sign-in has expired: enter your name and password again.",
-            statusCode: StatusCodes.Status400BadRequest
-        );
-        if (
-            tickets.Read(input.Ticket) is not { } ticket
-            || await accounts.GetSessionUserAsync(ticket.UserId, cancellationToken) is not { Disabled: false } user
-            || user.SecurityStamp != ticket.Stamp
-        )
-        {
-            return refused;
-        }
+        var throttle = context.RequestServices.GetRequiredService<SignInThrottle>();
+        if (await ReadTicketAsync(context, tickets, input.Ticket) is not var (ticket, user))
+            return ExpiredTicket();
 
-        var name = user.UserName + ThrottleSuffix;
-        var caller = ticket.Device is { } device ? KnownDevices.ThrottleKey(device) : AddressKeys.Of(context);
+        var name = ThrottleNameOf(user);
+        var caller = CallerOf(context, ticket);
         if (throttle.LockedUntil(name, caller) is not null)
             return TooMany();
         var check = await steps.CheckAsync(user.Id, input.Code, cancellationToken);
@@ -200,11 +224,13 @@ public static class SecondStepEndpoints
         bool askNew = false
     )
     {
-        var (context, steps, accounts) = services;
+        var (context, _, accounts) = services;
         var current = context.RequestServices.GetRequiredService<CurrentAccess>();
         if (await AccountReach.CheckAsync(accounts, current, id, cancellationToken) is { } refused)
             return refused is NotFound notFound ? notFound : (ForbidHttpResult)refused;
-        if (!await steps.TurnOffAsync(id, cancellationToken) && !askNew)
+        // Its passkeys go too: they answer the second step as well (agents/docs/features/passkeys.md).
+        var ways = context.RequestServices.GetRequiredService<SecondStepWays>();
+        if (!await ways.ResetAsync(id, cancellationToken) && !askNew)
             return TypedResults.NotFound();
         if (askNew)
             await accounts.SetSecondStepAskedAsync(id, true, cancellationToken);

@@ -132,6 +132,8 @@ public static class AccessServiceCollectionExtensions
         services.AddSingleton<Access.Sharing.DropNews>();
         services.AddSingleton<SessionStore>();
         services.AddSingleton<SecondSteps>();
+        services.AddSingleton<Access.Passkeys.PasskeyStore>();
+        services.AddSingleton<SecondStepWays>();
         services.AddSingleton<RightsEvaluator>();
         services.AddSingleton<IUserDirectory, LocalUserDirectory>();
         services.AddSingleton<SignInService>();

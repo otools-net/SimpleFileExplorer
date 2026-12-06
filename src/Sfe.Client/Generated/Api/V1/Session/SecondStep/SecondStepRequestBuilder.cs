@@ -3,6 +3,7 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Session.SecondStep.Passkey;
 using Otools.Net.Sfe.Client.Generated.Models;
 using System.Collections.Generic;
 using System.IO;
@@ -17,6 +18,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Session.SecondStep
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SecondStepRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The passkey property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Session.SecondStep.Passkey.PasskeyRequestBuilder Passkey
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Session.SecondStep.Passkey.PasskeyRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>
         /// Instantiates a new <see cref="global::Otools.Net.Sfe.Client.Generated.Api.V1.Session.SecondStep.SecondStepRequestBuilder"/> and sets the default values.
         /// </summary>

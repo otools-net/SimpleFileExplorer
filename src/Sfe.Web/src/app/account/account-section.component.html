@@ -81,6 +81,16 @@
             <sfe-second-step />
         }
     }
+    @case ('passkeys') {
+        @if (config.user()?.local === false) {
+            <p class="muted" i18n>
+                Your password is kept by your sign-in directory or provider, so you sign in there. Passkeys in SFE are
+                only for accounts that have a password in SFE.
+            </p>
+        } @else {
+            <sfe-passkeys />
+        }
+    }
     @default {
         <p class="settings-intro" i18n>
             Your own settings, used instead of the space's. The server keeps them, so they follow you on every device

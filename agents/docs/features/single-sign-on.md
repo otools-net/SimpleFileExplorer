@@ -139,5 +139,5 @@ provider (copy button) and the **Test** button with each check's result.
   address and refuses server administrators.
 - **F2.3 docs per provider** (built): `docs/administration/single-sign-on-providers.md`, one page for every provider
   and the forward-auth examples.
-- **F3 passkeys, F4 LDAP:** LDAP is an `IUserDirectory` and shares `DirectoryGroups.Sync`; passkeys are a second step
-  for local accounts and don't touch SSO sessions.
+- **F4 LDAP:** an `IUserDirectory`, sharing `DirectoryGroups.Sync`. **F3 passkeys** (built,
+  [passkeys](passkeys.md)): local accounts only, so SSO accounts and sessions are untouched.

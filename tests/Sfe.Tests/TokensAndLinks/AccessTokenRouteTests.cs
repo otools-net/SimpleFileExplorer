@@ -38,6 +38,7 @@ public sealed class AccessTokenRouteTests
         "me/sessions",
         "access/users/{id:int}/sessions",
         "me/second-step",
+        "me/passkeys",
         "access/users/{id:int}/second-step",
         "access/users/{id:int}/password-reset",
         "me/email",

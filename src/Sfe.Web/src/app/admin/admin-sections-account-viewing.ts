@@ -39,6 +39,16 @@ recovery codes.`,
                 words: $localize`:search words of the second step at sign-in:2FA TOTP MFA two-factor two-step \
 authentication one-time code`,
             },
+            {
+                ...page(
+                    'passkeys',
+                    $localize`Passkeys`,
+                    $localize`Sign in with your phone, your computer or a security key, without your password.`,
+                    Rights.ownPassword,
+                ),
+                words: $localize`:search words of passkeys:passkey WebAuthn FIDO2 security key fingerprint face \
+passwordless`,
+            },
             page(
                 'connections',
                 $localize`Connections`,

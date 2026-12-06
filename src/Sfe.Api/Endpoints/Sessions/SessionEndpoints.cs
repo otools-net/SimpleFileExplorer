@@ -188,7 +188,8 @@ public static partial class SessionEndpoints
             state.Has(Rights.Browse),
             PasswordResetByMail: services.GetRequiredService<MailResets>().IsOn,
             PasswordChangeRequired: state.User?.PasswordChangeRequired == true,
-            SingleSignOn: SingleSignOnButton(services)
+            SingleSignOn: SingleSignOnButton(services),
+            Passkeys: state.User is null && await PasskeyButtonAsync(context)
         );
     }
 
@@ -200,6 +201,15 @@ public static partial class SessionEndpoints
             ? server.SingleSignOn.Name.Trim()
             : null;
     }
+
+    /// <summary>
+    /// Whether the sign-in page offers passkeys: they work at this address, and some account has one.
+    /// </summary>
+    private static async Task<bool> PasskeyButtonAsync(HttpContext context) =>
+        PasskeySites.Of(context).Party is not null
+        && await context
+            .RequestServices.GetRequiredService<Core.Access.Passkeys.PasskeyStore>()
+            .AnyOnServerAsync(context.RequestAborted);
 
     private static SessionTenant ToSession(TenantInfo tenant) => new(tenant.Id, tenant.Slug, tenant.Name);
 

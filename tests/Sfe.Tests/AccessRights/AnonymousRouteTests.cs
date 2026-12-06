@@ -45,6 +45,10 @@ public sealed class AnonymousRouteTests
         ["GET /api/v1/session/sso/callback"] =
             "the provider's answer: the state of this browser's cookie, checked tokens",
         ["POST /api/v1/session/second-step"] = "a sign-in's second step: the ticket of a right password and a code",
+        ["POST /api/v1/session/passkey/options"] = "a passkey sign-in's challenge (rate-limited, once, 5 minutes)",
+        ["POST /api/v1/session/passkey"] = "a passkey sign-in: the authenticator's signed answer, counted when wrong",
+        ["POST /api/v1/session/second-step/passkey/options"] = "a passkey second step's challenge: needs the ticket",
+        ["POST /api/v1/session/second-step/passkey"] = "a passkey second step: the ticket and the signed answer",
         ["POST /api/v1/session/tenant"] = "the space a guest or account works in, checked against its access",
         ["POST /api/v1/shared/open"] = "a public share's link: its token (throttled per address), then its password",
         ["GET /api/v1/shared/{id:long}"] = "a public share opened: its pass cookie is the key",

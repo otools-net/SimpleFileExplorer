@@ -13,13 +13,14 @@ import { MyShareLinksComponent } from './my-share-links.component';
 import { SessionsComponent } from './sessions.component';
 import { SecondStepComponent } from './second-step.component';
 import { OwnEmailComponent } from './own-email.component';
+import { PasskeysComponent } from './passkeys/passkeys.component';
 import { ShareListComponent } from '../sharing/share-list.component';
 
 /**
  * Administration › My account: the signed-in user's own preferences (the settings each user may set over the
  * library's: theme, page sizes, the player...), kept by the server for every device, the password of a local
- * account, its e-mail address and second step at sign-in, and the account's access tokens. The preferences have their
- * own form, saved here.
+ * account, its e-mail address, second step at sign-in and passkeys, and the account's access tokens. The
+ * preferences have their own form, saved here.
  */
 @Component({
     selector: 'sfe-account-section',
@@ -31,6 +32,7 @@ import { ShareListComponent } from '../sharing/share-list.component';
         SessionsComponent,
         SecondStepComponent,
         OwnEmailComponent,
+        PasskeysComponent,
         ShareListComponent,
     ],
     providers: [SettingsForm],
@@ -43,7 +45,7 @@ export class AccountSectionComponent {
     private readonly api = inject(Api);
     private readonly toasts = inject(ToastService);
 
-    /** `preferences`, `password`, `email`, `second-step`, `links` or `tokens`. */
+    /** `preferences`, `password`, `email`, `second-step`, `passkeys`, `links` or `tokens`. */
     readonly tab = input.required<string>();
 
     protected readonly form = inject(SettingsForm).forUser();
@@ -68,7 +70,9 @@ export class AccountSectionComponent {
     constructor() {
         // The preferences load once shown (the section stays when moving to the password and back).
         effect(() => {
-            const preferences = !['password', 'email', 'second-step', 'tokens', 'links'].includes(this.tab());
+            const preferences = !['password', 'email', 'second-step', 'passkeys', 'tokens', 'links'].includes(
+                this.tab(),
+            );
             if (preferences && !untracked(this.form.loaded)) untracked(() => void this.form.load());
         });
     }

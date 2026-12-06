@@ -150,7 +150,8 @@ describe('AdminPageComponent search', () => {
         await open('/admin');
 
         await search('password');
-        expect(titles()).toEqual(['Password', 'My account']);
+        // Passkeys: "without your password" in its description.
+        expect([...titles()].sort()).toEqual(['My account', 'Passkeys', 'Password']);
         await search('2fa');
         expect(titles()).toEqual(['Second step at sign-in']);
         await search('resolution');

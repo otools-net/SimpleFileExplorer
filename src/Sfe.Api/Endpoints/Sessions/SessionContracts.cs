@@ -54,6 +54,18 @@ public sealed record SessionTenant(int Id, string Slug, string Name);
 /// The server mails codes to reset a forgotten password (<c>POST session/password-reset</c>): the sign-in page offers
 /// it. False: only the console recovery of a server administrator.
 /// </param>
+/// <param name="SecondStepCode">
+/// Only with <paramref name="SecondStep"/>: the account answers it with an authenticator app's code (or a recovery
+/// code).
+/// </param>
+/// <param name="SecondStepPasskey">
+/// Only with <paramref name="SecondStep"/>: the account answers it with one of its passkeys
+/// (<c>POST session/second-step/passkey/options</c>).
+/// </param>
+/// <param name="Passkeys">
+/// The sign-in page offers to sign in with a passkey: some account has one, and passkeys work at this address
+/// (<c>POST session/passkey/options</c>).
+/// </param>
 /// <param name="SignOutAddress">
 /// Only in the answer of signing out of a session that a trusted proxy opened: the proxy's sign-out page, where the
 /// browser goes next (the proxy would otherwise sign the person in again at once); null when none is set.
@@ -71,7 +83,10 @@ public sealed record SessionInfo(
     bool PasswordResetByMail = false,
     bool PasswordChangeRequired = false,
     string? SingleSignOn = null,
-    string? SignOutAddress = null
+    string? SignOutAddress = null,
+    bool SecondStepCode = false,
+    bool SecondStepPasskey = false,
+    bool Passkeys = false
 );
 
 /// <summary>A sign-in with a name and a password.</summary>

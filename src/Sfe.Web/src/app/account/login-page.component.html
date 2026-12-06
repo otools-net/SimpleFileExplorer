@@ -120,24 +120,45 @@
         </form>
     } @else if (secondStep()) {
         <form class="account-form" novalidate (submit)="completeSecondStep($event)">
-            <p class="account-hint" i18n>Type the code your authenticator app shows for SFE, or one of your recovery
-                codes.</p>
-            <div class="field">
-                <label class="field-label" for="login-code" i18n>Code</label>
-                <input
-                    id="login-code"
-                    type="text"
-                    inputmode="text"
-                    autocomplete="one-time-code"
-                    required
-                    [value]="code()"
-                    (input)="code.set(valueOf($event))"
-                >
-            </div>
+            @if (secondStepPasskey()) {
+                <p class="account-hint" i18n>Use one of your passkeys to finish signing in.</p>
+                <button
+                    type="button"
+                    class="button primary account-submit"
+                    data-passkey-second-step
+                    title="Finish signing in with a passkey on this device, your phone or a security key"
+                    i18n-title
+                    [disabled]="busy() || !passkeysHere"
+                    (click)="completeSecondStepWithPasskey()"
+                    i18n
+                >Use a passkey</button>
+                @if (!passkeysHere) {
+                    <p class="field-hint" i18n>This page can't use passkeys: it needs an address that starts with
+                        https.</p>
+                }
+            }
+            @if (secondStepCode()) {
+                <p class="account-hint" i18n>Type the code your authenticator app shows for SFE, or one of your
+                    recovery codes.</p>
+                <div class="field">
+                    <label class="field-label" for="login-code" i18n>Code</label>
+                    <input
+                        id="login-code"
+                        type="text"
+                        inputmode="text"
+                        autocomplete="one-time-code"
+                        required
+                        [value]="code()"
+                        (input)="code.set(valueOf($event))"
+                    >
+                </div>
+            }
             @if (error(); as error) {
                 <p class="field-error" role="alert">{{ error }}</p>
             }
-            <button type="submit" class="button primary" [disabled]="busy() || !code().trim()" i18n>Sign in</button>
+            @if (secondStepCode()) {
+                <button type="submit" class="button primary" [disabled]="busy() || !code().trim()" i18n>Sign in</button>
+            }
             <button type="button" class="button" (click)="leaveSecondStep()" i18n>Back</button>
         </form>
     } @else {
@@ -170,6 +191,18 @@
             }
             <button type="submit" class="button primary account-submit" title="Sign in with this name and password"
                     i18n-title [disabled]="busy() || !userName().trim() || !password()" i18n>Sign in</button>
+            @if (info.passkeys && passkeysHere) {
+                <button
+                    type="button"
+                    class="button account-submit"
+                    data-passkey-sign-in
+                    title="Sign in with a passkey on this device, your phone or a security key, without your password"
+                    i18n-title
+                    [disabled]="busy()"
+                    (click)="signInWithPasskey()"
+                    i18n
+                >Sign in with a passkey</button>
+            }
             @if (info.singleSignOn != null) {
                 <button
                     type="button"

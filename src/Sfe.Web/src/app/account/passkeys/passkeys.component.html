@@ -1,0 +1,119 @@
+@if (status(); as status) {
+    <p class="settings-intro" i18n>
+        A passkey signs you in with your phone, your computer or a security key, without your password. Your device
+        asks for your fingerprint, your face or its PIN. Once you have a passkey, SFE also asks for it after your
+        password, as a second step.
+    </p>
+    <ul class="sessions passkeys">
+        @for (passkey of status.passkeys; track passkey.id) {
+            <li class="session" data-passkey>
+                @if (renaming() === passkey.id) {
+                    <form class="passkey-rename" novalidate (submit)="rename($event, passkey)">
+                        <label class="visually-hidden" for="passkey-rename" i18n>New name</label>
+                        <input
+                            id="passkey-rename"
+                            type="text"
+                            maxlength="100"
+                            [value]="newName()"
+                            (input)="newName.set(valueOf($event))"
+                        >
+                        <button type="submit" class="button primary" [disabled]="busy()" i18n>Save</button>
+                        <button type="button" class="button" (click)="cancel()" i18n>Cancel</button>
+                    </form>
+                } @else {
+                    <span class="session-browser">{{ passkey.name }}</span>
+                    <span class="muted" i18n>added {{ formatDate(passkey.created) }}</span>
+                    @if (passkey.lastUsed) {
+                        <span class="muted" i18n>last used {{ formatDate(passkey.lastUsed) }}</span>
+                    } @else {
+                        <span class="muted" i18n>never used</span>
+                    }
+                    <button
+                        type="button"
+                        class="button"
+                        title="Give this passkey another name"
+                        i18n-title
+                        (click)="startRename(passkey)"
+                        i18n
+                    >Rename</button>
+                    <button
+                        type="button"
+                        class="button"
+                        title="Remove this passkey: it won't sign you in any more (asks for your password)"
+                        i18n-title
+                        (click)="startRemove(passkey)"
+                        i18n
+                    >Remove</button>
+                }
+                @if (removing() === passkey.id) {
+                    <form class="access-form account-password" novalidate (submit)="remove($event, passkey)">
+                        <div class="field">
+                            <label class="field-label" for="passkey-remove-password" i18n>Current password</label>
+                            <input
+                                id="passkey-remove-password"
+                                type="password"
+                                autocomplete="current-password"
+                                [value]="password()"
+                                (input)="password.set(valueOf($event))"
+                            >
+                            @if (errors()['password']; as error) {
+                                <span class="field-error">{{ error }}</span>
+                            }
+                        </div>
+                        <div class="access-actions">
+                            <button type="submit" class="button" [disabled]="busy() || !password()" i18n>
+                                Remove the passkey
+                            </button>
+                            <button type="button" class="button" (click)="cancel()" i18n>Cancel</button>
+                        </div>
+                    </form>
+                }
+            </li>
+        } @empty {
+            <li class="muted" i18n>You have no passkey yet.</li>
+        }
+    </ul>
+    @if (unavailable(); as why) {
+        <p class="field-hint" role="status" data-passkeys-unavailable>{{ why }}</p>
+    } @else if (removing() === null) {
+        <form class="access-form account-password" novalidate (submit)="add($event)">
+            <h3 class="access-subhead" i18n>Add a passkey</h3>
+            <div class="field">
+                <label class="field-label" for="passkey-name" i18n>Name</label>
+                <input
+                    id="passkey-name"
+                    type="text"
+                    maxlength="100"
+                    placeholder="Phone"
+                    i18n-placeholder
+                    [value]="name()"
+                    (input)="name.set(valueOf($event))"
+                >
+                <span class="field-hint" i18n>A name that tells you which device holds it.</span>
+            </div>
+            <div class="field">
+                <label class="field-label" for="passkey-password" i18n>Current password</label>
+                <input
+                    id="passkey-password"
+                    type="password"
+                    autocomplete="current-password"
+                    [value]="password()"
+                    (input)="password.set(valueOf($event))"
+                >
+                @if (errors()['password']; as error) {
+                    <span class="field-error">{{ error }}</span>
+                }
+            </div>
+            <button
+                type="submit"
+                class="button primary"
+                title="Make a passkey on this device or on a security key"
+                i18n-title
+                [disabled]="busy() || !password()"
+                i18n
+            >Add a passkey</button>
+        </form>
+    }
+} @else {
+    <div class="tag-loading"><span class="spinner"></span></div>
+}

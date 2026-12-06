@@ -31,6 +31,12 @@ export interface SessionInfo {
     passwordWeak?: boolean;
     /** Only in a sign-in's answer for an account with a second step: the ticket to send with its code. */
     secondStep?: string | null;
+    /** Only with `secondStep`: the account answers it with an authenticator app's code (or a recovery code). */
+    secondStepCode?: boolean;
+    /** Only with `secondStep`: the account answers it with one of its passkeys. */
+    secondStepPasskey?: boolean;
+    /** The sign-in page offers passkeys: some account has one, and they work at this address. */
+    passkeys?: boolean;
     /** The server mails codes to reset a forgotten password: the sign-in page offers it. */
     passwordResetByMail?: boolean;
     /** An administrator asked the account for a new password: nothing else answers until it changes it. */

@@ -66,6 +66,7 @@ public static class SecurityServiceCollectionExtensions
         AddForwardedHeaders(services, security);
         services.AddSingleton<SignInThrottle>();
         services.AddSingleton<PendingSingleSignOns>();
+        services.AddSingleton<PendingPasskeys>();
         AddProxySignIn(services);
         services.AddSingleton<TokenCheck>();
         services.AddSingleton<DavSpaces>();
