@@ -18,7 +18,12 @@ A1 opens SFE to people with no account: read [security](../security.md) and the
   day. **The note's §8 replaces A1.1–A1.5 below where they differ**: new tables `PublicShares` + `PublicShareItems`
   (not `ShareLinks`), links `<app>/share#<token>`, `files.share` is a Write right, `shares.manage` new, search shares
   frozen into items, targets by path (followed by `PathMoves`; a share ends when its target goes).
-- [ ] **A1.1 Data and owner API.** Extend `ShareLinks` (target kind file/folder/selection/search, path or index file
+- [x] **A1.1 Data and owner API.** Done 2026-12-06 (`f025d7b6`, `6294163f`, accounts migration `PublicShares`):
+  rights `files.share`, `shares.manage` (since 21); settings `shares.*` (right `shares.manage`); routes
+  `me/shares`, `access/shares`; `shares-off` (409) refuses making and changing only; the library root and the work
+  folder can't be shared; a search share over `MaxItems` is refused; files dropped one by one by a scan end their
+  shares at the next guest request (`EndMissingAsync`). Seams for A1.2: `PublicShareToken`, `PassStamp`,
+  `PublicShareServices.SharesOn`. (Original text:) Extend `ShareLinks` (target kind file/folder/selection/search, path or index file
   id, expiry, password hash, download limit and count, allow download, show sub-folders, created by, created at) with
   a migration on the three providers; existing external-player links untouched. Owner routes: create, list mine,
   change, revoke. Right `files.share` (Read kind). Links follow renames ([path-moves](../../features/path-moves.md))

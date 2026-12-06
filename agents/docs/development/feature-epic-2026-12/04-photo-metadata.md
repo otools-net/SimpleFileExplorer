@@ -6,16 +6,24 @@ Nextcloud Memories (AGPL/GPL): **clean room**, from the EXIF, XMP and IPTC speci
 
 ## B1. EXIF / XMP / IPTC in the index — M/L
 
-- [ ] **B1.1 Reader.** MetadataExtractor (Apache-2.0; check the version's licence) behind a small `PhotoDetails`
+- [x] **B1.1 Reader.** MetadataExtractor (Apache-2.0; check the version's licence) behind a small `PhotoDetails`
   reader in `Core/Indexing/`: date taken (with offset when known), camera make/model, lens, exposure, ISO, focal
   length, GPS, title, keywords, rating. One header read per picture/video at scan time, next to `MediaDimensions`.
   Tests on committed samples with known tags (`tests/samples/`, through `update-samples.mjs`; a JPEG, HEIC, MP4,
   a RAW if small).
-- [ ] **B1.2 Columns and migration.** Typed columns for what is searched and sorted (`TakenAt`, `CameraMake`,
+- [x] **B1.2 Columns and migration.** Typed columns for what is searched and sorted (`TakenAt`, `CameraMake`,
   `CameraModel`, `Latitude`, `Longitude`, `Iso`), indexes for keyset sorting; the rest read on demand. Migration on
   the three providers; no blob per file.
-- [ ] **B1.3 Backfill task.** "Read photo details": batches, resumable, low priority, a progress line; listings work
+- [x] **B1.3 Backfill task.** "Read photo details": batches, resumable, low priority, a progress line; listings work
   meanwhile; scans fill new files.
+  B1.1–B1.3 done 2026-12-06 ([photo-details](../../features/photo-details.md); `da966d55`, `9b3c2daa`, migration
+  `PhotoDetails`): MetadataExtractor 2.9.3 (Apache-2.0) + XmpCore (BSD-3); reads bounded to 16 MB / 10 s; columns
+  `TakenAt` (**local clock time where taken**, not UTC; `TakenAtOffset` minutes when the file says), `CameraMake`,
+  `CameraModel`, `Latitude`, `Longitude`, `Iso`, `DetailsVersion` (null = not read; raise the reader's version to
+  read all again); `IX_Files_TakenAt` (value only, no path tie-breaker, like Duration/Rating),
+  `IX_Files_Extension_DetailsVersion_Id`; the file's own rating goes to `Files.Rating` only at the first read and
+  only when it is null; `PhotoDetailsWorker` starts the task by itself 2 minutes after a space starts when files are
+  due (no upgrade step). No HEIC sample (ffmpeg can't write HEIF); Android's `©xyz` place not read.
 - [ ] **B1.4 Search and sort.** `taken:2024-07`, `taken:>=2024`, `camera:"X100V"`, `iso:>3200`, `gps:yes`, all
   negatable; "Date taken" sort with keyset cursors; `search-explain` mirror.
 - [ ] **B1.5 Shown.** Properties sheet (and E2 later) shows the details; docs with screenshots.
