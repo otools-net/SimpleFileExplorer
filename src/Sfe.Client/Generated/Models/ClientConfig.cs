@@ -160,6 +160,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public int? SearchPageSize { get; set; }
         /// <summary>The seekSeconds property</summary>
         public int? SeekSeconds { get; set; }
+        /// <summary>The shares property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Otools.Net.Sfe.Client.Generated.Models.SharesConfig? Shares { get; set; }
+#nullable restore
+#else
+        public global::Otools.Net.Sfe.Client.Generated.Models.SharesConfig Shares { get; set; }
+#endif
         /// <summary>The showDuration property</summary>
         public bool? ShowDuration { get; set; }
         /// <summary>The showResolution property</summary>
@@ -284,6 +292,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "searchHistory", n => { SearchHistory = n.GetIntValue(); } },
                 { "searchPageSize", n => { SearchPageSize = n.GetIntValue(); } },
                 { "seekSeconds", n => { SeekSeconds = n.GetIntValue(); } },
+                { "shares", n => { Shares = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SharesConfig>(global::Otools.Net.Sfe.Client.Generated.Models.SharesConfig.CreateFromDiscriminatorValue); } },
                 { "showDuration", n => { ShowDuration = n.GetBoolValue(); } },
                 { "showResolution", n => { ShowResolution = n.GetBoolValue(); } },
                 { "singleViewOriginals", n => { SingleViewOriginals = n.GetBoolValue(); } },
@@ -334,6 +343,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteIntValue("searchHistory", SearchHistory);
             writer.WriteIntValue("searchPageSize", SearchPageSize);
             writer.WriteIntValue("seekSeconds", SeekSeconds);
+            writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SharesConfig>("shares", Shares);
             writer.WriteBoolValue("showDuration", ShowDuration);
             writer.WriteBoolValue("showResolution", ShowResolution);
             writer.WriteBoolValue("singleViewOriginals", SingleViewOriginals);
