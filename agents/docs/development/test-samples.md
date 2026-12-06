@@ -15,6 +15,9 @@ Code: `tests/samples/` (`library/`, `media/`, `media.json`, `samples.lock.json`,
   `photos.generator` covers the script and those two files' bytes (`TestSamples.PhotoOf`, `CopyPhotoTo`). ffmpeg can't
   write EXIF, and writes QuickTime keys in `moov/udta/meta`, where MetadataExtractor doesn't look: the script moves
   them to `moov/meta`.
+- `webdav-recordings/` holds real WebDAV clients' request sequences, written by `sfe.sh --record`
+  ([webdav-check](../../tools/webdav-check/README.md)) and replayed by `DavRecordedTests`; never by
+  `update-samples.mjs`.
 - `openapi/v1.json` is the baseline of the API's compatibility net, written by the test that reads it (its command
   in [api-versioning](api-versioning.md#the-compatibility-net)), never by `update-samples.mjs`.
 - Files no tool here can make (RAR) come from another project's tests, unchanged, in `tests/samples/third-party/<project>/`

@@ -28,11 +28,22 @@ public static class DavMultiStatus
     /// Writes the answer of <paramref name="ask"/> for <paramref name="entries"/> to <paramref name="body"/>; gives
     /// back the error that cut the items short, if one did (the document is complete anyway).
     /// </summary>
-    public static async Task<Exception?> WriteAsync(
+    public static Task<Exception?> WriteAsync(
         Stream body,
         IEnumerable<DavEntry> entries,
         DavPropfind ask,
         DavQuota? quota,
+        CancellationToken cancellationToken
+    ) => WriteAsync(body, entries, new DavQuestionFor(ask, quota, null), cancellationToken);
+
+    /// <summary>
+    /// Writes the answer of <paramref name="question"/> for <paramref name="entries"/> to <paramref name="body"/>,
+    /// their locks too; gives back the error that cut the items short, if one did.
+    /// </summary>
+    public static async Task<Exception?> WriteAsync(
+        Stream body,
+        IEnumerable<DavEntry> entries,
+        DavQuestionFor question,
         CancellationToken cancellationToken
     )
     {
@@ -43,7 +54,7 @@ public static class DavMultiStatus
         Exception? cut = null;
         try
         {
-            await WriteEntriesAsync(new Output(writer, buffer, body), entries, ask, quota, cancellationToken);
+            await WriteEntriesAsync(new Output(writer, buffer, body), entries, question, cancellationToken);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -61,15 +72,14 @@ public static class DavMultiStatus
     private static async Task WriteEntriesAsync(
         Output output,
         IEnumerable<DavEntry> entries,
-        DavPropfind ask,
-        DavQuota? quota,
+        DavQuestionFor question,
         CancellationToken cancellationToken
     )
     {
         var count = 0;
         foreach (var entry in entries)
         {
-            WriteResponse(output.Writer, entry, ask, quota);
+            WriteResponse(output.Writer, entry, question);
             if (++count % SendEvery == 0)
                 await SendAsync(output, cancellationToken);
         }
@@ -87,15 +97,16 @@ public static class DavMultiStatus
     }
 
     /// <summary>One item: its href, the properties it has (200), and those asked for that it hasn't (404).</summary>
-    private static void WriteResponse(XmlWriter writer, DavEntry entry, DavPropfind ask, DavQuota? quota)
+    private static void WriteResponse(XmlWriter writer, DavEntry entry, DavQuestionFor question)
     {
+        var (ask, quota) = (question.Ask, question.Quota);
         writer.WriteStartElement("d", "response", DavName.Dav);
         writer.WriteElementString("d", "href", DavName.Dav, entry.Href);
         var names = DavProperties.Asked(entry, ask, quota).ToList();
         var found = names.Where(name => DavProperties.Value(entry, name, quota) is not null).ToList();
         var missing = names.Except(found).ToList();
         if (found.Count > 0)
-            WritePropstat(writer, found, Ok, name => WriteValue(writer, entry, name, ask, quota));
+            WritePropstat(writer, found, Ok, name => WriteValue(writer, entry, name, question));
         if (missing.Count > 0)
             WritePropstat(writer, missing, NotFound, name => WriteName(writer, name));
         writer.WriteEndElement();
@@ -112,23 +123,22 @@ public static class DavMultiStatus
     }
 
     /// <summary>A property with its value (only its name for <c>propname</c>).</summary>
-    private static void WriteValue(XmlWriter writer, DavEntry entry, DavName name, DavPropfind ask, DavQuota? quota)
+    private static void WriteValue(XmlWriter writer, DavEntry entry, DavName name, DavQuestionFor question)
     {
-        if (ask.Mode == DavPropfindMode.PropName)
+        if (question.Ask.Mode == DavPropfindMode.PropName)
         {
             WriteName(writer, name);
             return;
         }
         StartElement(writer, name);
-        if (name == DavProperties.ResourceType)
-        {
-            if (entry.IsFolder)
-                writer.WriteElementString("d", "collection", DavName.Dav, null);
-        }
-        else
-        {
-            writer.WriteString(DavProperties.Value(entry, name, quota));
-        }
+        if (name == DavProperties.ResourceType && entry.IsFolder)
+            writer.WriteElementString("d", "collection", DavName.Dav, null);
+        else if (name == DavProperties.SupportedLock)
+            DavLockXml.WriteSupported(writer);
+        else if (name == DavProperties.LockDiscovery)
+            question.Locks?.Write(writer, entry);
+        else if (!DavProperties.IsStructured(name))
+            writer.WriteString(DavProperties.Value(entry, name, question.Quota));
         writer.WriteEndElement();
     }
 

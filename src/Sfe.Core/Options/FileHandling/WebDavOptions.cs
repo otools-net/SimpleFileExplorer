@@ -18,4 +18,14 @@ public sealed class WebDavOptions
     /// thrown away (the default) or kept.
     /// </summary>
     public MacMetadata MacMetadata { get; set; } = MacMetadata.Discard;
+
+    /// <summary>The longest <see cref="LockMinutes"/> may be: a day.</summary>
+    public const int MaxLockMinutes = 1440;
+
+    /// <summary>
+    /// How long a WebDAV lock lasts at most, in minutes (1 to <see cref="MaxLockMinutes"/>): a client asking longer,
+    /// or for ever, gets this; it refreshes the lock to keep it. A setting of the server: locks are held in its
+    /// memory.
+    /// </summary>
+    public int LockMinutes { get; set; } = 60;
 }

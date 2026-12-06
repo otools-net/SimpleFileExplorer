@@ -31,9 +31,11 @@ public sealed class AccessTokenAudit(RequestDelegate next, ILogger<AccessTokenAu
         && !HttpMethods.IsOptions(request.Method)
         && !string.Equals(request.Method, "PROPFIND", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>A network drive's change of an item's dates only: at debug (clients send many).</summary>
+    /// <summary>A network drive's change of an item's dates, or its locks: at debug (clients send many).</summary>
     private static bool IsDetail(HttpRequest request) =>
-        string.Equals(request.Method, "PROPPATCH", StringComparison.OrdinalIgnoreCase);
+        string.Equals(request.Method, "PROPPATCH", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(request.Method, "LOCK", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(request.Method, "UNLOCK", StringComparison.OrdinalIgnoreCase);
 
     private void Write(HttpContext context, LogLevel level) =>
         logger.Log(

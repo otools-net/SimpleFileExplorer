@@ -1,6 +1,6 @@
 # WebDAV server: threats and answers
 
-Status: F1.1 and F1.2 built (2026-12-06; locks F1.3). The design: [webdav-server](webdav-server.md). Rules it keeps:
+Status: F1.1, F1.2 and F1.3 (locks) built (2026-12-06). The design: [webdav-server](webdav-server.md). Rules it keeps:
 [security](../development/security.md); the open-internet audit:
 [security-audit-2026-12](../development/security-audit-2026-12.md).
 WebDAV is the first place SFE takes a secret in `Authorization: Basic` and the first write protocol a program drives
@@ -20,8 +20,8 @@ on its own: the next security audit gets a section on it (F1.4).
 | **Rights or rules changed, account disabled, token revoked** while a client stays mounted | everything evaluated per request; jobs re-check per item (`JobToken`) | each case between two requests; a revoked token stops a running COPY job (F1.1, F1.2) |
 | **A token for one space used on another** | the slug's space must be the token's (or reached by the account for unlimited tokens): 404 like an unknown slug | (F1.1) |
 | **Space enumeration** | before sign-in every path is 401; after, unknown, off and unreachable spaces are the same 404 | (F1.1) |
-| **Lock exhaustion** | 1 000 locks per account, 10 000 per space, timeouts capped (60 min), sweep each minute, nothing stored | 1 001 locks; an expired lock frees its file (F1.3) |
-| **Lock stealing or denial** | a lock binds WebDAV writes only (the web app still changes the file); UNLOCK and `If` tokens only from the lock's account | another account's token in `If`: 423; its UNLOCK: 403 (F1.3) |
+| **Lock exhaustion** | 1 000 locks per account, 10 000 per space (503 and a security warning), timeouts capped (`WebDav:LockMinutes`, 60), expired locks swept at most each minute, nothing stored | caps lowered in a test; an expired lock frees its file (F1.3) |
+| **Lock stealing or denial** | a lock binds WebDAV writes only (the web app still changes the file); UNLOCK and `If` tokens only from the lock's account (not even administrators unlock another's); the space's top can't be locked; LOCK needs `files.upload` | another account's token in `If`: 423; its UNLOCK: 403 and logged; a read-only account's LOCK: 403 (F1.3) |
 | **Filling the disk** | `MaxFileSizeMegabytes`, free-space margin checked before and while writing (507), F5 quotas later; partials removed on abort | a PUT larger than the margin; a cut-off PUT leaves nothing (F1.2) |
 | **Slow or endless bodies** | Kestrel's `MinRequestBodyDataRate`; `dav-put` 4 at once per account | (F1.2, by review) |
 | **Overwrite destroying data** | replaced files and folders go to the trash or become previous versions; `Overwrite: F` honoured | (F1.2) |

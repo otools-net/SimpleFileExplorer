@@ -31,6 +31,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   Finder's own files**, decides whether SFE should keep the `._name` and `.DS_Store` files that Finder writes, or
   throw them away (the default). The exposure check tells which spaces are open as a network drive, and warns when
   https isn't required.
+- **Locks on the network drive**: apps such as Microsoft Office, Windows Explorer, macOS Finder and davfs2 can now
+  lock a file while they edit it, so that another app on the network drive can't change it meanwhile. Finder now
+  opens the space with write access. A lock ends when the app removes it, or after at most 60 minutes unless the app
+  renews it. A new server setting, **Longest lock (minutes)**, changes that length. Locks don't stop changes made in
+  the browser, and they end when the server restarts.
 - **Folder tree**: the sidebar has a new **Folders** section that shows the folders of the library as a tree. Click
   a folder to open it, or click its arrow to see the folders inside it. The folder that you are in is marked, and
   the tree opens the folders above it. The tree remembers the folders that you opened, in this browser, and loads

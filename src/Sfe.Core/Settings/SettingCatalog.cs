@@ -34,6 +34,8 @@ public static class SettingCatalog
         "security.accessTokens.enabled",
         "security.accessTokens.maxLifetimeDays",
         "security.accessTokens.maxPerAccount",
+        // WebDAV locks are held in the server's memory, for every space.
+        "webDav.lockMinutes",
     ];
 
     private static readonly HashSet<string> UserKeys =

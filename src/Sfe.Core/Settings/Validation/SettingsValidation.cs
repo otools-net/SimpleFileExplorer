@@ -1,5 +1,6 @@
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Mail;
+using Otools.Net.Sfe.Core.Options.FileHandling;
 using Otools.Net.Sfe.Core.Options.Server;
 using Otools.Net.Sfe.Core.Options.Viewing;
 using Otools.Net.Sfe.Core.Paths;
@@ -247,6 +248,13 @@ internal static class SettingsValidation
             "The hours unfinished uploads are kept"
         );
         errors.Range(s.Files.MaxArchiveMegabytes, 0, 1_073_741_823, "files.maxArchiveMegabytes", "The largest zip");
+        errors.Range(
+            s.WebDav.LockMinutes,
+            1,
+            WebDavOptions.MaxLockMinutes,
+            "webDav.lockMinutes",
+            "The minutes a lock lasts"
+        );
     }
 
     private static void KeepAlive(EditableSettings s, SettingErrors errors)

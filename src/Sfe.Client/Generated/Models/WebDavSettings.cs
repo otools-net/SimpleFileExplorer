@@ -16,6 +16,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The enabled property</summary>
         public bool? Enabled { get; set; }
+        /// <summary>The lockMinutes property</summary>
+        public int? LockMinutes { get; set; }
         /// <summary>The macMetadata property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Models.MacMetadata? MacMetadata { get; set; }
         /// <summary>
@@ -44,6 +46,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "enabled", n => { Enabled = n.GetBoolValue(); } },
+                { "lockMinutes", n => { LockMinutes = n.GetIntValue(); } },
                 { "macMetadata", n => { MacMetadata = n.GetEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.MacMetadata>(); } },
             };
         }
@@ -55,6 +58,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("enabled", Enabled);
+            writer.WriteIntValue("lockMinutes", LockMinutes);
             writer.WriteEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.MacMetadata>("macMetadata", MacMetadata);
             writer.WriteAdditionalData(AdditionalData);
         }

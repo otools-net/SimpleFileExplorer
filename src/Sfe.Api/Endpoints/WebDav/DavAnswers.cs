@@ -8,11 +8,12 @@ namespace Otools.Net.Sfe.Api.Endpoints.WebDav;
 /// </summary>
 public static class DavAnswers
 {
-    /// <summary>What the network drive answers to (locks come with F1.3).</summary>
-    public const string Allowed = "OPTIONS, PROPFIND, PROPPATCH, GET, HEAD, PUT, DELETE, MKCOL, COPY, MOVE";
+    /// <summary>What the network drive answers to.</summary>
+    public const string Allowed =
+        "OPTIONS, PROPFIND, PROPPATCH, GET, HEAD, PUT, DELETE, MKCOL, COPY, MOVE, LOCK, UNLOCK";
 
-    /// <summary>The WebDAV classes SFE answers to (class 2, locks, comes with F1.3).</summary>
-    public const string Classes = "1";
+    /// <summary>The WebDAV classes SFE answers to: 1, and 2 (locks).</summary>
+    public const string Classes = "1, 2";
 
     /// <summary>Said of an address that names nothing the caller may see.</summary>
     public const string Missing = "There is nothing at this address, or you may not see it.";

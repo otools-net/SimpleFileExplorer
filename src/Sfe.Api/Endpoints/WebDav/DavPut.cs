@@ -173,7 +173,7 @@ internal static class DavPut
     }
 
     /// <summary>The answer to a file that was not written.</summary>
-    private static Task RefusedAsync(DavRequest request, StreamedStatus status)
+    public static Task RefusedAsync(DavRequest request, StreamedStatus status)
     {
         var context = request.Context;
         return status switch

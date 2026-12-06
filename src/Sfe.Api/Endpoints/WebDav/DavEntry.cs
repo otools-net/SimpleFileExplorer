@@ -9,14 +9,15 @@ namespace Otools.Net.Sfe.Api.Endpoints.WebDav;
 /// <param name="Name">Its name (<c>displayname</c>).</param>
 /// <param name="IsFolder">A folder, a space or the server's root (else a file).</param>
 /// <param name="Disk">The file or folder on the disk; null for the server's root and a space seen from it.</param>
-public sealed record DavEntry(string Href, string Name, bool IsFolder, FileSystemInfo? Disk)
+/// <param name="Path">Its path below the space's top, which its locks are kept by; null off the disk.</param>
+public sealed record DavEntry(string Href, string Name, bool IsFolder, FileSystemInfo? Disk, string? Path = null)
 {
     /// <summary>A collection that isn't on the disk: the server's root, a space listed by it.</summary>
     public static DavEntry Collection(string href, string name) => new(href, name, true, null);
 
     /// <summary>A file or folder of a space.</summary>
-    public static DavEntry Of(string href, FileSystemInfo info) =>
-        new(href, XmlSafe(info.Name), info is DirectoryInfo, info);
+    public static DavEntry Of(string href, FileSystemInfo info, string? path = null) =>
+        new(href, XmlSafe(info.Name), info is DirectoryInfo, info, path);
 
     /// <summary>A name as XML can hold it: a character XML refuses (a control character) becomes U+FFFD.</summary>
     private static string XmlSafe(string name) =>

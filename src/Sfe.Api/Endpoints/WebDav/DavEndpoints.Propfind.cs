@@ -26,10 +26,16 @@ public static partial class DavEndpoints
             place.IsFolder && DavQuotas.AreAsked(question.Ask)
                 ? await DavQuotas.OfAsync(space, place, services.Quotas, context.RequestAborted)
                 : null;
-        IEnumerable<DavEntry> entries = [DavEntry.Of(href, place.Info)];
+        IEnumerable<DavEntry> entries = [DavEntry.Of(href, place.Info, place.Relative)];
         if (deep)
             entries = entries.Concat(DavListing.Children(space, place, href));
-        await AnswerAsync(context, services, entries, question.Ask, quota);
+        var locks = new DavLockView(
+            context.RequestServices.GetRequiredService<DavLocks>(),
+            space.Tenant.Id,
+            DavHrefs.Of(context),
+            space.Tenant.Slug
+        );
+        await AnswerAsync(context, services, entries, new DavQuestionFor(question.Ask, quota, locks));
     }
 
     private static async Task RootPropfindAsync(HttpContext context, DavServices services)
@@ -43,7 +49,7 @@ public static partial class DavEndpoints
             var spaces = await services.Spaces.ReachedAsync(context);
             entries.AddRange(spaces.Select(space => DavEntry.Collection(hrefs.Space(space.Slug), space.Slug)));
         }
-        await AnswerAsync(context, services, entries, question.Ask, null);
+        await AnswerAsync(context, services, entries, new DavQuestionFor(question.Ask, null, null));
     }
 
     /// <summary>
@@ -92,14 +98,13 @@ public static partial class DavEndpoints
         HttpContext context,
         DavServices services,
         IEnumerable<DavEntry> entries,
-        DavPropfind ask,
-        DavQuota? quota
+        DavQuestionFor question
     )
     {
         context.Response.StatusCode = StatusCodes.Status207MultiStatus;
         context.Response.ContentType = "application/xml; charset=utf-8";
         await context.Response.StartAsync(context.RequestAborted);
-        var cut = await DavMultiStatus.WriteAsync(context.Response.Body, entries, ask, quota, context.RequestAborted);
+        var cut = await DavMultiStatus.WriteAsync(context.Response.Body, entries, question, context.RequestAborted);
         if (cut is not null)
         {
             services.Logger.LogWarning(

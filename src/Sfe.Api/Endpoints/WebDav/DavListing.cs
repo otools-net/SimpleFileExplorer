@@ -29,7 +29,13 @@ public static class DavListing
         var discarded = space.Options.WebDav.MacMetadata == MacMetadata.Discard;
         return children
             .Where(info => !discarded || !DavMacFiles.IsMetadata(info.Name))
-            .Select(info => DavEntry.Of(DavHrefs.Child(folderHref, info.Name, info is DirectoryInfo), info));
+            .Select(info =>
+                DavEntry.Of(
+                    DavHrefs.Child(folderHref, info.Name, info is DirectoryInfo),
+                    info,
+                    folder.Relative.Length == 0 ? info.Name : $"{folder.Relative}/{info.Name}"
+                )
+            );
     }
 
     /// <summary>Every entry of the folder, but those left out.</summary>

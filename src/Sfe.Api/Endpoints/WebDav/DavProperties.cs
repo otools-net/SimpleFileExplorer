@@ -45,6 +45,12 @@ public static class DavProperties
     /// <summary>Windows' last write date.</summary>
     public static readonly DavName Win32Modified = new(DavName.Microsoft, "Win32LastModifiedTime");
 
+    /// <summary><c>supportedlock</c>: the locks an item takes (exclusive and shared write locks).</summary>
+    public static readonly DavName SupportedLock = DavName.OfDav("supportedlock");
+
+    /// <summary><c>lockdiscovery</c>: the locks an item has now.</summary>
+    public static readonly DavName LockDiscovery = DavName.OfDav("lockdiscovery");
+
     /// <summary>What <c>allprop</c> and <c>propname</c> give, where it applies.</summary>
     public static readonly IReadOnlyList<DavName> Usual =
     [
@@ -55,7 +61,13 @@ public static class DavProperties
         CreationDate,
         ETag,
         ContentType,
+        SupportedLock,
+        LockDiscovery,
     ];
+
+    /// <summary>A property whose value is XML that the answer's writer writes (<see cref="Value"/> gives "").</summary>
+    public static bool IsStructured(DavName name) =>
+        name == ResourceType || name == SupportedLock || name == LockDiscovery;
 
     /// <summary>The names a PROPFIND's answer gives for <paramref name="entry"/>.</summary>
     public static IEnumerable<DavName> Asked(DavEntry entry, DavPropfind ask, DavQuota? quota) =>
@@ -88,6 +100,8 @@ public static class DavProperties
             "getcontenttype" => entry.ContentType,
             "quota-used-bytes" => QuotaOf(entry, quota)?.Used.ToString(CultureInfo.InvariantCulture),
             "quota-available-bytes" => QuotaOf(entry, quota)?.Available.ToString(CultureInfo.InvariantCulture),
+            // Items of a space take locks; the server's root and the spaces it lists don't.
+            "supportedlock" or "lockdiscovery" => entry.Path is null ? null : "",
             _ => null,
         };
     }

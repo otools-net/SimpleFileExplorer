@@ -103,11 +103,11 @@ public sealed class DavFileTests : DavTestBase
         using var unsigned = await visitor.SendAsync(new HttpRequestMessage(HttpMethod.Options, world.At()), Token);
 
         Assert.AreEqual(HttpStatusCode.OK, inSpace.StatusCode);
-        Assert.AreEqual("1", inSpace.Headers.GetValues("DAV").Single());
+        Assert.AreEqual("1, 2", inSpace.Headers.GetValues("DAV").Single());
         Assert.AreEqual("DAV", inSpace.Headers.GetValues("MS-Author-Via").Single());
         StringAssert.Contains(string.Join(",", inSpace.Content.Headers.Allow), "PROPFIND");
         Assert.AreEqual(HttpStatusCode.OK, root.StatusCode);
-        Assert.AreEqual("1", root.Headers.GetValues("DAV").Single());
+        Assert.AreEqual("1, 2", root.Headers.GetValues("DAV").Single());
         Assert.IsFalse(crossSite.Headers.Contains("DAV"), "A browser's pre-flight is not a WebDAV client");
         Assert.AreEqual(HttpStatusCode.NotFound, probe.StatusCode);
         Assert.AreEqual(HttpStatusCode.NotFound, probePage.StatusCode);
@@ -149,11 +149,13 @@ public sealed class DavFileTests : DavTestBase
         using var options = await drive.SendAsync(new HttpRequestMessage(HttpMethod.Options, world.At()), Token);
 
         Assert.AreEqual(HttpStatusCode.MethodNotAllowed, post.StatusCode);
-        foreach (var method in new[] { "PROPFIND", "PROPPATCH", "PUT", "DELETE", "MKCOL", "COPY", "MOVE" })
+        foreach (
+            var method in new[] { "PROPFIND", "PROPPATCH", "PUT", "DELETE", "MKCOL", "COPY", "MOVE", "LOCK", "UNLOCK" }
+        )
         {
             CollectionAssert.Contains(post.Content.Headers.Allow.ToList(), method);
             CollectionAssert.Contains(options.Content.Headers.Allow.ToList(), method);
         }
-        Assert.AreEqual("1", options.Headers.GetValues("DAV").Single(), "Class 2 (locks) comes with F1.3");
+        Assert.AreEqual("1, 2", options.Headers.GetValues("DAV").Single());
     }
 }

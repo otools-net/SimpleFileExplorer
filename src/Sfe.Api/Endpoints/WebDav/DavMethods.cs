@@ -18,6 +18,12 @@ public static class DavMethods
     /// <summary>Copies an item.</summary>
     public const string Copy = "COPY";
 
+    /// <summary>Takes or renews a write lock.</summary>
+    public const string Lock = "LOCK";
+
+    /// <summary>Removes a write lock.</summary>
+    public const string Unlock = "UNLOCK";
+
     /// <summary>A method that changes nothing.</summary>
     public static bool IsRead(string method) =>
         HttpMethods.IsGet(method)
@@ -32,7 +38,9 @@ public static class DavMethods
         || Is(method, Mkcol)
         || Is(method, Move)
         || Is(method, Copy)
-        || Is(method, Proppatch);
+        || Is(method, Proppatch)
+        || Is(method, Lock)
+        || Is(method, Unlock);
 
     /// <summary><paramref name="method"/> is <paramref name="name"/>, case ignored.</summary>
     public static bool Is(string method, string name) =>

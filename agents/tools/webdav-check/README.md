@@ -46,6 +46,18 @@ bash agents/tools/webdav-check/sfe.sh --keep   # leaves the scratch folder (libr
   changed, one removed and one added, checked, the library's bytes and the removed file compared on the disk; then a
   `sync` back out into a local folder, checked. About 60 s with the build. First run 2026-12-06: everything passed.
   rclone sends its `MKCOL`s of a path at once: one 201, the others 405 (as the RFC says), which rclone takes.
+- `--davfs2` (locks, F1.3): `davfs2.sh`, sourced, mounts the drive with davfs2 1.7.3 in a privileged `alpine`
+  container (`apk add davfs2` downloads it each run), writes a new file, edits it, renames it, makes a folder and
+  deletes a file through the mount, unmounts, and compares the library. davfs2 locks every file it writes (LOCK, PUT
+  with `If` and `If-Match`, UNLOCK). First run 2026-12-06: everything passed once the recorder kept `Host`.
+- `--record <folder>`: rclone and davfs2 reach SFE through `record.mjs` (on the port after SFE's), which writes
+  `rclone.json` and `davfs2.json` there: method, path with the slug as `{space}`, the WebDAV headers (never
+  `Authorization`), an XML body or a body's length, SFE's status and `Lock-Token`. A recording kept as a test goes to
+  `tests/samples/webdav-recordings/<client>-<version>.json` and gets a test in `DavRecordedTests` (statuses replayed in
+  order; tokens and ETags of now replace the recorded ones). rclone's is not replayed: it sends `MKCOL`s at once, so
+  their order and statuses vary between runs.
+- The recorder must pass `Host` as the client sent it: rewritten to SFE's own, every tagged `If` and `Destination`
+  named another host (412, 502).
 - Windows' own WebClient (`net use`, Explorer) sends Basic only over https by default (`BasicAuthLevel` 1), with a
   certificate Windows trusts: not done here, as it would change the machine's settings.
 

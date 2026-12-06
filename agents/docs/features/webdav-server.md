@@ -1,7 +1,7 @@
 # WebDAV server (the libraries as a network drive)
 
-Status: **F1.1 (read) and F1.2 (writes) built, 2026-12-06**, see [Built (F1.1)](#built-f11) and
-[Built (F1.2)](#built-f12); locks and docs to come
+Status: **F1.1 (read), F1.2 (writes) and F1.3 (locks) built, 2026-12-06**, see [Built (F1.1)](#built-f11),
+[Built (F1.2)](#built-f12) and [Built (F1.3)](#built-f13); docs to come
 (design: epic step F1.0, 2026-12-06;
 [03-protocols-and-sign-in](../development/feature-epic-2026-12/03-protocols-and-sign-in.md)). Threats and their
 answers: [webdav-server-security](webdav-server-security.md). Code it will build on: `AccessTokens`,
@@ -77,7 +77,7 @@ for writes; `.sfe` and names ending `.sfe-partial` / `.sfe-tmp` are 404 to read 
 
 | Method | Does | Rights at the path (folder rules apply) |
 |---|---|---|
-| `OPTIONS` | `DAV: 1, 2` (`1` until F1.3), `MS-Author-Via: DAV`, `Allow` | authenticated |
+| `OPTIONS` | `DAV: 1, 2`, `MS-Author-Via: DAV`, `Allow` | authenticated |
 | `PROPFIND` | depth 0 or 1, streamed (below) | `library.browse` |
 | `GET` / `HEAD` | the file, ranges, ETag; a folder: a short `text/plain` sentence | `files.view` and `files.download` |
 | `PUT` | streamed into a partial file, then placed (below) | new: `files.upload` at the folder; over: also `files.delete` at the file |
@@ -397,5 +397,65 @@ and check.
   (403).
 - Seams for F1.3: `DavWrites.HandleAsync` (put the lock check before the dispatch, `If` header), `DavSlot` (a lock-null
   PUT/LOCK target), `DavAnswers.Classes`, `DavMethods` (LOCK/UNLOCK), `AccessTokenAudit.IsDetail` (LOCK, UNLOCK).
-- Not done: Windows/Finder/davfs2 recorded sequences (F1.3), the 50 MB Windows limit by hand, a 207 listing items a
-  folder copy left out, the scan-wait 503 through HTTP (only `DavScans` in a unit test).
+- Not done: the 50 MB Windows limit by hand, a 207 listing items a folder copy left out, the scan-wait 503 through
+  HTTP (only `DavScans` in a unit test).
+
+## Built (F1.3)
+
+Code: `Sfe.Api/Endpoints/WebDav/` `DavLocks` (root singleton, a `DavSpaceLocks` table per space id), `DavLock`
+(+ `DavLockScope`, `DavLockHolder`), `DavLockPaths`, `DavLockCaps`, `DavLockTaking`, `DavLockMethod` (LOCK),
+`DavLockRefresh`, `DavLockTarget`, `DavLockNull`, `DavLockTimeouts`, `DavLockInfo` (the body), `DavUnlock`,
+`DavIfHeader` (+ `DavIfList`, `DavIfCondition`), `DavLockCheck` + `DavLockState` (every write), `DavLockXml`,
+`DavLockView` + `DavQuestionFor` (PROPFIND); Core `WebDavOptions.LockMinutes` (setting `webDav.lockMinutes`,
+server level, 1–1440). Tests: `NetworkDrive/` `DavLockTests`, `DavLockPartsTests`, `DavClientSequenceTests`,
+`DavRecordedTests` (base `DavLockTestBase`); recordings in `tests/samples/webdav-recordings/`; `sfe.sh --davfs2
+--record <folder>` ([README](../../tools/webdav-check/README.md)).
+
+- **Order in `DavWrites.HandleAsync`:** the space's top (LOCK and UNLOCK there 403: one client would hold the whole
+  space) → LOCK / UNLOCK → Finder's discarded files → `DavLockCheck` → the method → after a 2xx DELETE or MOVE, the
+  source's locks (and those below) are dropped (`ForgetAt`): locks belong to addresses (RFC 4918 §7.7), so a lock on
+  a MOVE's or a save by rename's destination stays.
+- **`If`** (`DavIfHeader`): untagged lists or tagged ones, `Not`, `<token>` and `[etag]` (`W/` kept), 8 KB, 20 lists of
+  20 conditions; unreadable 400. A list holds when every condition holds for its resource (a tag is resolved as a
+  `Destination` is: `DavDestination.Resolve`; another host or space holds nothing); a token holds when it is one of
+  the locks **covering** the resource (its own and depth-infinity ones above), an ETag by weak comparison. The header
+  holds when any list does, else 412. `DAV:no-lock` never matches.
+- **Submitted tokens:** every non-negated token of the header whose lock is held by the request's **account** (any of
+  its access tokens: two devices of one person share locks). Another account's token counts for nothing (423).
+- **What needs a token:** PUT over a file and PROPPATCH: the locks covering it; a new item (PUT, MKCOL, COPY/MOVE
+  destination): those and a depth-0 lock of its folder; DELETE, MOVE's source, a replaced destination: also every lock
+  below. COPY's source needs none. 423 body `lock-token-submitted` with the lock root's href.
+- **LOCK:** `Depth` 0 or infinity (missing = infinity; a file's lock is depth 0 whatever is asked; 1 → 400); body ≤
+  16 KB, read with `DavBodies.ReaderSettings`, depth ≤ 16 checked in a first pass, `lockscope` + `locktype write` (else
+  400); owner kept as its inner XML (`ReadInnerXml`, which adds the namespace declarations it needs, so it is written
+  back raw) up to 1 KB, else its text cut to 1 KB and escaped. Needs `files.upload` at the item (a folder's own
+  access, a file's) or, for a new name, at its folder (403 otherwise; 409 without the folder). Conflict: any exclusive
+  lock among those covering the path (and, for depth infinity, below it), or any lock when exclusive → 423
+  `no-conflicting-lock`. Caps (`DavLockCaps.Usual`: 1 000 per account and space, 10 000 per space) → 503 with
+  `Retry-After` and a security warning. Answer 200 (201 when it made the file), `Lock-Token`, `prop/lockdiscovery`.
+- **Lock-null:** the empty file goes through `StreamedFiles` / `StreamedPlacing` (indexed, change feed) after the
+  lock is taken; a refusal removes the lock again. Finder's discarded files are locked with nothing on the disk (Finder
+  locks its `._` files too), and UNLOCK them as usual.
+- **Refresh:** LOCK without a body: the `If` header must name a lock of the account covering the address (else 412;
+  no `If` 400); new timeout from `Timeout`.
+- **Timeout** (`DavLockTimeouts`): the first readable value of `Timeout` (`Second-n`, `Infinite`), clamped to 1 s …
+  `WebDav:LockMinutes`; none or `Infinite` → that longest. Read from the space's options: a server key
+  (`SettingCatalog.ServerKeys`), so every space has the server's value.
+- **UNLOCK:** `Lock-Token: <…>` (else 400); unknown, expired or not covering the address → 409
+  `lock-token-matches-request-uri`; another account → 403 + security warning (decided: **not even administrators**;
+  the lock ends with its timeout, 60 minutes at most); else 204.
+- **Memory:** `DavSpaceLocks` keeps locks by token and by path (`LibraryPaths.PathComparer`), counts per account; one
+  `Lock` per space. Expired locks are dropped when a call meets them, and `DavLocks` sweeps all at most once a minute
+  on the next call (no timer: without requests nothing grows). Empty tables stay (removing one while a request adds to
+  it would lose a lock). Paths are the request's segments joined, not `DavPlace.Relative`.
+- **PROPFIND:** `supportedlock` (exclusive, shared) and `lockdiscovery` (each covering lock: type, scope, depth,
+  owner, `Second-n` left, token, lock root) for items of a space, in `allprop` too (RFC 4918 §9.1); not for `/dav/`
+  nor the spaces it lists. `DavEntry.Path` carries the item's path for it.
+- **Audit:** LOCK and UNLOCK at debug (`AccessTokenAudit.IsDetail`); a 423 logged at debug.
+- **davfs2 1.7.3** (recorded): LOCK of a new name (depth 0, `Second-1800`, owner text) → 201, HEAD, PUT with a tagged
+  `If` (absolute URL of the file) **and** `If-Match` of the empty file's ETag, UNLOCK; an edit: LOCK, GET with
+  `If-None-Match` (304), PUT with `If` and `If-Match`, UNLOCK; renames with MOVE, `Overwrite: T`.
+- **Trap:** a proxy that rewrites `Host` breaks `If` tags and `Destination` (another host: 412 / 502); `record.mjs`
+  passes `Host` as sent.
+- Not done: real Windows (`net use` over https), Office and Finder sequences (written from documented behaviour in
+  `DavClientSequenceTests`, not recorded); KOReader's; locks shown in the web app; an administrator's unlock.

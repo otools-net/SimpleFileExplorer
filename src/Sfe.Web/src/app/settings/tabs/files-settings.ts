@@ -153,6 +153,19 @@ each file (._name) and in each folder (.DS_Store).`,
 never reach the space, so other apps and people don't see them. Finder tags are lost then. When SFE keeps \
 them, they are saved and listed like any other file.`,
                 },
+                {
+                    key: 'webDav.lockMinutes',
+                    label: $localize`Longest lock (minutes)`,
+                    type: 'number',
+                    min: 1,
+                    max: 1440,
+                    hint: $localize`This sets how long a file that a network drive locks can stay locked before the \
+app renews the lock. It is 1 to 1440 minutes.`,
+                    help: $localize`Apps such as Microsoft Office lock a file while they edit it, so that other apps \
+on the network drive can't change it. An app that asks for a longer lock gets this length. If the app stops without \
+removing its lock, the file is free again after this time. Locks don't stop changes made in the browser, and they \
+end when the server restarts.`,
+                },
             ],
         },
         {

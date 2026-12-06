@@ -35,6 +35,7 @@ files.minimumFreeSpaceMegabytes: The free space kept must be between 0 and 10485
 files.uploads.maxFileSizeMegabytes: The largest upload must be between 0 and 1073741823.
 files.uploads.keepUnfinishedHours: The hours unfinished uploads are kept must be between 1 and 8760.
 files.maxArchiveMegabytes: The largest zip must be between 0 and 1073741823.
+webDav.lockMinutes: The minutes a lock lasts must be between 1 and 1440.
 keepAlive.intervalSeconds: The time between pings must be between 10 and 3600.
 keepAlive.timeoutSeconds: The time limit must be between 1 and 300.
 connections.cache.maxSizeMegabytes: From 0 (off) to 1048576 MB.

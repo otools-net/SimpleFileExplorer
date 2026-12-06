@@ -1,0 +1,201 @@
+[
+  {
+    "method": "OPTIONS",
+    "path": "/dav/{space}/",
+    "headers": {
+      "user-agent": "davfs2/1.7.3 neon/0.36.0"
+    },
+    "status": 401
+  },
+  {
+    "method": "OPTIONS",
+    "path": "/dav/{space}/",
+    "headers": {
+      "user-agent": "davfs2/1.7.3 neon/0.36.0"
+    },
+    "status": 200
+  },
+  {
+    "method": "PROPFIND",
+    "path": "/dav/{space}/",
+    "headers": {
+      "depth": "1",
+      "content-type": "application/xml",
+      "user-agent": "davfs2/1.7.3 neon/0.36.0"
+    },
+    "body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<propfind xmlns=\"DAV:\"><prop>\n<resourcetype xmlns=\"DAV:\"/>\n<getcontentlength xmlns=\"DAV:\"/>\n<getetag xmlns=\"DAV:\"/>\n<getlastmodified xmlns=\"DAV:\"/>\n<executable xmlns=\"http://apache.org/dav/props/\"/>\n</prop></propfind>\n",
+    "status": 207
+  },
+  {
+    "method": "PROPFIND",
+    "path": "/dav/{space}/",
+    "headers": {
+      "depth": "0",
+      "content-type": "application/xml",
+      "user-agent": "davfs2/1.7.3 neon/0.36.0"
+    },
+    "body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<propfind xmlns=\"DAV:\"><prop>\n<quota-available-bytes xmlns=\"DAV:\"/>\n<quota-used-bytes xmlns=\"DAV:\"/>\n</prop></propfind>\n",
+    "status": 207
+  },
+  {
+    "method": "PROPFIND",
+    "path": "/dav/{space}/Empty%20folder/",
+    "headers": {
+      "depth": "1",
+      "content-type": "application/xml",
+      "user-agent": "davfs2/1.7.3 neon/0.36.0"
+    },
+    "body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<propfind xmlns=\"DAV:\"><prop>\n<resourcetype xmlns=\"DAV:\"/>\n<getcontentlength xmlns=\"DAV:\"/>\n<getetag xmlns=\"DAV:\"/>\n<getlastmodified xmlns=\"DAV:\"/>\n<executable xmlns=\"http://apache.org/dav/props/\"/>\n</prop></propfind>\n",
+    "status": 207
+  },
+  {
+    "method": "PROPFIND",
+    "path": "/dav/{space}/Photos/",
+    "headers": {
+      "depth": "1",
+      "content-type": "application/xml",
+      "user-agent": "davfs2/1.7.3 neon/0.36.0"
+    },
+    "body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<propfind xmlns=\"DAV:\"><prop>\n<resourcetype xmlns=\"DAV:\"/>\n<getcontentlength xmlns=\"DAV:\"/>\n<getetag xmlns=\"DAV:\"/>\n<getlastmodified xmlns=\"DAV:\"/>\n<executable xmlns=\"http://apache.org/dav/props/\"/>\n</prop></propfind>\n",
+    "status": 207
+  },
+  {
+    "method": "PROPFIND",
+    "path": "/dav/{space}/Synced/",
+    "headers": {
+      "depth": "1",
+      "content-type": "application/xml",
+      "user-agent": "davfs2/1.7.3 neon/0.36.0"
+    },
+    "body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<propfind xmlns=\"DAV:\"><prop>\n<resourcetype xmlns=\"DAV:\"/>\n<getcontentlength xmlns=\"DAV:\"/>\n<getetag xmlns=\"DAV:\"/>\n<getlastmodified xmlns=\"DAV:\"/>\n<executable xmlns=\"http://apache.org/dav/props/\"/>\n</prop></propfind>\n",
+    "status": 207
+  },
+  {
+    "method": "LOCK",
+    "path": "/dav/{space}/davfs2.txt",
+    "headers": {
+      "depth": "0",
+      "timeout": "Second-1800",
+      "content-type": "application/xml",
+      "user-agent": "davfs2/1.7.3 neon/0.36.0"
+    },
+    "body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<lockinfo xmlns='DAV:'>\n <lockscope><exclusive/></lockscope>\n<locktype><write/></locktype><owner>admin</owner>\n</lockinfo>\n",
+    "status": 201,
+    "lockToken": "<urn:uuid:fb44ab80-0f1e-47cf-9f59-af6649508aa0>"
+  },
+  {
+    "method": "HEAD",
+    "path": "/dav/{space}/davfs2.txt",
+    "headers": {
+      "user-agent": "davfs2/1.7.3 neon/0.36.0"
+    },
+    "status": 200
+  },
+  {
+    "method": "PUT",
+    "path": "/dav/{space}/davfs2.txt",
+    "headers": {
+      "if": "</dav/{space}/davfs2.txt> (<urn:uuid:fb44ab80-0f1e-47cf-9f59-af6649508aa0>)",
+      "if-match": "\"0-8df539e98e13cad\"",
+      "user-agent": "davfs2/1.7.3 neon/0.36.0"
+    },
+    "bodyLength": 18,
+    "status": 204
+  },
+  {
+    "method": "UNLOCK",
+    "path": "/dav/{space}/davfs2.txt",
+    "headers": {
+      "lock-token": "<urn:uuid:fb44ab80-0f1e-47cf-9f59-af6649508aa0>",
+      "user-agent": "davfs2/1.7.3 neon/0.36.0"
+    },
+    "status": 204
+  },
+  {
+    "method": "LOCK",
+    "path": "/dav/{space}/davfs2.txt",
+    "headers": {
+      "depth": "0",
+      "timeout": "Second-1800",
+      "content-type": "application/xml",
+      "user-agent": "davfs2/1.7.3 neon/0.36.0"
+    },
+    "body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<lockinfo xmlns='DAV:'>\n <lockscope><exclusive/></lockscope>\n<locktype><write/></locktype><owner>admin</owner>\n</lockinfo>\n",
+    "status": 200,
+    "lockToken": "<urn:uuid:868b89fd-f73a-4ab5-9360-7f915ebbe97f>"
+  },
+  {
+    "method": "GET",
+    "path": "/dav/{space}/davfs2.txt",
+    "headers": {
+      "if-none-match": "\"12-8df539e98e6993d\"",
+      "user-agent": "davfs2/1.7.3 neon/0.36.0"
+    },
+    "status": 304
+  },
+  {
+    "method": "PUT",
+    "path": "/dav/{space}/davfs2.txt",
+    "headers": {
+      "if": "</dav/{space}/davfs2.txt> (<urn:uuid:868b89fd-f73a-4ab5-9360-7f915ebbe97f>)",
+      "if-match": "\"12-8df539e98e6993d\"",
+      "user-agent": "davfs2/1.7.3 neon/0.36.0"
+    },
+    "bodyLength": 17,
+    "status": 204
+  },
+  {
+    "method": "UNLOCK",
+    "path": "/dav/{space}/davfs2.txt",
+    "headers": {
+      "lock-token": "<urn:uuid:868b89fd-f73a-4ab5-9360-7f915ebbe97f>",
+      "user-agent": "davfs2/1.7.3 neon/0.36.0"
+    },
+    "status": 204
+  },
+  {
+    "method": "PROPFIND",
+    "path": "/dav/{space}/",
+    "headers": {
+      "depth": "1",
+      "content-type": "application/xml",
+      "user-agent": "davfs2/1.7.3 neon/0.36.0"
+    },
+    "body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<propfind xmlns=\"DAV:\"><prop>\n<resourcetype xmlns=\"DAV:\"/>\n<getcontentlength xmlns=\"DAV:\"/>\n<getetag xmlns=\"DAV:\"/>\n<getlastmodified xmlns=\"DAV:\"/>\n<executable xmlns=\"http://apache.org/dav/props/\"/>\n</prop></propfind>\n",
+    "status": 207
+  },
+  {
+    "method": "MOVE",
+    "path": "/dav/{space}/davfs2.txt",
+    "headers": {
+      "destination": "/dav/{space}/davfs2-renamed.txt",
+      "overwrite": "T",
+      "user-agent": "davfs2/1.7.3 neon/0.36.0"
+    },
+    "status": 201
+  },
+  {
+    "method": "HEAD",
+    "path": "/dav/{space}/davfs2-renamed.txt",
+    "headers": {
+      "user-agent": "davfs2/1.7.3 neon/0.36.0"
+    },
+    "status": 200
+  },
+  {
+    "method": "MKCOL",
+    "path": "/dav/{space}/davfs2-folder/",
+    "headers": {
+      "user-agent": "davfs2/1.7.3 neon/0.36.0"
+    },
+    "status": 201
+  },
+  {
+    "method": "DELETE",
+    "path": "/dav/{space}/a%20b.txt",
+    "headers": {
+      "user-agent": "davfs2/1.7.3 neon/0.36.0"
+    },
+    "status": 204
+  }
+]

@@ -14,9 +14,19 @@ internal static class DavDestination
     /// The names below the space's top that <c>Destination</c> names; else the status to answer: 400 (missing or not
     /// an address), 502 (another server, outside the drive, or another space).
     /// </summary>
-    public static (IReadOnlyList<string>? Segments, int Refusal) Of(HttpContext context, string slug)
+    public static (IReadOnlyList<string>? Segments, int Refusal) Of(HttpContext context, string slug) =>
+        Resolve(context, context.Request.Headers["Destination"].ToString().Trim(), slug);
+
+    /// <summary>
+    /// The names below the space's top that <paramref name="header"/> names, an address of this server as a
+    /// <c>Destination</c> or an <c>If</c> header's tag writes it; else the status to answer (as <see cref="Of"/>).
+    /// </summary>
+    public static (IReadOnlyList<string>? Segments, int Refusal) Resolve(
+        HttpContext context,
+        string header,
+        string slug
+    )
     {
-        var header = context.Request.Headers["Destination"].ToString().Trim();
         if (header.Length is 0 or > MaxLength)
             return (null, StatusCodes.Status400BadRequest);
         var path = PathOf(context, header, out var sameHost);
