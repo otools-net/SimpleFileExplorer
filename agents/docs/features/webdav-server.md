@@ -249,3 +249,9 @@ fixtures and replayed against the test server: behaviour, not anyone's code.
    `Sfe:ShowHiddenItems` says for the web app.
 5. A folder moved through WebDAV into a place where others would see it: **recommended** refused (do it in the web
    app, which asks); alternatives were moving with pinned access (`keepAccess`, silent new rules) or moving anyway.
+
+**Answered by the owner (2026-12-06):** `files.webdav` for **Administrators only** by default (others get it from an
+administrator); access tokens only, never the account password; Finder's `._*` and `.DS_Store` discarded by default
+(`WebDav:MacMetadata`), hidden items always listed over WebDAV; a folder move that would give others access is
+**allowed** (logged as a security line, as the web app's confirmed move is), not refused — this replaces the note's
+recommendation where it differs.

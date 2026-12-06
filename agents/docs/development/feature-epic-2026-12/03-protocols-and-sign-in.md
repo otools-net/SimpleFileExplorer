@@ -7,9 +7,13 @@ Jellyfin code is not read ([clean-room](../clean-room.md)). Every step also foll
 
 ## F1. WebDAV server for the libraries — L
 
-- [ ] **F1.0 Design note** `agents/docs/features/webdav-server.md`: route `/dav/{space}/`, methods and their mapping
+- [x] **F1.0 Design note** `agents/docs/features/webdav-server.md`: route `/dav/{space}/`, methods and their mapping
   to existing services, auth by access tokens as basic-auth passwords ("app passwords"), how rights and folder rules
   apply (`FolderPolicy`), streaming PROPFIND, LOCK model, a setting to turn it on (off by default), clients to test.
+  Done 2026-12-06 ([webdav-server](../../features/webdav-server.md), threats in
+  [webdav-server-security](../../features/webdav-server-security.md)); owner's answers recorded at its end. **The
+  note's steps replace F1.1–F1.4 below where they differ** (rate limits, logs, exposure items and token presets move
+  into F1.1).
 - [ ] **F1.1 Read-only.** OPTIONS, PROPFIND depth 0/1 (streamed, never buffered; depth infinity refused), GET/HEAD
   with ranges; the existing WebDAV *client* code as the first test client; a check tool in `agents/tools/` driving
   `rclone` or `curl` (and Windows' WebClient by hand).

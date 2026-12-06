@@ -163,6 +163,10 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
   for Administrators and Users once a space turns shares on; links may have no expiry (30 days proposed) unless
   the space sets a maximum; `share#<token>` links; no guest video conversion nor direct download address in A1.
 
+- 2026-12-06 (owner): WebDAV server as designed in [webdav-server](../../features/webdav-server.md), except:
+  `files.webdav` for **Administrators only** by default, and a folder move that widens access is **allowed** (logged).
+  Tokens only; Finder's metadata discarded; hidden items listed.
+
 ## Open questions (for the owner)
 
 - None open.
