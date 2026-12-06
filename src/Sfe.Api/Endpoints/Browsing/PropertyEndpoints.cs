@@ -96,6 +96,21 @@ public static class PropertyEndpoints
         [AsParameters] ItemIndex index,
         string? path,
         CancellationToken cancellationToken
+    ) =>
+        await DescribeAsync(services, browser, index, path, cancellationToken) is { } described
+            ? TypedResults.Ok(described.Properties)
+            : TypedResults.NotFound();
+
+    /// <summary>
+    /// The properties of the item at <paramref name="path"/> and where it is on the disk; null when the caller doesn't
+    /// see it, or it isn't there.
+    /// </summary>
+    internal static async Task<(ItemProperties Properties, string Full)?> DescribeAsync(
+        PropertyServices services,
+        LibraryBrowser browser,
+        ItemIndex index,
+        string? path,
+        CancellationToken cancellationToken
     )
     {
         var (properties, _, paths, serverFiles, work, current, _, logger, options) = services;
@@ -107,21 +122,20 @@ public static class PropertyEndpoints
                 is not { } item
         )
         {
-            return TypedResults.NotFound();
+            return null;
         }
 
         item = await TryAttachIndexDataAsync(index, item, logger, found.Path, cancellationToken);
         if (found.Path.Length == 0)
             item = item with { Name = paths.RootName };
         var access = new ItemAccessReport(state, paths, options.CurrentValue.Rights.Disabled, serverFiles, work);
-        return TypedResults.Ok(
-            new ItemProperties(
-                item,
-                details,
-                !details.IsFolder && state.Check(paths, found.Path, Rights.Download) == PathVerdict.Allowed,
-                access.Of(found.Path, details)
-            )
+        var described = new ItemProperties(
+            item,
+            details,
+            !details.IsFolder && state.Check(paths, found.Path, Rights.Download) == PathVerdict.Allowed,
+            access.Of(found.Path, details)
         );
+        return (described, found.Full);
     }
 
     /// <summary>
