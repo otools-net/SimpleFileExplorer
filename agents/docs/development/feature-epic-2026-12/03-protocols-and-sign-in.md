@@ -96,10 +96,23 @@ Trap at merge: the branch sat on pre-rewrite commits; moved by `rebase --onto ed
 
 ## F3. Passkeys — S/M
 
-- [ ] **F3.1** `Passkeys` table (credential id, public key, counter, name, created, last used) in the accounts
+- [x] **F3.1** `Passkeys` table (credential id, public key, counter, name, created, last used) in the accounts
   database; WebAuthn ceremonies with the .NET 10 Identity APIs (or a small MIT library); My account: add, rename,
   remove; sign in with a passkey, or as the second step. https or localhost only (say so on the page). e2e with a
   virtual authenticator (Playwright CDP).
+  Done 2026-12-06 ([passkeys](../../features/passkeys.md); `403a03f0`, accounts migration `Passkeys`, no
+  dependency): **hand-built WebAuthn** on `System.Security.Cryptography` (own CBOR reader, ES256/RS256, attestation
+  `none`; no EdDSA) — SFE has no Identity account model, Fido2NetLib brings far more and NuGet is blocked here; RP ID
+  and origin from `publicAddress` (http only for localhost, no IP addresses); a passkey is also a **second step**
+  (`SecondStepWays`: TOTP or passkey; meets `RequireSecondStep`), passwordless sign-in requires user verification;
+  the administrator's reset and console recovery remove TOTP and passkeys; local accounts only (directory, SSO,
+  proxy accounts sign in at their source); adding/removing needs the password again, renaming nothing; challenges
+  32 bytes, single use, 5 min, ≤ 1000 waiting, bound to the session or an HttpOnly SameSite=Strict `sfe.passkey`
+  cookie; counter must grow, 0 always accepted (synced), a drop to 0 logged; ceremonies under the sign-in limit (2 of
+  10 per minute); ≤ 20 per account; right `account.password`; the sign-in button only when some account has one.
+  Reviewed at merge: type, challenge, exact origin, no cross-origin, RP ID hash (fixed time), UP/UV, signature over
+  authData ‖ SHA-256(clientData), second-step passkey must be the pending account's. Left: conditional UI (it would
+  spend the sign-in limit on every page load); e2e on WebKit (no virtual authenticator).
 
 ## F4. LDAP / Active Directory — M
 

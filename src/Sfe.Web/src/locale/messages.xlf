@@ -3345,7 +3345,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8926180628579135610">
       <notes>
-        <note category="location">src/app/account/account-section.component.html:77,78</note>
+        <note category="location">src/app/account/account-section.component.html:77</note>
       </notes>
       <segment>
         <source> Your password is kept by your sign-in directory: a second step at sign-in is set up there, if it offers one. </source>
