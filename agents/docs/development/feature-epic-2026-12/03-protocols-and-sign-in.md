@@ -77,9 +77,22 @@ Jellyfin code is not read ([clean-room](../clean-room.md)). Every step also foll
   (`Sfe:SingleSignOn:AllowPrivateAddresses`); Test reads discovery + keys only. Each SSO sign-in costs 2 of the 10
   sign-in requests per minute per address. Left: e2e (needs a provider in Docker), an exposure item.
   Note: `measure.mjs --check` lists over-limit files on edge not touched here (FolderTreeRouteTests, DavWorld…).
-- [ ] **F2.2 Trusted proxy header.** A header naming the user, accepted only from `TrustedProxies`; off by default;
+- [x] **F2.2 Trusted proxy header.** A header naming the user, accepted only from `TrustedProxies`; off by default;
   security audit item; docs for Authelia/Authentik.
-- [ ] **F2.3 Docs** per provider (Authentik, Authelia, Keycloak, Pocket ID, Zitadel, Google).
+- [x] **F2.3 Docs** per provider (Authentik, Authelia, Keycloak, Pocket ID, Zitadel, Google).
+
+F2.2–F2.3 done 2026-12-06 ([proxy-sign-in](../../features/proxy-sign-in.md); `09086ab5`, no migration, no new
+dependency): settings `proxySignIn.*` (off; `Remote-User`; `Authorization`, `Cookie`, `Host`, `X-Forwarded-*`,
+`X-SFE-*` refused as names); trust **only from the connection's own address** in `Sfe:Security:TrustedProxies`,
+read by `ProxyPeer` before `UseForwardedHeaders` (loopback only when named), headers stripped and logged (once per
+10 min) elsewhere; links are `ExternalLogins` rows with source `proxy`; existing account linked **by name** or
+created (`createAccounts`, off), never a server administrator; e-mail from the header counts as confirmed; session
+`sfe:via=proxy:<key>` follows the proxy's person (switch on change, visitor without header), password/SSO sessions
+kept, tokens and WebDAV untouched, no second step; one session reused 5 min for cookie-less parallel requests;
+`signOutAddress`; status route `GET proxy-sign-in`; exposure items `proxy-sign-in-on/-no-proxy/-broad` (wider than
+/24 or /64). F2.3: `docs/administration/single-sign-on-providers.md` (six providers, forward auth for nginx,
+Traefik, Caddy; examples **unchecked**: owner to try against real providers). Left: a `proxy-check` scenario, e2e.
+Trap at merge: the branch sat on pre-rewrite commits; moved by `rebase --onto edge <commit>~1`.
 
 ## F3. Passkeys — S/M
 

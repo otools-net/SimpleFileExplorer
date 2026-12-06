@@ -92,7 +92,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | 1 | ~~F1.0–F1.4 WebDAV server~~ done | 03 | – | fixes |
 | 1 | ~~E1 folder tree~~ done | 05 | – | fixes |
 | 2 | ~~B1.1–B1.5 photo metadata~~ done | 04 | index | QW3.6 |
-| 2 | F2 OIDC and proxy sign-in (F2.1 done; F2.2–F2.3 next) | 03 | accounts | A1 |
+| 2 | ~~F2 OIDC and proxy sign-in~~ done | 03 | accounts | A1 |
 | 2 | ~~E7 PWA and share target~~ done | 05 | – | |
 | 3 | ~~E2 details panel~~ done | 05 | – | B1 |
 | 3 | ~~B2 timeline, B4 on this day~~ done | 04 | index | B1 |
@@ -129,7 +129,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 |---|---|---|
 | 01-quick-wins | QW1–QW6, QW3.5–QW3.6 rework | fixes found on the way, real-phone checks |
 | 02-sharing | A1 | A2, A3, A5.1, A6 |
-| 03-protocols | F1, E8, F2.1 | F2.2–F2.3, F3–F8, F6.1, F6.3 |
+| 03-protocols | F1, E8, F2 | F3–F8, F6.1, F6.3 |
 | 04-photo-metadata | B1, B2, B4 | B3 |
 | 05-browsing | E1, E2, E7 | E4, E5, E6, E10, E11, E12 |
 | 06-pictures | B7.1–B7.2 | B7.3–B7.7, B5 |

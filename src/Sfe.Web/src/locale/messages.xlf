@@ -7155,7 +7155,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2871967154505065041">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:96,97</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:96</note>
       </notes>
       <segment>
         <source>A trusted proxy can sign people in by naming them in the header <ph id="0" equiv="header" disp="detail"/>. Make sure that people can reach SFE only through that proxy, and that the proxy removes this header from the requests that it receives.</source>

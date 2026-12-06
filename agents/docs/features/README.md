@@ -14,6 +14,7 @@ Access, accounts, server:
 | [accounts](accounts.md) | sign-in directories, space administrators | `Core/Access/`, `app/access/`, `app/account/` |
 | [single-sign-on](single-sign-on.md) | signing in with an OpenID Connect provider: settings, flow, accounts, groups | `OidcSignIns`, `SingleSignOnAccounts`, `SingleSignOnEndpoints` |
 | [single-sign-on-security](single-sign-on-security.md) | single sign-on's threats and answers | `IdTokens`, `PendingSingleSignOns`, `FakeOidcProvider` |
+| [proxy-sign-in](proxy-sign-in.md) | sign-in by a trusted reverse proxy's header (Authelia, Authentik forward auth) | `Security/ProxyHeaders/`, `SignInRules`, `ProxySignInSetupEndpoints` |
 | [access-tokens](access-tokens.md) | personal access tokens (`Bearer`) | `AccessTokens`, `AccessTokenAuthentication`, `app/tokens/` |
 | [public-shares](public-shares.md) | links for people without an account, off until an administrator turns them on | `PublicShareStore`, `PublicShareToken`, `FolderChecks` |
 | [public-shares-security](public-shares-security.md) | public shares' threats and answers | `SecurityHeaders`, `RequestLimits`, `SignInThrottle` |
