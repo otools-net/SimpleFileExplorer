@@ -43,7 +43,11 @@ A1 opens SFE to people with no account: read [security](../security.md) and the
   paged listing, guest viewer (pictures, players, format views through `FILE_SOURCE`), app keys/palette/notices off
   on that page; guest chunk ~34 kB, first download +0.7 kB; screenshot scene `share-page` runs a second app in
   External mode. e2e guests send their own `X-Forwarded-For` so the open limit isn't shared by workers.
-- [ ] **A1.3b Preview as the design says** (found by A1.3): the guest routes serve every non-inline type (PDF,
+- [x] **A1.3b Preview as the design says** — done 2026-12-06 (`1f4ab300`): reading is never counted and works for
+  every type whatever `AllowDownload` says (non-inline types still sent as attachments with the sandbox CSP); only
+  `download=true` needs the option and counts; guest EPUB route `shared/{id}/epub/{book}/{**entry}` (`book` is the
+  guest path in base64url, `-` for a share of one file); failed media loads re-check the pass once (one check at a
+  time, none for 10 s after a good one). Not copy protection: a guest can save what they can see. Found (found by A1.3): the guest routes serve every non-inline type (PDF,
   Markdown, CSV, JSON, text other than `.txt`) as a download, so a view-only share can't preview documents and each
   reading counts as a download. Design §4: only `download=true` counts. Serve those types for preview (sandboxed,
   never run as a page) whatever `AllowDownload` says, count only `download=true`, and update the guest page's notes

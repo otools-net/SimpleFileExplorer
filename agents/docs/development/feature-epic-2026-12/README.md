@@ -88,7 +88,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | 0 | ~~QW3.6 favourites that last~~ done | 01 | index | QW3.5 |
 | 0 | ~~Fixes: initial bundle back under its warning~~ done | 01 | – | |
 | 0 | Fixes: e2e flakes, `postgres-check/run.sh`, `NG0750` | 01 | – | |
-| 1 | A1.0–A1.5 public shares (one agent per step; A1.0–A1.3 done, A1.3b next) | 02 | accounts | fixes |
+| 1 | A1.0–A1.5 public shares (one agent per step; A1.0–A1.3b done, A1.4 next) | 02 | accounts | fixes |
 | 1 | F1.0–F1.4 WebDAV server (one agent per step) | 03 | – | fixes |
 | 1 | ~~E1 folder tree~~ done | 05 | – | fixes |
 | 2 | ~~B1.1–B1.5 photo metadata~~ done | 04 | index | QW3.6 |
