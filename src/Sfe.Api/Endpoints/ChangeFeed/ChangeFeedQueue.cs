@@ -33,8 +33,8 @@ internal sealed class ChangeFeedQueue : IDisposable
     private IDisposable? _watch;
     private bool _closed;
 
-    // Holds a FolderChange, a ConnectionFolderChange, a KeepAliveSignal, a TrashSignal, a WritingSignal or a
-    // TaskEnding.
+    // Holds a FolderChange, a ConnectionFolderChange, a KeepAliveSignal, a TrashSignal, a WritingSignal, a
+    // TaskEnding or a DropSignal.
     private readonly Channel<object> _changes = Channel.CreateBounded<object>(
         new BoundedChannelOptions(256) { FullMode = BoundedChannelFullMode.DropOldest, SingleReader = true }
     );
@@ -49,6 +49,7 @@ internal sealed class ChangeFeedQueue : IDisposable
         services.KeepAlive.StateChanged += OnKeepAlive;
         services.Writing.FolderProgressed += OnWriting;
         services.TaskEndings.Ended += OnTaskEnded;
+        services.Drops.Arrived += OnDropped;
         // The trash's count is for those who may open it.
         if (state.Access.Rights.Contains(Rights.DeleteFiles) || state.Access.Rights.Contains(Rights.DeletePermanently))
             services.Trash.EntriesChanged += OnTrash;
@@ -153,6 +154,7 @@ internal sealed class ChangeFeedQueue : IDisposable
         _services.KeepAlive.StateChanged -= OnKeepAlive;
         _services.Writing.FolderProgressed -= OnWriting;
         _services.TaskEndings.Ended -= OnTaskEnded;
+        _services.Drops.Arrived -= OnDropped;
         _services.Trash.EntriesChanged -= OnTrash;
         _connections.Dispose();
     }
@@ -161,11 +163,14 @@ internal sealed class ChangeFeedQueue : IDisposable
     {
         var text = new StringBuilder();
         var trashChanged = false;
+        var received = false;
         var writing = new HashSet<string>(LibraryPaths.PathComparer);
         while (_changes.Reader.TryRead(out var item))
         {
             if (item is TrashSignal)
                 trashChanged = true;
+            else if (item is DropSignal)
+                received = true;
             else if (item is WritingSignal signal)
                 writing.Add(signal.Path);
             else if (await EventOfAsync(item, cancellationToken) is { } seen)
@@ -173,6 +178,8 @@ internal sealed class ChangeFeedQueue : IDisposable
         }
         if (trashChanged)
             text.Append(ChangeEndpoints.TrashEvent);
+        if (received)
+            text.Append(ChangeEndpoints.ReceivedEvent);
         foreach (var folder in writing)
             text.Append(WritingEvent(folder));
         return text.ToString();
@@ -232,6 +239,13 @@ internal sealed class ChangeFeedQueue : IDisposable
     private void OnTrash() => _changes.Writer.TryWrite(new TrashSignal());
 
     private void OnTaskEnded(TaskEnding ending) => _changes.Writer.TryWrite(ending);
+
+    /// <summary>Files arrived through drop links: told only to their owner's feeds.</summary>
+    private void OnDropped(int ownerId)
+    {
+        if (ownerId == _state.User?.Id)
+            _changes.Writer.TryWrite(new DropSignal());
+    }
 
     /// <summary>
     /// `task`: a run that ended, to the account that started it, and a failed one to those who see the tasks; null

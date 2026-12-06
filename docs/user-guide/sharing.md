@@ -1,7 +1,8 @@
 # Sharing with people who have no account
 
-A share link lets a person who has no account in SFE see a file, a folder or a set of files that you chose. This
-page describes how you make and manage these links, and what the person sees when they open one.
+A share link lets a person who has no account in SFE see a file, a folder or a set of files that you chose. A link
+can also [receive files](#receiving-files): the person then sends files into one of your folders, without seeing what
+is there. This page describes how you make and manage these links, and what the person sees when they open one.
 
 ## Making a share link
 
@@ -45,6 +46,49 @@ password separately, for example in another message.
 
 Anyone who has the address can open the link, and its password if it has one. Send it only to people that you trust
 with these files.
+
+## Receiving files
+
+A link can also work the other way: people who have it send files into one of your folders. For example, guests of a
+wedding can send you their photos. They don't need an account, and they can't see the files that are already in the
+folder, not even their names.
+
+To make such a link, right-click a folder, choose **Share…**, and turn on **Guests can only send files**. You need the
+right to upload files into that folder, as well as the right to share. The dialog then asks for the sizes that the
+link accepts:
+
+| Option | What it does |
+|---|---|
+| **The link can receive in all (MB)** | When the files that people sent reach this total, the link takes no more files. SFE proposes 1 GB. Your space can set a highest total. |
+| **Limit the size of each file (MB)** | A file larger than this is refused. Without this option, only the total limits a file, together with the largest upload that the space allows. |
+
+The title, the end and the password work as for any link. The downloads and the folders inside don't apply, because
+the people who open the link see nothing of the folder.
+
+![The share dialog of a link that receives files](../images/share-dialog-drop.png)
+
+When someone opens the link, they see its title and a place where they drop files or choose them from their device.
+SFE sends the files one by one and shows how far each one is. A folder that they drop is not kept: SFE sends its files
+by their own names.
+
+![A link that receives files, as a person without an account sees it](../images/share-drop-page.png)
+
+- **A file never replaces another.** If a file of the same name is already in the folder, SFE keeps both and gives the
+  new file another name, such as `photo (2).jpg`. The person who sends the file isn't told, so the link never shows
+  which names the folder holds.
+- **Files that are not sent completely stay invisible.** SFE keeps the part of a file that has arrived in its own work
+  folder, not in your folder. The file appears in your folder only when it is complete. If the person stops, SFE
+  removes the part after a while (48 hours by default), and its room on the link is free again.
+- **The total counts the files that are being sent**, at their full size, so files sent at the same time can't pass
+  it.
+- **You are told when files arrive.** SFE shows a notification in the library, one for each link, with how many
+  files arrived since you were last told and a button that opens the folder. If the library isn't open, you are told
+  the next time you open it.
+- **The link stops taking files** when it ends or expires, when public links are turned off, and when you can no
+  longer upload into the folder or share it.
+
+In **My account › Share links**, the line of such a link says how many files it received, their size, and the total
+that it allows.
 
 ## Managing your links
 

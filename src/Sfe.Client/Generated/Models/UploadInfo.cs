@@ -49,6 +49,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #endif
         /// <summary>The received property</summary>
         public long? Received { get; set; }
+        /// <summary>The shareId property</summary>
+        public long? ShareId { get; set; }
         /// <summary>The size property</summary>
         public long? Size { get; set; }
         /// <summary>The started property</summary>
@@ -93,6 +95,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "ownerId", n => { OwnerId = n.GetIntValue(); } },
                 { "ownerName", n => { OwnerName = n.GetStringValue(); } },
                 { "received", n => { Received = n.GetLongValue(); } },
+                { "shareId", n => { ShareId = n.GetLongValue(); } },
                 { "size", n => { Size = n.GetLongValue(); } },
                 { "started", n => { Started = n.GetDateTimeOffsetValue(); } },
                 { "target", n => { Target = n.GetStringValue(); } },
@@ -112,6 +115,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteIntValue("ownerId", OwnerId);
             writer.WriteStringValue("ownerName", OwnerName);
             writer.WriteLongValue("received", Received);
+            writer.WriteLongValue("shareId", ShareId);
             writer.WriteLongValue("size", Size);
             writer.WriteDateTimeOffsetValue("started", Started);
             writer.WriteStringValue("target", Target);

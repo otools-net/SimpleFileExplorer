@@ -57,6 +57,12 @@ public static class ProblemTypes
     /// <summary>403: the owner of a public share doesn't let its guests download.</summary>
     public const string DownloadsOff = "downloads-off";
 
+    /// <summary>
+    /// 409: a drop link (guests only send files) has no room for this file: its total, or its number of files, is
+    /// reached.
+    /// </summary>
+    public const string DropFull = "drop-full";
+
     /// <summary>412: the text file changed since it was read (its current version in <c>version</c>).</summary>
     public const string FileChanged = "file-changed";
 
@@ -136,7 +142,9 @@ public static class ProblemTypes
     /// <summary>409: the session is in another space now; reload.</summary>
     public const string TenantChanged = "tenant-changed";
 
-    /// <summary>413: too large to be shown or saved as text, or to be read from an archive.</summary>
+    /// <summary>
+    /// 413: too large to be shown or saved as text, to be read from an archive, or to be sent through a drop link.
+    /// </summary>
     public const string TooLarge = "too-large";
 
     /// <summary>428: a save over a file without the version it replaces (<c>If-Match</c>).</summary>
@@ -165,6 +173,7 @@ public static class ProblemTypes
         ConnectionUnusable,
         DownloadLimit,
         DownloadsOff,
+        DropFull,
         FileChanged,
         FileExists,
         FileIsLink,

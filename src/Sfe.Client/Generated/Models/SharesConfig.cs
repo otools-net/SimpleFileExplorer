@@ -16,6 +16,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The maxDays property</summary>
         public int? MaxDays { get; set; }
+        /// <summary>The maxDropMegabytes property</summary>
+        public int? MaxDropMegabytes { get; set; }
         /// <summary>The maxItems property</summary>
         public int? MaxItems { get; set; }
         /// <summary>The on property</summary>
@@ -48,6 +50,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "maxDays", n => { MaxDays = n.GetIntValue(); } },
+                { "maxDropMegabytes", n => { MaxDropMegabytes = n.GetIntValue(); } },
                 { "maxItems", n => { MaxItems = n.GetIntValue(); } },
                 { "on", n => { On = n.GetBoolValue(); } },
                 { "requirePassword", n => { RequirePassword = n.GetBoolValue(); } },
@@ -61,6 +64,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteIntValue("maxDays", MaxDays);
+            writer.WriteIntValue("maxDropMegabytes", MaxDropMegabytes);
             writer.WriteIntValue("maxItems", MaxItems);
             writer.WriteBoolValue("on", On);
             writer.WriteBoolValue("requirePassword", RequirePassword);

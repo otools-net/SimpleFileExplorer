@@ -53,6 +53,14 @@ public sealed class AnonymousRouteTests
         ["GET /api/v1/shared/{id:long}/thumbnail"] = "a public share's previews: its pass cookie",
         ["GET /api/v1/shared/{id:long}/zip"] = "a public share's zip: its pass cookie",
         ["GET /api/v1/shared/{id:long}/epub/{book}/{**entry}"] = "a public share's book, read: its pass cookie",
+        ["POST /api/v1/shared/{id:long}/uploads"] =
+            "a file sent through a drop link: its pass cookie; the link's total, the owner's upload right",
+        ["PUT /api/v1/shared/{id:long}/uploads/{uploadId:regex(^[0-9a-f]{{32}}$)}"] =
+            "a chunk of that file: its pass cookie and the upload's random id, of this link only",
+        ["POST /api/v1/shared/{id:long}/uploads/{uploadId:regex(^[0-9a-f]{{32}}$)}/finish"] =
+            "that file put in the link's folder, a name taken kept as both: its pass cookie",
+        ["DELETE /api/v1/shared/{id:long}/uploads/{uploadId:regex(^[0-9a-f]{{32}}$)}"] =
+            "that file given up: its pass cookie",
         ["GET /api/v1/setup/"] = "the setup page; hosting only while the setup is open",
         ["POST /api/v1/setup/"] = "the first administrator: the setup code, or the setup link from this computer",
     };

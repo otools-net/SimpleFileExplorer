@@ -1,4 +1,4 @@
-import { formatDate } from '../core/format';
+import { formatDate, formatSize } from '../core/format';
 import { icu } from '../core/i18n/icu';
 import { baseName } from '../core/paths';
 import { PublicShareInfo } from './share.models';
@@ -50,11 +50,15 @@ function endedText(share: PublicShareInfo): string {
     }
 }
 
-/** How often a link was opened and its files downloaded, with the limit when it has one. */
+/**
+ * How often a link was opened and its files downloaded, with the limit when it has one; for a link that receives
+ * files, the files it received and its total.
+ */
 export function countsText(share: PublicShareInfo): string {
     const opens = icu($localize`{count, plural, =0 {Never opened} one {Opened once} other {Opened # times}}`, {
         count: share.openCount,
     });
+    if (share.kind === 'drop') return `${opens} · ${receivedText(share)}`;
     const downloads =
         share.downloadLimit === null
             ? icu($localize`{count, plural, one {# download} other {# downloads}}`, { count: share.downloadCount })
@@ -63,4 +67,16 @@ export function countsText(share: PublicShareInfo): string {
                   limit: share.downloadLimit,
               });
     return `${opens} · ${downloads}`;
+}
+
+/** The files that a link that receives files received, their size and the link's total. */
+export function receivedText(share: PublicShareInfo): string {
+    const files = share.droppedFiles ?? 0;
+    const size = formatSize(share.droppedBytes ?? 0);
+    const total = formatSize(share.dropLimit ?? 0);
+    return icu(
+        $localize`{count, plural, =0 {No file received yet ({total} allowed)} one {# file received ({size} of \
+{total} allowed)} other {# files received ({size} of {total} allowed)}}`,
+        { count: files, size, total },
+    );
 }

@@ -82,6 +82,9 @@ describe('The share form', () => {
             allowDownload: true,
             showSubfolders: true,
             downloadLimit: 10,
+            uploadOnly: false,
+            dropLimit: null,
+            dropFileLimit: null,
         });
         expect(inputOf(form({ expiry: 'never' }), NOW)).toMatchObject({ expires: null, downloadLimit: null });
     });
@@ -97,5 +100,39 @@ describe('The share form', () => {
         });
         const changed = { ...formOf(editing), expiry: 'never' as const, removePassword: true, limitDownloads: false };
         expect(updateOf(changed, NOW)).toMatchObject({ noExpiry: true, removePassword: true, noDownloadLimit: true });
+    });
+});
+
+describe('A link that receives files', () => {
+    const MB = 1024 * 1024;
+
+    it("proposes 1 GB in all, or the space's maximum when it is smaller", () => {
+        expect(newForm('30').dropMegabytes).toBe(1024);
+        expect(newForm('30', '', 500).dropMegabytes).toBe(500);
+        expect(newForm('30', '', 0).dropMegabytes).toBe(1024);
+    });
+
+    it('checks the total against the space and the largest file against the total', () => {
+        const rules = { ...OPEN, maxDropMegabytes: 2048 };
+        expect(formProblem(form({ uploadOnly: true }), context({ rules }))).toBeNull();
+        expect(formProblem(form({ uploadOnly: true, dropMegabytes: 0 }), context())).toContain('1 MB or more');
+        expect(formProblem(form({ uploadOnly: true, dropMegabytes: 4096 }), context({ rules }))).toContain('2048');
+        const file = form({ uploadOnly: true, dropMegabytes: 10, limitFileSize: true, fileMegabytes: 11 });
+        expect(formProblem(file, context())).toContain("can't be more than the total");
+    });
+
+    it('sends its sizes in bytes, and keeps them out of a reading link', () => {
+        const drop = form({ uploadOnly: true, dropMegabytes: 10, limitFileSize: true, fileMegabytes: 2 });
+        expect(inputOf(drop, NOW)).toMatchObject({ uploadOnly: true, dropLimit: 10 * MB, dropFileLimit: 2 * MB });
+        expect(inputOf(form({ dropMegabytes: 10 }), NOW)).toMatchObject({ dropLimit: null, dropFileLimit: null });
+    });
+
+    it('changes its sizes, and drops the largest file when it is no longer limited', () => {
+        const editing = share({ kind: 'drop', dropLimit: 50 * MB, dropFileLimit: 5 * MB });
+        const kept = formOf(editing);
+        expect(kept).toMatchObject({ uploadOnly: true, dropMegabytes: 50, limitFileSize: true, fileMegabytes: 5 });
+        expect(updateOf(kept, NOW)).toMatchObject({ dropLimit: 50 * MB, dropFileLimit: 5 * MB });
+        expect(updateOf({ ...kept, limitFileSize: false }, NOW)).toMatchObject({ noDropFileLimit: true });
+        expect(updateOf(kept, NOW).downloadLimit).toBeUndefined();
     });
 });

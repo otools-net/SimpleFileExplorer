@@ -3,7 +3,10 @@ using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Otools.Net.Sfe.Api.Endpoints.FolderRights;
 using Otools.Net.Sfe.Api.Endpoints.Sharing;
+using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.FolderPolicies;
 using Otools.Net.Sfe.Core.Access.Sharing;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Logs;
@@ -118,6 +121,39 @@ public abstract class SharedTestBase
             Token
         );
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, await response.Content.ReadAsStringAsync(Token));
+    }
+
+    /// <summary>Gives the group these rights, as an administrator does.</summary>
+    protected async Task SetRightsAsync(HttpClient admin, GroupInfo group, IReadOnlyList<string> rights)
+    {
+        using var response = await admin.PutAsJsonAsync(
+            $"{V1}/access/groups/{group.Id}",
+            new GroupInput(group.Name, Rights: rights, MemberIds: group.MemberIds),
+            Json,
+            Token
+        );
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, await response.Content.ReadAsStringAsync(Token));
+    }
+
+    /// <summary>Sets (null: removes) the group's folder rule at the path.</summary>
+    protected async Task SetRuleAsync(HttpClient admin, string path, int groupId, FolderLevel? level)
+    {
+        using var response = await admin.PutAsJsonAsync(
+            $"{V1}/access/folder-rules",
+            new FolderRuleChange(path, groupId, null, level),
+            Json,
+            Token
+        );
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, await response.Content.ReadAsStringAsync(Token));
+    }
+
+    /// <summary>The services of the default space (its uploads, its browser…).</summary>
+    protected async Task<IServiceProvider> SpaceServicesAsync(WebApplicationFactory<Program> factory)
+    {
+        var accounts = factory.Services.GetRequiredService<Core.Access.AccessService>();
+        var tenant = (await accounts.GetTenantsAsync(Token)).Single(t => t.IsDefault).Id;
+        var registry = factory.Services.GetRequiredService<Api.Tenancy.TenantRegistry>();
+        return (await registry.GetAsync(tenant, Token))!.Services;
     }
 
     protected HttpClient Keep(HttpClient client)

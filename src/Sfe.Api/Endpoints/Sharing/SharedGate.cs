@@ -19,14 +19,28 @@ public sealed class SharedGate(
     ILogger<SharedGate> logger
 )
 {
-    /// <summary>The share of id <paramref name="id"/> when the request carries its pass and the share answers now.</summary>
-    internal async Task<SharedScope?> PassedAsync(HttpContext context, long id)
+    /// <summary>
+    /// The share of id <paramref name="id"/> when the request carries its pass, the share answers now and it is used
+    /// as <paramref name="use"/> says: a drop link is never read, only sent files (agents/docs/features/file-drop.md).
+    /// </summary>
+    internal async Task<SharedScope?> PassedAsync(HttpContext context, long id, SharedUse use = SharedUse.Read)
     {
         if (passes.StampOf(context, id) is not { } stamp)
             return null;
         var share = await guests.FindAsync(id, context.RequestAborted);
-        return share is not null && share.PassStamp == stamp ? await ScopeAsync(share, context.RequestAborted) : null;
+        if (share is null || share.PassStamp != stamp || !Fits(share, use))
+            return null;
+        return await ScopeAsync(share, context.RequestAborted);
     }
+
+    /// <summary>A drop link answers only its summary and its uploads; other links never take files.</summary>
+    private static bool Fits(GuestShare share, SharedUse use) =>
+        use switch
+        {
+            SharedUse.Read => !share.IsDrop,
+            SharedUse.Drop => share.IsDrop,
+            _ => true,
+        };
 
     /// <summary>What <paramref name="share"/> gives now; null when it doesn't answer its guests.</summary>
     internal async Task<SharedScope?> ScopeAsync(GuestShare share, CancellationToken cancellationToken)
@@ -35,7 +49,10 @@ public sealed class SharedGate(
             return null;
         if (await spaces.ScopeAsync(share, cancellationToken) is not { } scope)
             return null;
-        return share.Kind == PublicShareKind.Items || await TargetAnswersAsync(scope, cancellationToken) ? scope : null;
+        if (share.Kind != PublicShareKind.Items && !await TargetAnswersAsync(scope, cancellationToken))
+            return null;
+        // A drop link stops as soon as its owner may no longer upload into its folder.
+        return !share.IsDrop || scope.MayReceive() ? scope : null;
     }
 
     /// <summary>

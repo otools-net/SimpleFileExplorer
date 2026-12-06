@@ -48,6 +48,12 @@ public sealed record GuestShare
     /// <inheritdoc cref="PublicShare.DownloadCount"/>
     public int DownloadCount { get; init; }
 
+    /// <inheritdoc cref="PublicShare.DropLimit"/>
+    public long? DropLimit { get; init; }
+
+    /// <inheritdoc cref="PublicShare.DropFileLimit"/>
+    public long? DropFileLimit { get; init; }
+
     /// <inheritdoc cref="PublicShare.Expires"/>
     public DateTime? Expires { get; init; }
 
@@ -59,6 +65,9 @@ public sealed record GuestShare
 
     /// <summary>Neither ended nor expired at <paramref name="now"/> (UTC).</summary>
     public bool IsOpenAt(DateTime now) => Ended is null && (Expires is null || Expires > now);
+
+    /// <summary>A drop link: guests only send files into its folder, and see nothing of it.</summary>
+    public bool IsDrop => Kind == PublicShareKind.Drop;
 
     /// <summary>Its download limit is reached (as far as this copy knows).</summary>
     public bool LimitReached => DownloadLimit is { } limit && DownloadCount >= limit;

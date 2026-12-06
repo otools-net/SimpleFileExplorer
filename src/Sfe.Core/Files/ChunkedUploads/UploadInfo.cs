@@ -11,6 +11,10 @@ namespace Otools.Net.Sfe.Core.Files.ChunkedUploads;
 /// <param name="OwnerName">The uploader's name.</param>
 /// <param name="Started">When the upload started.</param>
 /// <param name="LastActivity">When its last chunk came.</param>
+/// <param name="ShareId">
+/// The public link (a drop link) a guest sends it through; null for an account's upload. Such uploads are never
+/// listed for an account (only for the space's administrators) and count towards the link's total while unfinished.
+/// </param>
 public sealed record UploadInfo(
     string Id,
     string Target,
@@ -21,5 +25,6 @@ public sealed record UploadInfo(
     int? OwnerId,
     string OwnerName,
     DateTimeOffset Started,
-    DateTimeOffset LastActivity
+    DateTimeOffset LastActivity,
+    long? ShareId = null
 );

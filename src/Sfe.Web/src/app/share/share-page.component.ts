@@ -17,6 +17,8 @@ import { IconComponent } from '../shared/icon.component';
 import { libraryItemOf, SharedItem } from './share.models';
 import { shareTokenOf } from './share-address';
 import { guestFormatOf, SharedFiles } from './share-file-source';
+import { ShareDrop } from './share-drop';
+import { ShareDropComponent } from './share-drop.component';
 import { ShareFolder } from './share-folder';
 import { ShareItemsComponent, ShareLayout } from './share-items.component';
 import { ShareSession } from './share-session';
@@ -36,7 +38,14 @@ const LAYOUT_KEY = 'sfe.share.layout';
  */
 @Component({
     selector: 'sfe-share-page',
-    imports: [EmptyStateComponent, IconComponent, ShareItemsComponent, ShareViewerComponent, WhenSeenDirective],
+    imports: [
+        EmptyStateComponent,
+        IconComponent,
+        ShareDropComponent,
+        ShareItemsComponent,
+        ShareViewerComponent,
+        WhenSeenDirective,
+    ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'share-page', '(window:hashchange)': 'reload()' },
     templateUrl: './share-page.component.html',
@@ -49,6 +58,8 @@ export class SharePageComponent {
 
     protected readonly session = new ShareSession(this.api, shareTokenOf(location.hash));
     protected readonly folder = new ShareFolder(this.api, this.session);
+    /** The files sent through a link that receives files. */
+    protected readonly drop = new ShareDrop(this.api, this.session);
     protected readonly share = this.session.share;
     protected readonly state = this.session.state;
     protected readonly texts = shareTexts;
@@ -79,7 +90,7 @@ export class SharePageComponent {
     /** The line under the title about downloads: view only, none left, or how many are left. */
     protected readonly downloadNote = computed(() => {
         const share = this.share();
-        if (!share) return null;
+        if (!share || share.kind === 'drop') return null;
         if (!share.allowDownload) return this.texts.viewOnly();
         if (share.downloadsLeft === 0) return this.texts.noDownloadsLeft();
         return share.downloadsLeft === null ? null : this.texts.downloadsLeft(share.downloadsLeft);
@@ -164,6 +175,8 @@ export class SharePageComponent {
 
     private async showShare(): Promise<void> {
         const share = this.share();
+        // A link that receives files lists nothing.
+        if (share?.kind === 'drop') return;
         if (share?.kind !== 'file') {
             await this.folder.openTop();
             return;

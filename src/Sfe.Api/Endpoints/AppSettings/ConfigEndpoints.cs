@@ -238,7 +238,8 @@ public static class ConfigEndpoints
                 shares.Enabled && !ServerModes.IsLocal(configuration),
                 Math.Max(0, shares.MaxDays),
                 shares.RequirePassword,
-                Math.Max(1, shares.MaxItems)
+                Math.Max(1, shares.MaxItems),
+                Math.Max(0, shares.MaxDropMegabytes)
             )
             : null;
 

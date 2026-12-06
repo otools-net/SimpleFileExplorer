@@ -4,6 +4,7 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Shares.Item;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Shares.Received;
 using Otools.Net.Sfe.Client.Generated.Models;
 using System.Collections.Generic;
 using System.IO;
@@ -18,6 +19,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me.Shares
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SharesRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The received property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Shares.Received.ReceivedRequestBuilder Received
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Shares.Received.ReceivedRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>Gets an item from the Otools.Net.Sfe.Client.Generated.api.v1.me.shares.item collection</summary>
         /// <param name="position">Unique identifier of the item</param>
         /// <returns>A <see cref="global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Shares.Item.SharesItemRequestBuilder"/></returns>

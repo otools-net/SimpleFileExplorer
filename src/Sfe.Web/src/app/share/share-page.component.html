@@ -71,7 +71,7 @@
                         <p>{{ note }}</p>
                     }
                 </div>
-                @if (share.kind !== 'file') {
+                @if (share.kind !== 'file' && share.kind !== 'drop') {
                     <div class="share-tools">
                         <button
                             type="button"
@@ -98,69 +98,75 @@
                     </div>
                 }
             </header>
-            @if (folder.trail().length) {
-                <nav class="share-crumbs" aria-label="Folders" i18n-aria-label>
-                    <button type="button" class="share-crumb" (click)="openCrumb(-1)">{{ share.name }}</button>
-                    @for (crumb of folder.trail(); track crumb.path; let index = $index; let last = $last) {
-                        <span class="share-crumb-sep" aria-hidden="true">›</span>
-                        @if (last) {
-                            <span class="share-crumb current" aria-current="page">{{ crumb.name }}</span>
-                        } @else {
-                            <button type="button" class="share-crumb" (click)="openCrumb(index)">{{ crumb.name }}</button>
+            @if (share.kind === 'drop') {
+                <sfe-share-drop [drop]="drop" [maxFileBytes]="share.maxFileBytes ?? null" />
+            } @else {
+                @if (folder.trail().length) {
+                    <nav class="share-crumbs" aria-label="Folders" i18n-aria-label>
+                        <button type="button" class="share-crumb" (click)="openCrumb(-1)">{{ share.name }}</button>
+                        @for (crumb of folder.trail(); track crumb.path; let index = $index; let last = $last) {
+                            <span class="share-crumb-sep" aria-hidden="true">›</span>
+                            @if (last) {
+                                <span class="share-crumb current" aria-current="page">{{ crumb.name }}</span>
+                            } @else {
+                                <button type="button" class="share-crumb" (click)="openCrumb(index)">
+                                    {{ crumb.name }}
+                                </button>
+                            }
                         }
+                    </nav>
+                }
+                <main class="share-content" [attr.aria-busy]="folder.loading()">
+                    <sfe-share-items
+                        [folders]="folders()"
+                        [items]="listed()"
+                        [layout]="layout()"
+                        [files]="files"
+                        [viewable]="viewable"
+                        (openFolder)="openFolder($event)"
+                        (openFile)="openFile($event)"
+                        (downloaded)="countDownload()"
+                    />
+                    @if (share.kind !== 'file' && empty()) {
+                        <sfe-empty-state icon="folder" [heading]="texts.emptyFolder()" />
                     }
-                </nav>
-            }
-            <main class="share-content" [attr.aria-busy]="folder.loading()">
-                <sfe-share-items
-                    [folders]="folders()"
-                    [items]="listed()"
-                    [layout]="layout()"
+                    @if (folder.failed()) {
+                        <sfe-empty-state icon="close" [heading]="texts.errorHeading()" [text]="texts.errorText()">
+                            <button
+                                type="button"
+                                class="button"
+                                title="Open the link again."
+                                i18n-title
+                                (click)="retry()"
+                                i18n
+                            >Try again</button>
+                        </sfe-empty-state>
+                    }
+                    @if (folder.hasMore()) {
+                        <div class="sentinel" (sfeWhenSeen)="loadMore()"><span class="spinner"></span></div>
+                    } @else if (folder.loading()) {
+                        <div class="share-opening"><span class="spinner"></span></div>
+                    }
+                </main>
+                @if (zipUrl(); as url) {
+                    <footer class="share-foot">
+                        <a
+                            class="button primary share-zip"
+                            download
+                            data-share-zip
+                            [title]="zipHint()"
+                            [href]="url"
+                            (click)="countDownload()"
+                        ><svg sfeIcon="download"></svg><span i18n>Download all</span></a>
+                    </footer>
+                }
+                <sfe-share-viewer
                     [files]="files"
-                    [viewable]="viewable"
-                    (openFolder)="openFolder($event)"
-                    (openFile)="openFile($event)"
+                    [items]="listedItems()"
+                    (wantsMore)="loadMore()"
                     (downloaded)="countDownload()"
                 />
-                @if (share.kind !== 'file' && empty()) {
-                    <sfe-empty-state icon="folder" [heading]="texts.emptyFolder()" />
-                }
-                @if (folder.failed()) {
-                    <sfe-empty-state icon="close" [heading]="texts.errorHeading()" [text]="texts.errorText()">
-                        <button
-                            type="button"
-                            class="button"
-                            title="Open the link again."
-                            i18n-title
-                            (click)="retry()"
-                            i18n
-                        >Try again</button>
-                    </sfe-empty-state>
-                }
-                @if (folder.hasMore()) {
-                    <div class="sentinel" (sfeWhenSeen)="loadMore()"><span class="spinner"></span></div>
-                } @else if (folder.loading()) {
-                    <div class="share-opening"><span class="spinner"></span></div>
-                }
-            </main>
-            @if (zipUrl(); as url) {
-                <footer class="share-foot">
-                    <a
-                        class="button primary share-zip"
-                        download
-                        data-share-zip
-                        [title]="zipHint()"
-                        [href]="url"
-                        (click)="countDownload()"
-                    ><svg sfeIcon="download"></svg><span i18n>Download all</span></a>
-                </footer>
             }
-            <sfe-share-viewer
-                [files]="files"
-                [items]="listedItems()"
-                (wantsMore)="loadMore()"
-                (downloaded)="countDownload()"
-            />
         }
     }
 }

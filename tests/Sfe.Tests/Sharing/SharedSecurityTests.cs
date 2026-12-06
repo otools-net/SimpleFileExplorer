@@ -402,28 +402,6 @@ public sealed class SharedSecurityTests : SharedTestBase
         return response.StatusCode;
     }
 
-    private async Task SetRightsAsync(HttpClient admin, GroupInfo group, IReadOnlyList<string> rights)
-    {
-        using var response = await admin.PutAsJsonAsync(
-            $"{V1}/access/groups/{group.Id}",
-            new GroupInput(group.Name, Rights: rights, MemberIds: group.MemberIds),
-            Json,
-            Token
-        );
-        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, await response.Content.ReadAsStringAsync(Token));
-    }
-
-    private async Task SetRuleAsync(HttpClient admin, string path, int groupId, FolderLevel? level)
-    {
-        using var response = await admin.PutAsJsonAsync(
-            $"{V1}/access/folder-rules",
-            new FolderRuleChange(path, groupId, null, level),
-            Json,
-            Token
-        );
-        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, await response.Content.ReadAsStringAsync(Token));
-    }
-
     private async Task PutUserAsync(HttpClient admin, int id, UserInput input)
     {
         using var response = await admin.PutAsJsonAsync($"{V1}/access/users/{id}", input, Json, Token);

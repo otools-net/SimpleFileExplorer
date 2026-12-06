@@ -49,6 +49,7 @@ security.accessTokens.maxPerAccount: The tokens of an account are 1 to 1000.
 mail.port: The port is a number from 1 to 65535 (587 for most providers).
 shares.maxDays: The longest life of a link is 0 (no limit) to 3650 days.
 shares.maxItems: A link can give 1 to 1000 files and folders.
+shares.maxDropMegabytes: The most that a link can receive is 0 (no maximum) to 1048576 MB.
 reading.code.size: The text size must be between 10 and 32.
 reading.code.width: Choose a width from the list.
 reading.code.padding: Choose margins from the list.

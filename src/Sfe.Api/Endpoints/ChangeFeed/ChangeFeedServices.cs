@@ -1,4 +1,5 @@
 using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Core.Access.Sharing;
 using Otools.Net.Sfe.Core.Connections.Indexing.Following;
 using Otools.Net.Sfe.Core.Files.TrashBin;
 using Otools.Net.Sfe.Core.Files.Writing;
@@ -23,6 +24,7 @@ internal sealed record ChangeFeedServices(
     TrashChanges Trash,
     ItemsBeingWritten Writing,
     TaskEndings TaskEndings,
+    DropArrivals Drops,
     LibraryPaths Paths,
     CurrentAccess Current,
     IHttpContextAccessor Accessor,

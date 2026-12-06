@@ -17,6 +17,21 @@ public static class SharedLimits
     /// <summary>Files and previews of shares: requests of one address at once, the next ones queued.</summary>
     public const string Media = "share-media";
 
+    /// <summary>Files started, finished or cancelled through drop links, per minute and address.</summary>
+    public const string Drop = "share-drop";
+
+    /// <summary>Chunks sent through drop links: requests of one address at once, the next ones queued.</summary>
+    public const string DropChunks = "share-drop-chunks";
+
+    /// <summary>Files one address may start, finish or cancel per minute through drop links.</summary>
+    public const int DropsPerMinute = 240;
+
+    /// <summary>Chunks one address sends at once through drop links.</summary>
+    public const int DropChunksAtOnce = 4;
+
+    /// <summary>Chunks one address may queue.</summary>
+    public const int DropChunkQueue = 32;
+
     /// <summary>Shares one address may open per minute.</summary>
     public const int OpensPerMinute = 30;
 
@@ -46,6 +61,21 @@ public static class SharedLimits
             {
                 PermitLimit = OpensPerMinute,
                 Window = TimeSpan.FromMinutes(1),
+            })
+        );
+        options.AddPolicy(Drop, context =>
+            RateLimitPartition.GetFixedWindowLimiter(AddressKeys.Of(context), _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = DropsPerMinute,
+                Window = TimeSpan.FromMinutes(1),
+            })
+        );
+        options.AddPolicy(DropChunks, context =>
+            RateLimitPartition.GetConcurrencyLimiter(AddressKeys.Of(context), _ => new ConcurrencyLimiterOptions
+            {
+                PermitLimit = DropChunksAtOnce,
+                QueueLimit = DropChunkQueue,
+                QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
             })
         );
         options.AddPolicy(Media, context =>

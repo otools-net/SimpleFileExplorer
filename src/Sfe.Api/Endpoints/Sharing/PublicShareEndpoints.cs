@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Otools.Net.Sfe.Api.Security.RightChecks;
 using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Access.Sharing;
+using Otools.Net.Sfe.Core.Data;
+using Otools.Net.Sfe.Core.Options.Accounts;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Search;
 using CreateResult = Microsoft.AspNetCore.Http.HttpResults.Results<
@@ -25,6 +27,12 @@ public static class PublicShareEndpoints
         finds now become the items, at most the space's `Shares:MaxItems`). The account needs `files.view` and
         `files.share` at each path. The answer's `link` is relative to the app's address. 409 `shares-off` while the
         space's public shares are off or the server is in Local mode.
+        """;
+
+    private const string ReceivedDescription = """
+        One line per link of the session's space that received files the account wasn't told of: how many arrived
+        since. They are marked told, so another page or browser asking at the same time gets none of them: the page
+        that takes them records one notification per link. The change feed's `received` event says when to ask.
         """;
 
     private const string ListDescription = """
@@ -54,6 +62,11 @@ public static class PublicShareEndpoints
             .NotLibraryPaths()
             .WithName("ChangeOwnPublicShare")
             .WithSummary("Changes the options, password, end date or link of one of the account's public shares.");
+        mine.MapPost("/received", TakeReceivedAsync)
+            .FolderScoped("the account's own links that receive files, in the session's space")
+            .WithName("TakeReceivedFiles")
+            .WithSummary("The files that guests sent through the account's links since it was last told; taken once.")
+            .WithDescription(ReceivedDescription);
         mine.MapDelete("/{id:long}", EndAsync)
             .NotLibraryPaths()
             .WithName("EndOwnPublicShare")
@@ -81,7 +94,7 @@ public static class PublicShareEndpoints
         if (target.Verdict != PathVerdict.Allowed)
             return target.Verdict == PathVerdict.Forbidden ? TypedResults.Forbid() : TypedResults.NotFound();
 
-        var draft = Draft(input, target, state.TenantId, user.Id);
+        var draft = Draft(input, target, (state.TenantId, user.Id, services.Shares));
         var made = await services.Store.CreateAsync(draft, services.Shares, cancellationToken);
         return made.Share is { } share
             ? TypedResults.Created(ApiRoutes.Location($"me/shares/{share.Id}"), share)
@@ -124,6 +137,15 @@ public static class PublicShareEndpoints
         return changed.Share is { } share ? TypedResults.Ok(share) : TypedResults.NotFound();
     }
 
+    private static async Task<Results<Ok<IReadOnlyList<DropNewsItem>>, ForbidHttpResult>> TakeReceivedAsync(
+        [AsParameters] PublicShareServices services,
+        DropNews news,
+        CancellationToken cancellationToken
+    ) =>
+        await services.Current.GetAsync() is { User: { } user } state
+            ? TypedResults.Ok(await news.TakeAsync(user.Id, state.TenantId, cancellationToken))
+            : TypedResults.Forbid();
+
     private static async Task<Results<NoContent, NotFound>> EndAsync(
         [AsParameters] PublicShareServices services,
         long id,
@@ -134,11 +156,15 @@ public static class PublicShareEndpoints
             ? TypedResults.NoContent()
             : TypedResults.NotFound();
 
-    private static PublicShareDraft Draft(PublicShareInput input, ShareTarget target, int tenantId, int userId) =>
+    private static PublicShareDraft Draft(
+        PublicShareInput input,
+        ShareTarget target,
+        (int TenantId, int UserId, ShareOptions Shares) owner
+    ) =>
         new()
         {
-            TenantId = tenantId,
-            UserId = userId,
+            TenantId = owner.TenantId,
+            UserId = owner.UserId,
             Kind = target.Kind,
             Path = target.Path,
             Items = target.Items ?? [],
@@ -148,7 +174,16 @@ public static class PublicShareEndpoints
             AllowDownload = input.AllowDownload,
             ShowSubfolders = input.ShowSubfolders,
             DownloadLimit = input.DownloadLimit,
+            DropLimit = target.Kind == PublicShareKind.Drop ? input.DropLimit ?? DefaultDropLimit(owner.Shares) : null,
+            DropFileLimit = input.DropFileLimit,
         };
+
+    /// <summary>The total of a link that receives files when none is given: 1 GB, or the space's maximum.</summary>
+    private static long DefaultDropLimit(ShareOptions shares)
+    {
+        const long gigabyte = 1024L * 1024 * 1024;
+        return shares.MaxDropMegabytes > 0 ? Math.Min(gigabyte, shares.MaxDropMegabytes * 1024L * 1024) : gigabyte;
+    }
 
     private static PublicShareChange Change(PublicShareUpdate update) =>
         new()
@@ -162,6 +197,9 @@ public static class PublicShareEndpoints
             ShowSubfolders = update.ShowSubfolders,
             DownloadLimit = update.DownloadLimit,
             NoDownloadLimit = update.NoDownloadLimit,
+            DropLimit = update.DropLimit,
+            DropFileLimit = update.DropFileLimit,
+            NoDropFileLimit = update.NoDropFileLimit,
             NewAddress = update.NewAddress,
         };
 

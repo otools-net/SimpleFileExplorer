@@ -1,0 +1,81 @@
+<p class="share-drop-intro">{{ texts.intro() }}</p>
+@if (maxNote(); as note) {
+    <p class="share-drop-intro" data-share-drop-max>{{ note }}</p>
+}
+<label
+    class="share-drop-zone"
+    data-share-drop-zone
+    [class.over]="over()"
+    (dragover)="dragOver($event)"
+    (dragleave)="dragLeave()"
+    (drop)="dropped($event)"
+>
+    <svg sfeIcon="upload"></svg>
+    <strong>{{ texts.dropHere() }}</strong>
+    <span>{{ texts.orChoose() }}</span>
+    <span class="button primary" [title]="texts.chooseHint()" i18n>Choose files</span>
+    <input type="file" multiple class="visually-hidden" data-share-drop-input (change)="picked($event)">
+</label>
+@if (drop().items().length) {
+    <section class="share-drop-list" aria-live="polite">
+        <header class="share-drop-head">
+            <span data-share-drop-sent>{{ texts.sent(drop().doneCount()) }}</span>
+            @if (finished()) {
+                <button
+                    type="button"
+                    class="button"
+                    [title]="texts.clearHint()"
+                    (click)="drop().clearFinished()"
+                    i18n
+                >Clear the list</button>
+            }
+        </header>
+        @if (drop().busy()) {
+            <p class="share-drop-note">{{ texts.stillSending() }}</p>
+        }
+        <ul>
+            @for (item of drop().items(); track item.key) {
+                <li class="share-drop-item" data-share-drop-item [attr.data-state]="item.state">
+                    <span class="share-drop-name">{{ item.name }}</span>
+                    @switch (item.state) {
+                        @case ('sending') {
+                            <progress max="100" [value]="percent(item)" [attr.aria-label]="item.name"></progress>
+                            <span class="share-drop-state">{{ progress(item) }}</span>
+                        }
+                        @case ('done') {
+                            <span class="share-drop-state done">
+                                <svg sfeIcon="check"></svg>{{ texts.stateDone() }}
+                            </span>
+                        }
+                        @case ('queued') {
+                            <span class="share-drop-state">{{ texts.stateQueued() }}</span>
+                        }
+                        @case ('cancelled') {
+                            <span class="share-drop-state">{{ texts.stateCancelled() }}</span>
+                        }
+                        @case ('failed') {
+                            <span class="share-drop-state form-error" role="alert">{{ item.message }}</span>
+                        }
+                    }
+                    @if (canCancel(item)) {
+                        <button
+                            type="button"
+                            class="icon-button"
+                            [title]="texts.cancelHint(item.name)"
+                            [attr.aria-label]="texts.cancelHint(item.name)"
+                            (click)="drop().cancel(item)"
+                        ><svg sfeIcon="close"></svg></button>
+                    } @else if (canRetry(item)) {
+                        <button
+                            type="button"
+                            class="icon-button"
+                            [title]="texts.retryHint(item.name)"
+                            [attr.aria-label]="texts.retryHint(item.name)"
+                            (click)="drop().retry(item)"
+                        ><svg sfeIcon="refresh"></svg></button>
+                    }
+                </li>
+            }
+        </ul>
+    </section>
+}

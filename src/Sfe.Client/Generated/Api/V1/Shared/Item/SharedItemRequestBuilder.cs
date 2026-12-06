@@ -7,6 +7,7 @@ using Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Epub;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Items;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Raw;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Thumbnail;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Uploads;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Zip;
 using Otools.Net.Sfe.Client.Generated.Models;
 using System.Collections.Generic;
@@ -41,6 +42,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Thumbnail.ThumbnailRequestBuilder Thumbnail
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Thumbnail.ThumbnailRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The uploads property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Uploads.UploadsRequestBuilder Uploads
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Uploads.UploadsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The zip property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Zip.ZipRequestBuilder Zip

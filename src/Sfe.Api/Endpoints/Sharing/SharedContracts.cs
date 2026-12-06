@@ -49,6 +49,12 @@ public sealed record SharedSummary
 
     /// <summary>The file of a share of one file; null otherwise.</summary>
     public SharedItem? File { get; init; }
+
+    /// <summary>
+    /// A drop link (guests only send files): the largest file it takes, in bytes; null for other links, and when only
+    /// the link's total limits a file.
+    /// </summary>
+    public long? MaxFileBytes { get; init; }
 }
 
 /// <summary>A file or folder of a public share.</summary>

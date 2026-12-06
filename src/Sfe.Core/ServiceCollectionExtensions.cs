@@ -301,6 +301,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<SettingsService>();
         services.AddSingleton<DatabaseInitializer>();
         services.AddSingleton<TaskEndings>();
+        // Per space: the feeds of its pages tell owners of files sent through their drop links.
+        services.AddSingleton<Access.Sharing.DropArrivals>();
         services.AddSingleton<TaskHistory>();
         services.AddSingleton<MediaTasks>();
         services.AddSingleton<BackgroundTasks>();

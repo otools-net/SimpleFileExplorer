@@ -1,7 +1,10 @@
 import { ItemKind, LibraryItem } from '../core/models/models';
 
-/** What a public share gives (`api/v1/shared`): one file, a folder, or items chosen by its owner. */
-export type SharedKind = 'file' | 'folder' | 'items';
+/**
+ * What a public share gives (`api/v1/shared`): one file, a folder, items chosen by its owner, or a folder that guests
+ * only send files into (`drop`: they see nothing of it).
+ */
+export type SharedKind = 'file' | 'folder' | 'items' | 'drop';
 
 /** A file or folder of a share, as the guests' routes answer it; `path` is passed back to them as it is. */
 export interface SharedItem {
@@ -28,6 +31,15 @@ export interface SharedSummary {
     itemCount: number;
     /** The file of a share of one file. */
     file: SharedItem | null;
+    /** A drop link: the largest file it takes, in bytes; null when only its total limits a file. */
+    maxFileBytes?: number | null;
+}
+
+/** A file being sent through a drop link: how much the server has. */
+export interface SharedUpload {
+    id: string;
+    size: number;
+    received: number;
 }
 
 /** The answer to `POST shared/open`: the share, or only that it needs its password. */

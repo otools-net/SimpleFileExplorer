@@ -124,6 +124,7 @@ their status.
 | `connection-unusable` | 409 | the connection is turned off, or no longer allowed |
 | `download-limit` | 410 | the link's download limit is reached: its files can still be viewed |
 | `downloads-off` | 403 | the owner of the link doesn't allow downloads |
+| `drop-full` | 409 | the link that receives files has received as much as its owner allows |
 | `file-changed` | 412 | the text file changed since it was read (its current version in `version`) |
 | `file-exists` | 409 | something of that name is already there |
 | `file-is-link` | 409 | the file is a link: it isn't saved over |
@@ -147,6 +148,6 @@ their status.
 | `share-gone` | 404 | nothing was found at this public link: it is unknown, ended, expired or stopped, or it doesn't give what was asked |
 | `shares-off` | 409 | public shares are off in the space, or the server is in Local mode: no link can be made or changed |
 | `tenant-changed` | 409 | the session is in another space now: reload |
-| `too-large` | 413 | too large to be shown or saved as text, or read from an archive |
+| `too-large` | 413 | too large to be shown or saved as text, read from an archive, or sent through a link that receives files |
 | `version-required` | 428 | saving over a file needs the version it replaces (`If-Match`) |
 | `wrong-password` | 403, 422 | the archive needs a password, or the one given doesn't open it; a public link's password is wrong |

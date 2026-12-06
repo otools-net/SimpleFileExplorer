@@ -11,4 +11,10 @@ public enum PublicShareKind
 
     /// <summary>Files and folders chosen one by one, or the results of a search when the share was made.</summary>
     Items,
+
+    /// <summary>
+    /// A folder that guests only send files into (A2, "file drop"): they never see what it holds. Its limits and counts
+    /// are the <c>Drop…</c> columns of <see cref="PublicShare"/>.
+    /// </summary>
+    Drop,
 }

@@ -3763,8 +3763,8 @@
         "tags": [
           "Files"
         ],
-        "summary": "Server-sent events: `changed` with `{ path, origin }` (and `connection` for a connection's) each time a folder is changed through SFE; `keepAlive` with `{ state }`; `trash`; `writing` with `{ path, items }`; `task`; `ping`.",
-        "description": "Open with `EventSource`; `origin` is the `X-SFE-Tab` header of the request that changed it (a tab\nskips its own). `keepAlive` comes first, then each time keep alive's state changes: `none` (off, or\nnothing pinged), `ok`, `failing`; no folder nor error is named. `trash` (to callers with files.delete or\nfiles.deletePermanently) when something came into or left the trash: ask its count again. `writing` with\n`{ path, items: [{ name, finalName, bytesDone, bytesTotal }] }` when items being written in a folder the\ncaller sees moved on, started or ended (at most every 300 ms\nper folder, and every 3 s while some are; `name` ends with\n`.sfe-partial`, `bytesTotal` 0 when unknown, `items` empty once the last one ended). `changed` with\n`outside` true: a folder changed outside SFE (another program), told only for folders some tab watches\n(`PUT files/changes/watch`, naming the feed's `tab`). `task` with `{ id, task, path, outcome, summary,\nfinished, mine }` when a background task's run ended: to the account that started it (`mine`), and failed\nruns to callers with tasks.view; transfers are not told. `since` (the latest `finished` seen) also sends\nthose that ended since then, among the last 50 the server keeps in memory. A `ping` event\nafter 25 s without anything keeps it open; it ends after\n10 minutes and the browser opens it again. 12 at once per\ncaller (429).",
+        "summary": "Server-sent events: `changed` with `{ path, origin }` (and `connection` for a connection's) each time a folder is changed through SFE; `keepAlive` with `{ state }`; `trash`; `writing` with `{ path, items }`; `task`; `received`; `ping`.",
+        "description": "Open with `EventSource`; `origin` is the `X-SFE-Tab` header of the request that changed it (a tab\nskips its own). `keepAlive` comes first, then each time keep alive's state changes: `none` (off, or\nnothing pinged), `ok`, `failing`; no folder nor error is named. `trash` (to callers with files.delete or\nfiles.deletePermanently) when something came into or left the trash: ask its count again. `writing` with\n`{ path, items: [{ name, finalName, bytesDone, bytesTotal }] }` when items being written in a folder the\ncaller sees moved on, started or ended (at most every 300 ms\nper folder, and every 3 s while some are; `name` ends with\n`.sfe-partial`, `bytesTotal` 0 when unknown, `items` empty once the last one ended). `changed` with\n`outside` true: a folder changed outside SFE (another program), told only for folders some tab watches\n(`PUT files/changes/watch`, naming the feed's `tab`). `task` with `{ id, task, path, outcome, summary,\nfinished, mine }` when a background task's run ended: to the account that started it (`mine`), and failed\nruns to callers with tasks.view; transfers are not told. `since` (the latest `finished` seen) also sends\nthose that ended since then, among the last 50 the server keeps in memory. `received` (to\nthe account only) when files arrived through its links that receive files, at most once a minute: take them\n(`POST me/shares/received`). A `ping` event\nafter 25 s without anything keeps it open; it ends after\n10 minutes and the browser opens it again. 12 at once per\ncaller (429).",
         "operationId": "FolderChanges",
         "parameters": [
           {
@@ -10174,6 +10174,36 @@
         ]
       }
     },
+    "/api/v1/me/shares/received": {
+      "post": {
+        "tags": [
+          "Public shares"
+        ],
+        "summary": "The files that guests sent through the account's links since it was last told; taken once.",
+        "description": "One line per link of the session's space that received files the account wasn't told of: how many arrived\nsince. They are marked told, so another page or browser asking at the same time gets none of them: the page\nthat takes them records one notification per link. The change feed's `received` event says when to ask.",
+        "operationId": "TakeReceivedFiles",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DropNewsItem"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.share"
+          ]
+        ]
+      }
+    },
     "/api/v1/access/shares": {
       "get": {
         "tags": [
@@ -10554,6 +10584,205 @@
         "responses": {
           "200": {
             "description": "OK"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.share"
+          ]
+        ]
+      }
+    },
+    "/api/v1/shared/{id}/uploads": {
+      "post": {
+        "tags": [
+          "Public shares for guests"
+        ],
+        "summary": "Starts sending a file through a drop link.",
+        "description": "Only for a drop link (guests send files and see nothing of its folder). One file name, no folder. The file\nmust fit the link's largest file (`maxFileBytes` of the summary) and what is left of its total (409\n`drop-full`), counting the files being sent at their full size. Answers the upload (201); then\n`PUT uploads/<id>?offset=` sends its bytes in chunks of at most 16 MB and\n`POST uploads/<id>/finish` puts it in the folder. At most 20 files of a link are sent\nat once (429).",
+        "operationId": "StartPublicShareUpload",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SharedDropStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedUpload"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.share"
+          ]
+        ]
+      }
+    },
+    "/api/v1/shared/{id}/uploads/{uploadId}": {
+      "put": {
+        "tags": [
+          "Public shares for guests"
+        ],
+        "summary": "Appends a chunk (the body) at `offset` to a file sent through a drop link.",
+        "description": "As `files/uploads/{id}` for an account: `offset` must be the bytes the server has (409 with the upload\notherwise); `Content-Digest: sha-256=:…:` checks the chunk (400 `chunk-digest` when it doesn't match).",
+        "operationId": "SendPublicShareUploadChunk",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "uploadId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedUpload"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedUpload"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.share"
+          ]
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Public shares for guests"
+        ],
+        "summary": "Stops sending a file through a drop link: what the server received is removed.",
+        "operationId": "CancelPublicShareUpload",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "uploadId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.share"
+          ]
+        ]
+      }
+    },
+    "/api/v1/shared/{id}/uploads/{uploadId}/finish": {
+      "post": {
+        "tags": [
+          "Public shares for guests"
+        ],
+        "summary": "Puts a file sent through a drop link into its folder.",
+        "description": "Puts the file, fully sent, into the link's folder. A name already there is kept as both (the new file gets\nanother name), and the answer is the same either way: guests never learn which names the folder holds.",
+        "operationId": "FinishPublicShareUpload",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "uploadId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
           }
         },
         "x-sfe-rights": [
@@ -15944,6 +16173,50 @@
           }
         }
       },
+      "DropNewsItem": {
+        "required": [
+          "id",
+          "label",
+          "path",
+          "files",
+          "lastDropped"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "files": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "lastDropped": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "DuplicateGroup": {
         "required": [
           "size",
@@ -20648,6 +20921,47 @@
             ],
             "format": "int32"
           },
+          "dropLimit": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "dropFileLimit": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "droppedBytes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "droppedFiles": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "lastDropped": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
           "openCount": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
@@ -20765,6 +21079,27 @@
               "string"
             ],
             "format": "int32"
+          },
+          "uploadOnly": {
+            "type": "boolean"
+          },
+          "dropLimit": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "dropFileLimit": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
           }
         }
       },
@@ -20772,7 +21107,8 @@
         "enum": [
           "file",
           "folder",
-          "items"
+          "items",
+          "drop"
         ]
       },
       "PublicSharePage": {
@@ -20856,6 +21192,27 @@
             "format": "int32"
           },
           "noDownloadLimit": {
+            "type": "boolean"
+          },
+          "dropLimit": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "dropFileLimit": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "noDropFileLimit": {
             "type": "boolean"
           },
           "newAddress": {
@@ -22793,6 +23150,32 @@
           }
         }
       },
+      "SharedDropStart": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "size": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "modified": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "SharedItem": {
         "required": [
           "name",
@@ -22970,6 +23353,44 @@
                 "$ref": "#/components/schemas/SharedItem"
               }
             ]
+          },
+          "maxFileBytes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "SharedUpload": {
+        "required": [
+          "id",
+          "size",
+          "received"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "size": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "received": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
           }
         }
       },
@@ -23041,7 +23462,8 @@
           "on",
           "maxDays",
           "requirePassword",
-          "maxItems"
+          "maxItems",
+          "maxDropMegabytes"
         ],
         "type": "object",
         "properties": {
@@ -23060,6 +23482,14 @@
             "type": "boolean"
           },
           "maxItems": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "maxDropMegabytes": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "integer",
@@ -23087,6 +23517,14 @@
             "type": "boolean"
           },
           "maxItems": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "maxDropMegabytes": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "integer",
@@ -26756,6 +27194,15 @@
           "lastActivity": {
             "type": "string",
             "format": "date-time"
+          },
+          "shareId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
           }
         }
       },
@@ -27219,6 +27666,7 @@
     "connection-unusable",
     "download-limit",
     "downloads-off",
+    "drop-full",
     "file-changed",
     "file-exists",
     "file-is-link",

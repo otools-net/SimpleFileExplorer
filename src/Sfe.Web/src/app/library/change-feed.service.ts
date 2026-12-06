@@ -5,6 +5,7 @@ import { KeepAliveState } from './library.models';
 import { Rights } from '../core/rights';
 import { ListingStore } from './listing.store';
 import { FolderWriting, WritingProgress } from '../files/writing-progress';
+import { DropNotices } from '../notifications/drop-notices';
 import { TaskEnded, TaskNotices } from '../notifications/task-notices';
 
 /** Changes close together (a move touches two folders, a folder upload many) make one reload. */
@@ -37,7 +38,8 @@ export interface FolderChange {
  * The browser opens the feed again by itself when it ends or drops. It also tells how keep alive goes (`keepAlive`)
  * and whether the server answers (`serverLost`), for the indicator of the ⋮ menu, that the trash changed
  * (`trashChanges`), for the sidebar's Trash link, how far items being written are (`WritingProgress`), and the runs of
- * background tasks that ended (`TaskNotices`; those that ended while the feed was closed when it opens again).
+ * background tasks that ended (`TaskNotices`; those that ended while the feed was closed when it opens again), and
+ * the files that arrived through the account's links (`DropNotices`, asked again each time it opens).
  */
 @Injectable({ providedIn: 'root' })
 export class ChangeFeed {
@@ -46,6 +48,7 @@ export class ChangeFeed {
     private readonly progress = inject(WritingProgress);
     private readonly api = inject(Api);
     private readonly tasks = inject(TaskNotices);
+    private readonly drops = inject(DropNotices);
 
     /** The folder last named to the server for this feed (`watchedKey`); `undefined`: none since it opened. */
     private watched: string | null | undefined;
@@ -206,6 +209,10 @@ export class ChangeFeed {
             this.heard();
             this.tasks.told(JSON.parse((event as MessageEvent<string>).data) as TaskEnded);
         });
+        source.addEventListener('received', () => {
+            this.heard();
+            void this.drops.check();
+        });
         source.addEventListener('keepAlive', (event) => {
             this.heard();
             this.keepAlive.set((JSON.parse((event as MessageEvent<string>).data) as { state: KeepAliveState }).state);
@@ -220,6 +227,8 @@ export class ChangeFeed {
         // A feed opened again follows nothing until told.
         this.watched = undefined;
         this.watch();
+        // Files sent through the account's links while no feed was open.
+        void this.drops.check();
         clearTimeout(this.lostTimer);
         this.lostTimer = undefined;
         this.heard();

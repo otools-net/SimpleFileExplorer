@@ -520,6 +520,21 @@ namespace Otools.Net.Sfe.Core.Data.AccessMigrations
                     b.Property<int?>("DownloadLimit")
                         .HasColumnType("int");
 
+                    b.Property<long?>("DropFileLimit")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DropLimit")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DroppedBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("DroppedFiles")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DropsTold")
+                        .HasColumnType("int");
+
                     b.Property<string>("EndReason")
                         .HasMaxLength(16)
                         .IsUnicode(false)
@@ -540,6 +555,9 @@ namespace Otools.Net.Sfe.Core.Data.AccessMigrations
                     b.Property<string>("Label")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("LastDropped")
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("LastOpened")
                         .HasColumnType("datetime2");

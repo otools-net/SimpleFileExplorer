@@ -58,6 +58,20 @@ changes them.`,
 the results of a search, from 1 to 1000.`,
                     onlyIn: 'external',
                 },
+                {
+                    key: 'shares.maxDropMegabytes',
+                    label: $localize`Most that a link can receive (MB)`,
+                    type: 'number',
+                    min: 0,
+                    max: 1048576,
+                    hint: $localize`The largest total that the owner of a link that receives files can choose for it. \
+0 means that there is no maximum.`,
+                    help: $localize`A link that receives files always has its own total, which its owner chooses \
+when they make it. This setting limits that choice. SFE checks it when someone makes or changes a link, so links \
+that were made before keep their total until someone changes them. The largest file that any upload can have is \
+set in the Files settings.`,
+                    onlyIn: 'external',
+                },
             ],
         },
     ],

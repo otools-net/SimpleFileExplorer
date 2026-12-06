@@ -103,6 +103,37 @@ public sealed class PublicShareGuests(
         return counted > 0;
     }
 
+    /// <summary>
+    /// The bytes and files guests sent through the drop link <paramref name="id"/> so far, read from the database (not
+    /// the cached copy), for its total.
+    /// </summary>
+    public async Task<(long Bytes, int Files)> DroppedAsync(long id, CancellationToken cancellationToken)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var row = await db
+            .PublicShares.AsNoTracking()
+            .Where(s => s.Id == id)
+            .Select(s => new { s.DroppedBytes, s.DroppedFiles })
+            .FirstOrDefaultAsync(cancellationToken);
+        return (row?.DroppedBytes ?? 0, row?.DroppedFiles ?? 0);
+    }
+
+    /// <summary>Counts a file of <paramref name="bytes"/> that a guest sent through the drop link.</summary>
+    public async Task CountDropAsync(long id, long bytes, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow().UtcDateTime;
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        await db
+            .PublicShares.Where(s => s.Id == id)
+            .ExecuteUpdateAsync(
+                s =>
+                    s.SetProperty(x => x.DroppedBytes, x => (x.DroppedBytes ?? 0) + bytes)
+                        .SetProperty(x => x.DroppedFiles, x => (x.DroppedFiles ?? 0) + 1)
+                        .SetProperty(x => x.LastDropped, now),
+                cancellationToken
+            );
+    }
+
     private static async Task<GuestShare> ReadAsync(
         AccessDbContext db,
         PublicShare row,
@@ -133,6 +164,8 @@ public sealed class PublicShareGuests(
             ShowSubfolders = row.ShowSubfolders,
             DownloadLimit = row.DownloadLimit,
             DownloadCount = row.DownloadCount,
+            DropLimit = row.DropLimit,
+            DropFileLimit = row.DropFileLimit,
             Expires = row.Expires,
             Ended = row.Ended,
             Items = items,

@@ -22,6 +22,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public int? DownloadCount { get; set; }
         /// <summary>The downloadLimit property</summary>
         public int? DownloadLimit { get; set; }
+        /// <summary>The dropFileLimit property</summary>
+        public long? DropFileLimit { get; set; }
+        /// <summary>The dropLimit property</summary>
+        public long? DropLimit { get; set; }
+        /// <summary>The droppedBytes property</summary>
+        public long? DroppedBytes { get; set; }
+        /// <summary>The droppedFiles property</summary>
+        public int? DroppedFiles { get; set; }
         /// <summary>The ended property</summary>
         public DateTimeOffset? Ended { get; set; }
         /// <summary>The endReason property</summary>
@@ -44,6 +52,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public string Label { get; set; }
 #endif
+        /// <summary>The lastDropped property</summary>
+        public DateTimeOffset? LastDropped { get; set; }
         /// <summary>The lastOpened property</summary>
         public DateTimeOffset? LastOpened { get; set; }
         /// <summary>The link property</summary>
@@ -109,6 +119,10 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "created", n => { Created = n.GetDateTimeOffsetValue(); } },
                 { "downloadCount", n => { DownloadCount = n.GetIntValue(); } },
                 { "downloadLimit", n => { DownloadLimit = n.GetIntValue(); } },
+                { "dropFileLimit", n => { DropFileLimit = n.GetLongValue(); } },
+                { "dropLimit", n => { DropLimit = n.GetLongValue(); } },
+                { "droppedBytes", n => { DroppedBytes = n.GetLongValue(); } },
+                { "droppedFiles", n => { DroppedFiles = n.GetIntValue(); } },
                 { "endReason", n => { EndReason = n.GetEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.PublicShareEndReason>(); } },
                 { "ended", n => { Ended = n.GetDateTimeOffsetValue(); } },
                 { "expires", n => { Expires = n.GetDateTimeOffsetValue(); } },
@@ -117,6 +131,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "itemCount", n => { ItemCount = n.GetIntValue(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.PublicShareKind>(); } },
                 { "label", n => { Label = n.GetStringValue(); } },
+                { "lastDropped", n => { LastDropped = n.GetDateTimeOffsetValue(); } },
                 { "lastOpened", n => { LastOpened = n.GetDateTimeOffsetValue(); } },
                 { "link", n => { Link = n.GetStringValue(); } },
                 { "openCount", n => { OpenCount = n.GetIntValue(); } },
@@ -139,6 +154,10 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteDateTimeOffsetValue("created", Created);
             writer.WriteIntValue("downloadCount", DownloadCount);
             writer.WriteIntValue("downloadLimit", DownloadLimit);
+            writer.WriteLongValue("dropFileLimit", DropFileLimit);
+            writer.WriteLongValue("dropLimit", DropLimit);
+            writer.WriteLongValue("droppedBytes", DroppedBytes);
+            writer.WriteIntValue("droppedFiles", DroppedFiles);
             writer.WriteDateTimeOffsetValue("ended", Ended);
             writer.WriteEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.PublicShareEndReason>("endReason", EndReason);
             writer.WriteDateTimeOffsetValue("expires", Expires);
@@ -147,6 +166,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteIntValue("itemCount", ItemCount);
             writer.WriteEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.PublicShareKind>("kind", Kind);
             writer.WriteStringValue("label", Label);
+            writer.WriteDateTimeOffsetValue("lastDropped", LastDropped);
             writer.WriteDateTimeOffsetValue("lastOpened", LastOpened);
             writer.WriteStringValue("link", Link);
             writer.WriteIntValue("openCount", OpenCount);

@@ -3,7 +3,8 @@
  * agents/docs/features/public-shares.md).
  */
 
-export type ShareKind = 'file' | 'folder' | 'items';
+/** `drop`: a folder that guests only send files into (agents/docs/features/file-drop.md). */
+export type ShareKind = 'file' | 'folder' | 'items' | 'drop';
 export type ShareStatus = 'working' | 'expired' | 'ended';
 export type ShareEndReason = 'revoked' | 'deleted' | 'missing';
 
@@ -24,6 +25,14 @@ export interface PublicShareInfo {
     showSubfolders: boolean;
     downloadLimit: number | null;
     downloadCount: number;
+    /** A link that receives files: the most guests may send in all, in bytes. */
+    dropLimit?: number | null;
+    /** A link that receives files: the largest file, in bytes; null: no limit but the total. */
+    dropFileLimit?: number | null;
+    /** A link that receives files: the files received, and their bytes. */
+    droppedFiles?: number;
+    droppedBytes?: number;
+    lastDropped?: string | null;
     openCount: number;
     lastOpened: string | null;
     created: string;
@@ -55,6 +64,12 @@ export interface ShareOptionsInput {
     allowDownload: boolean;
     showSubfolders: boolean;
     downloadLimit: number | null;
+    /** A folder that guests only send files into; the reading options are then ignored. */
+    uploadOnly: boolean;
+    /** With `uploadOnly`: the most guests may send in all, in bytes. */
+    dropLimit: number | null;
+    /** With `uploadOnly`: the largest file, in bytes; null: no limit but the total. */
+    dropFileLimit: number | null;
 }
 
 /** What a new share gives: exactly one of `path`, `paths` or `query` (with the folder it searches). */
@@ -76,6 +91,9 @@ export interface ShareUpdateInput {
     showSubfolders?: boolean;
     downloadLimit?: number;
     noDownloadLimit?: boolean;
+    dropLimit?: number;
+    dropFileLimit?: number;
+    noDropFileLimit?: boolean;
     newAddress?: boolean;
 }
 
@@ -87,6 +105,8 @@ export interface SharesConfig {
     maxDays: number;
     requirePassword: boolean;
     maxItems: number;
+    /** The most a link that receives files may take in all, in megabytes; 0: no maximum. */
+    maxDropMegabytes?: number;
 }
 
 /** What the share dialog is asked to share. */

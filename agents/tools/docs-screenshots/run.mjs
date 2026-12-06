@@ -234,9 +234,12 @@ async function shootSharePage() {
             return JSON.stringify({
                 folder: await make({ path: 'Photos/2025 Mountains', label: 'Mountain weekend', downloadLimit: 20 }),
                 password: await make({ path: 'Photos/Family', password: 'summer-picnic-25' }),
+                drop: await make({ path: 'Photos/Family', uploadOnly: true, label: 'Photos of the picnic',
+                    dropFileLimit: 500 * 1024 * 1024 }),
             });
         })()`));
         await shootOwnerSide(owner, shareUrl);
+        await shootDropDialog(owner, shareUrl);
         await owner.close();
         const shoot = async (link, file, size, ready) => {
             const b = await launch(size);
@@ -250,6 +253,7 @@ async function shootSharePage() {
         await shoot(links.folder, 'share-page-phone.png', { width: 390, height: 844, mobile: true },
             'article[data-share-path] img.loaded');
         await shoot(links.password, 'share-password.png', { width: 1280, height: 800 }, '#share-password');
+        await shootDropPage(launch, shareUrl + links.drop);
     } finally {
         app.kill();
     }
@@ -288,6 +292,44 @@ async function shootOwnerSide(b, shareUrl) {
     await b.waitFor('#settings-panel-shares input[type="checkbox"]:checked');
     await sleep(800);
     await shot('admin-share-settings.png');
+}
+
+/** The share dialog of a folder with "Guests can only send files" turned on, in the owner's browser. */
+async function shootDropDialog(b, shareUrl) {
+    await b.goto(shareUrl + '?path=Photos', 3000);
+    await b.waitFor('[data-path="Photos/Family"]');
+    await b.eval(`document.querySelector('[data-path="Photos/Family"]').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 420, clientY: 320 })); 1`);
+    await b.waitFor('[data-entry="share"]');
+    await b.click('[data-entry="share"]');
+    await b.waitFor('dialog.share-dialog[open] [data-share-upload-only]');
+    await b.click('[data-share-upload-only]');
+    await b.waitFor('[data-share-drop-limit]');
+    await b.eval(`document.querySelector('[data-share-label]').focus(); 1`);
+    await b.type('Photos of the picnic');
+    await sleep(800);
+    await b.shot(path.join(repo, 'docs/images', 'share-dialog-drop.png'));
+}
+
+/**
+ * The page of a link that receives files, as a guest sees it once a few photos were dropped on it (made in the page:
+ * a drop event carrying files, as a browser gives them).
+ */
+async function shootDropPage(launch, address) {
+    const b = await launch({ width: 1280, height: 800 });
+    await b.goto(address, 3000);
+    await b.waitFor('[data-share-drop-zone]');
+    await b.eval(`(() => {
+        const files = new DataTransfer();
+        for (const [name, size] of [['IMG_2041.jpg', 2400000], ['IMG_2042.jpg', 3100000], ['Picnic.mp4', 9000000]])
+            files.items.add(new File([new Uint8Array(size)], name));
+        const zone = document.querySelector('[data-share-drop-zone]');
+        zone.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: files }));
+        return 1;
+    })()`);
+    await b.waitFor('[data-share-drop-item][data-state="done"]');
+    await sleep(2500);
+    await b.shot(path.join(repo, 'docs/images', 'share-drop-page.png'));
+    await b.close();
 }
 
 step(`app on ${url}`);

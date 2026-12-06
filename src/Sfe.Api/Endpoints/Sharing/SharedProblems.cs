@@ -57,6 +57,26 @@ internal static class SharedProblems
             statusCode: StatusCodes.Status429TooManyRequests
         );
 
+    /// <summary>429: too many files are being sent through this drop link at the moment.</summary>
+    public static ProblemHttpResult DropBusy() =>
+        TypedResults.Problem(
+            "Too many files are being sent through this link at the moment. Wait a little, then try again.",
+            statusCode: StatusCodes.Status429TooManyRequests
+        );
+
+    /// <summary>409 <c>drop-full</c>: the drop link has received all that its owner allows.</summary>
+    public static ProblemHttpResult DropFull() =>
+        TypedResults.Problem(
+            "This link can't take this file: it has received as much as its owner allows. Ask the owner for more "
+                + "room, or send a smaller file.",
+            statusCode: StatusCodes.Status409Conflict,
+            type: ProblemTypes.DropFull
+        );
+
+    /// <summary>A file refused by a drop link, with the sentence written for it (no path of the library).</summary>
+    public static ProblemHttpResult DropRefused(int status, string message, string? type = null) =>
+        TypedResults.Problem(message, statusCode: status, type: type);
+
     /// <summary>400: the zip would pass the space's largest size.</summary>
     public static ProblemHttpResult TooLarge(long maxBytes) =>
         TypedResults.Problem(

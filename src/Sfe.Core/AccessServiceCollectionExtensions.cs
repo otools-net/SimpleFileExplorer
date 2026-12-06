@@ -129,6 +129,7 @@ public static class AccessServiceCollectionExtensions
         services.AddSingleton<Access.Sharing.PublicShareCounts>();
         services.AddSingleton<Access.Sharing.PublicShareTargets>();
         services.AddSingleton<Access.Sharing.PublicShareGuests>();
+        services.AddSingleton<Access.Sharing.DropNews>();
         services.AddSingleton<SessionStore>();
         services.AddSingleton<SecondSteps>();
         services.AddSingleton<RightsEvaluator>();

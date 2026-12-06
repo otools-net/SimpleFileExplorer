@@ -34,6 +34,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public int? ItemCount { get; set; }
         /// <summary>The kind property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Models.PublicShareKind? Kind { get; set; }
+        /// <summary>The maxFileBytes property</summary>
+        public long? MaxFileBytes { get; set; }
         /// <summary>The name property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -76,6 +78,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "id", n => { Id = n.GetLongValue(); } },
                 { "itemCount", n => { ItemCount = n.GetIntValue(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.PublicShareKind>(); } },
+                { "maxFileBytes", n => { MaxFileBytes = n.GetLongValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "showSubfolders", n => { ShowSubfolders = n.GetBoolValue(); } },
             };
@@ -94,6 +97,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteLongValue("id", Id);
             writer.WriteIntValue("itemCount", ItemCount);
             writer.WriteEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.PublicShareKind>("kind", Kind);
+            writer.WriteLongValue("maxFileBytes", MaxFileBytes);
             writer.WriteStringValue("name", Name);
             writer.WriteBoolValue("showSubfolders", ShowSubfolders);
             writer.WriteAdditionalData(AdditionalData);

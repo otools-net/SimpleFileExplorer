@@ -55,6 +55,7 @@ public static partial class SharedEndpoints
             .WithSummary("A page of a shared folder, or of the items of a share.")
             .WithDescription(ItemsDescription);
         MapFiles(shared);
+        MapDrop(shared);
         return api;
     }
 
@@ -79,7 +80,7 @@ public static partial class SharedEndpoints
         [AsParameters] SharedServices services,
         long id
     ) =>
-        await services.Gate.PassedAsync(services.Context, id) is { } scope
+        await services.Gate.PassedAsync(services.Context, id, SharedUse.Summary) is { } scope
             ? TypedResults.Ok(Summary(scope))
             : SharedProblems.Gone();
 
@@ -116,6 +117,7 @@ public static partial class SharedEndpoints
             ItemCount = share.Items.Count,
             File =
                 share.Kind == PublicShareKind.File && target is not null ? SharedListings.ItemOf(scope, target) : null,
+            MaxFileBytes = share.IsDrop ? SharedDrops.MaxFileBytes(scope) : null,
         };
     }
 }

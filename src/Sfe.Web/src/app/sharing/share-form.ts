@@ -22,6 +22,21 @@ export interface ShareForm {
     limitDownloads: boolean;
     downloadLimit: number;
     newAddress: boolean;
+    /** Guests only send files into the folder (a link that receives files). */
+    uploadOnly: boolean;
+    /** With `uploadOnly`: the most guests may send in all, in megabytes. */
+    dropMegabytes: number;
+    limitFileSize: boolean;
+    /** With `limitFileSize`: the largest file, in megabytes. */
+    fileMegabytes: number;
+}
+
+/** Bytes in a megabyte, as the server counts them. */
+export const MEGABYTE = 1024 * 1024;
+
+/** The total proposed for a link that receives files: 1 GB, or the space's maximum when it is smaller. */
+export function proposedDrop(maxDropMegabytes: number | undefined): number {
+    return maxDropMegabytes ? Math.min(1024, maxDropMegabytes) : 1024;
 }
 
 /** What the fields are checked against: the space's rules, the link changed (if any), how many items it gives. */
@@ -33,7 +48,7 @@ export interface ShareFormContext {
 }
 
 /** The fields of a new link: 30 days or the space's longest life, downloads allowed, folders shown. */
-export function newForm(expiry: ExpiryChoice, label = ''): ShareForm {
+export function newForm(expiry: ExpiryChoice, label = '', maxDropMegabytes?: number): ShareForm {
     return {
         label,
         expiry,
@@ -45,6 +60,10 @@ export function newForm(expiry: ExpiryChoice, label = ''): ShareForm {
         limitDownloads: false,
         downloadLimit: 10,
         newAddress: false,
+        uploadOnly: false,
+        dropMegabytes: proposedDrop(maxDropMegabytes),
+        limitFileSize: false,
+        fileMegabytes: 100,
     };
 }
 
@@ -56,6 +75,10 @@ export function formOf(share: PublicShareInfo): ShareForm {
         showSubfolders: share.showSubfolders,
         limitDownloads: share.downloadLimit !== null,
         downloadLimit: share.downloadLimit ?? 10,
+        uploadOnly: share.kind === 'drop',
+        dropMegabytes: share.dropLimit ? Math.max(1, Math.round(share.dropLimit / MEGABYTE)) : 1024,
+        limitFileSize: Boolean(share.dropFileLimit),
+        fileMegabytes: share.dropFileLimit ? Math.max(1, Math.round(share.dropFileLimit / MEGABYTE)) : 100,
     };
 }
 
@@ -79,9 +102,25 @@ other {A link can give at most # items. Select fewer items.}}`,
     const keepsPassword = Boolean(editing?.hasPassword) && !form.removePassword;
     if (rules.requirePassword && !form.password && !keepsPassword)
         return $localize`In this space, every link needs a password.`;
+    if (form.uploadOnly) return dropProblem(form, rules);
     if (form.limitDownloads && (!Number.isInteger(form.downloadLimit) || form.downloadLimit < 1))
         return $localize`The download limit must be 1 or more.`;
     return null;
+}
+
+/** Why the sizes of a link that receives files can't be; null when they can. */
+function dropProblem(form: ShareForm, rules: SharesConfig): string | null {
+    const max = rules.maxDropMegabytes ?? 0;
+    if (!Number.isInteger(form.dropMegabytes) || form.dropMegabytes < 1)
+        return $localize`The total that the link can receive must be 1 MB or more.`;
+    if (max > 0 && form.dropMegabytes > max)
+        return $localize`In this space, a link can receive at most ${max}:count: MB in all.`;
+    if (!form.limitFileSize) return null;
+    if (!Number.isInteger(form.fileMegabytes) || form.fileMegabytes < 1)
+        return $localize`The largest file must be 1 MB or more.`;
+    return form.fileMegabytes > form.dropMegabytes
+        ? $localize`The largest file can't be more than the total that the link can receive.`
+        : null;
 }
 
 /** The options of a new link, for `POST me/shares`. */
@@ -93,6 +132,9 @@ export function inputOf(form: ShareForm, now: Date): ShareOptionsInput {
         allowDownload: form.allowDownload,
         showSubfolders: form.showSubfolders,
         downloadLimit: form.limitDownloads ? form.downloadLimit : null,
+        uploadOnly: form.uploadOnly,
+        dropLimit: form.uploadOnly ? form.dropMegabytes * MEGABYTE : null,
+        dropFileLimit: form.uploadOnly && form.limitFileSize ? form.fileMegabytes * MEGABYTE : null,
     };
 }
 
@@ -109,7 +151,16 @@ export function updateOf(form: ShareForm, now: Date): ShareUpdateInput {
     else if (expires !== undefined) update.expires = expires;
     if (form.removePassword) update.removePassword = true;
     else if (form.password) update.password = form.password;
+    if (form.uploadOnly) return dropUpdate(update, form);
     if (form.limitDownloads) update.downloadLimit = form.downloadLimit;
     else update.noDownloadLimit = true;
+    return update;
+}
+
+/** The sizes of a link that receives files, changed (its reading options stay off). */
+function dropUpdate(update: ShareUpdateInput, form: ShareForm): ShareUpdateInput {
+    update.dropLimit = form.dropMegabytes * MEGABYTE;
+    if (form.limitFileSize) update.dropFileLimit = form.fileMegabytes * MEGABYTE;
+    else update.noDropFileLimit = true;
     return update;
 }

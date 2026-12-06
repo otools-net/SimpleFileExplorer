@@ -30,6 +30,22 @@ with no account on purpose: the next security audit gets a section on them (its 
 | **Information in answers** | fixed sentences; the same 404 for unknown, ended, expired, paused, hidden; no version, path or exception text | `VersionDisclosureTests` style for `shared/*` |
 | **Exposure** | `shares-without-https` warning, `shares-on` notice; the docs' internet checklist names the setting | `ExposureCheckTests`, `ShareExposureTests` (A1.5) |
 
+## Links that receive files (A2.1)
+
+Threats added by [file-drop](file-drop.md); tests in `SharedDropTests`, `SharedDropSecurityTests`, and through the
+proxy in `shares.sh`.
+
+| Threat | Answer | Test |
+|---|---|---|
+| **The folder listed or read** through a drop link (names, counts, sizes, previews) | the gate refuses every reading route by kind (`SharedUse.Read`), `SharedScope.Resolve` is null for a drop; the summary has no file, no item count, no total left; uploads answer only `id`, `size`, `received` | every guest route (`items`, `raw`, `thumbnail`, `zip`, `epub`) 404 with nothing named; the open answer and a 409 chunk name no path |
+| **A name leaving the folder** or meaning another file (`..`, `/`, `\`, drive, UNC, `::$DATA`, NUL, device names, trailing dot, 8.3 short names) | one name only, checked with Windows' rules on every system, `~digit` refused; `UploadPlaces` resolves and refuses protected places; `DropAccess` allows the link's folder only | each name: 400, nothing written anywhere |
+| **Overwriting a file**, or learning that a name exists | always keep both; the finish answers 204 either way; no `check` route | a name taken twice: the file there unchanged, three files, same answers |
+| **Filling the disk** (the total passed by uploads at once, many tiny files, abandoned uploads) | a total per link, counting unfinished uploads at their full size under one lock per link; 10 000 files per link; 20 unfinished per link; abandoned parts swept (48 h) and their room freed; the space's free-space margin as every upload | 8 starts at once of 3 KB against 10 KB: 3 pass; cancel frees room; sweep frees room |
+| **Chunks past the size**, or to another link's upload | `UploadChunks` refuses bytes past the size given; an upload answers only through its own link (`ShareId`), never through the owner's routes | 400; 404 through another link, a reading link and `files/uploads` |
+| **A link outliving the owner's right to upload** | the scope of a drop link needs the owner's `files.upload` at the folder at every request (summary too); the finish checks again | right lost then back, a folder rule read-only then removed; chunks of a file under way stop |
+| **Flooding** | `share-drop` 240 a minute per address, `share-drop-chunks` 4 at once per address, 8 chunks at once per link | by review |
+| **Partial files seen** | parts in the work folder, never in the target; never in an account's upload list | not listed; only `all=true` shows them |
+
 Known limits, said in the user docs: "view only" is not copy protection (what a browser shows can be saved); the
 download count is per request, not per person; whoever has the link (and password) is the guest, so a forwarded
 link works for anyone until it ends.

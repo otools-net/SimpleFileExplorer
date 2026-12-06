@@ -25,6 +25,8 @@ internal static class ShareTargets
             (input.Path is not null ? 1 : 0) + (input.Paths is not null ? 1 : 0) + (input.Query is not null ? 1 : 0);
         if (given != 1)
             return ShareTarget.Invalid("Say what to share: one file or folder, a list of items, or a search.");
+        if (input.UploadOnly)
+            return input.Path is null ? ShareTarget.Invalid(DropFolderOnly) : Drop(input.Path, context);
         if (input.Path is not null)
             return One(input.Path, context);
         return input.Paths is not null
@@ -47,6 +49,23 @@ internal static class ShareTargets
             _ => ShareTarget.NotFound,
         };
     }
+
+    /// <summary>
+    /// A folder that guests send files into: one the account may share, and upload into (folder rules included).
+    /// </summary>
+    private static ShareTarget Drop(string path, ShareTargetContext context)
+    {
+        var (verdict, relative, isFolder) = Check(path, context);
+        if (verdict != PathVerdict.Allowed)
+            return verdict == PathVerdict.Forbidden ? ShareTarget.Forbidden : ShareTarget.NotFound;
+        if (!isFolder)
+            return ShareTarget.Invalid(DropFolderOnly);
+        return context.State.Check(context.Paths, relative, Rights.UploadFiles) == PathVerdict.Allowed
+            ? new(PathVerdict.Allowed, PublicShareKind.Drop, relative)
+            : ShareTarget.Invalid("You may not upload files into this folder, so it can't receive files from a link.");
+    }
+
+    private const string DropFolderOnly = "Only a folder can receive files through a link.";
 
     /// <summary>Items chosen one by one, each checked; the same path given twice counts once.</summary>
     private static ShareTarget Several(IReadOnlyList<string> paths, ShareTargetContext context)

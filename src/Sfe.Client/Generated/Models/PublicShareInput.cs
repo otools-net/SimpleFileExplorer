@@ -18,6 +18,10 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public bool? AllowDownload { get; set; }
         /// <summary>The downloadLimit property</summary>
         public int? DownloadLimit { get; set; }
+        /// <summary>The dropFileLimit property</summary>
+        public long? DropFileLimit { get; set; }
+        /// <summary>The dropLimit property</summary>
+        public long? DropLimit { get; set; }
         /// <summary>The expires property</summary>
         public DateTimeOffset? Expires { get; set; }
         /// <summary>The folder property</summary>
@@ -70,6 +74,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #endif
         /// <summary>The showSubfolders property</summary>
         public bool? ShowSubfolders { get; set; }
+        /// <summary>The uploadOnly property</summary>
+        public bool? UploadOnly { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::Otools.Net.Sfe.Client.Generated.Models.PublicShareInput"/> and sets the default values.
         /// </summary>
@@ -97,6 +103,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             {
                 { "allowDownload", n => { AllowDownload = n.GetBoolValue(); } },
                 { "downloadLimit", n => { DownloadLimit = n.GetIntValue(); } },
+                { "dropFileLimit", n => { DropFileLimit = n.GetLongValue(); } },
+                { "dropLimit", n => { DropLimit = n.GetLongValue(); } },
                 { "expires", n => { Expires = n.GetDateTimeOffsetValue(); } },
                 { "folder", n => { Folder = n.GetStringValue(); } },
                 { "label", n => { Label = n.GetStringValue(); } },
@@ -105,6 +113,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "paths", n => { Paths = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "query", n => { Query = n.GetStringValue(); } },
                 { "showSubfolders", n => { ShowSubfolders = n.GetBoolValue(); } },
+                { "uploadOnly", n => { UploadOnly = n.GetBoolValue(); } },
             };
         }
         /// <summary>
@@ -116,6 +125,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("allowDownload", AllowDownload);
             writer.WriteIntValue("downloadLimit", DownloadLimit);
+            writer.WriteLongValue("dropFileLimit", DropFileLimit);
+            writer.WriteLongValue("dropLimit", DropLimit);
             writer.WriteDateTimeOffsetValue("expires", Expires);
             writer.WriteStringValue("folder", Folder);
             writer.WriteStringValue("label", Label);
@@ -124,6 +135,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteCollectionOfPrimitiveValues<string>("paths", Paths);
             writer.WriteStringValue("query", Query);
             writer.WriteBoolValue("showSubfolders", ShowSubfolders);
+            writer.WriteBoolValue("uploadOnly", UploadOnly);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

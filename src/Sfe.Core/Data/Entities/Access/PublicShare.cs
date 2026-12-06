@@ -74,6 +74,31 @@ public sealed class PublicShare
     /// <summary>When a guest opened it last; null: never.</summary>
     public DateTime? LastOpened { get; set; }
 
+    /// <summary>
+    /// A drop link (<see cref="PublicShareKind.Drop"/>): the most bytes guests may send through it in all, files
+    /// being sent counted at their full size; null for other links. Nullable as every column added to the table
+    /// (SQLite adds only those).
+    /// </summary>
+    public long? DropLimit { get; set; }
+
+    /// <summary>A drop link: the largest file a guest may send; null: no limit but <see cref="DropLimit"/>.</summary>
+    public long? DropFileLimit { get; set; }
+
+    /// <summary>A drop link: the bytes of the files guests sent (finished); null: none yet.</summary>
+    public long? DroppedBytes { get; set; }
+
+    /// <summary>A drop link: the files guests sent (finished); null: none yet.</summary>
+    public int? DroppedFiles { get; set; }
+
+    /// <summary>
+    /// A drop link: how many of <see cref="DroppedFiles"/> its owner was told of (the notification of the next
+    /// files names the rest); null: none.
+    /// </summary>
+    public int? DropsTold { get; set; }
+
+    /// <summary>A drop link: when a guest's file last arrived (UTC); null: never.</summary>
+    public DateTime? LastDropped { get; set; }
+
     /// <summary>When it was made (UTC).</summary>
     public DateTime Created { get; set; }
 

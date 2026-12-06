@@ -43,12 +43,16 @@ public sealed class Uploads(
 
     private FileManagementOptions Settings => options.CurrentValue.Files;
 
-    /// <summary>Checks and starts an upload; nothing is written but its record.</summary>
+    /// <summary>
+    /// Checks and starts an upload; nothing is written but its record. <paramref name="shareId"/>: the drop link a
+    /// guest sends it through.
+    /// </summary>
     public async Task<UploadChunkResult> StartAsync(
         UploadStart start,
         FileActor actor,
         IUploadAccess access,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        long? shareId = null
     )
     {
         Sweep();
@@ -72,7 +76,8 @@ public sealed class Uploads(
             actor.AccountId,
             actor.Name,
             now,
-            now
+            now,
+            shareId
         );
         await using (File.Create(PartPath(upload.Id))) { }
         records.Save(upload);
@@ -86,11 +91,27 @@ public sealed class Uploads(
         return new UploadChunkResult(FileOperationStatus.Done, upload);
     }
 
-    /// <summary>The unfinished uploads of <paramref name="ownerId"/> (all of them with null), oldest first.</summary>
+    /// <summary>
+    /// The unfinished uploads of <paramref name="ownerId"/> (guests' uploads through links never), oldest first;
+    /// everyone's with <paramref name="all"/>.
+    /// </summary>
     public IReadOnlyList<UploadInfo> List(int? ownerId, bool all = false)
     {
         Sweep();
-        return [.. records.All().Values.Where(u => all || u.OwnerId == ownerId).OrderBy(u => u.Started)];
+        return
+        [
+            .. records
+                .All()
+                .Values.Where(u => all || (u.OwnerId == ownerId && u.ShareId is null))
+                .OrderBy(u => u.Started),
+        ];
+    }
+
+    /// <summary>The unfinished uploads guests send through the link <paramref name="shareId"/>.</summary>
+    public IReadOnlyList<UploadInfo> OfShare(long shareId)
+    {
+        Sweep();
+        return [.. records.All().Values.Where(u => u.ShareId == shareId)];
     }
 
     /// <summary>The unfinished upload <paramref name="id"/>; null when there is none.</summary>

@@ -12,6 +12,12 @@ public sealed class ShareOptions
     /// <summary>The highest <see cref="MaxItems"/> a setting may give.</summary>
     public const int MaxItemsLimit = 1000;
 
+    /// <summary>The highest <see cref="MaxDropMegabytes"/> a setting may give (1 TB).</summary>
+    public const int MaxDropLimit = 1024 * 1024;
+
+    /// <summary>The default <see cref="MaxDropMegabytes"/> (10 GB).</summary>
+    public const int DefaultMaxDrop = 10 * 1024;
+
     /// <summary>
     /// The space's accounts may share (with <c>files.share</c>). Off: no link is made or changed, and those made stop
     /// working until it is on again (they are kept).
@@ -26,4 +32,10 @@ public sealed class ShareOptions
 
     /// <summary>The most files and folders one link gives (a selection, a search's results).</summary>
     public int MaxItems { get; set; } = MaxItemsLimit;
+
+    /// <summary>
+    /// The most a drop link (guests only send files) may take in all, in megabytes, when it is made or changed;
+    /// 0 = no maximum. A drop link always has its own total, chosen by its owner within this one.
+    /// </summary>
+    public int MaxDropMegabytes { get; set; } = DefaultMaxDrop;
 }

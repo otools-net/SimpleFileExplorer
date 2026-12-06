@@ -48,6 +48,8 @@ to the earlier version by installing it again.
   SQLite at start). The Administrators group of every space gets the new rights `files.share` and `shares.manage`
   once, and the Users group gets `files.share`. Public shares stay off in every space until an administrator turns
   them on.
+- **Links that receive files** add six empty columns to the `PublicShares` table (migration `PublicShareDrops`; on
+  SQLite, SFE adds them at start). The links that you have keep working as they are.
 - **Folder orders get a table** (`FolderOrders`, added by the update's migration; on SQLite at start), and the
   Administrators and Users groups of every space get the new right `account.folderOrder` once. Nothing changes
   until an account keeps an order for a folder.

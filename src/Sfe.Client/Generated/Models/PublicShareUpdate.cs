@@ -18,6 +18,10 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public bool? AllowDownload { get; set; }
         /// <summary>The downloadLimit property</summary>
         public int? DownloadLimit { get; set; }
+        /// <summary>The dropFileLimit property</summary>
+        public long? DropFileLimit { get; set; }
+        /// <summary>The dropLimit property</summary>
+        public long? DropLimit { get; set; }
         /// <summary>The expires property</summary>
         public DateTimeOffset? Expires { get; set; }
         /// <summary>The label property</summary>
@@ -32,6 +36,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public bool? NewAddress { get; set; }
         /// <summary>The noDownloadLimit property</summary>
         public bool? NoDownloadLimit { get; set; }
+        /// <summary>The noDropFileLimit property</summary>
+        public bool? NoDropFileLimit { get; set; }
         /// <summary>The noExpiry property</summary>
         public bool? NoExpiry { get; set; }
         /// <summary>The password property</summary>
@@ -73,10 +79,13 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             {
                 { "allowDownload", n => { AllowDownload = n.GetBoolValue(); } },
                 { "downloadLimit", n => { DownloadLimit = n.GetIntValue(); } },
+                { "dropFileLimit", n => { DropFileLimit = n.GetLongValue(); } },
+                { "dropLimit", n => { DropLimit = n.GetLongValue(); } },
                 { "expires", n => { Expires = n.GetDateTimeOffsetValue(); } },
                 { "label", n => { Label = n.GetStringValue(); } },
                 { "newAddress", n => { NewAddress = n.GetBoolValue(); } },
                 { "noDownloadLimit", n => { NoDownloadLimit = n.GetBoolValue(); } },
+                { "noDropFileLimit", n => { NoDropFileLimit = n.GetBoolValue(); } },
                 { "noExpiry", n => { NoExpiry = n.GetBoolValue(); } },
                 { "password", n => { Password = n.GetStringValue(); } },
                 { "removePassword", n => { RemovePassword = n.GetBoolValue(); } },
@@ -92,10 +101,13 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("allowDownload", AllowDownload);
             writer.WriteIntValue("downloadLimit", DownloadLimit);
+            writer.WriteLongValue("dropFileLimit", DropFileLimit);
+            writer.WriteLongValue("dropLimit", DropLimit);
             writer.WriteDateTimeOffsetValue("expires", Expires);
             writer.WriteStringValue("label", Label);
             writer.WriteBoolValue("newAddress", NewAddress);
             writer.WriteBoolValue("noDownloadLimit", NoDownloadLimit);
+            writer.WriteBoolValue("noDropFileLimit", NoDropFileLimit);
             writer.WriteBoolValue("noExpiry", NoExpiry);
             writer.WriteStringValue("password", Password);
             writer.WriteBoolValue("removePassword", RemovePassword);

@@ -3,6 +3,7 @@
 Status: **built** (2026-12-06): A1.1 (data and owner API), A1.2 (guests' routes), A1.3 (guest page), A1.3b
 (preview), A1.4 (share dialog and lists) and A1.5 (settings page, exposure check, security check, docs)
 ([02-sharing](../development/feature-epic-2026-12/02-sharing.md)); what was built and where it bent: "Built" below.
+Links that receive files (A2.1, `Kind = Drop`): [file-drop](file-drop.md).
 Threats and their answers: [public-shares-security](public-shares-security.md). Code it builds on: `ShareLink` / `ShareLinkStore` and
 `FileLinkEndpoints.SharedAsync` ([external-player](external-player.md)), `AccessTokenSecret`
 ([access-tokens](access-tokens.md)), `PasswordHashing`, `FolderChecks` / `AccessState`
@@ -36,7 +37,7 @@ exactly as they are. "My account › Share links" shows both lists.
 | `SecretProtected` string null | the secret under Data Protection (purpose `Sfe.PublicShare.v1`) so the owner can copy the link again; null once the keys are lost (then "New address") |
 | `PasswordHash` string null | `PasswordHashing` (PBKDF2-SHA512, 210 000 rounds, the accounts' format) |
 | `PassStamp` int | changed by a new password, new address or revocation: every guest's pass cookie ends |
-| `AllowDownload`, `ShowSubfolders` bool | the options (A2 adds `UploadOnly` and its quotas in its own migration) |
+| `AllowDownload`, `ShowSubfolders` bool | the options (A2 added the kind `Drop` and nullable `Drop…` columns, migration `PublicShareDrops`: [file-drop](file-drop.md)) |
 | `DownloadLimit` int null, `DownloadCount` int | counted as in §4 |
 | `OpenCount` int, `LastOpened` datetime null | shown to the owner; written at most once a minute per share |
 | `Created`, `Expires` null, `Ended` null, `EndReason` string(16) null | ended: `Revoked`, `Deleted`, `Missing` |
@@ -172,7 +173,8 @@ takes the tenant from the row (as `files/shared` through `TenantRegistry`), not 
   administrators ending others' shares (`LogSecurityWarning`, address, `share #id`). Opens and downloads are counted,
   not logged one by one.
 - Owner notifications (limit reached, A2's files received) need a server-side store: today's notification centre
-  lives in the browser only. Left to A2.
+  lives in the browser only. A2 keeps the counts on the row (`DroppedFiles`, `DropsTold`) and the browser takes
+  them ([file-drop](file-drop.md)); "limit reached" is still not told.
 
 ## 8. Steps (one session each)
 

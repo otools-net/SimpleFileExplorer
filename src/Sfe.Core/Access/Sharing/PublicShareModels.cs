@@ -37,6 +37,12 @@ public sealed record PublicShareDraft
 
     /// <inheritdoc cref="PublicShare.DownloadLimit"/>
     public int? DownloadLimit { get; init; }
+
+    /// <inheritdoc cref="PublicShare.DropLimit"/>
+    public long? DropLimit { get; init; }
+
+    /// <inheritdoc cref="PublicShare.DropFileLimit"/>
+    public long? DropFileLimit { get; init; }
 }
 
 /// <summary>What an owner changes of a share; a null value leaves it as it is.</summary>
@@ -68,6 +74,15 @@ public sealed record PublicShareChange
 
     /// <summary>No download limit any more (any <see cref="DownloadLimit"/> is ignored).</summary>
     public bool NoDownloadLimit { get; init; }
+
+    /// <summary>A drop link's new total, in bytes.</summary>
+    public long? DropLimit { get; init; }
+
+    /// <summary>A drop link's new largest file, in bytes.</summary>
+    public long? DropFileLimit { get; init; }
+
+    /// <summary>A drop link has no largest file any more (any <see cref="DropFileLimit"/> is ignored).</summary>
+    public bool NoDropFileLimit { get; init; }
 
     /// <summary>A new link for the share: the old one stops, the options and counts stay.</summary>
     public bool NewAddress { get; init; }
@@ -127,6 +142,21 @@ public sealed record PublicShareInfo
 
     /// <inheritdoc cref="PublicShare.DownloadCount"/>
     public int DownloadCount { get; init; }
+
+    /// <inheritdoc cref="PublicShare.DropLimit"/>
+    public long? DropLimit { get; init; }
+
+    /// <inheritdoc cref="PublicShare.DropFileLimit"/>
+    public long? DropFileLimit { get; init; }
+
+    /// <summary>A drop link: the bytes of the files guests sent.</summary>
+    public long DroppedBytes { get; init; }
+
+    /// <summary>A drop link: the files guests sent.</summary>
+    public int DroppedFiles { get; init; }
+
+    /// <inheritdoc cref="PublicShare.LastDropped"/>
+    public DateTime? LastDropped { get; init; }
 
     /// <inheritdoc cref="PublicShare.OpenCount"/>
     public int OpenCount { get; init; }

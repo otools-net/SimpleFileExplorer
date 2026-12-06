@@ -66,6 +66,11 @@ export class ShareDialog {
     protected readonly name = computed(() => this.nameOf());
     protected readonly heading = computed(() => this.headingOf());
     protected readonly folders = computed(() => this.hasFolders());
+    /** "Guests can only send files" is offered: a new link to one folder. */
+    protected readonly canDrop = computed(() => {
+        const ask = this.ask();
+        return !this.editing() && ask?.kind === 'path' && ask.folder;
+    });
     protected readonly problem = computed(() =>
         formProblem(this.form(), {
             rules: this.rules(),
@@ -87,7 +92,7 @@ export class ShareDialog {
     async open(ask: ShareAsk): Promise<void> {
         this.reset(ask, null);
         const label = ask.kind === 'query' ? ask.name : '';
-        this.form.set(newForm(proposedExpiry(this.rules().maxDays), label));
+        this.form.set(newForm(proposedExpiry(this.rules().maxDays), label, this.rules().maxDropMegabytes));
         await this.show();
     }
 

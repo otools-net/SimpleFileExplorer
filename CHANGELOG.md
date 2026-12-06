@@ -17,6 +17,18 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   on a library of millions of pictures. The right **Find similar videos and pictures** (`tracking.similar`) gives
   access to the page. For programs that use the API, `GET` and `POST api/v1/similar-pictures` list and compare, and
   `POST api/v1/similar-pictures/remove` removes a picture.
+- **Links that receive files**: a share link to a folder can now work the other way, so that people without an
+  account send you files, for example the photos of a wedding. In the share dialog, turn on **Guests can only send
+  files**. The people who open the link see a place where they drop or choose files, with the progress of each file,
+  but they can't see the files that are already in the folder, not even their names. A file never replaces another:
+  when a name is taken, SFE keeps both. Each link has a total that it can receive (1 GB is proposed) and, if you
+  want, a largest file. Files that are not sent completely stay out of the folder and are removed after a while. You
+  need the right to upload into the folder, and the link stops taking files as soon as you lose it. When files
+  arrive, the library shows one notification per link, with how many files came, and **My account › Share links**
+  shows what each link received. A new setting, **Most that a link can receive** (`shares.maxDropMegabytes`, 10 GB
+  by default), limits the total that a link can have. For programs that use the API, the guests' routes are
+  `api/v1/shared/{id}/uploads`, and `POST api/v1/me/shares/received` takes the news of files that arrived. The
+  accounts database gets a few new columns (migration `PublicShareDrops`).
 - **Single sign-on (OpenID Connect)**: people can sign in with an account of an OpenID Connect provider, such as
   Authentik, Authelia, Keycloak, Pocket ID, Zitadel or Google. A server administrator sets up the provider under
   Administration › System › Single sign-on. Single sign-on is off until an administrator turns it on. SFE can create

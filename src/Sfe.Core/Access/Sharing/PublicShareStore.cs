@@ -184,9 +184,12 @@ public sealed class PublicShareStore(
             Path = draft.Kind == PublicShareKind.Items ? null : draft.Path,
             Label = LabelOf(draft.Label),
             PasswordHash = string.IsNullOrEmpty(draft.Password) ? null : PasswordHashing.Hash(draft.Password),
-            AllowDownload = draft.AllowDownload,
-            ShowSubfolders = draft.ShowSubfolders,
-            DownloadLimit = draft.DownloadLimit,
+            // Guests of a drop link see nothing: no downloads, no folders.
+            AllowDownload = draft.AllowDownload && draft.Kind != PublicShareKind.Drop,
+            ShowSubfolders = draft.ShowSubfolders && draft.Kind != PublicShareKind.Drop,
+            DownloadLimit = draft.Kind == PublicShareKind.Drop ? null : draft.DownloadLimit,
+            DropLimit = draft.Kind == PublicShareKind.Drop ? draft.DropLimit : null,
+            DropFileLimit = draft.Kind == PublicShareKind.Drop ? draft.DropFileLimit : null,
             Created = now,
             Expires = draft.Expires,
         };
@@ -198,16 +201,33 @@ public sealed class PublicShareStore(
             share.Label = LabelOf(change.Label);
         if (change.NoExpiry || change.Expires is not null)
             share.Expires = change.NoExpiry ? null : change.Expires;
-        share.AllowDownload = change.AllowDownload ?? share.AllowDownload;
-        share.ShowSubfolders = change.ShowSubfolders ?? share.ShowSubfolders;
-        if (change.NoDownloadLimit || change.DownloadLimit is not null)
-            share.DownloadLimit = change.NoDownloadLimit ? null : change.DownloadLimit;
+        if (share.Kind == PublicShareKind.Drop)
+            ApplyDrop(share, change);
+        else
+            ApplyReading(share, change);
         ApplyPassword(share, change);
         if (change.NewAddress)
         {
             GiveAddress(share);
             share.PassStamp++;
         }
+    }
+
+    /// <summary>The options of a link guests read through.</summary>
+    private static void ApplyReading(PublicShare share, PublicShareChange change)
+    {
+        share.AllowDownload = change.AllowDownload ?? share.AllowDownload;
+        share.ShowSubfolders = change.ShowSubfolders ?? share.ShowSubfolders;
+        if (change.NoDownloadLimit || change.DownloadLimit is not null)
+            share.DownloadLimit = change.NoDownloadLimit ? null : change.DownloadLimit;
+    }
+
+    /// <summary>The limits of a drop link (its reading options stay off).</summary>
+    private static void ApplyDrop(PublicShare share, PublicShareChange change)
+    {
+        share.DropLimit = change.DropLimit ?? share.DropLimit;
+        if (change.NoDropFileLimit || change.DropFileLimit is not null)
+            share.DropFileLimit = change.NoDropFileLimit ? null : change.DropFileLimit;
     }
 
     /// <summary>A password removed or replaced: guests who opened the share open it again.</summary>

@@ -1,9 +1,10 @@
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiError, toApiError } from '../core/api/api-error';
 import { pathToken } from '../core/paths';
-import { SharedItemPage, SharedOpened, SharedSummary } from './share.models';
+import { UploadChunk } from '../core/api/api-query';
+import { SharedItemPage, SharedOpened, SharedSummary, SharedUpload } from './share.models';
 
 /** The base of the guests' routes; relative, so the page also works under a virtual directory. */
 export const SHARED_BASE = 'api/v1/shared/';
@@ -64,8 +65,48 @@ export class SharedApi {
         return path ? `${SHARED_BASE}${id}/zip?${new URLSearchParams({ path })}` : `${SHARED_BASE}${id}/zip`;
     }
 
+    /** Starts sending a file through a drop link (one name, no folder). */
+    startUpload(id: number, name: string, size: number, modified: number | null): Promise<SharedUpload> {
+        const body = { name, size, modified: modified === null ? null : new Date(modified).toISOString() };
+        return this.send(this.http.post<SharedUpload>(`${SHARED_BASE}${id}/uploads`, body, { headers: changing() }));
+    }
+
+    /**
+     * Sends a chunk at `offset`; the upload as the server has it then. A 409 (the server has another offset, a reply
+     * lost on the way) answers the upload too, so that the next chunk starts where the server is.
+     */
+    async sendChunk(
+        id: number,
+        upload: string,
+        offset: number,
+        chunk: UploadChunk,
+        signal?: AbortSignal,
+    ): Promise<SharedUpload> {
+        const headers = changing().set('Content-Type', 'application/octet-stream').set('Content-Digest', chunk.digest);
+        const url = `${SHARED_BASE}${id}/uploads/${upload}`;
+        const request = this.http.put<SharedUpload>(url, chunk.bytes, { headers, params: { offset } });
+        return this.send(request, signal, (error) =>
+            error.status === 409 && isUpload(error.error) ? error.error : undefined,
+        );
+    }
+
+    /** Puts a fully sent file into the link's folder. */
+    finishUpload(id: number, upload: string): Promise<unknown> {
+        const url = `${SHARED_BASE}${id}/uploads/${upload}/finish`;
+        return this.send(this.http.post(url, null, { headers: changing() }));
+    }
+
+    /** Stops sending a file: what the server received is removed. */
+    cancelUpload(id: number, upload: string): Promise<unknown> {
+        return this.send(this.http.delete(`${SHARED_BASE}${id}/uploads/${upload}`, { headers: changing() }));
+    }
+
     /** The answer as a promise; a refusal rejects as an `ApiError` (its status and problem type). Aborting cancels. */
-    private send<T>(request: Observable<T>, signal?: AbortSignal): Promise<T> {
+    private send<T>(
+        request: Observable<T>,
+        signal?: AbortSignal,
+        answered?: (error: HttpErrorResponse) => T | undefined,
+    ): Promise<T> {
         return new Promise<T>((resolve, reject) => {
             if (signal?.aborted) {
                 reject(new ApiError(0, 'Cancelled'));
@@ -73,7 +114,11 @@ export class SharedApi {
             }
             const subscription = request.subscribe({
                 next: resolve,
-                error: (error: unknown) => reject(toApiError(error)),
+                error: (error: unknown) => {
+                    const answer = error instanceof HttpErrorResponse ? answered?.(error) : undefined;
+                    if (answer === undefined) reject(toApiError(error));
+                    else resolve(answer);
+                },
             });
             signal?.addEventListener(
                 'abort',
@@ -85,4 +130,13 @@ export class SharedApi {
             );
         });
     }
+}
+
+/** The header that the server's request guard needs on a change (a page of another site can't add it). */
+function changing(): HttpHeaders {
+    return new HttpHeaders().set('X-SFE-Request', '1');
+}
+
+function isUpload(body: unknown): body is SharedUpload {
+    return typeof body === 'object' && body !== null && typeof (body as SharedUpload).received === 'number';
 }

@@ -51,7 +51,8 @@ internal sealed class SharedScope(
     /// </summary>
     public SharedPlace? Resolve(string? path)
     {
-        if (LibraryPaths.NormalizeRelative(path) is not { } guest)
+        // Nothing of a drop link's folder is ever given to its guests.
+        if (share.IsDrop || LibraryPaths.NormalizeRelative(path) is not { } guest)
             return null;
         if (BaseOf(guest) is not var (target, prefix, below))
             return null;
@@ -81,6 +82,15 @@ internal sealed class SharedScope(
     /// <summary>The place of <paramref name="item"/> of a share of items, checked as any path; null otherwise.</summary>
     public SharedPlace? Item(GuestShareItem item) =>
         share.Kind == PublicShareKind.Items ? Place(item.Path, PositionOf(item), string.Empty) : null;
+
+    /// <summary>
+    /// A drop link whose folder is there, inside the share's checks, and where its owner may upload now (folder
+    /// rules as they are now).
+    /// </summary>
+    public bool MayReceive() =>
+        share.IsDrop
+        && Target(out _) is { IsFolder: true } target
+        && owner.Check(paths, target.Relative, Rights.UploadFiles) == PathVerdict.Allowed;
 
     /// <summary>Whether the owner may download at <paramref name="place"/> and the share lets guests download.</summary>
     public bool MayDownload(SharedPlace place) =>

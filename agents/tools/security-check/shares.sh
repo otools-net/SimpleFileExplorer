@@ -76,6 +76,50 @@ post -b /tmp/owner.jar -o /dev/null -X PUT --data "{\"userName\":\"sharer\",\"gr
     "$api/access/users/$sharer"
 check "the same link once its owner is enabled again" 200 "$(status -b /tmp/guest.jar "$api/shared/$open_id")"
 
+# Links that receive files (agents/docs/features/file-drop.md): the owner (an administrator, who may upload) makes
+# one on Album, 30 bytes in all and 20 at most per file; the attacker sends files through it.
+echo "== Links that receive files"
+drop_share=$(post -b /tmp/owner.jar --data '{"path":"Album","uploadOnly":true,"dropLimit":30,"dropFileLimit":20}' \
+    "$api/me/shares")
+drop_id=$(field id <<<"$drop_share")
+drop_token=$(field link <<<"$drop_share" | sed 's/^share#//')
+post -c /tmp/dropper.jar -o /dev/null --data "{\"token\":\"$drop_token\"}" "$api/shared/open"
+dpost() { post -b /tmp/dropper.jar "$@"; }
+check "a guest opens the link that receives files" 200 "$(status -b /tmp/dropper.jar "$api/shared/$drop_id")"
+check "its summary names no file of the folder" 0 "$(hit -b /tmp/dropper.jar "$api/shared/$drop_id" | grep -c 'a\.txt')"
+for route in items 'items?path=Inside' 'raw?path=a.txt' 'raw?path=a.txt&download=true' 'thumbnail?path=a.txt' zip \
+    'zip?path=a.txt' 'epub/-/x'; do
+    check "it lists and gives nothing: $route" 404 "$(status -b /tmp/dropper.jar "$api/shared/$drop_id/$route")"
+done
+for name in '../escape.txt' 'Inside/x.txt' '..\escape.txt' '/library/escape.txt' 'a.txt::$DATA' 'A~1.TXT' '.' '..'; do
+    check "a name that leaves the folder or means another file: $name" 400 "$(dpost -o /dev/null -w '%{http_code}' \
+        --data "{\"name\":\"$name\",\"size\":1}" "$api/shared/$drop_id/uploads")"
+done
+check "a file larger than the link takes" 413 "$(dpost -o /dev/null -w '%{http_code}' \
+    --data '{"name":"big.txt","size":21}' "$api/shared/$drop_id/uploads")"
+upload=$(dpost --data '{"name":"a.txt","size":5}' "$api/shared/$drop_id/uploads" | field id)
+check "a chunk past the size given" 400 "$(status -b /tmp/dropper.jar -X PUT -H 'X-SFE-Request: 1' \
+    --data-binary 'other!' "$api/shared/$drop_id/uploads/$upload?offset=0")"
+check "a chunk of the size given" 200 "$(status -b /tmp/dropper.jar -X PUT -H 'X-SFE-Request: 1' \
+    --data-binary 'other' "$api/shared/$drop_id/uploads/$upload?offset=0")"
+check "a chunk of this upload through a reading link" 404 "$(status -b /tmp/guest.jar -X PUT -H 'X-SFE-Request: 1' \
+    --data-binary 'other' "$api/shared/$open_id/uploads/$upload?offset=0")"
+check "a file sent under a name taken is finished" 204 "$(dpost -o /dev/null -w '%{http_code}' -X POST \
+    "$api/shared/$drop_id/uploads/$upload/finish")"
+check "the file there is never replaced" holiday "$("${compose[@]}" exec -T sfe cat /library/Album/a.txt | tr -d '\r')"
+check "both are kept" 2 "$("${compose[@]}" exec -T sfe ls /library/Album | grep -c '^a.*\.txt$')"
+# 25 bytes are left: of four files of 10 bytes started at once, two fit.
+for i in 1 2 3 4; do
+    dpost -o /dev/null -w '%{http_code}' --data "{\"name\":\"p$i.txt\",\"size\":10}" "$api/shared/$drop_id/uploads" \
+        >"/tmp/drop-start-$i" &
+done
+wait
+starts=$(cat /tmp/drop-start-* | tr '\n' ' ')
+check "files started at once can't pass the total (201 twice)" 2 "$(grep -o 201 <<<"$starts" | wc -l | tr -d ' ')"
+check "the others are refused as full (409 twice)" 2 "$(grep -o 409 <<<"$starts" | wc -l | tr -d ' ')"
+check "an upload of the drop link through the owner's own routes" 404 "$(status -b /tmp/owner.jar -X PUT \
+    -H 'X-SFE-Request: 1' --data-binary 'x' "$api/files/uploads/$upload?offset=0")"
+
 # Guessing links: after the minute of the opening limit (30 a minute per address), 21 made-up links, each another
 # lookup; by the twentieth the address waits, so the real link is refused too.
 sleep 61

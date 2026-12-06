@@ -242,6 +242,7 @@ only in External mode.
 | **Longest life of a link (days)** (`shares.maxDays`) | A link must stop working within this many days. 0, the default, lets a link work until its owner ends it. |
 | **Require a password on every link** (`shares.requirePassword`) | When this is on, nobody can make or change a link without giving it a password. By default, it is off. |
 | **Most items in one link** (`shares.maxItems`) | This is how many files and folders one link can give, when someone shares a selection or the results of a search. The default is 1000, which is also the highest value. |
+| **Most that a link can receive (MB)** (`shares.maxDropMegabytes`) | This is the largest total that the owner of a [link that receives files](../user-guide/sharing.md#receiving-files) can choose for it. The default is 10240 (10 GB). 0 means that there is no maximum, but each link still has its own total. SFE checks it when someone makes or changes a link. The largest file of any upload is set in the Files settings. |
 
 Before you turn public links on, keep in mind what they mean:
 

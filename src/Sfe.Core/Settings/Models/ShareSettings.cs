@@ -17,6 +17,9 @@ public sealed class ShareSettings
     /// <inheritdoc cref="ShareOptions.MaxItems"/>
     public int MaxItems { get; set; } = ShareOptions.MaxItemsLimit;
 
+    /// <inheritdoc cref="ShareOptions.MaxDropMegabytes"/>
+    public int MaxDropMegabytes { get; set; } = ShareOptions.DefaultMaxDrop;
+
     /// <summary>The values of <paramref name="options"/>.</summary>
     public static ShareSettings From(ShareOptions options) =>
         new()
@@ -25,6 +28,7 @@ public sealed class ShareSettings
             MaxDays = options.MaxDays,
             RequirePassword = options.RequirePassword,
             MaxItems = options.MaxItems,
+            MaxDropMegabytes = options.MaxDropMegabytes,
         };
 
     /// <summary>Writes these values into <paramref name="options"/>.</summary>
@@ -34,6 +38,7 @@ public sealed class ShareSettings
         options.MaxDays = MaxDays;
         options.RequirePassword = RequirePassword;
         options.MaxItems = MaxItems;
+        options.MaxDropMegabytes = MaxDropMegabytes;
     }
 
     /// <summary>What is wrong with the values, by setting key; nothing when they are fine.</summary>
@@ -49,6 +54,13 @@ public sealed class ShareSettings
         if (MaxItems is < 1 or > ShareOptions.MaxItemsLimit)
         {
             yield return ("shares.maxItems", $"A link can give 1 to {ShareOptions.MaxItemsLimit} files and folders.");
+        }
+        if (MaxDropMegabytes is < 0 or > ShareOptions.MaxDropLimit)
+        {
+            yield return (
+                "shares.maxDropMegabytes",
+                $"The most that a link can receive is 0 (no maximum) to {ShareOptions.MaxDropLimit} MB."
+            );
         }
     }
 }

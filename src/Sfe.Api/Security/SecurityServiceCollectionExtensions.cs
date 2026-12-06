@@ -82,6 +82,7 @@ public static class SecurityServiceCollectionExtensions
         services.AddSingleton<Endpoints.Sharing.SharedSpaces>();
         services.AddSingleton<Endpoints.Sharing.SharedGate>();
         services.AddSingleton<Endpoints.Sharing.SharedOpening>();
+        services.AddSingleton<Endpoints.Sharing.SharedDrops>();
         services.AddSingleton<ShareGates>();
         services.AddSingleton<SecondStepTickets>();
         services.AddSingleton<ProviderSignInLimit>();

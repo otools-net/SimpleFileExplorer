@@ -1,7 +1,12 @@
 <sfe-sheet #sheet [heading]="heading()" variant="share-dialog">
     @if (made(); as share) {
-        <p class="share-made" i18n>Send this link to the people who should see “{{ name() }}”. Anyone who has the link
-        can open it, without an account.</p>
+        @if (share.kind === 'drop') {
+            <p class="share-made" i18n>Send this link to the people who should send you files. Anyone who has the link
+            can send files into “{{ name() }}”, without an account. They can't see the files that are there.</p>
+        } @else {
+            <p class="share-made" i18n>Send this link to the people who should see “{{ name() }}”. Anyone who has the
+            link can open it, without an account.</p>
+        }
         @if (share.link; as link) {
             <sfe-share-link [link]="link" />
         }
@@ -91,54 +96,107 @@
                 <span i18n>Remove the password</span>
             </label>
         }
-        <label class="check">
-            <input
-                type="checkbox"
-                data-share-downloads
-                [checked]="form().allowDownload"
-                (change)="set('allowDownload', checked($event))"
-            >
-            <span><ng-container i18n>Let them download the files</ng-container><span class="field-hint" i18n>Without
-            downloads, they can only view the files. They can still keep what their browser shows, for example with a
-            screenshot.</span></span>
-        </label>
-        @if (form().allowDownload) {
+        @if (canDrop()) {
+            <label class="check">
+                <input
+                    type="checkbox"
+                    data-share-upload-only
+                    [checked]="form().uploadOnly"
+                    (change)="set('uploadOnly', checked($event))"
+                >
+                <span><ng-container i18n>Guests can only send files</ng-container><span class="field-hint" i18n>People
+                who open the link can send files into this folder. They can't see the files that are there, not even
+                their names.</span></span>
+            </label>
+        }
+        @if (form().uploadOnly) {
+            <label class="field">
+                <span i18n>The link can receive in all (MB)</span>
+                <input
+                    type="number"
+                    data-share-drop-limit
+                    min="1"
+                    step="1"
+                    [max]="rules().maxDropMegabytes || null"
+                    [value]="form().dropMegabytes"
+                    (input)="set('dropMegabytes', +value($event))"
+                >
+                <span class="field-hint" i18n>When the files sent reach this total, the link takes no more files.</span>
+            </label>
             <div class="share-limit">
                 <label class="check">
                     <input
                         type="checkbox"
-                        data-share-limit
-                        [checked]="form().limitDownloads"
-                        (change)="set('limitDownloads', checked($event))"
+                        data-share-file-limit
+                        [checked]="form().limitFileSize"
+                        (change)="set('limitFileSize', checked($event))"
                     >
-                    <span i18n>Limit the number of downloads</span>
+                    <span i18n>Limit the size of each file (MB)</span>
                 </label>
-                @if (form().limitDownloads) {
+                @if (form().limitFileSize) {
                     <input
                         type="number"
                         class="share-limit-count"
-                        data-share-limit-count
+                        data-share-file-limit-size
                         min="1"
                         step="1"
-                        aria-label="Downloads allowed"
+                        aria-label="Largest file in megabytes"
                         i18n-aria-label
-                        [value]="form().downloadLimit"
-                        (input)="set('downloadLimit', +value($event))"
+                        [value]="form().fileMegabytes"
+                        (input)="set('fileMegabytes', +value($event))"
                     >
                 }
             </div>
-        }
-        @if (folders()) {
+        } @else {
             <label class="check">
                 <input
                     type="checkbox"
-                    data-share-subfolders
-                    [checked]="form().showSubfolders"
-                    (change)="set('showSubfolders', checked($event))"
+                    data-share-downloads
+                    [checked]="form().allowDownload"
+                    (change)="set('allowDownload', checked($event))"
                 >
-                <span><ng-container i18n>Show the folders inside</ng-container><span class="field-hint" i18n>Without
-                this, they see only the files of a shared folder, not the folders in it.</span></span>
+                <span><ng-container i18n>Let them download the files</ng-container><span class="field-hint" i18n>Without
+                downloads, they can only view the files. They can still keep what their browser shows, for example
+                with a screenshot.</span></span>
             </label>
+            @if (form().allowDownload) {
+                <div class="share-limit">
+                    <label class="check">
+                        <input
+                            type="checkbox"
+                            data-share-limit
+                            [checked]="form().limitDownloads"
+                            (change)="set('limitDownloads', checked($event))"
+                        >
+                        <span i18n>Limit the number of downloads</span>
+                    </label>
+                    @if (form().limitDownloads) {
+                        <input
+                            type="number"
+                            class="share-limit-count"
+                            data-share-limit-count
+                            min="1"
+                            step="1"
+                            aria-label="Downloads allowed"
+                            i18n-aria-label
+                            [value]="form().downloadLimit"
+                            (input)="set('downloadLimit', +value($event))"
+                        >
+                    }
+                </div>
+            }
+            @if (folders()) {
+                <label class="check">
+                    <input
+                        type="checkbox"
+                        data-share-subfolders
+                        [checked]="form().showSubfolders"
+                        (change)="set('showSubfolders', checked($event))"
+                    >
+                    <span><ng-container i18n>Show the folders inside</ng-container><span class="field-hint" i18n>Without
+                    this, they see only the files of a shared folder, not the folders in it.</span></span>
+                </label>
+            }
         }
         @if (editing()) {
             <label class="check">

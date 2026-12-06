@@ -41,6 +41,12 @@ Tests: `notifications/notifications.spec.ts`. User docs: [browsing](../../../doc
   list scrolls inside.
 - A screen reader hears the level before the message ("Error: …", visually hidden).
 
+## Files received through links (A2.1)
+
+`DropNotices` (`notifications/drop-notices.ts`): asked by `ChangeFeed` each time the feed opens and on its `received`
+event; `POST me/shares/received` takes the links' news once (server marks them told), one success toast per link
+with **Open** to the folder. Details: [file-drop](file-drop.md).
+
 ## Task runs that ended (step 4.5b)
 
 Code: Core `Tasks/TaskStarter`, `TaskEndings`, `TaskEnding`, `TaskHistory.Begin` / `CompleteAsync`; Api

@@ -93,6 +93,7 @@ list (`x-sfe-problem-types`), so the baseline refuses a word removed.
 | `connection-unusable` | 409 | the connection is off, or its kind or level no longer allowed |
 | `download-limit` | 410 | a public share's download limit is reached: its files can still be viewed |
 | `downloads-off` | 403 | the owner of a public share doesn't let its guests download |
+| `drop-full` | 409 | a link that receives files has no room for this file: its total or its number of files is reached |
 | `file-changed` | 412 | the text file changed since it was read (its version in `version`) |
 | `file-exists` | 409 | something of that name is already there |
 | `file-is-link` | 409 | the file is a link: not saved over |
@@ -116,7 +117,7 @@ list (`x-sfe-problem-types`), so the baseline refuses a word removed.
 | `share-gone` | 404 | a public share answers nothing: unknown, ended, expired, paused, or what was asked is not in it (one answer) |
 | `shares-off` | 409 | public shares are off in the space (its setting, or Local mode): no link is made or changed |
 | `tenant-changed` | 409 | the session is in another space now: reload |
-| `too-large` | 413 | too large to show or save as text, or to read from an archive |
+| `too-large` | 413 | too large to show or save as text, to read from an archive, or to send through a link that receives files |
 | `version-required` | 428 | a save over a file without `If-Match` |
 | `wrong-password` | 403, 422 | the archive needs a password, or the one given doesn't open it; a public share's password is wrong |
 

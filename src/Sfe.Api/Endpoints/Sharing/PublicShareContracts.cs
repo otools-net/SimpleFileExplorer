@@ -38,6 +38,23 @@ public sealed record PublicShareInput
 
     /// <summary>The downloads allowed (1 or more); null: no limit.</summary>
     public int? DownloadLimit { get; init; }
+
+    /// <summary>
+    /// A folder that guests only send files into: they see nothing of what it holds, and the downloads, sub-folders
+    /// and download limit are ignored. The account also needs `files.upload` at the folder.
+    /// </summary>
+    public bool UploadOnly { get; init; }
+
+    /// <summary>
+    /// With <see cref="UploadOnly"/>: the most guests may send in all, in bytes (files being sent counted at their full
+    /// size); null: 1 GB, or the space's maximum when it is smaller.
+    /// </summary>
+    public long? DropLimit { get; init; }
+
+    /// <summary>
+    /// With <see cref="UploadOnly"/>: the largest file a guest may send, in bytes; null: no limit but the total.
+    /// </summary>
+    public long? DropFileLimit { get; init; }
 }
 
 /// <summary>What to change of a public share; a value left out (or null) stays as it is.</summary>
@@ -69,6 +86,15 @@ public sealed record PublicShareUpdate
 
     /// <summary>True: no download limit any more.</summary>
     public bool NoDownloadLimit { get; init; }
+
+    /// <summary>A link that receives files: the new most guests may send in all, in bytes.</summary>
+    public long? DropLimit { get; init; }
+
+    /// <summary>A link that receives files: the new largest file, in bytes.</summary>
+    public long? DropFileLimit { get; init; }
+
+    /// <summary>True: a link that receives files has no largest file any more (only its total).</summary>
+    public bool NoDropFileLimit { get; init; }
 
     /// <summary>True: the share gets a new link; the old link stops working, the options and counts stay.</summary>
     public bool NewAddress { get; init; }

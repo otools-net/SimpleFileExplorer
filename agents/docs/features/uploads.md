@@ -17,6 +17,9 @@ Code: `src/Sfe.Core/Files/ChunkedUploads/Uploads.cs` (`IUploadAccess`; records i
 - Resume **also after a reload**: unfinished uploads are listed from the server; the same file (name, size, date
   within 2 s) picked or dropped into the same folder goes on from `received`.
 - Space administrators (`settings.files`) see and cancel everyone's unfinished uploads.
+- Guests of a link that receives files upload through `api/v1/shared/{id}/uploads` ([file-drop](file-drop.md)):
+  `UploadInfo.ShareId` set, `OwnerId` null; `List` never gives them to an account (only `all`), `OfShare` counts a
+  link's reserved bytes. Old records without `ShareId` read as null.
 
 ## How it works
 

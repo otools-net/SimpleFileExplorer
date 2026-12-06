@@ -520,6 +520,21 @@ namespace Otools.Net.Sfe.Core.Postgres.AccessMigrations
                     b.Property<int?>("DownloadLimit")
                         .HasColumnType("integer");
 
+                    b.Property<long?>("DropFileLimit")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DropLimit")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DroppedBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("DroppedFiles")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("DropsTold")
+                        .HasColumnType("integer");
+
                     b.Property<string>("EndReason")
                         .HasMaxLength(16)
                         .IsUnicode(false)
@@ -540,6 +555,9 @@ namespace Otools.Net.Sfe.Core.Postgres.AccessMigrations
                     b.Property<string>("Label")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime?>("LastDropped")
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<DateTime?>("LastOpened")
                         .HasColumnType("timestamp without time zone");

@@ -149,6 +149,111 @@
     height: 18px;
 }
 
+/* A link that receives files: a place to drop them, then the files being sent. */
+.share-drop {
+    display: block;
+    max-width: 720px;
+    padding-bottom: calc(32px + env(safe-area-inset-bottom));
+}
+
+.share-drop-intro {
+    margin: 0 0 8px;
+    line-height: 1.5;
+}
+
+.share-drop-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 36px 20px;
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    text-align: center;
+    cursor: pointer;
+}
+
+.share-drop-zone.over,
+.share-drop-zone:focus-within {
+    border-color: var(--accent);
+}
+
+.share-drop-zone > .icon {
+    width: 32px;
+    height: 32px;
+    color: var(--text-muted);
+}
+
+.share-drop-zone > span:not(.button) {
+    color: var(--text-muted);
+}
+
+.share-drop-list {
+    margin-top: 24px;
+}
+
+.share-drop-list ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.share-drop-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 36px;
+    font-weight: 600;
+}
+
+.share-drop-note {
+    margin: 4px 0 8px;
+    color: var(--text-muted);
+}
+
+.share-drop-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 220px) auto;
+    align-items: center;
+    gap: 4px 12px;
+    min-height: 44px;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.share-drop-name {
+    overflow-wrap: anywhere;
+}
+
+.share-drop-item progress {
+    width: 100%;
+}
+
+.share-drop-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.share-drop-state.done {
+    color: var(--text);
+}
+
+.share-drop-state .icon {
+    width: 16px;
+    height: 16px;
+}
+
+/* Sending: the bar, then its numbers under it. */
+.share-drop-item[data-state='sending'] .share-drop-state {
+    grid-column: 1;
+}
+
 /* Phones: one column of details, and "Download all" as wide as the screen. */
 @media (max-width: 640px) {
     .share-page {
@@ -179,5 +284,19 @@
     .share-zip {
         flex: 1;
         justify-content: center;
+    }
+
+    .share-drop-item {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .share-drop-item progress,
+    .share-drop-state {
+        grid-column: 1;
+    }
+
+    .share-drop-item > .icon-button {
+        grid-column: 2;
+        grid-row: 1 / span 2;
     }
 }

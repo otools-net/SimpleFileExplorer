@@ -304,8 +304,8 @@ public sealed class PublicShareRouteTests
         var on = (await ConfigAsync(admin)).Shares;
         var guest = (await ConfigAsync(gus)).Shares;
 
-        Assert.AreEqual(new SharesConfig(false, 0, false, 1000), off, "Off by default");
-        Assert.AreEqual(new SharesConfig(true, 14, false, 1000), on);
+        Assert.AreEqual(new SharesConfig(false, 0, false, 1000, 10240), off, "Off by default");
+        Assert.AreEqual(new SharesConfig(true, 14, false, 1000, 10240), on);
         Assert.IsNull(guest, "Neither files.share nor shares.manage");
     }
 

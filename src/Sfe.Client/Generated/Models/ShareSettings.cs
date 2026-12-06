@@ -18,6 +18,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public bool? Enabled { get; set; }
         /// <summary>The maxDays property</summary>
         public int? MaxDays { get; set; }
+        /// <summary>The maxDropMegabytes property</summary>
+        public int? MaxDropMegabytes { get; set; }
         /// <summary>The maxItems property</summary>
         public int? MaxItems { get; set; }
         /// <summary>The requirePassword property</summary>
@@ -49,6 +51,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             {
                 { "enabled", n => { Enabled = n.GetBoolValue(); } },
                 { "maxDays", n => { MaxDays = n.GetIntValue(); } },
+                { "maxDropMegabytes", n => { MaxDropMegabytes = n.GetIntValue(); } },
                 { "maxItems", n => { MaxItems = n.GetIntValue(); } },
                 { "requirePassword", n => { RequirePassword = n.GetBoolValue(); } },
             };
@@ -62,6 +65,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("enabled", Enabled);
             writer.WriteIntValue("maxDays", MaxDays);
+            writer.WriteIntValue("maxDropMegabytes", MaxDropMegabytes);
             writer.WriteIntValue("maxItems", MaxItems);
             writer.WriteBoolValue("requirePassword", RequirePassword);
             writer.WriteAdditionalData(AdditionalData);

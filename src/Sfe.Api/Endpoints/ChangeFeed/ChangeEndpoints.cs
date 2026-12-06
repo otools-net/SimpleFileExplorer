@@ -47,6 +47,9 @@ public static class ChangeEndpoints
     /// <summary>The `trash` event: the client asks for its count again.</summary>
     public const string TrashEvent = "event: trash\ndata: {}\n\n";
 
+    /// <summary>The `received` event: the client takes the files that arrived through its links.</summary>
+    public const string ReceivedEvent = "event: received\ndata: {}\n\n";
+
     private static readonly ConcurrentDictionary<string, int> Streams = new();
     private static readonly Lock Gate = new();
 
@@ -63,7 +66,9 @@ public static class ChangeEndpoints
         (`PUT files/changes/watch`, naming the feed's `tab`). `task` with `{ id, task, path, outcome, summary,
         finished, mine }` when a background task's run ended: to the account that started it (`mine`), and failed
         runs to callers with tasks.view; transfers are not told. `since` (the latest `finished` seen) also sends
-        those that ended since then, among the last {{TaskEndings.Kept}} the server keeps in memory. A `ping` event
+        those that ended since then, among the last {{TaskEndings.Kept}} the server keeps in memory. `received` (to
+        the account only) when files arrived through its links that receive files, at most once a minute: take them
+        (`POST me/shares/received`). A `ping` event
         after {{KeepAlive.TotalSeconds:N0}} s without anything keeps it open; it ends after
         {{Lifetime.TotalMinutes:N0}} minutes and the browser opens it again. {{MaxStreamsPerCaller}} at once per
         caller (429).
@@ -88,7 +93,8 @@ public static class ChangeEndpoints
             .WithSummary(
                 "Server-sent events: `changed` with `{ path, origin }` (and `connection` for a connection's) each "
                     + "time a folder is changed through SFE; "
-                    + "`keepAlive` with `{ state }`; `trash`; `writing` with `{ path, items }`; `task`; `ping`."
+                    + "`keepAlive` with `{ state }`; `trash`; `writing` with `{ path, items }`; `task`; `received`; "
+                    + "`ping`."
             )
             .WithDescription(FolderChangesDescription);
 

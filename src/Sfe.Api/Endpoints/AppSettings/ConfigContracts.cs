@@ -174,7 +174,10 @@ public sealed record ClientConfig(
 /// <param name="MaxDays">Longest life of a link made or changed, in days; 0: a link may never expire.</param>
 /// <param name="RequirePassword">Every link made or changed needs a password.</param>
 /// <param name="MaxItems">The most files and folders one link gives (a selection, a search's results).</param>
-public sealed record SharesConfig(bool On, int MaxDays, bool RequirePassword, int MaxItems);
+/// <param name="MaxDropMegabytes">
+/// The most a link for receiving files may take in all, in megabytes; 0: no maximum (each link still has its own).
+/// </param>
+public sealed record SharesConfig(bool On, int MaxDays, bool RequirePassword, int MaxItems, int MaxDropMegabytes);
 
 /// <param name="MaxCompressedTarMegabytes">Compressed tars (<c>.tar.gz</c>…) larger than this aren't explored (listing
 /// one decompresses all of it): the client offers no viewer for them.</param>

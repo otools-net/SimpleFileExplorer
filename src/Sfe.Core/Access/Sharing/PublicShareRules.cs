@@ -31,8 +31,28 @@ public static class PublicShareRules
             return "The download limit must be at least 1. To allow any number of downloads, set no limit.";
         if (options.RequirePassword && share.PasswordHash is null)
             return "This space requires a password for every link.";
+        if (share.Kind == PublicShareKind.Drop && DropError(share, options) is { } dropError)
+            return dropError;
         return ExpiryError(share.Expires, options, now, expiryChanged);
     }
+
+    /// <summary>
+    /// Why a drop link's sizes can't be: a total is needed, within the space's maximum; a largest file, when set, is
+    /// at least a byte and no more than the total.
+    /// </summary>
+    private static string? DropError(PublicShare share, ShareOptions options)
+    {
+        if (share.DropLimit is not { } limit || limit < 1)
+            return "Say how much this link can receive in all.";
+        var maximum = options.MaxDropMegabytes * Megabyte;
+        if (options.MaxDropMegabytes > 0 && limit > maximum)
+            return $"Links of this space can receive at most {options.MaxDropMegabytes:N0} MB in all.";
+        if (share.DropFileLimit is < 1)
+            return "The largest file must be at least 1 byte. To allow any size up to the total, set no limit.";
+        return share.DropFileLimit > limit ? "The largest file can't be more than the total the link receives." : null;
+    }
+
+    private const long Megabyte = 1024L * 1024;
 
     /// <summary>Why the end date can't be one, or null when it can.</summary>
     private static string? ExpiryError(DateTime? expires, ShareOptions options, DateTime now, bool changed)
