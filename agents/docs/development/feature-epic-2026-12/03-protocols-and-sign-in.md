@@ -144,6 +144,20 @@ current and kept patched by the distro's updates; no pinned static build.
 - [ ] **H1.4 Upgrade path and docs.** Existing containers keep their volumes (`/data`, `/database`, `/cache`):
   check an upgrade from the current image with a filled install; `docs/` (Docker install, upgrading) and CHANGELOG.
 
+## H2. Exposure check for server administrators only — S
+
+Owner, 2026-12-06: the exposure check must be visible to administrators only. Today `GET system/exposure` needs
+`server.settings` (server administrators only) and `ExposureCheckComponent` asks only with that right; check every
+other place its findings reach.
+
+- [ ] **H2.1 Audit.** Every place exposure items or their texts appear: the overview card, the getting-started
+  item "Ready for the internet", notifications/toasts, the start-up log lines (`ExposureCheck.LogAtStart`), the
+  settings pages that link to it (WebDAV, public links, single sign-on, proxy sign-in), `config` answers, the docs
+  screenshots; what space administrators and members see of each. Where the owner saw it (open question) first.
+- [ ] **H2.2 Fix and test.** Anything shown to non-server-administrators hidden (server and client), with .NET and
+  e2e tests signed in as a space administrator and a member; the rule written in
+  [exposure-check](../../features/exposure-check.md).
+
 ## F6. More connection providers — M each
 
 Each implements `IConnectionProvider`, passes the contract tests
