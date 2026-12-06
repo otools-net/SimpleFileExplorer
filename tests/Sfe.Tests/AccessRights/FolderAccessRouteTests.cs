@@ -195,6 +195,34 @@ public sealed class FolderAccessRouteTests
     }
 
     [TestMethod]
+    public async Task TheFolderTreeShowsOnlyWhatTheSubjectSees()
+    {
+        _library.AddFile("ChildDir/Secret/s.txt", 10);
+        await RuleAsync("ChildDir/Secret", FolderLevel.Hidden);
+
+        var everything = await GetAsync<SubFolderPage>(_admin, $"{V1}/browse/folders");
+        var root = await GetAsync<SubFolderPage>(_alice, $"{V1}/browse/folders");
+        var through = await GetAsync<SubFolderPage>(_alice, $"{V1}/browse/folders?path=RepeatedDir");
+
+        CollectionAssert.DoesNotContain(root.Items.Select(i => i.Name).ToList(), "SpecialDir");
+        Assert.AreEqual(everything.Total - 1, root.Total);
+        Assert.IsTrue(everything.Items.Single(i => i.Name == "ChildDir").HasChildren);
+        Assert.IsFalse(root.Items.Single(i => i.Name == "ChildDir").HasChildren, "Its only folder is hidden");
+        Assert.IsTrue(root.Items.Single(i => i.Name == "RepeatedDir").HasChildren);
+        CollectionAssert.AreEqual(
+            new[] { "RepeatedDir/ChildDir" },
+            through.Items.Select(i => i.Path).ToArray(),
+            "A folder only on the way lists the way"
+        );
+        Assert.AreEqual(1, through.Total);
+        Assert.AreEqual(HttpStatusCode.NotFound, await StatusAsync(_alice, $"{V1}/browse/folders?path=SpecialDir"));
+        Assert.AreEqual(
+            HttpStatusCode.NotFound,
+            await StatusAsync(_alice, $"{V1}/browse/folders?path=ChildDir/Secret")
+        );
+    }
+
+    [TestMethod]
     public async Task SiblingsSkipHiddenFolders()
     {
         var everything = await GetAsync<FolderSiblings>(_admin, $"{V1}/browse/siblings?path=Media");

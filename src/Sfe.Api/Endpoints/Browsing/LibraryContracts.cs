@@ -21,6 +21,13 @@ public sealed record BrowseQuery(
     [FromQuery(Name = "folderOrder")] bool FolderOrder = false
 );
 
+/// <summary>A page of a folder's sub-folders (<c>GET api/browse/folders</c>).</summary>
+public sealed record SubFolderQuery(
+    [FromQuery(Name = "path")] string? Path = null,
+    [FromQuery(Name = "after")] string? After = null,
+    [FromQuery(Name = "limit")] int? Limit = null
+);
+
 /// <summary>A page of a search of the library (<c>GET api/search</c>).</summary>
 public sealed record LibrarySearchQuery(
     [FromQuery(Name = "q")] string? Q = null,

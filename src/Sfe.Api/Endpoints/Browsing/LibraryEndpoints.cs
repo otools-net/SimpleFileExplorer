@@ -22,6 +22,7 @@ public static class LibraryEndpoints
     public static RouteGroupBuilder MapLibraryEndpoints(this RouteGroupBuilder api)
     {
         BrowseEndpoints.MapBrowse(api);
+        FolderTreeEndpoints.MapFolderTree(api);
 
         FileLinkEndpoints.MapFileLinks(api);
 

@@ -4,6 +4,7 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Browse.Covers;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Browse.Folders;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Browse.Siblings;
 using Otools.Net.Sfe.Client.Generated.Models;
 using System.Collections.Generic;
@@ -23,6 +24,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Browse
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Browse.Covers.CoversRequestBuilder Covers
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Browse.Covers.CoversRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The folders property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Browse.Folders.FoldersRequestBuilder Folders
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Browse.Folders.FoldersRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The siblings property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Browse.Siblings.SiblingsRequestBuilder Siblings

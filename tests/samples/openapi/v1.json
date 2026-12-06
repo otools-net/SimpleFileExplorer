@@ -2456,6 +2456,64 @@
         ]
       }
     },
+    "/api/v1/browse/folders": {
+      "get": {
+        "tags": [
+          "Library"
+        ],
+        "summary": "The folders of a folder, for the folder tree.",
+        "description": "Only the folders of `path`, in name order (numbers by value, case aside), 200 at a time unless\n`limit` says (at most 500). Pages follow each other by passing the previous\npage's `next` as `after`; `total` counts every sub-folder the caller sees.\n`hasChildren` tells whether a folder holds folders of its own. It is read from the folder's first\n64 entries, else from the index; null when neither tells (show it as one that may\nopen). Hidden items follow the server's setting, and SFE's work folder is never listed.",
+        "operationId": "GetSubFolders",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubFolderPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "library.browse"
+          ]
+        ]
+      }
+    },
     "/api/v1/files/raw/{path}": {
       "get": {
         "tags": [
@@ -21935,6 +21993,62 @@
             ]
           },
           "address": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SubFolder": {
+        "required": [
+          "name",
+          "path",
+          "hasChildren"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "hasChildren": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        }
+      },
+      "SubFolderPage": {
+        "required": [
+          "path",
+          "items",
+          "total",
+          "next"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubFolder"
+            }
+          },
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "next": {
             "type": [
               "null",
               "string"

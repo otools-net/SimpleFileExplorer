@@ -150,6 +150,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<LibraryPaths>();
         services.AddSingleton<MediaClassifier>();
         services.AddSingleton<LibraryBrowser>();
+        services.AddSingleton<IndexedSubFolders>();
         services.AddSingleton<Library.Watching.FolderWatchers>();
         services.AddSingleton<SearchTermSettings>();
         services.AddSingleton<FileSearchService>();

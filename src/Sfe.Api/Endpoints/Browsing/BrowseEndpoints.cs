@@ -216,7 +216,7 @@ internal static class BrowseEndpoints
     /// Whether the subject may list <paramref name="path"/> (also when it only leads to what it sees), and what the
     /// listing leaves out; null when it may not.
     /// </summary>
-    private static (ListingFilter? Filter, bool PathOnly)? FolderListing(
+    internal static (ListingFilter? Filter, bool PathOnly)? FolderListing(
         AccessState state,
         LibraryPaths paths,
         string? path

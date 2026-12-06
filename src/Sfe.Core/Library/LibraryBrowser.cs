@@ -170,9 +170,9 @@ public sealed partial class LibraryBrowser(
     public long Changes => Interlocked.Read(ref _changes);
 
     /// <summary>
-    /// Forgets what is kept of the folder <paramref name="fullPath"/> (its sorted listings, its cover), after SFE
-    /// changed it: its last write time, which tells a change otherwise, is not reliable everywhere (FAT keeps it to
-    /// 2 seconds, some network shares don't update it).
+    /// Forgets what is kept of the folder <paramref name="fullPath"/> (its sorted listings, its cover, its
+    /// sub-folders), after SFE changed it: its last write time, which tells a change otherwise, is not reliable
+    /// everywhere (FAT keeps it to 2 seconds, some network shares don't update it).
     /// </summary>
     public void Invalidate(string fullPath)
     {
@@ -215,6 +215,7 @@ public sealed partial class LibraryBrowser(
                 LibraryPaths.PathComparer.Equals(Path.TrimEndingDirectorySeparator(c.Key.FullPath), folder)
             );
         }
+        ForgetFolderNames(folder);
 
         lock (_coversGate)
         {
