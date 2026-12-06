@@ -173,6 +173,13 @@ public sealed record TagScope(string? Path, bool Recursive = false, string? Quer
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public int? Account { get; init; }
+
+    /// <summary>
+    /// Whose playback the search's <c>watched:</c> reads: the asker's, set by the server, never taken from a request;
+    /// null: nobody's.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int? PlaybackAccount { get; init; }
 }
 
 /// <summary>The tags of the files of a <see cref="TagScope"/>.</summary>

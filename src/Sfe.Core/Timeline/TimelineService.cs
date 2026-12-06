@@ -33,7 +33,7 @@ public sealed class TimelineService(
     {
         if (!paths.TryResolve(ask.Folder, out var directory))
             return null;
-        var key = string.Join('\n', "months", directory, ask.Query, ask.Visible?.Key, ask.Account);
+        var key = string.Join('\n', "months", directory, ask.Query, ask.Visible?.Key, ask.Account, ask.PlaybackAccount);
         return await counts.GetAsync(key, () => CountMonthsAsync(ask, directory, cancellationToken));
     }
 
@@ -49,7 +49,8 @@ public sealed class TimelineService(
             "day",
             date.ToString("O", CultureInfo.InvariantCulture),
             ask.Visible?.Key,
-            ask.Account
+            ask.Account,
+            ask.PlaybackAccount
         );
         return await counts.GetAsync(key, () => ReadDayAsync(date, ask, cancellationToken));
     }

@@ -5,7 +5,7 @@ Code: server `src/Sfe.Core/Marking/` (`FavouriteService`, `FavouriteRows`, `Favo
 `Trash/TrashFavourite.cs` and `FileEntry.Rating`, `Data/FileMarkModel.cs`, search
 `Search/MarkFilter.cs`, `Search/SearchMarkTerms.cs`, `SearchPages` (Rating sort); routes
 `Api/Endpoints/MyAccount/FavouriteEndpoints.cs`, `Endpoints/FileRating/RatingEndpoints.cs`, `MyAccount/MarkRoutes.cs`,
-`Endpoints/Browsing/ListingFavourites.cs`, `Endpoints/Browsing/ItemIndex.cs`, `Security/RightChecks/FavouriteAccounts.cs`,
+`Endpoints/Browsing/ListingMarks.cs`, `Endpoints/Browsing/ItemIndex.cs`, `Security/RightChecks/FavouriteAccounts.cs`,
 `Api/FavouriteCleanupWorker.cs`; durability in
 `MissingFileRecorder`, `RelinkService`, `TrashIndex`, `DuplicateRemover`; client `src/app/library/marks/`
 (`FileMarks`, `FavouriteButtonComponent`, `ViewerMarksComponent`, `MarkCommands`, `FavouritesLinkComponent`),
@@ -79,8 +79,9 @@ dashboard card, the selection bar), and the docs and the search help say the tag
 - Both: 404 for a folder, a file not there or not allowed (single form); ≤ 1000 files (`MarkTargets.MaxFilesPerChange`),
   one refused path fails the whole batch (400 `paths`); a missing `favourite`/`rating` is a 400.
 - Browse and search answers: `rating` on every indexed file for everyone (read with the index data, `ItemIndexData`);
-  `favourite` (true or null) for the asker only (`ListingFavourites.AttachAsync`, one query per page, logged and
-  skipped if the index can't be read).
+  `favourite` (true or null) for the asker only (`ListingMarks.AttachAsync` through `AccountMarks`, one query per
+  page, logged and skipped if the index can't be read), with its `playback`
+  ([watched-and-resume](watched-and-resume.md)).
 - Single-item answers (create file or folder, rename, text save as, upload finish, trash restore, version restores,
   properties) go through `ItemIndex` (`[AsParameters]`: tags + rating, then the asker's favourite), so a renamed tile
   keeps its heart. Its members have their own names (`IndexTags`, `Asker`…): two `[AsParameters]` records of one

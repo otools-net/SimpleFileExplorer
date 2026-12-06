@@ -24,6 +24,15 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   preview that the camera stored in the file, without ffmpeg, and marks the file **RAW**. Scans read the size of
   these pictures from the files. SFE keeps the JPEGs in the thumbnail cache folder, up to 2 GB. For programs that use
   the API, `GET api/v1/pictures/{path}` gives the JPEG.
+- **Resume and watched files**: SFE now remembers how far you played each video and audio file, and each account
+  keeps its own. When you open a file again, it goes on from where you stopped, and a **Start over** button shows for
+  a few seconds. In the player's menu, **Resume where I left off** lets you choose to go on without the button, or to
+  always start from the beginning; this browser remembers your choice. A file that you started shows a thin bar along
+  the bottom of its tile, and a file that you watched to the end shows a tick. A file counts as watched when you
+  stopped it in its last 30 seconds or its last 5 % (whichever is longer). **Mark as watched** and **Mark as
+  unwatched** are in the menu of a file and of a selection, and the search terms `watched:yes` and `watched:no` find
+  them. This needs the new right `account.playback`, which the Administrators and Users groups get. For programs
+  that use the API: `PUT api/v1/me/playback` and `PUT api/v1/me/playback/batch`, and `playback` on each listed file.
 - **Details panel**: on a computer, a panel on the right of the listing shows the details of the selected item. To
   open or close it, click the new ⓘ button in the top bar, or press I or Alt+Enter. With one item selected, the panel
   shows a preview, the item's kind, size and dates, its photo details, how many previous versions it has and how many

@@ -29,6 +29,9 @@
     (click)="onClick()"
     (dblclick)="onDoubleClick()"
 ></div>
+@if (kept.offer(); as at) {
+    <sfe-resume-offer [at]="at" (startOver)="kept.startOver()" (dismiss)="kept.dismiss()" />
+}
 <div #flash class="player-flash" aria-hidden="true"></div>
 <div #hintBack class="player-hint back" aria-hidden="true"></div>
 <div #hintForward class="player-hint forward" aria-hidden="true"></div>

@@ -99,6 +99,11 @@ public sealed class RemoteFile : ISearchableFile<RemoteFile>
     public static Expression<Func<RemoteFile, bool>> HasMark(Expression<Func<FileMark, bool>> mark) => _ => false;
 
     /// <inheritdoc/>
+    /// <remarks>Connection files keep no playback (yet): none matches.</remarks>
+    public static Expression<Func<RemoteFile, bool>> HasPlayback(Expression<Func<PlaybackState, bool>> state) =>
+        _ => false;
+
+    /// <inheritdoc/>
     /// <remarks>Connection files have no rating (yet): their searches never sort by it (RemoteIndexSearch).</remarks>
     public static Expression<Func<RemoteFile, int?>> SortRating { get; } = _ => null;
 

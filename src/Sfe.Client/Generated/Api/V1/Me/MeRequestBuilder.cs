@@ -6,6 +6,7 @@ using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Email;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Favourites;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.FolderOrder;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.HomeFolder;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Playback;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Preferences;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.QuickLinks;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.RecentFiles;
@@ -45,6 +46,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.HomeFolder.HomeFolderRequestBuilder HomeFolder
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.HomeFolder.HomeFolderRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The playback property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Playback.PlaybackRequestBuilder Playback
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Playback.PlaybackRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The preferences property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Preferences.PreferencesRequestBuilder Preferences

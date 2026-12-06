@@ -225,6 +225,12 @@ public static class Rights
     /// <summary>Keep one's own favourite files (agents/docs/features/favourites-and-ratings.md).</summary>
     public const string Favourites = "account.favourites";
 
+    /// <summary>
+    /// Keep how far one played each video and audio file, to go on from there and see what one watched
+    /// (agents/docs/features/watched-and-resume.md).
+    /// </summary>
+    public const string Playback = "account.playback";
+
     /// <summary>Make, see and revoke one's own personal access tokens.</summary>
     public const string OwnTokens = "account.tokens";
 

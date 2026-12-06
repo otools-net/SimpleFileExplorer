@@ -70,6 +70,7 @@ internal static class TimelineEndpoints
             Limit = 1,
             Visible = state.Visible(),
             Account = state.FavouritesAccount(),
+            PlaybackAccount = state.PlaybackAccount(),
         };
         var buckets = await timeline.BucketsAsync(ask, cancellationToken);
         return buckets is null ? TypedResults.NotFound() : TypedResults.Ok(buckets);
@@ -77,7 +78,7 @@ internal static class TimelineEndpoints
 
     private static async Task<Results<Ok<OnThisDay>, ValidationProblem>> OnThisDayAsync(
         TimelineService timeline,
-        FavouriteService favourites,
+        AccountMarks marks,
         [AsParameters] LibraryRequest library,
         [AsParameters] OnThisDayQuery query,
         CancellationToken cancellationToken
@@ -97,6 +98,7 @@ internal static class TimelineEndpoints
             Limit = 1,
             Visible = state.Visible(),
             Account = state.FavouritesAccount(),
+            PlaybackAccount = state.PlaybackAccount(),
         };
         var day = await timeline.OnThisDayAsync(date, ask, cancellationToken);
         var logger = loggerFactory.CreateLogger(typeof(LibraryEndpoints));
@@ -104,7 +106,7 @@ internal static class TimelineEndpoints
         foreach (var year in day.Years)
         {
             var seen = state.Seen(paths, year.Items);
-            var items = await ListingFavourites.AttachAsync(favourites, state, seen, logger, cancellationToken);
+            var items = await ListingMarks.AttachAsync(marks, state, seen, logger, cancellationToken);
             years.Add(year with { Items = items });
         }
         return TypedResults.Ok(day with { Years = years });

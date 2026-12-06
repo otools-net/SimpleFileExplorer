@@ -15,6 +15,9 @@
 ></audio>
 <div class="audio-cover" aria-hidden="true"><svg sfeIcon="audio"></svg></div>
 <div class="audio-name">{{ name() }}</div>
+@if (kept.offer(); as at) {
+    <sfe-resume-offer [at]="at" (startOver)="kept.startOver()" (dismiss)="kept.dismiss()" />
+}
 <input
     #seek
     type="range"

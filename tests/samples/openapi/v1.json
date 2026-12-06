@@ -9426,6 +9426,106 @@
         ]
       }
     },
+    "/api/v1/me/playback": {
+      "put": {
+        "tags": [
+          "Playback"
+        ],
+        "summary": "Keeps where the account is in a video or an audio file.",
+        "description": "The player calls it about every 15 seconds while a video or an audio file plays, and when it pauses or is left.\nReports of one file closer together than 5 seconds are not written, unless they finish it. A file stopped in its\nlast 30 seconds or its last 5 % (whichever is longer), past its middle, counts as watched, as one played to its\nend; it stays so until marked as unwatched. Listings and searches then give `playback` on each file, and the\nsearch terms `watched:yes` and `watched:no` find them. Files of the library only, not of connections.",
+        "operationId": "ReportPlayback",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaybackInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaybackView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "account.playback"
+          ]
+        ]
+      }
+    },
+    "/api/v1/me/playback/batch": {
+      "put": {
+        "tags": [
+          "Playback"
+        ],
+        "summary": "Marks files as watched or unwatched for the account.",
+        "description": "Marks up to 1000 files as watched (from the start: nothing to go on from), or forgets\nhow far they were played. A file the account may not mark fails the whole change, as a file that isn't there\ndoes.",
+        "operationId": "SetWatched",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WatchedInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlaybackView"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "account.playback"
+          ]
+        ]
+      }
+    },
     "/api/v1/file-ratings": {
       "put": {
         "tags": [
@@ -18733,6 +18833,16 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "playback": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PlaybackSummary"
+              }
+            ]
           }
         }
       },
@@ -19721,6 +19831,109 @@
             }
           },
           "fromFile": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PlaybackInput": {
+        "required": [
+          "path",
+          "position"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "position": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "duration": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "ended": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        }
+      },
+      "PlaybackSummary": {
+        "required": [
+          "position",
+          "duration",
+          "finished"
+        ],
+        "type": "object",
+        "properties": {
+          "position": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "duration": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "finished": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PlaybackView": {
+        "required": [
+          "path",
+          "position",
+          "duration",
+          "finished"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "position": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "duration": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "finished": {
             "type": "boolean"
           }
         }
@@ -26310,6 +26523,29 @@
           }
         }
       },
+      "WatchedInput": {
+        "required": [
+          "paths"
+        ],
+        "type": "object",
+        "properties": {
+          "paths": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "watched": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        }
+      },
       "WebDavSettings": {
         "type": "object",
         "properties": {
@@ -26420,6 +26656,9 @@
     },
     {
       "name": "Favourites"
+    },
+    {
+      "name": "Playback"
     },
     {
       "name": "Ratings"

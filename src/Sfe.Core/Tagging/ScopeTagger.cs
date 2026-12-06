@@ -84,7 +84,8 @@ public sealed class ScopeTagger(
         ScopeTagChange change,
         CancellationToken cancellationToken = default,
         PathFilter? visible = null,
-        int? account = null
+        int? account = null,
+        int? playbackAccount = null
     )
     {
         var add = (change.Add ?? []).Distinct().ToList();
@@ -92,7 +93,11 @@ public sealed class ScopeTagger(
         if (add.Count + remove.Count == 0)
             return ScopeTagOutcome.Invalid("add", "No tag to add or remove.");
 
-        var scope = new TagScope(change.Path, change.Recursive, change.Query) { Account = account };
+        var scope = new TagScope(change.Path, change.Recursive, change.Query)
+        {
+            Account = account,
+            PlaybackAccount = playbackAccount,
+        };
         if (!TryResolve(scope, out var directory))
             return ScopeTagOutcome.NotFound;
 
@@ -198,7 +203,7 @@ public sealed class ScopeTagger(
     )
     {
         if (scope.IsSearch)
-            return search.Matches(db, graph, scope.Query, directory, scope.Account);
+            return search.Matches(db, graph, scope.Query, directory, new(scope.Account, scope.PlaybackAccount));
 
         var files = db.Files.AsNoTracking();
         if (scope.Recursive)

@@ -58,6 +58,10 @@ to the earlier version by installing it again.
   `TrashFavourites`), so that ratings and favourites last as long as tags do. On SQLite, SFE adds them at start. Creating the index can take a moment on a large library. The Administrators
   and Users groups of every space get the new rights `account.favourites` and `files.rate` once. Nothing else
   changes until an account adds a favourite or rates a file.
+- **What you watched.** The update's migration adds a table, `PlaybackStates`, to each space's database (on SQLite,
+  SFE adds it at start). It keeps how far each account played each video and audio file. The Administrators and
+  Users groups of every space get the new right `account.playback` once. Nothing else changes until someone plays a
+  file.
 - **Scans check the health of files.** The update adds an empty column, `HealthFlags`, to the `Files` table of
   every space (on SQLite, SFE adds it at start). Scans fill it as they go: they check each file's name, and the first
   bytes of its content when the file is a picture, a video or an audio file. A file that is already in the index gets

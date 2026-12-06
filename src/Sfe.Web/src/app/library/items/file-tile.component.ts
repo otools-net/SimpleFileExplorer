@@ -36,6 +36,7 @@ import {
     TagButtonComponent,
 } from './item-parts';
 import { FavouriteButtonComponent } from '../marks/favourite-button.component';
+import { PlaybackMarkComponent } from '../marks/playback-mark.component';
 import { PreviewImageDirective } from './preview-image.directive';
 import { PreviewsService } from './previews.service';
 import { isRawPicture } from '../../core/picture-formats';
@@ -148,6 +149,7 @@ function sameStrings(a: string[], b: string[]): boolean {
         SelectBoxComponent,
         TagButtonComponent,
         FavouriteButtonComponent,
+        PlaybackMarkComponent,
         ItemFolderComponent,
         ItemMenuButtonComponent,
         PartialMarkComponent,
@@ -233,6 +235,7 @@ export class FileTileComponent extends FileItemBase {
         SelectBoxComponent,
         TagButtonComponent,
         FavouriteButtonComponent,
+        PlaybackMarkComponent,
         ItemFolderComponent,
         ItemMenuButtonComponent,
         PartialMarkComponent,

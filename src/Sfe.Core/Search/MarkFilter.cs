@@ -3,15 +3,16 @@ using System.Text.RegularExpressions;
 namespace Otools.Net.Sfe.Core.Search;
 
 /// <summary>
-/// A term of the searching account's favourites (<c>fav:yes</c>, <c>fav:no</c>) or of the files' ratings
-/// (<c>rating:4</c>, <c>rating:&gt;=4</c>, <c>rating:none</c>).
+/// A term of the searching account's favourites (<c>fav:yes</c>, <c>fav:no</c>), of the files' ratings
+/// (<c>rating:4</c>, <c>rating:&gt;=4</c>, <c>rating:none</c>) or of what the account watched to the end
+/// (<c>watched:yes</c>, <c>watched:no</c>).
 /// </summary>
-/// <param name="Favourite">True for a <c>fav:</c> term; false for a <c>rating:</c> term.</param>
+/// <param name="Kind">What the term reads.</param>
 /// <param name="Comparison">How the rating is compared with <paramref name="Stars"/>:
 /// <see cref="SizeComparison.Equal"/> without an operator.</param>
-/// <param name="Stars">The stars the term names; 0 for <c>rating:none</c>. For <c>fav:</c>, 1 for yes and 0 for
-/// no.</param>
-public sealed partial record MarkFilter(bool Favourite, SizeComparison Comparison, int Stars)
+/// <param name="Stars">The stars the term names; 0 for <c>rating:none</c>. For <c>fav:</c> and <c>watched:</c>, 1 for
+/// yes and 0 for no.</param>
+public sealed partial record MarkFilter(MarkKind Kind, SizeComparison Comparison, int Stars)
 {
     /// <summary>Favourites term.</summary>
     public const string FavouritePrefix = "fav:";
@@ -19,24 +20,30 @@ public sealed partial record MarkFilter(bool Favourite, SizeComparison Compariso
     /// <summary>Rating term.</summary>
     public const string RatingPrefix = "rating:";
 
-    /// <summary>The token is a <c>fav:</c> or <c>rating:</c> term, well-formed or not.</summary>
+    /// <summary>Watched term.</summary>
+    public const string WatchedPrefix = "watched:";
+
+    /// <summary>The token is a <c>fav:</c>, <c>rating:</c> or <c>watched:</c> term, well-formed or not.</summary>
     public static bool IsMarkTerm(string token) =>
         token.StartsWith(FavouritePrefix, StringComparison.OrdinalIgnoreCase)
-        || token.StartsWith(RatingPrefix, StringComparison.OrdinalIgnoreCase);
+        || token.StartsWith(RatingPrefix, StringComparison.OrdinalIgnoreCase)
+        || token.StartsWith(WatchedPrefix, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Reads a <c>fav:</c> or <c>rating:</c> term (the prefix included).</summary>
+    /// <summary>Reads a <c>fav:</c>, <c>rating:</c> or <c>watched:</c> term (the prefix included).</summary>
     /// <returns>false when the token is not one, or is malformed (<c>fav:maybe</c>, <c>rating:9</c>).</returns>
     public static bool TryParse(string token, out MarkFilter filter)
     {
         filter = null!;
         if (token.StartsWith(FavouritePrefix, StringComparison.OrdinalIgnoreCase))
-            return TryParseFavourite(token[FavouritePrefix.Length..], out filter);
+            return TryParseYesNo(MarkKind.Favourite, token[FavouritePrefix.Length..], out filter);
+        if (token.StartsWith(WatchedPrefix, StringComparison.OrdinalIgnoreCase))
+            return TryParseYesNo(MarkKind.Watched, token[WatchedPrefix.Length..], out filter);
         if (token.StartsWith(RatingPrefix, StringComparison.OrdinalIgnoreCase))
             return TryParseRating(token[RatingPrefix.Length..], out filter);
         return false;
     }
 
-    private static bool TryParseFavourite(string value, out MarkFilter filter)
+    private static bool TryParseYesNo(MarkKind kind, string value, out MarkFilter filter)
     {
         int? wanted = value.ToLowerInvariant() switch
         {
@@ -44,7 +51,7 @@ public sealed partial record MarkFilter(bool Favourite, SizeComparison Compariso
             "no" => 0,
             _ => null,
         };
-        filter = new MarkFilter(true, SizeComparison.Equal, wanted ?? 0);
+        filter = new MarkFilter(kind, SizeComparison.Equal, wanted ?? 0);
         return wanted is not null;
     }
 
@@ -53,7 +60,7 @@ public sealed partial record MarkFilter(bool Favourite, SizeComparison Compariso
         filter = null!;
         if (value.Equals("none", StringComparison.OrdinalIgnoreCase))
         {
-            filter = new MarkFilter(false, SizeComparison.Equal, 0);
+            filter = new MarkFilter(MarkKind.Rating, SizeComparison.Equal, 0);
             return true;
         }
 
@@ -68,7 +75,7 @@ public sealed partial record MarkFilter(bool Favourite, SizeComparison Compariso
             ">=" => SizeComparison.GreaterThanOrEqual,
             _ => SizeComparison.Equal,
         };
-        filter = new MarkFilter(false, comparison, match.Groups["stars"].Value[0] - '0');
+        filter = new MarkFilter(MarkKind.Rating, comparison, match.Groups["stars"].Value[0] - '0');
         return true;
     }
 

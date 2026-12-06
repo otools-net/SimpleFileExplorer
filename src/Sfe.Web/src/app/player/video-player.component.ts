@@ -16,6 +16,7 @@ import { canvasCheck } from '../core/browser/canvas-probe';
 
 import { VideoStream } from '../core/config.service';
 import { TrickplayManifest } from '../core/models/task.models';
+import { LibraryItem } from '../core/models/models';
 import { readPreference, writePreference } from '../core/browser/preferences';
 import { MenuEntry } from '../menus/context-menu';
 import { OverflowItemDirective, OverflowMoreComponent, OverflowRowDirective } from '../menus/overflow-row';
@@ -38,6 +39,8 @@ import { PlayerFullscreen } from './player-fullscreen';
 import { replayShow, PlayerHints } from './player-hints';
 import { PlayerKeyActions, runPlayerKey } from './player-keys';
 import { PlayerSource } from './player-source';
+import { MediaPlayback } from './playback/media-playback';
+import { ResumeOfferComponent } from './playback/resume-offer.component';
 import { playerMinWidth } from './player-size';
 import { playerTexts as texts } from './player-texts';
 import { SeekBar } from './seek-bar';
@@ -66,7 +69,7 @@ const CINEMA_KEY = 'sfe.player.cinema';
  */
 @Component({
     selector: 'sfe-video-player',
-    imports: [IconComponent, OverflowRowDirective, OverflowItemDirective, OverflowMoreComponent],
+    imports: [IconComponent, OverflowRowDirective, OverflowItemDirective, OverflowMoreComponent, ResumeOfferComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         class: 'player',
@@ -96,6 +99,8 @@ export class VideoPlayerComponent {
     readonly stream = input<VideoStream | null>(null);
     /** Whether the player offers cinema mode (the viewer; the player page already fills its window). */
     readonly cinemaButton = input(false);
+    /** The file, for the account's playback: where it stopped, and reports of where it is (watched-and-resume.md). */
+    readonly playbackOf = input<LibraryItem | null>(null);
     /** The browser can't play the video; true when the server's conversion failed too. */
     readonly unsupported = output<boolean>();
     /** The video played to its end (not when it loops; `ended` would clash with the DOM event). */
@@ -140,16 +145,17 @@ export class VideoPlayerComponent {
     /** Room above the button, which the player clips: short players get the rates in two rows, then a scroll bar. */
     protected speedMenuHeight = 0;
     protected readonly looping = linkedSignal(() => this.loop());
-    private readonly source = new PlayerSource({
+    private readonly source: PlayerSource = new PlayerSource({
         video: () => this.video,
         src: () => this.src(),
         stream: () => this.stream(),
-        startAt: () => this.startAt(),
+        startAt: () => this.startAt() || this.kept.from(),
         waiting: () => this.waiting.set(true),
         unsupported: (converted) => this.unsupported.emit(converted),
         timeChanged: () => this.updateTime(),
         playRefused: () => this.updatePlayState(),
     });
+    protected readonly kept = new MediaPlayback(this.playbackOf, this.startAt, () => this.video, this.source);
     /** What the video element plays: the file, or the conversion from `offset` seconds into the video. */
     protected readonly playback = this.source.playback;
     private readonly timeText = signal('0:00 / 0:00');
@@ -255,7 +261,8 @@ export class VideoPlayerComponent {
     /** The player's part of a context menu (a right click on the video): its controls, as entries, with their keys. */
     menuEntries(): MenuEntry[] {
         const state = { paused: this.paused(), speed: () => this.speed(), looping: this.looping() };
-        return playerMenuEntries({ ...state, muted: this.muted(), fullscreen: this.fullscreen() }, this.actions);
+        const shown = { ...state, muted: this.muted(), fullscreen: this.fullscreen() };
+        return [...playerMenuEntries(shown, this.actions), ...this.kept.menuEntries()];
     }
 
     setTrickplay(info: TrickplayManifest | null, sheetUrl: (index: number) => string): void {

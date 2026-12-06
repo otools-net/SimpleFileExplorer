@@ -352,6 +352,33 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                     b.ToTable("MissingFileTags", "sfe");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.PlaybackState", b =>
+                {
+                    b.Property<int>("FileId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.Property<double?>("Duration")
+                        .HasColumnType("double precision");
+
+                    b.Property<bool>("Finished")
+                        .HasColumnType("boolean");
+
+                    b.Property<double>("Position")
+                        .HasColumnType("double precision");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("FileId", "UserId");
+
+                    b.HasIndex("UserId", "UpdatedAt");
+
+                    b.ToTable("PlaybackStates", "sfe");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.RemoteDirectory", b =>
                 {
                     b.Property<long>("Id")
@@ -1236,6 +1263,17 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                     b.Navigation("Tag");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.PlaybackState", b =>
+                {
+                    b.HasOne("Otools.Net.Sfe.Core.Data.FileEntry", "File")
+                        .WithMany("PlaybackStates")
+                        .HasForeignKey("FileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("File");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.RemoteDirectory", b =>
                 {
                     b.HasOne("Otools.Net.Sfe.Core.Data.RemoteDirectory", "Parent")
@@ -1378,6 +1416,8 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.FileEntry", b =>
                 {
                     b.Navigation("Marks");
+
+                    b.Navigation("PlaybackStates");
 
                     b.Navigation("TagLinks");
                 });

@@ -36,6 +36,12 @@ public sealed record SearchAsk
     /// </summary>
     public int? Account { get; init; }
 
+    /// <summary>The account whose playback <c>watched:</c> reads; null for nobody's (a visitor).</summary>
+    public int? PlaybackAccount { get; init; }
+
+    /// <summary><see cref="Account"/> and <see cref="PlaybackAccount"/> together.</summary>
+    public SearchAccounts Accounts => new(Account, PlaybackAccount);
+
     /// <summary>
     /// Only the pictures and videos among the matches (by extension, as <c>type:image</c> and <c>type:video</c>): what
     /// the timeline shows.

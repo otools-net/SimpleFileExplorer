@@ -30,6 +30,7 @@ export type ItemCommandId =
     | 'quickLink'
     | 'favourite'
     | 'rating'
+    | 'watched'
     | 'homeFolder'
     | 'exclusions'
     | 'folderAccess'

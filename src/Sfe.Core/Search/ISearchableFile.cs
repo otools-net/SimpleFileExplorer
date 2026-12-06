@@ -59,6 +59,9 @@ public interface ISearchableFile<TSelf>
     /// <summary>Files with a favourite row for which <paramref name="mark"/> holds.</summary>
     static abstract Expression<Func<TSelf, bool>> HasMark(Expression<Func<Data.FileMark, bool>> mark);
 
+    /// <summary>Files with a playback row for which <paramref name="state"/> holds.</summary>
+    static abstract Expression<Func<TSelf, bool>> HasPlayback(Expression<Func<Data.PlaybackState, bool>> state);
+
     /// <summary>The rating as the rating sort orders it; null when the file has none.</summary>
     static abstract Expression<Func<TSelf, int?>> SortRating { get; }
 

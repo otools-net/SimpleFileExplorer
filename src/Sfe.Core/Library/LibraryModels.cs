@@ -109,6 +109,10 @@ public enum SortField
 /// For an indexed picture or video of the library, when it was taken, on the camera's clock and without a time zone
 /// (<see cref="Data.FileEntry.TakenAt"/>); null when not known.
 /// </param>
+/// <param name="Playback">
+/// For a file of the library the signed-in account played (and may keep that for): where it stopped and whether it
+/// finished it; null otherwise (agents/docs/features/watched-and-resume.md).
+/// </param>
 public sealed record LibraryItem(
     string Name,
     string Path,
@@ -128,7 +132,8 @@ public sealed record LibraryItem(
     bool? ReadOnly = null,
     bool? Favourite = null,
     int? Rating = null,
-    DateTime? TakenAt = null
+    DateTime? TakenAt = null,
+    Marking.PlaybackSummary? Playback = null
 );
 
 /// <summary>A step of the way from the library root to a folder.</summary>

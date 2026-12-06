@@ -69,6 +69,7 @@ const LAYOUT: readonly { group: string; ids: readonly (ItemCommandId | Submenu)[
             'quickLink',
             'favourite',
             'rating',
+            'watched',
             'homeFolder',
             'exclusions',
             'folderAccess',

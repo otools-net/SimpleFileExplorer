@@ -8,6 +8,7 @@
                     [seekStep]="config.value.seekSeconds"
                     [loop]="config.value.loop"
                     [startAt]="startAt"
+                    [playbackOf]="playbackOf"
                     [stream]="stream()"
                     (unsupported)="state.set('unsupported'); converted.set($event)"
                 />

@@ -56,6 +56,7 @@ Each right is of one of two kinds (column **Kind**):
 | `account.recentFiles` | the dashboard's [Recent files](../user-guide/browsing.md#dashboard): the files one opened lately are recorded | Write | no | Administrators, Users |
 | `account.homeFolder` | the sidebar's [Home](../user-guide/browsing.md#home-folder), and choosing one's home folder | Write | no | Administrators, Users |
 | `account.favourites` | own [favourites](../user-guide/browsing.md#favourites-and-ratings) among the files, and the search `fav:` | Write | no | Administrators, Users |
+| `account.playback` | remembering how far one played each video and audio file, to [resume](../user-guide/video-player.md#resume-and-watched-files) it and see what one watched; the search `watched:` | Write | no | Administrators, Users |
 | `account.folderOrder` | keeping a folder listed in [an order of its own](../user-guide/browsing.md#an-order-per-folder) | Write | no | Administrators, Users |
 | `account.tokens` | own personal access tokens, for programs calling the [API](api.md) as the account | Write | no | Administrators |
 | `access.tokens` | the access tokens of the space's accounts: see and revoke them | Write | no | Administrators |

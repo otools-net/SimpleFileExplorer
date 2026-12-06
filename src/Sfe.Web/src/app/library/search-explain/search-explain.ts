@@ -110,6 +110,11 @@ function clauseNotes(groups: Group[]): Segment[][] {
             text($localize`My favourites are yours alone: each account has its own. A tag such as Favorite is \
 shared by everyone in this space.`),
         ]);
+    if (has((clause) => clause.kind === 'watched'))
+        notes.push([
+            text($localize`What you watched is yours alone: each account keeps its own. A video or audio file \
+counts as watched when you played it nearly to the end, or marked it as watched.`),
+        ]);
     if (has((clause) => clause.kind === 'rating'))
         notes.push([text($localize`A file has one rating, which is the same for everyone in this space.`)]);
     if (has((clause) => clause.kind === 'health' && (clause.check === 'badext' || clause.check === 'name')))
@@ -182,6 +187,7 @@ function clausePhrase(clause: Clause, fullPath: boolean): Segment[] {
         case 'tag':
             return tagPhrase(clause);
         case 'favourite':
+        case 'watched':
         case 'rating':
             return markPhrase(clause);
         case 'health':

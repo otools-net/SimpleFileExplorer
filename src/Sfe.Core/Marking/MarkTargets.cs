@@ -14,10 +14,12 @@ public sealed class MarkTargets(LibraryPaths paths, DirectoryIndexer indexer)
 
     /// <summary>
     /// The full path and index id of each file named, in their order; the errors when one is not a file that can be.
+    /// <paramref name="unindexable"/> ends the error said of a file that can't be indexed: what it can't have then.
     /// </summary>
     internal async Task<(List<(string FullPath, int Id)>? Files, Dictionary<string, string[]>? Errors)> IndexAsync(
         IReadOnlyList<string> requested,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        string unindexable = "So it can't be a favourite or have a rating."
     )
     {
         if (requested.Count == 0)
@@ -42,7 +44,7 @@ public sealed class MarkTargets(LibraryPaths paths, DirectoryIndexer indexer)
                 Error(
                     "paths",
                     $"“{paths.ToRelative(notIndexed)}” cannot be indexed, because it is ignored or its path is too "
-                        + "long. So it can't be a favourite or have a rating."
+                        + $"long. {unindexable}"
                 )
             );
         }

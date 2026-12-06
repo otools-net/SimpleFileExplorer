@@ -130,3 +130,63 @@
         display: none;
     }
 }
+
+/*
+ * How far the account played a video or audio file (sfe-playback-mark): a thin bar along the bottom of its picture,
+ * or a tick once watched, above the media badge of a tile and in the corner of a row's thumbnail.
+ */
+.playback-mark {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.playback-bar {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 4px;
+    background: rgb(0 0 0 / 0.45);
+}
+
+.playback-bar > span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+}
+
+.watched-mark {
+    position: absolute;
+    right: 8px;
+    bottom: 36px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--media-button);
+    color: var(--on-media);
+}
+
+.watched-mark .icon {
+    width: 14px;
+    height: 14px;
+}
+
+.row .playback-bar {
+    height: 3px;
+}
+
+.row .watched-mark {
+    right: 2px;
+    bottom: 2px;
+    width: 16px;
+    height: 16px;
+}
+
+.row .watched-mark .icon {
+    width: 11px;
+    height: 11px;
+}

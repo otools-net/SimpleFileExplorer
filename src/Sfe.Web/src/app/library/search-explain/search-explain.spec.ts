@@ -61,6 +61,25 @@ describe('search explanation (mirrors SearchQuery.Parse)', () => {
         );
     });
 
+    it('reads what the account watched, negated or not, and ignores a malformed term', () => {
+        const sentence = (query: string) => words(explain(query, '').sentence);
+
+        expect(sentence('watched:yes')).toBe('Finds files in the whole library that you [watched to the end].');
+        expect(sentence('watched:no')).toBe('Finds files in the whole library that you have NOT [watched to the end].');
+        expect(sentence('-watched:yes')).toBe(
+            'Finds files in the whole library that you have NOT [watched to the end].',
+        );
+        expect(sentence('-watched:no')).toBe('Finds files in the whole library that you [watched to the end].');
+        expect(parseQuery('watched:maybe').notes.map(words)).toEqual([
+            '[watched:maybe] is ignored (try [fav:yes], [rating:>=4] or [rating:none]).',
+        ]);
+        expect(explain('watched:yes', '').notes.map(words)).toEqual([
+            'What you watched is yours alone: each account keeps its own. ' +
+                'A video or audio file counts as watched when you played it nearly to the end, ' +
+                'or marked it as watched.',
+        ]);
+    });
+
     it('reads the account’s favourites and the files’ ratings, negated or not, and ignores malformed ones', () => {
         const sentence = (query: string) => words(explain(query, '').sentence);
 

@@ -341,6 +341,33 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.ToTable("MissingFileTags", "SFE");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.PlaybackState", b =>
+                {
+                    b.Property<int>("FileId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<double?>("Duration")
+                        .HasColumnType("float");
+
+                    b.Property<bool>("Finished")
+                        .HasColumnType("bit");
+
+                    b.Property<double>("Position")
+                        .HasColumnType("float");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("FileId", "UserId");
+
+                    b.HasIndex("UserId", "UpdatedAt");
+
+                    b.ToTable("PlaybackStates", "SFE");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.RemoteDirectory", b =>
                 {
                     b.Property<long>("Id")
@@ -1219,6 +1246,17 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.Navigation("Tag");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.PlaybackState", b =>
+                {
+                    b.HasOne("Otools.Net.Sfe.Core.Data.FileEntry", "File")
+                        .WithMany("PlaybackStates")
+                        .HasForeignKey("FileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("File");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.RemoteDirectory", b =>
                 {
                     b.HasOne("Otools.Net.Sfe.Core.Data.RemoteDirectory", "Parent")
@@ -1361,6 +1399,8 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.FileEntry", b =>
                 {
                     b.Navigation("Marks");
+
+                    b.Navigation("PlaybackStates");
 
                     b.Navigation("TagLinks");
                 });

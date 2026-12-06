@@ -23,6 +23,35 @@ export interface RatingsChange {
     rating: number;
 }
 
+/** How far the account played a file of the library (`playback` of a listed item; watched-and-resume.md). */
+export interface PlaybackSummary {
+    /** Where it stopped, in seconds. */
+    position: number;
+    /** Its length in seconds, when known. */
+    duration: number | null;
+    /** Played to the end, or marked as watched. */
+    finished: boolean;
+}
+
+/** How far the account played a file, after a report or a change (`PUT me/playback`). */
+export interface PlaybackState extends PlaybackSummary {
+    path: string;
+}
+
+/** Where the player is in a file (`PUT me/playback`). */
+export interface PlaybackReport {
+    path: string;
+    position: number;
+    duration?: number | null;
+    ended?: boolean;
+}
+
+/** Marks files as watched, or forgets how far they were played (`PUT me/playback/batch`). */
+export interface WatchedChange {
+    paths: string[];
+    watched: boolean;
+}
+
 /** The most files one change may name (the server's `MarkTargets.MaxFilesPerChange`). */
 export const MAX_MARKED_AT_ONCE = 1000;
 

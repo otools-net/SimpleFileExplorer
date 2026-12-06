@@ -5,7 +5,8 @@ namespace Otools.Net.Sfe.Core.Data;
 /// <summary>
 /// The tables of each account's favourites in a library's database: <see cref="FileMark"/>, and those kept for missing
 /// files (<see cref="MissingFileFavourite"/>) and in the trash (<see cref="TrashFavourite"/>). New since 2.1: an
-/// existing SQLite index gets them from <see cref="DatabaseSchema"/>.
+/// existing SQLite index gets them from <see cref="DatabaseSchema"/>. Also how far each account played a file
+/// (<see cref="PlaybackState"/>, new in 2.1 too).
 /// </summary>
 internal static class FileMarkModel
 {
@@ -13,6 +14,24 @@ internal static class FileMarkModel
     {
         ConfigureFavourites(modelBuilder);
         ConfigureKeptFavourites(modelBuilder);
+        ConfigurePlayback(modelBuilder);
+    }
+
+    private static void ConfigurePlayback(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<PlaybackState>(entity =>
+        {
+            entity.ToTable("PlaybackStates");
+            // One row per file and account; the search watched:yes looks a file's up.
+            entity.HasKey(p => new { p.FileId, p.UserId });
+            // An account's rows, latest first: for when the account goes, and a "continue watching" list.
+            entity.HasIndex(p => new { p.UserId, p.UpdatedAt });
+            entity
+                .HasOne(p => p.File)
+                .WithMany(f => f.PlaybackStates)
+                .HasForeignKey(p => p.FileId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
     }
 
     private static void ConfigureFavourites(ModelBuilder modelBuilder)

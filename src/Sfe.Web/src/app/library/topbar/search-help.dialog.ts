@@ -77,7 +77,7 @@ onwards, or between two dates.`,
         ],
     },
     {
-        title: $localize`My favourites and ratings`,
+        title: $localize`My favourites, ratings and watched files`,
         rows: [
             {
                 examples: ['fav:yes'],
@@ -88,6 +88,11 @@ another thing: everyone in this space shares it, and t:Favorite finds its files.
                 examples: ['rating:4', 'rating:>=4', 'rating:none'],
                 meaning: $localize`Files rated 4 stars, at least 4 stars, or not rated. A file has one rating, \
 which is the same for everyone in this space.`,
+            },
+            {
+                examples: ['watched:yes', 'watched:no type:video'],
+                meaning: $localize`Files that you watched to the end, or videos that you haven't watched yet. \
+Each account keeps its own.`,
             },
         ],
     },

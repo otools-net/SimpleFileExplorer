@@ -17,6 +17,7 @@ import { ToastService } from '../core/feedback/toast.service';
 import { copyText, CopyPathService } from '../core/copy-path.service';
 import { MenuEntry, usePageMenu } from '../menus/context-menu';
 import { baseName } from '../core/paths';
+import { LibraryItem } from '../core/models/models';
 import { IconComponent } from '../shared/icon.component';
 import { waitForTrickplay } from '../trickplay/trickplay';
 import { enterPlace } from '../library/connection-pages';
@@ -47,6 +48,15 @@ export class PlayerPageComponent implements OnInit {
     protected readonly path = this.params.get('path') || '';
     protected readonly name = baseName(this.path);
     protected readonly startAt = Math.max(0, Number(this.params.get('t')) || 0);
+    /** The video, for the account's playback: reported as it plays (watched-and-resume.md). */
+    protected readonly playbackOf: LibraryItem = {
+        name: this.name,
+        path: this.path,
+        kind: 'video',
+        extension: null,
+        size: null,
+        modified: null,
+    };
     protected readonly state = signal<'loading' | 'playing' | 'unsupported' | 'no-video' | 'unreachable'>('loading');
     protected readonly error = signal('');
     protected readonly urls = this.config.urls;

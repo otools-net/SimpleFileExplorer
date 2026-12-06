@@ -63,3 +63,31 @@
         opacity: 0;
     }
 }
+
+/*
+ * "Playing from 12:34. Start over" (sfe-resume-offer): for a few seconds after a file went on from where it stopped.
+ * Over the top left of a video; under the name of an audio file.
+ */
+.resume-offer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    padding: 6px 6px 6px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--media-button);
+    color: var(--on-media);
+    font-size: 13px;
+}
+
+.player > .resume-offer {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 3;
+}
+
+.audio-player > .resume-offer {
+    margin: 0 auto 8px;
+}

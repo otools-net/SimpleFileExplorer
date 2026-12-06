@@ -64,6 +64,7 @@ public static class ApiEndpoints
         api.MapFolderOrderEndpoints();
         api.MapRecentFileEndpoints();
         api.MapFavouriteEndpoints();
+        api.MapPlaybackEndpoints();
         api.MapRatingEndpoints();
         api.MapShareLinkEndpoints();
         api.MapPublicShareEndpoints();

@@ -2,15 +2,19 @@ import { ignoredNote } from './search-notes';
 import { not, OPS, phrase, Segment, slot, term, text } from './search-segments';
 
 /*
- * The account's favourites and the files' ratings in a search (`fav:`, `rating:`), parsed as MarkFilter.TryParse
- * (Sfe.Core/Search/MarkFilter.cs) reads them, and put into words.
+ * The account's favourites, the files' ratings and what the account watched in a search (`fav:`, `rating:`,
+ * `watched:`), parsed as MarkFilter.TryParse (Sfe.Core/Search/MarkFilter.cs) reads them, and put into words.
  */
 
 const RATING_PATTERN = /^(<=|>=|<|>|=)?([0-5])$/;
 
-/** `fav:yes` / `fav:no`, or `rating:` with its comparison and stars (0 with no operator: not rated). */
+/**
+ * `fav:yes` / `fav:no`, `watched:yes` / `watched:no`, or `rating:` with its comparison and stars (0 with no operator:
+ * not rated).
+ */
 export type MarkClause =
     | { kind: 'favourite'; wanted: boolean; token: string; negated: boolean }
+    | { kind: 'watched'; wanted: boolean; token: string; negated: boolean }
     | { kind: 'rating'; op: string; stars: number; token: string; negated: boolean };
 
 /** How a rating compares, around the stars typed (`stars`). */
@@ -33,16 +37,20 @@ export function readMark(
     notes: Segment[][],
 ): MarkClause | 'ignored' | null {
     const lower = body.toLowerCase();
-    if (!lower.startsWith('fav:') && !lower.startsWith('rating:')) return null;
+    if (!lower.startsWith('fav:') && !lower.startsWith('rating:') && !lower.startsWith('watched:')) return null;
     const mark = parseMark(body, token, negated);
     if (mark) return mark;
     notes.push(ignoredNote('mark', token, negated));
     return 'ignored';
 }
 
-/** The clause of a `fav:` or `rating:` term; null when it is malformed (the server ignores it). */
+/** The clause of a `fav:`, `watched:` or `rating:` term; null when it is malformed (the server ignores it). */
 export function parseMark(body: string, token: string, negated: boolean): MarkClause | null {
     const lower = body.toLowerCase();
+    if (lower.startsWith('watched:')) {
+        const value = lower.slice(8);
+        return value === 'yes' || value === 'no' ? { kind: 'watched', wanted: value === 'yes', token, negated } : null;
+    }
     if (lower.startsWith('fav:')) {
         const value = lower.slice(4);
         return value === 'yes' || value === 'no'
@@ -57,8 +65,18 @@ export function parseMark(body: string, token: string, negated: boolean): MarkCl
     return { kind: 'rating', op, stars: Number(match[2]), token, negated };
 }
 
-/** "among your favourites", "NOT rated 4 stars or more", "that nobody rated". */
+/** "among your favourites", "that you watched", "NOT rated 4 stars or more", "that nobody rated". */
 export function markPhrase(clause: MarkClause): Segment[] {
+    if (clause.kind === 'watched') {
+        const watched = clause.wanted !== clause.negated;
+        const toTheEnd = term($localize`watched to the end`, 'tag', !watched, clause.token);
+        return watched
+            ? phrase($localize`that you ${slot('watched')}:watched:`, { watched: toTheEnd })
+            : phrase($localize`that you have ${slot('not')}:not: ${slot('watched')}:watched:`, {
+                  not: OPS.not(),
+                  watched: toTheEnd,
+              });
+    }
     if (clause.kind === 'favourite') {
         const among = clause.wanted !== clause.negated;
         const favourites = term($localize`your favourites`, 'tag', !among, clause.token);

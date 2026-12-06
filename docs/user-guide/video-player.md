@@ -41,6 +41,34 @@ A right click on the video (in the viewer, or in its own window) opens a menu wi
 a new window, **Copy link at this time**, Open in new tab, Download…); in its own window, Copy link at this time,
 Download and Copy full path. Hold **Shift** for the browser's own video menu.
 
+## Resume and watched files
+
+SFE remembers how far you played each video and audio file. Each account keeps its own, and you need the right
+`account.playback`, which the Administrators and Users groups have. Visitors without an account have none.
+
+- **Resume where I left off**: when you open a file that you stopped part-way through, it goes on from where you
+  stopped. For a few seconds, a note over the player says where it started, with a **Start over** button that goes
+  back to the beginning. To change this, right-click the player (or open the viewer's ⋮ menu) and choose **Resume
+  where I left off**. **Yes, and offer to start over** is the default. **Yes, without asking** goes on without the
+  note, and **No, start from the beginning** always plays files from the start. This browser remembers your choice.
+  A file that you stopped in its first 10 seconds starts from the beginning.
+- **Watched files**: a file counts as watched when you played it to the end, or stopped it in its last 30 seconds or
+  its last 5 % (whichever is longer) after its middle. That covers the credits of a film. A watched file plays from
+  the beginning next time.
+- **On the tiles**: a file that you started shows a thin bar along the bottom of its picture, as long as the part
+  that you played. A watched file shows a tick instead. The list view shows them on the small picture of each row.
+- **Mark as watched** and **Mark as unwatched** are in the menu of a video or audio file, and in the menu of a
+  selection. **Mark as unwatched** also forgets where you stopped.
+- **Search**: `watched:yes` finds the files that you watched, and `watched:no` the others. For example,
+  `watched:no type:video` lists the videos that you haven't watched yet
+  ([search syntax](../reference/search-syntax.md#favourites-and-ratings)).
+
+The player tells SFE where it is about every 15 seconds while a file plays, and again when you pause it, close the
+viewer, open another file or leave the page. Renaming or moving a file in SFE keeps what you watched; deleting it
+forgets it. The files of connections don't keep it.
+
+![A video that goes on from where it stopped, with its Start over button](../images/player-resume.png)
+
 ## Audio files
 
 Audio files (MP3, FLAC, OGG, WAV and the others that the server lists as audio) play in the viewer, in SFE's audio

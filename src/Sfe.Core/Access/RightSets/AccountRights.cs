@@ -92,5 +92,17 @@ internal static class AccountRights
             ),
             since: 20
         ),
+        // Not for guests: a visitor has no account to keep it for, and a guest account is often shared.
+        Tenant(
+            Rights.Playback,
+            new(Members, W, Readable),
+            new(
+                "Account",
+                "Remember what you watched",
+                "Go on from where you stopped in a video or an audio file, and see which ones you watched to the end. "
+                    + "Each account has its own."
+            ),
+            since: 23
+        ),
     ];
 }

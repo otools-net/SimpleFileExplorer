@@ -76,6 +76,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public string Path { get; set; }
 #endif
+        /// <summary>The playback property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Otools.Net.Sfe.Client.Generated.Models.PlaybackSummary? Playback { get; set; }
+#nullable restore
+#else
+        public global::Otools.Net.Sfe.Client.Generated.Models.PlaybackSummary Playback { get; set; }
+#endif
         /// <summary>The rating property</summary>
         public int? Rating { get; set; }
         /// <summary>The readOnly property</summary>
@@ -132,6 +140,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "modified", n => { Modified = n.GetDateTimeOffsetValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "path", n => { Path = n.GetStringValue(); } },
+                { "playback", n => { Playback = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.PlaybackSummary>(global::Otools.Net.Sfe.Client.Generated.Models.PlaybackSummary.CreateFromDiscriminatorValue); } },
                 { "rating", n => { Rating = n.GetIntValue(); } },
                 { "readOnly", n => { ReadOnly = n.GetBoolValue(); } },
                 { "size", n => { Size = n.GetLongValue(); } },
@@ -160,6 +169,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteDateTimeOffsetValue("modified", Modified);
             writer.WriteStringValue("name", Name);
             writer.WriteStringValue("path", Path);
+            writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.PlaybackSummary>("playback", Playback);
             writer.WriteIntValue("rating", Rating);
             writer.WriteBoolValue("readOnly", ReadOnly);
             writer.WriteLongValue("size", Size);

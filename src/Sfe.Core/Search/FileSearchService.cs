@@ -57,7 +57,7 @@ public sealed class FileSearchService(
         var parsed = SearchQuery.Parse(ask.Query);
         var graph = await TagGraph.LoadAsync(db, cancellationToken);
         var terms = SearchTagTerms.Of(parsed, graph);
-        var files = Matches(db, parsed, terms, directory, ask.Account)
+        var files = Matches(db, parsed, terms, directory, ask.Accounts)
             .WhereVisible(db, ask.Visible, f => f.FullName, paths);
         if (ask.PicturesAndVideos)
             files = OnlyPicturesAndVideos(files);
@@ -102,18 +102,18 @@ public sealed class FileSearchService(
     /// <summary>
     /// The indexed files a search matches in <paramref name="directory"/> and below, unordered: what a search lists,
     /// and what tagging the results of a search changes (<see cref="ScopeTagger"/>), which leaves out what folder rules
-    /// hide itself. <c>fav:</c> reads the favourites of <c>account</c>; null: nobody's.
+    /// hide itself. <c>fav:</c> and <c>watched:</c> read the marks of <c>accounts</c>; none: nobody's.
     /// </summary>
     public IQueryable<FileEntry> Matches(
         SfeDbContext db,
         TagGraph graph,
         string? query,
         string directory,
-        int? account = null
+        SearchAccounts accounts = default
     )
     {
         var parsed = SearchQuery.Parse(query);
-        return Matches(db, parsed, SearchTagTerms.Of(parsed, graph), directory, account);
+        return Matches(db, parsed, SearchTagTerms.Of(parsed, graph), directory, accounts);
     }
 
     /// <summary>
@@ -123,7 +123,7 @@ public sealed class FileSearchService(
     /// </summary>
     public IQueryable<FileEntry> PicturesAndVideos(SfeDbContext db, TagGraph graph, SearchAsk ask, string directory) =>
         OnlyPicturesAndVideos(
-            Matches(db, graph, ask.Query, directory, ask.Account).WhereVisible(db, ask.Visible, f => f.FullName, paths)
+            Matches(db, graph, ask.Query, directory, ask.Accounts).WhereVisible(db, ask.Visible, f => f.FullName, paths)
         );
 
     /// <summary>
@@ -158,7 +158,7 @@ public sealed class FileSearchService(
         SearchQuery parsed,
         SearchTagTerms terms,
         string directory,
-        int? account
+        SearchAccounts accounts
     )
     {
         var predicate = SearchPredicateBuilder.Build<FileEntry>(
@@ -166,7 +166,7 @@ public sealed class FileSearchService(
             terms.Resolve,
             settings.HighResolution(),
             settings.MediaKinds(),
-            account
+            accounts
         );
         var files = db
             .Files.AsNoTracking()

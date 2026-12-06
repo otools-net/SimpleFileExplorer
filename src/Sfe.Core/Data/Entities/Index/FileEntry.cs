@@ -105,6 +105,9 @@ public sealed class FileEntry : IndexEntry, ISearchableFile<FileEntry>
     /// <summary>The accounts that count it among their favourites.</summary>
     public List<FileMark> Marks { get; set; } = [];
 
+    /// <summary>How far each account played it (agents/docs/features/watched-and-resume.md).</summary>
+    public List<PlaybackState> PlaybackStates { get; set; } = [];
+
     /// <inheritdoc/>
     public static Expression<Func<FileEntry, int?>> SortRating { get; } = f => f.Rating;
 
@@ -142,6 +145,16 @@ public sealed class FileEntry : IndexEntry, ISearchableFile<FileEntry>
         var file = Expression.Parameter(typeof(FileEntry), "f");
         var marks = Expression.Property(file, nameof(Marks));
         var any = Expression.Call(typeof(Enumerable), nameof(Enumerable.Any), [typeof(FileMark)], marks, mark);
+        return Expression.Lambda<Func<FileEntry, bool>>(any, file);
+    }
+
+    /// <inheritdoc/>
+    /// <remarks><c>f.PlaybackStates.Any(state)</c>, built by hand as <see cref="HasMark"/>.</remarks>
+    public static Expression<Func<FileEntry, bool>> HasPlayback(Expression<Func<PlaybackState, bool>> state)
+    {
+        var file = Expression.Parameter(typeof(FileEntry), "f");
+        var states = Expression.Property(file, nameof(PlaybackStates));
+        var any = Expression.Call(typeof(Enumerable), nameof(Enumerable.Any), [typeof(PlaybackState)], states, state);
         return Expression.Lambda<Func<FileEntry, bool>>(any, file);
     }
 

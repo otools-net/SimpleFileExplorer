@@ -18,6 +18,7 @@ sub-folders; it only finds indexed files.
 | `t:beach`, `tag:"science fiction"`, `t:science_fiction` | tagged with it, or with a tag inheriting from it (the search box suggests tags) |
 | `special:untagged` | files without tags |
 | `fav:yes`, `fav:no` | your own favourites (**My favourites**) / the other files ([Favourites and ratings](#favourites-and-ratings)) |
+| `watched:yes`, `watched:no` | the video and audio files that you watched to the end / the other files ([Favourites and ratings](#favourites-and-ratings)) |
 | `rating:4`, `rating:>=4`, `rating:<3`, `rating:none` | the files rated 4 stars / 4 or more / fewer than 3 / with no rating (`<`, `<=`, `>`, `>=`, `=`; none = exactly) |
 | `taken:2024`, `taken:2024-07`, `taken:2024-07-14`, `taken:>=2024`, `taken:2024-07-01..2024-07-31` | photos and videos taken in that year / month / on that day / from 2024 onwards / between the two dates (`<`, `<=`, `>`, `>=`; [Photo details](#photo-details)) |
 | `camera:"X100V"`, `camera:canon` | taken with a camera whose make or model contains the text |
@@ -91,6 +92,12 @@ the files that have a rating, and `-rating:<3` also finds the files without a ra
 `rating:none`. A malformed term (`fav:maybe`, `rating:9`) is left out of the search. The files of connections have
 no favourites nor ratings, so these terms find none of them. To list the best-rated files first, sort a search by
 **Rating**, in descending order.
+
+`watched:` reads what the account that searches watched, as `fav:` reads its favourites
+([Resume and watched files](../user-guide/video-player.md#resume-and-watched-files)). `watched:yes` finds the files
+that you played to the end or marked as watched, and `watched:no` finds every other file, so combine it with a type:
+`watched:no type:video` lists the videos that you haven't watched yet. A visitor without an account has watched
+nothing, so `watched:yes` finds nothing for a visitor.
 
 ## Photo details
 

@@ -2,22 +2,52 @@ import { inject, Injectable } from '@angular/core';
 import { ItemCommand, ItemCommandId, ItemMenuEntry, ItemScope } from '../../files/commands/item-scope';
 import { MAX_STARS } from './file-mark.models';
 import { FileMarks } from './file-marks.service';
+import { PlaybackMarks } from './playback-marks.service';
 import { starsLabel } from './stars-label';
 
 /**
- * Add to / Remove from my favourites and Rating ▸, for `ItemCommands` (the item menu, the viewer's ⋮, the selection
- * bar).
+ * Add to / Remove from my favourites, Rating ▸ and Mark as watched / unwatched, for `ItemCommands` (the item menu, the
+ * viewer's ⋮, the selection bar).
  * Hidden, not greyed out, where nothing can take them: favourites are an account's own, a rating needs the right to
  * rate, and folders and files of connections have neither.
  */
 @Injectable({ providedIn: 'root' })
 export class MarkCommands {
     private readonly marks = inject(FileMarks);
+    private readonly playback = inject(PlaybackMarks);
 
     readonly commands: Partial<Record<ItemCommandId, ItemCommand>> = {
         favourite: (scope) => this.favourite(scope),
         rating: (scope) => this.rating(scope),
+        watched: (scope) => this.watched(scope),
     };
+
+    /** Video and audio files only; all marked as unwatched when they all are watched already, else as watched. */
+    private watched(scope: ItemScope): ItemMenuEntry | null {
+        const files = scope.targets.filter((target) => this.playback.canTrack(target));
+        if (!files.length) return null;
+        const unmark = files.every((file) => this.playback.watched(file));
+        const several = scope.targets.length > 1;
+        return {
+            id: 'watched',
+            label: unmark ? $localize`Mark as unwatched` : $localize`Mark as watched`,
+            icon: unmark ? 'close' : 'check',
+            title: this.watchedHint(unmark, several),
+            run: () => void this.playback.setWatched(files, !unmark),
+        };
+    }
+
+    private watchedHint(unmark: boolean, several: boolean): string {
+        if (several)
+            return unmark
+                ? $localize`Mark the selected video and audio files as not watched. \
+SFE forgets where you stopped in them.`
+                : $localize`Mark the selected video and audio files as watched. \
+They will play from the start next time.`;
+        return unmark
+            ? $localize`Mark this file as not watched. SFE forgets where you stopped in it.`
+            : $localize`Mark this file as watched. It will play from the start next time.`;
+    }
 
     /** One file: in or out of the favourites; several: all in, or all out when they all are favourites already. */
     private favourite(scope: ItemScope): ItemMenuEntry | null {

@@ -82,6 +82,9 @@ public class SfeDbContext(DbContextOptions<SfeDbContext> options) : DbContext(op
     /// <summary>The favourites of each account.</summary>
     public DbSet<FileMark> FileMarks => Set<FileMark>();
 
+    /// <summary>How far each account played each file.</summary>
+    public DbSet<PlaybackState> PlaybackStates => Set<PlaybackState>();
+
     /// <summary>The saved sync jobs.</summary>
     public DbSet<SyncJob> SyncJobs => Set<SyncJob>();
 

@@ -24,21 +24,21 @@ public static class SearchPredicateBuilder
     /// <param name="highResolution">What <c>r:hr</c> and <c>r:lr</c> compare with; without it, they match
     /// nothing.</param>
     /// <param name="kinds">What <c>type:</c> compares with; without it, type terms match nothing.</param>
-    /// <param name="account">Whose favourites <c>fav:</c> reads; without one, nobody's
+    /// <param name="accounts">Whose favourites <c>fav:</c> and playback <c>watched:</c> read; without them, nobody's
     /// (<see cref="SearchMarkTerms"/>).</param>
     public static Expression<Func<T, bool>> Build<T>(
         SearchQuery query,
         Func<string, IReadOnlyCollection<int>>? resolveTag = null,
         HighResolution? highResolution = null,
         MediaKinds? kinds = null,
-        int? account = null
+        SearchAccounts accounts = default
     )
         where T : class, ISearchableFile<T>
     {
         if (query.IsEmpty)
             return _ => true;
 
-        var context = new Context(resolveTag ?? (_ => []), highResolution, kinds, account);
+        var context = new Context(resolveTag ?? (_ => []), highResolution, kinds, accounts);
         return query.Groups.Select(group => BuildGroup<T>(group, query.MatchFullPath, context)).Aggregate(Or);
     }
 
@@ -46,7 +46,7 @@ public static class SearchPredicateBuilder
         Func<string, IReadOnlyCollection<int>> ResolveTag,
         HighResolution? HighResolution,
         MediaKinds? Kinds,
-        int? Account
+        SearchAccounts Accounts
     );
 
     /// <summary>Files with at least one of the tags.</summary>
@@ -155,7 +155,7 @@ public static class SearchPredicateBuilder
         if (group.Kinds.Count > 0)
             conditions.Add(group.Kinds.Select(kind => Kind<T>(kind, context.Kinds)).Aggregate(Or));
         conditions.AddRange(group.Tags.Select(tag => Tag<T>(tag, context.ResolveTag)));
-        conditions.AddRange(group.Marks.Select(mark => SearchMarkTerms.Mark<T>(mark, context.Account)));
+        conditions.AddRange(group.Marks.Select(mark => SearchMarkTerms.Mark<T>(mark, context.Accounts)));
         conditions.AddRange(group.Health.Select(health => SearchHealthTerms.Health<T>(health, context.Kinds)));
         conditions.AddRange(group.Photos.Select(T.PhotoDetail));
         conditions.AddRange(

@@ -100,7 +100,7 @@ internal static class BrowseEndpoints
         CancellationToken cancellationToken
     )
     {
-        var (_, _, indexing, favourites) = index;
+        var (_, _, indexing, marks) = index;
         var (browser, paths, current, _, options, loggerFactory, _) = library;
         var (path, offset, limit, sort, desc, useFolderOrder) = query;
         // Parsed by hand: enum binding of query values is case-sensitive and the client sends "size", "name"...
@@ -137,7 +137,7 @@ internal static class BrowseEndpoints
         var logger = loggerFactory.CreateLogger(typeof(LibraryEndpoints));
         listing = listing with
         {
-            Items = await ListingFavourites.AttachAsync(favourites, state, listing.Items, logger, cancellationToken),
+            Items = await ListingMarks.AttachAsync(marks, state, listing.Items, logger, cancellationToken),
         };
 
         // Scan as you go: after the first page, in the background; the listings are told when the index changed.
@@ -261,7 +261,7 @@ internal static class BrowseEndpoints
 
     private static async Task<Results<Ok<SearchResults>, NotFound>> SearchAsync(
         FileSearchService search,
-        FavouriteService favourites,
+        AccountMarks marks,
         [AsParameters] LibraryRequest library,
         [AsParameters] LibrarySearchQuery query,
         CancellationToken cancellationToken
@@ -283,14 +283,15 @@ internal static class BrowseEndpoints
             Order = new ListingOrder(sortField, desc),
             Visible = state.Visible(),
             Account = state.FavouritesAccount(),
+            PlaybackAccount = state.PlaybackAccount(),
             PicturesAndVideos = picturesAndVideos,
         };
         var results = await search.SearchAsync(ask, cancellationToken);
         if (results is null)
             return TypedResults.NotFound();
         var logger = loggerFactory.CreateLogger(typeof(LibraryEndpoints));
-        var items = await ListingFavourites.AttachAsync(
-            favourites,
+        var items = await ListingMarks.AttachAsync(
+            marks,
             state,
             state.Seen(paths, results.Items),
             logger,

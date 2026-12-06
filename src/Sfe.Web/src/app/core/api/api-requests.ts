@@ -75,6 +75,18 @@ export abstract class ApiRequests {
         return this.send(this.http.patch<T>(API_BASE + url, body, { headers: this.headers(true) }));
     }
 
+    /**
+     * A PUT that outlives the page (a tab closing, the app put away): `fetch` with `keepalive`, its answer and errors
+     * ignored. `sendBeacon` can't carry the headers a change needs.
+     */
+    protected putOnLeave(url: string, body: unknown): void {
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+        const changes = this.headers(true);
+        for (const name of changes.keys()) headers[name] = changes.get(name) ?? '';
+        const request = { method: 'PUT', body: JSON.stringify(body), headers, keepalive: true };
+        if (typeof fetch === 'function') fetch(API_BASE + url, request).catch(() => undefined);
+    }
+
     /** A DELETE; `body` for one that takes it (a password typed again). */
     protected delete<T>(url: string, body?: unknown): Promise<T> {
         return this.send(this.http.delete<T>(API_BASE + url, { body, headers: this.headers(true) }));

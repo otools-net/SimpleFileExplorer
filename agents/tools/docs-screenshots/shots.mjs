@@ -97,6 +97,17 @@ async function filesReadOnly(b) {
     return () => b.eval(api('PUT', `api/v1/tenants/${space.id}`, input(space.disabledRights)));
 }
 
+/**
+ * What a scene played is forgotten (watched-and-resume.md): the next shots open the videos from their start, and the
+ * tiles show no progress bar. The viewer is closed first, so that its last report comes before.
+ */
+async function forgetPlayback(b) {
+    await b.key('Escape', 'Escape', 27);
+    await sleep(800);
+    const paths = ['Holidays/Mountain drive.webm', 'Holidays/Beach walk.webm', 'Timelapses/Sunset timelapse.webm'];
+    await b.eval(api('PUT', 'api/v1/me/playback/batch', { paths: paths.map(p => 'Videos/' + p), watched: false }));
+}
+
 const scenes = {
     async login() {
         const b = await session({ user: null });
@@ -825,6 +836,16 @@ const scenes = {
         await b.mouse('mouseMoved', 640, 400);
         await sleep(400);
         await b.shot(OUT + 'player-page.png');
+        // Resume: a video stopped part-way goes on from there, with its Start over button for a few seconds.
+        await b.eval(api('PUT', 'api/v1/me/playback', { path: 'Videos/Holidays/Beach walk.webm', position: 15, duration: 40 }));
+        await b.open('?path=Videos%2FHolidays', 2500);
+        await b.click('a.item-link[href*="Beach"]');
+        await b.waitFor('.resume-offer');
+        await b.eval(`(async () => { document.querySelector('video').pause(); await new Promise(r => setTimeout(r, 600)); return 1; })()`);
+        await b.mouse('mouseMoved', 640, 400);
+        await sleep(300);
+        await b.shot(OUT + 'player-resume.png');
+        await forgetPlayback(b);
         await b.close();
         // A phone: the controls on one line, those that don't fit in the "⋯" menu.
         const phone = await session({ width: 390, height: 844, mobile: true });
@@ -835,6 +856,8 @@ const scenes = {
         await phone.click('.player-row .overflow-more.shown');
         await sleep(600);
         await phone.shot(OUT + 'player-phone-more.png');
+        await phone.key('Escape', 'Escape', 27);
+        await forgetPlayback(phone);
         await phone.close();
     },
     async videos() {

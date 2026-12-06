@@ -22,6 +22,9 @@ import { MediaSessionLink } from './media-session';
 import { loopEntry, seekEntry, speedEntry } from './player-menus';
 import { PlayerKeyActions, runPlayerKey } from './player-keys';
 import { SeekBar, SeekBarPreview, SeekSource } from './seek-bar';
+import { MediaPlayback } from './playback/media-playback';
+import { ResumeOfferComponent } from './playback/resume-offer.component';
+import { LibraryItem } from '../core/models/models';
 
 const PLAY_NEXT_KEY = 'sfe.player.playNext';
 
@@ -40,7 +43,7 @@ const NO_PREVIEW: SeekBarPreview = { show: () => undefined, hide: () => undefine
  */
 @Component({
     selector: 'sfe-audio-player',
-    imports: [IconComponent, OverflowRowDirective, OverflowItemDirective, OverflowMoreComponent],
+    imports: [IconComponent, OverflowRowDirective, OverflowItemDirective, OverflowMoreComponent, ResumeOfferComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'audio-player', tabindex: '-1', '[class.paused]': 'paused()' },
     templateUrl: './audio-player.component.html',
@@ -53,6 +56,8 @@ export class AudioPlayerComponent {
     readonly loop = input(false);
     /** The viewer: it plays the next audio file at the end when Play next is on, and the system's buttons skip. */
     readonly listed = input(false);
+    /** The file, for the account's playback: where it stopped, and reports of where it is (watched-and-resume.md). */
+    readonly playbackOf = input<LibraryItem | null>(null);
     /** The browser can't play the file. */
     readonly unsupported = output<void>();
     /** The file played to its end (not looping). */
@@ -86,6 +91,12 @@ export class AudioPlayerComponent {
             this.audio.currentTime = Math.max(0, Math.min(seconds, this.source.length() || seconds));
         },
     };
+    protected readonly kept = new MediaPlayback(
+        this.playbackOf,
+        () => 0,
+        () => this.audio,
+        this.source,
+    );
     private readonly seekBar = new SeekBar({
         bar: () => this.seekRef().nativeElement,
         media: () => this.audio,
@@ -171,6 +182,7 @@ export class AudioPlayerComponent {
                 title: texts.muteHint(muted),
                 run: () => this.toggleMute(),
             },
+            ...this.kept.menuEntries(),
         ];
     }
 

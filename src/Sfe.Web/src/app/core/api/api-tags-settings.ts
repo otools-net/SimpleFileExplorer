@@ -12,7 +12,15 @@ import {
 import { tagsRoute } from '../connection-place';
 import { SettingLevel, SettingsValues, SettingsView } from '../models/setting.models';
 import { FolderOrder } from '../models/models';
-import { FavouriteState, FavouritesChange, RatingsChange, RatingState } from '../../library/marks/file-mark.models';
+import {
+    FavouriteState,
+    FavouritesChange,
+    PlaybackReport,
+    PlaybackState,
+    RatingsChange,
+    RatingState,
+    WatchedChange,
+} from '../../library/marks/file-mark.models';
 import {
     FileTagChangeResult,
     FileTags,
@@ -105,4 +113,10 @@ export abstract class TagSettingsRoutes extends LibraryRoutes {
     readonly setFavourites = (change: FavouritesChange) => this.put<FavouriteState[]>('me/favourites/batch', change);
     /** The ratings of files of the library, the same for everyone in the space (favourites-and-ratings.md). */
     readonly rateFiles = (change: RatingsChange) => this.put<RatingState[]>('file-ratings/batch', change);
+    /** Where the player is in a file of the library (watched-and-resume.md). */
+    readonly reportPlayback = (report: PlaybackReport) => this.put<PlaybackState>('me/playback', report);
+    /** The same, when the page or the file is left: sent even if the page goes away. */
+    readonly reportPlaybackOnLeave = (report: PlaybackReport) => this.putOnLeave('me/playback', report);
+    /** Marks files as watched for the account, or forgets how far it played them. */
+    readonly setWatched = (change: WatchedChange) => this.put<PlaybackState[]>('me/playback/batch', change);
 }

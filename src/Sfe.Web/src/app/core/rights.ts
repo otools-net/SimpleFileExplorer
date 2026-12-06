@@ -63,6 +63,7 @@ export const Rights = {
     folderOrder: 'account.folderOrder',
     recentFiles: 'account.recentFiles',
     favourites: 'account.favourites',
+    playback: 'account.playback',
     ownTokens: 'account.tokens',
     manageTokens: 'access.tokens',
     apiDocs: 'system.apiDocs',
