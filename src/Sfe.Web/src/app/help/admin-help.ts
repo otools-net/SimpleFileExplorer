@@ -61,6 +61,7 @@ export const ADMIN_HELP: Readonly<Record<string, SectionHelp>> = {
             groups: 'groups',
             folders: 'folder-access',
             visitors: 'visitors',
+            shares: 'public-links',
             tokens: 'access-tokens',
             tokenSettings: 'access-tokens',
         },

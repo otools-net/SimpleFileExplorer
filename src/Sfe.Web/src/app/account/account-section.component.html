@@ -3,7 +3,14 @@
         <sfe-my-tokens />
     }
     @case ('links') {
-        <sfe-my-share-links />
+        @if (config.can(rights.share)) {
+            <h3 class="access-subhead" i18n>Public links</h3>
+            <sfe-share-list scope="mine" />
+        }
+        @if (config.can(rights.externalPlayer)) {
+            <h3 class="access-subhead" i18n>Links to external players</h3>
+            <sfe-my-share-links />
+        }
     }
     @case ('password') {
         @if (config.user()?.local === false) {

@@ -1,7 +1,74 @@
 # Sharing with people who have no account
 
 A share link lets a person who has no account in SFE see a file, a folder or a set of files that you chose. This
-page describes what that person sees when they open the link.
+page describes how you make and manage these links, and what the person sees when they open one.
+
+## Making a share link
+
+You can make a share link only when an administrator has turned on public links for your space, and when your group
+has the right **Share with people without an account** (`files.share`). Without them, SFE doesn't show **Share…** at
+all. Public links work only when SFE is in External mode, because in Local mode SFE answers its own computer only.
+
+You can share:
+
+- **A file or a folder.** Right-click it and choose **Share…**. On a phone, tap its **⋮** button and choose
+  **Share…**.
+- **Several files and folders.** Select them, then click **Share** in the selection bar, or right-click one of them
+  and choose **Share…**. The link gives the selected items in the order of the listing.
+- **The folder that you are in.** Right-click an empty place of the listing and choose **Share this folder…**. You
+  can't share the top of the library.
+- **The results of a search.** Right-click an empty place of the results and choose **Share the results…**. A
+  [saved search](search.md#saving-a-search) in the quick links has the same entry in its menu. The link gives the
+  files that the search finds at that moment. Files that the search finds later aren't added.
+
+A folder rule can keep you from sharing some folders. Their **Share…** entry is then greyed out, and its hint says
+why.
+
+![The share dialog](../images/share-dialog.png)
+
+The dialog asks for the options of the link:
+
+| Option | What it does |
+|---|---|
+| **Title** | People who open the link see this title. If you leave it empty, they see the name of what you share. |
+| **The link stops working** | The link stops working after 1, 7 or 30 days, on a date that you choose, or never. SFE proposes 30 days. If your space sets a longest life for links, you can only choose an end within it. |
+| **Password** | People who open the link must type this password first. It needs at least 8 characters. Some spaces require a password on every link. |
+| **Let them download the files** | Without downloads, people can only view the files. They can still keep what their browser shows, for example with a screenshot. |
+| **Limit the number of downloads** | The link allows this many downloads. After that, people can still view the files. |
+| **Show the folders inside** | For a folder, people can open the folders in it. Without this option, they see only the files of the shared folder. |
+
+Click **Make the link**. The dialog then shows the address of the link, with **Copy** and a QR code that a phone's
+camera can open. Send the address to the people who should see the files. If the link has a password, give them the
+password separately, for example in another message.
+
+![A link ready to send](../images/share-link-ready.png)
+
+Anyone who has the address can open the link, and its password if it has one. Send it only to people that you trust
+with these files.
+
+## Managing your links
+
+**My account › Share links** lists the links that you made, the newest first. For each link, the list shows what it
+gives, whether it still works, how many times people opened it, and how many downloads they made.
+
+![Your public links in My account](../images/account-public-links.png)
+
+- **Copy link** copies the address again.
+- **Change…** opens the options of the link. You can change its title, its end, its password and its downloads. **Give
+  the link a new address** makes a new address for the link, and the old address stops working. The options and the
+  counts stay.
+- **End** stops the link at once. People who open it see that there is nothing to show. You can't start an ended link
+  again: make a new one instead.
+
+A link also ends by itself when it expires, and when the file or folder that it shares is deleted or can't be found
+any more. A link that has ended stays in the list for 30 days.
+
+A link is **paused** while public links are off in your space. It works again when they are back on, unless it has
+expired meanwhile. A link also stops working if you lose the right to see or to share what it gives, because a link
+never shows more than you can see yourself.
+
+Administrators of the space see every link of the space and can end any of them, in
+[Administration › Spaces & accounts › Public links](../administration/spaces-and-accounts.md#public-links).
 
 ## Opening a shared link
 

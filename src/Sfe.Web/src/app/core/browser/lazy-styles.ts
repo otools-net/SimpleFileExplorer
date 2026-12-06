@@ -4,9 +4,9 @@ import { ConfigService } from '../config.service';
 /**
  * The style bundles left out of the first download (`"inject": false` in angular.json), each linked the first time
  * something needs it: `reader` (the text views of formats/ and the help), `editor` (the picture editor), `share` (the
- * page of a share link).
+ * page of a share link), `sharing` (the share dialog and the lists of links).
  */
-export type StyleBundle = 'reader' | 'editor' | 'share';
+export type StyleBundle = 'reader' | 'editor' | 'share' | 'sharing';
 
 /**
  * Where a bundle goes against the page's styles, so that equal selectors cascade as when it was in styles.css:

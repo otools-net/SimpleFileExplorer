@@ -208,6 +208,24 @@ removed.
 A space's administrators only change, in accounts other spaces share, their groups in their own space; an account that
 is only in their space is fully theirs.
 
+## Public links
+
+![Every public link of a space](../images/admin-public-links.png)
+
+This page lists every public link that the accounts of the space made for people without an account, the newest
+first. It needs the right **Manage public shares** (`shares.manage`), which the Administrators group has. For each
+link, the page shows what it gives, who made it, whether it still works, how many times people opened it, and how
+many downloads they made. The page leaves out the links to files and folders that you can't see yourself.
+
+**End** stops a link at once, whoever made it. The server's [log](logs.md) records who ended it. Ended and expired
+links stay listed for 30 days. A server administrator can tick **Show the links of every space** to see the links of
+all the spaces at once.
+
+Public links are off in a new space. While they are off, nobody can make a link, and the links already made are
+paused: they work again when public links are back on. Public links also need SFE in External mode, because in Local
+mode SFE answers its own computer only. How people make and manage their own links is described in
+[Sharing](../user-guide/sharing.md).
+
 ## Access tokens
 
 ![Every account's access tokens](../images/admin-access-tokens.png)

@@ -17,6 +17,7 @@ import { placeRefusal, readOnlyText } from './read-only';
 import { saveSearchEntry } from './quick-links/save-search';
 import { SearchScopeMenu } from './topbar/search-scope-menu';
 import { slideshowAccepts } from './viewer/slideshow/slideshow-items';
+import { ShareCommands } from '../sharing/share-commands';
 
 /**
  * What can be done to the folder listed, or the search: the buttons of the location header and the menu of the
@@ -33,6 +34,7 @@ export class FolderMenu {
     private readonly scopeMenu = inject(SearchScopeMenu);
     private readonly links = inject(FolderLinkMenu);
     private readonly order = inject(FolderOrderService);
+    private readonly sharing = inject(ShareCommands);
 
     /**
      * Folders and files are made in the folder browsed (not in a search, nor in a folder shown only on the way to
@@ -232,6 +234,7 @@ another order.`,
         if (searchIn) entries.push({ ...searchIn, group: 'organise' });
         const href = this.store.pageUrl(routeParams(this.store.route()));
         entries.push(...saveSearchEntry(this.store.route(), this.config, this.dialogs));
+        entries.push(...this.sharing.searchEntry(this.store.route().q, this.store.route().path));
         entries.push({
             id: 'copyLink',
             label: $localize`Copy link`,
@@ -278,7 +281,7 @@ for everyone using this space.`,
                 run: () => this.openExclusions(),
                 group: 'organise',
             });
-        entries.push(...this.links.shared(path), ...this.links.properties(path));
+        entries.push(...this.links.shared(path), ...this.sharing.folderEntry(path), ...this.links.properties(path));
         return this.onDisk(entries);
     }
 

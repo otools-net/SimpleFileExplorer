@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using Otools.Net.Sfe.Api.Endpoints.AppSettings;
 using Otools.Net.Sfe.Api.Endpoints.Sharing;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Access.RightSets;
@@ -289,10 +290,35 @@ public sealed class PublicShareRouteTests
         );
     }
 
-    /// <summary>Turns the space's public shares on or off, as its administrator does on its settings page.</summary>
-    private async Task SetSharesAsync(HttpClient admin, bool enabled)
+    [TestMethod]
+    public async Task TheConfigTellsTheShareDialogWhatTheSpaceAllows()
     {
-        var values = new Dictionary<string, System.Text.Json.Nodes.JsonNode?> { ["shares.enabled"] = enabled };
+        var factory = Factory();
+        var admin = Keep(await ApiClients.SetUpAsync(factory, Token));
+        var guests = (await GroupAsync(admin, BuiltInGroup.Guests, Token)).Id;
+        await CreateUserAsync(admin, "gus", [guests], Token);
+        var gus = Keep(await ApiClients.SignInAsync(factory, "gus", "gus-password", Token));
+
+        var off = (await ConfigAsync(admin)).Shares;
+        await SetSharesAsync(admin, true, maxDays: 14);
+        var on = (await ConfigAsync(admin)).Shares;
+        var guest = (await ConfigAsync(gus)).Shares;
+
+        Assert.AreEqual(new SharesConfig(false, 0, false, 1000), off, "Off by default");
+        Assert.AreEqual(new SharesConfig(true, 14, false, 1000), on);
+        Assert.IsNull(guest, "Neither files.share nor shares.manage");
+    }
+
+    private Task<ClientConfig> ConfigAsync(HttpClient client) => GetAsync<ClientConfig>(client, $"{V1}/config", Token);
+
+    /// <summary>Turns the space's public shares on or off, as its administrator does on its settings page.</summary>
+    private async Task SetSharesAsync(HttpClient admin, bool enabled, int maxDays = 0)
+    {
+        var values = new Dictionary<string, System.Text.Json.Nodes.JsonNode?>
+        {
+            ["shares.enabled"] = enabled,
+            ["shares.maxDays"] = maxDays,
+        };
         using var response = await admin.PatchAsJsonAsync(
             $"{V1}/settings?level=tenant",
             new Otools.Net.Sfe.Core.Settings.Levels.SettingChanges(values),

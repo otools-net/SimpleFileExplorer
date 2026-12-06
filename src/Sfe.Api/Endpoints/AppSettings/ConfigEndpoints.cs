@@ -9,6 +9,7 @@ using Otools.Net.Sfe.Core.Access.TokensAndLinks;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Editing;
 using Otools.Net.Sfe.Core.Library;
+using Otools.Net.Sfe.Core.Options.Accounts;
 using Otools.Net.Sfe.Core.Options.Browsing;
 using Otools.Net.Sfe.Core.Options.FileHandling;
 using Otools.Net.Sfe.Core.Options.Server;
@@ -97,7 +98,8 @@ public static class ConfigEndpoints
                 TokensOf(state, services.Tokens),
                 settings.Browse.LiveChanges,
                 settings.Browse.StartPage,
-                settings.Browse.Dashboard
+                settings.Browse.Dashboard,
+                SharesOf(state, server.Shares, services.Configuration)
             )
         );
     }
@@ -227,6 +229,17 @@ public static class ConfigEndpoints
     private static AccessTokensConfig? TokensOf(AccessState state, AccessTokens tokens) =>
         state.Has(Rights.OwnTokens) || state.Has(Rights.ManageTokens)
             ? new AccessTokensConfig(tokens.Options.Enabled, tokens.Options.MaxLifetimeDays)
+            : null;
+
+    /// <summary>What the space allows of public shares, for a session that may make or manage them.</summary>
+    private static SharesConfig? SharesOf(AccessState state, ShareOptions shares, IConfiguration configuration) =>
+        state.Has(Rights.Share) || state.Has(Rights.ManageShares)
+            ? new SharesConfig(
+                shares.Enabled && !ServerModes.IsLocal(configuration),
+                Math.Max(0, shares.MaxDays),
+                shares.RequirePassword,
+                Math.Max(1, shares.MaxItems)
+            )
             : null;
 
     private static readonly string[] ConnectionRightIds =

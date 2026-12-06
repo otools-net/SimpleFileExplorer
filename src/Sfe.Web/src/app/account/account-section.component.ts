@@ -13,6 +13,7 @@ import { MyShareLinksComponent } from './my-share-links.component';
 import { SessionsComponent } from './sessions.component';
 import { SecondStepComponent } from './second-step.component';
 import { OwnEmailComponent } from './own-email.component';
+import { ShareListComponent } from '../sharing/share-list.component';
 
 /**
  * Administration › My account: the signed-in user's own preferences (the settings each user may set over the
@@ -30,6 +31,7 @@ import { OwnEmailComponent } from './own-email.component';
         SessionsComponent,
         SecondStepComponent,
         OwnEmailComponent,
+        ShareListComponent,
     ],
     providers: [SettingsForm],
     changeDetection: ChangeDetectionStrategy.OnPush,

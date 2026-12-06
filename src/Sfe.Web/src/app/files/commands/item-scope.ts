@@ -38,6 +38,7 @@ export type ItemCommandId =
     | 'extract'
     | 'compress'
     | 'download'
+    | 'share'
     | 'copyPath'
     | 'delete'
     | 'versions'

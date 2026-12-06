@@ -1,0 +1,190 @@
+<sfe-sheet #sheet [heading]="heading()" variant="share-dialog">
+    @if (made(); as share) {
+        <p class="share-made" i18n>Send this link to the people who should see “{{ name() }}”. Anyone who has the link
+        can open it, without an account.</p>
+        @if (share.link; as link) {
+            <sfe-share-link [link]="link" />
+        }
+        @if (share.hasPassword) {
+            <p class="field-hint" i18n>The link has a password. Give the password to them separately, for example in
+            another message.</p>
+        }
+        <p class="field-hint" i18n>You can change or end the link later, in My account › Share links.</p>
+    } @else {
+        @switch (ask()?.kind) {
+            @case ('query') {
+                <p class="share-what">
+                    <span class="share-what-name">{{ name() }}</span>
+                    <span class="field-hint" i18n>The link gives the files that this search finds now. Files that it
+                    finds later aren't added.</span>
+                </p>
+            }
+            @case ('items') {
+                <p class="share-what field-hint" i18n>The link gives the items that you selected, in this order.</p>
+            }
+        }
+        <label class="field">
+            <span i18n>Title</span>
+            <input
+                type="text"
+                data-share-label
+                autocomplete="off"
+                [maxLength]="maxLabel"
+                [placeholder]="name()"
+                [value]="form().label"
+                (input)="set('label', value($event))"
+            >
+            <span class="field-hint" i18n>People who open the link see this title. If you leave it empty, they see the
+            name of what you share.</span>
+        </label>
+        <label class="field">
+            <span i18n>The link stops working</span>
+            <select data-share-expiry (change)="set('expiry', $any(value($event)))">
+                @for (choice of choices(); track choice.value) {
+                    <option [value]="choice.value" [selected]="choice.value === form().expiry">{{ choice.text }}</option>
+                }
+            </select>
+        </label>
+        @if (form().expiry === 'date') {
+            <label class="field">
+                <span i18n>Last day</span>
+                <input
+                    type="date"
+                    data-share-date
+                    [min]="firstDate()"
+                    [max]="lastDate() ?? ''"
+                    [value]="form().date"
+                    (input)="set('date', value($event))"
+                >
+            </label>
+        }
+        <label class="field">
+            <span>
+                <ng-container i18n>Password </ng-container>
+                @if (!rules().requirePassword) {
+                    <span class="field-hint" i18n>optional</span>
+                }
+            </span>
+            <input
+                [type]="showPassword() ? 'text' : 'password'"
+                data-share-password
+                autocomplete="new-password"
+                [placeholder]="editing()?.hasPassword ? keepPasswordText : ''"
+                [disabled]="form().removePassword"
+                [value]="form().password"
+                (input)="set('password', value($event))"
+            >
+            <span class="field-hint" i18n>People who open the link must type this password first.</span>
+        </label>
+        <label class="check">
+            <input type="checkbox" [checked]="showPassword()" (change)="showPassword.set(checked($event))">
+            <span i18n>Show the password</span>
+        </label>
+        @if (editing()?.hasPassword && !rules().requirePassword) {
+            <label class="check">
+                <input
+                    type="checkbox"
+                    data-share-remove-password
+                    [checked]="form().removePassword"
+                    (change)="set('removePassword', checked($event))"
+                >
+                <span i18n>Remove the password</span>
+            </label>
+        }
+        <label class="check">
+            <input
+                type="checkbox"
+                data-share-downloads
+                [checked]="form().allowDownload"
+                (change)="set('allowDownload', checked($event))"
+            >
+            <span><ng-container i18n>Let them download the files</ng-container><span class="field-hint" i18n>Without
+            downloads, they can only view the files. They can still keep what their browser shows, for example with a
+            screenshot.</span></span>
+        </label>
+        @if (form().allowDownload) {
+            <div class="share-limit">
+                <label class="check">
+                    <input
+                        type="checkbox"
+                        data-share-limit
+                        [checked]="form().limitDownloads"
+                        (change)="set('limitDownloads', checked($event))"
+                    >
+                    <span i18n>Limit the number of downloads</span>
+                </label>
+                @if (form().limitDownloads) {
+                    <input
+                        type="number"
+                        class="share-limit-count"
+                        data-share-limit-count
+                        min="1"
+                        step="1"
+                        aria-label="Downloads allowed"
+                        i18n-aria-label
+                        [value]="form().downloadLimit"
+                        (input)="set('downloadLimit', +value($event))"
+                    >
+                }
+            </div>
+        }
+        @if (folders()) {
+            <label class="check">
+                <input
+                    type="checkbox"
+                    data-share-subfolders
+                    [checked]="form().showSubfolders"
+                    (change)="set('showSubfolders', checked($event))"
+                >
+                <span><ng-container i18n>Show the folders inside</ng-container><span class="field-hint" i18n>Without
+                this, they see only the files of a shared folder, not the folders in it.</span></span>
+            </label>
+        }
+        @if (editing()) {
+            <label class="check">
+                <input
+                    type="checkbox"
+                    data-share-new-address
+                    [checked]="form().newAddress"
+                    (change)="set('newAddress', checked($event))"
+                >
+                <span><ng-container i18n>Give the link a new address</ng-container><span class="field-hint" i18n>The old
+                address stops working. The options and the counts stay.</span></span>
+            </label>
+        }
+        @if (error() ?? problem(); as message) {
+            <p class="field-hint share-problem" role="alert" data-share-problem>{{ message }}</p>
+        }
+    }
+    <span sheetFooter class="spacer"></span>
+    <button
+        sheetFooter
+        type="button"
+        class="button"
+        data-share-close
+        [title]="made() ? doneTitle : cancelTitle"
+        (click)="close()"
+    >
+        @if (made()) {
+            <ng-container i18n>Done</ng-container>
+        } @else {
+            <ng-container i18n>Cancel</ng-container>
+        }
+    </button>
+    <button
+        sheetFooter
+        type="button"
+        class="button primary"
+        data-share-save
+        [hidden]="made() !== null"
+        [sfeBusy]="busy()"
+        [disabled]="busy() || problem() !== null"
+        (click)="save()"
+    >
+        @if (editing()) {
+            <ng-container i18n>Save</ng-container>
+        } @else {
+            <ng-container i18n>Make the link</ng-container>
+        }
+    </button>
+</sfe-sheet>

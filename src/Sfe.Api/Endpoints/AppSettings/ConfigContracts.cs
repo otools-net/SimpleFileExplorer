@@ -162,8 +162,19 @@ public sealed record ClientConfig(
     AccessTokensConfig? AccessTokens = null,
     bool LiveChanges = true,
     StartPage StartPage = StartPage.Dashboard,
-    string Dashboard = ""
+    string Dashboard = "",
+    SharesConfig? Shares = null
 );
+
+/// <summary>
+/// The space's public shares (agents/docs/features/public-shares.md), for a session that may make or manage them: the
+/// share dialog offers only what the space allows.
+/// </summary>
+/// <param name="On">Links can be made and work: the space's setting is on and the server isn't in Local mode.</param>
+/// <param name="MaxDays">Longest life of a link made or changed, in days; 0: a link may never expire.</param>
+/// <param name="RequirePassword">Every link made or changed needs a password.</param>
+/// <param name="MaxItems">The most files and folders one link gives (a selection, a search's results).</param>
+public sealed record SharesConfig(bool On, int MaxDays, bool RequirePassword, int MaxItems);
 
 /// <param name="MaxCompressedTarMegabytes">Compressed tars (<c>.tar.gz</c>…) larger than this aren't explored (listing
 /// one decompresses all of it): the client offers no viewer for them.</param>

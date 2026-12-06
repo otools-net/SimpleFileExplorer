@@ -8,7 +8,18 @@ import { quoted } from '../file-dialog-texts';
 
 /** What a greyed out entry would have done: the verb of its reason. */
 export type RefusedAction =
-    'view' | 'edit' | 'move' | 'copy' | 'paste' | 'rename' | 'tags' | 'extract' | 'compress' | 'download' | 'delete';
+    | 'view'
+    | 'edit'
+    | 'move'
+    | 'copy'
+    | 'paste'
+    | 'rename'
+    | 'tags'
+    | 'extract'
+    | 'compress'
+    | 'download'
+    | 'share'
+    | 'delete';
 
 /** "the selected items", or the one item's name quoted. */
 function what(names: readonly string[]): string {
@@ -29,6 +40,7 @@ tags {You may not change the tags of {what}.} \
 extract {You may not extract {what}.} \
 compress {You may not put {what} in a zip.} \
 download {You may not download {what}.} \
+share {You may not share {what}.} \
 delete {You may not delete {what}.} \
 other {You may not do this here.}}`,
         { action, what: what(names) },

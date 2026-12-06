@@ -83,6 +83,15 @@ console ([Locked out](../first-start.md#locked-out-or-lost-administrator-passwor
 
 ## Share links
 
+This page lists two kinds of links: the public links that you made for people without an account, and the links that
+you gave to external players.
+
+**Public links** are the links that you made with **Share…**. Each one shows what it gives, whether it still works,
+how many times people opened it, and how many downloads they made. **Copy link**, **Change…** and **End** act on one
+link. [Sharing](../user-guide/sharing.md#managing-your-links) describes them.
+
+**Links to external players**:
+
 ![My account › Share links](../images/admin-account-links.png)
 
 The links you gave to [external players](playback.md#player) (VLC, Infuse…) that still work, newest first, each with

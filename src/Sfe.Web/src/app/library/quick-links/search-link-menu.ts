@@ -7,6 +7,7 @@ import { QuickLink } from '../library.models';
 import { ListingStore } from '../listing.store';
 import { SidebarService } from '../sidebar/sidebar.service';
 import { searchLinkParams } from './search-links';
+import { ShareCommands } from '../../sharing/share-commands';
 
 /**
  * The entries of a saved search's menu in the quick links (QuickLinkMenu adds moving and removing): run it, here or in
@@ -18,6 +19,7 @@ export class SearchLinkMenu {
     private readonly sidebar = inject(SidebarService);
     private readonly dialogs = inject(Dialogs);
     private readonly config = inject(ConfigService);
+    private readonly sharing = inject(ShareCommands);
 
     entries(link: QuickLink): MenuEntry[] {
         const params = searchLinkParams(link);
@@ -60,6 +62,7 @@ export class SearchLinkMenu {
                 run: () =>
                     this.dialogs.scopeTags()?.open({ path: link.path, recursive: false, query: link.query ?? null }),
             });
+        if (link.exists) entries.push(...this.sharing.searchEntry(link.query ?? '', link.path, link.name));
         return entries;
     }
 

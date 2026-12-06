@@ -145,6 +145,18 @@
         <span i18n>Download</span>
     </button>
 }
+@if (actions().share; as entry) {
+    <button
+        type="button"
+        class="button small selection-share"
+        [sfeOverflowItem]="more.share"
+        [title]="entry.title"
+        (click)="entry.run()"
+    >
+        <svg [sfeIcon]="entry.icon"></svg>
+        <span i18n>Share</span>
+    </button>
+}
 @if (actions().tags; as entry) {
     <button
         type="button"

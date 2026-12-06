@@ -20,6 +20,7 @@ import type { SearchHelpDialog } from './topbar/search-help.dialog';
 import type { SearchLinkDialog } from './quick-links/search-link.dialog';
 import type { PhoneLinkDialog } from './phone-link/phone-link.dialog';
 import type { FolderTreeSheetDialog } from './folder-tree/folder-tree-sheet.dialog';
+import type { ShareDialog } from '../sharing/share.dialog';
 
 /**
  * The dialogs of the listing page, which register themselves here when they are created, so that any part of the
@@ -58,6 +59,8 @@ export class Dialogs {
     readonly phoneLink = signal<PhoneLinkDialog | null>(null);
     /** The folder tree, on narrow screens (the sidebar's pane elsewhere). */
     readonly folderTree = signal<FolderTreeSheetDialog | null>(null);
+    /** Share…: a public link to items, a folder or a search's results. */
+    readonly share = signal<ShareDialog | null>(null);
 
     /**
      * Closes the open dialogs, e.g. before searching for a tag picked in one; none when the viewer shows a file with

@@ -14265,6 +14265,16 @@
           "dashboard": {
             "type": "string",
             "default": ""
+          },
+          "shares": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SharesConfig"
+              }
+            ]
           }
         }
       },
@@ -22136,6 +22146,39 @@
               "string"
             ],
             "format": "int64"
+          }
+        }
+      },
+      "SharesConfig": {
+        "required": [
+          "on",
+          "maxDays",
+          "requirePassword",
+          "maxItems"
+        ],
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          },
+          "maxDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "requirePassword": {
+            "type": "boolean"
+          },
+          "maxItems": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },

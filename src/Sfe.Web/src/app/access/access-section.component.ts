@@ -2,14 +2,15 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { SpacePartComponent } from './space-part.component';
 import { SpacesPageComponent } from './spaces-page.component';
 import { AllTokensComponent } from '../tokens/all-tokens.component';
+import { ShareListComponent } from '../sharing/share-list.component';
 
 /**
  * Administration › Spaces & accounts: the spaces (each its library), then a space's accounts, groups, folder rules and
- * visitors (`SpacePartComponent`), and the access tokens.
+ * visitors (`SpacePartComponent`), the public links of the space, and the access tokens.
  */
 @Component({
     selector: 'sfe-access-section',
-    imports: [SpacesPageComponent, SpacePartComponent, AllTokensComponent],
+    imports: [SpacesPageComponent, SpacePartComponent, AllTokensComponent, ShareListComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         @switch (tab()) {
@@ -25,6 +26,9 @@ import { AllTokensComponent } from '../tokens/all-tokens.component';
             @case ('visitors') {
                 <sfe-space-part part="visitors" />
             }
+            @case ('shares') {
+                <sfe-share-list scope="space" />
+            }
             @case ('tokens') {
                 <sfe-all-tokens />
             }
@@ -35,6 +39,6 @@ import { AllTokensComponent } from '../tokens/all-tokens.component';
     `,
 })
 export class AccessSectionComponent {
-    /** `spaces`, `accounts`, `groups`, `folders`, `visitors` or `tokens`. */
+    /** `spaces`, `accounts`, `groups`, `folders`, `visitors`, `shares` or `tokens`. */
     readonly tab = input.required<string>();
 }

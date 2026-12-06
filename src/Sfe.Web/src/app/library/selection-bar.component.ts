@@ -9,9 +9,9 @@ import { ListingStore } from './listing.store';
 
 /**
  * The bar at the bottom while files or folders are selected: their count, select all, adding them to the quick links
- * and the favourites, renaming the one selected, moving, copying, downloading and deleting them, the tags of the files
- * selected. One line: on a narrow screen the count shortens ("15 selected"), then the buttons leave from the right
- * (Download first, Quick links last) into its "⋯" menu; Clear, the count, Select all and Tags stay. The host is a
+ * and the favourites, renaming the one selected, moving, copying, downloading, sharing and deleting them, the tags of
+ * the files selected. One line: on a narrow screen the count shortens ("15 selected"), then the buttons leave from the right
+ * (Share and Download first, Quick links last) into its "⋯" menu; Clear, the count, Select all and Tags stay. The host is a
  * full-width strip at the bottom, the bar centred in it: the room the bar has is measured there (`overflowIn`).
  */
 @Component({
@@ -39,6 +39,7 @@ export class SelectionBarComponent {
         extract: () => this.inMore('extract'),
         compress: () => this.inMore('compress'),
         download: () => this.inMore('download'),
+        share: () => this.inMore('share'),
     };
 
     protected readonly count = computed(() => this.store.selection().size);
@@ -93,6 +94,7 @@ other {Select the # items loaded so far (Ctrl+A). Scroll down to load more.}}`,
         extract: this.usable('extract') ?? this.usable('extractEach'),
         compress: this.usable('compress'),
         download: this.usable('download'),
+        share: this.usable('share'),
         tags: this.files() ? this.usable('tags') : null,
     }));
 

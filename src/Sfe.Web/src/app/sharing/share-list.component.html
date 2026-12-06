@@ -1,0 +1,101 @@
+@if (scope() === 'mine') {
+    <p class="settings-intro" i18n>The links that you made for people without an account. Each link works until
+    it expires or until you end it.</p>
+} @else {
+    <p class="settings-intro" i18n>Every link that the accounts of this space made for people without an account.
+    You can end any of them.</p>
+}
+@if (localMode()) {
+    <p class="share-off" data-shares-off i18n>SFE is in Local mode, so it answers this computer only, and public links
+    can't work. They work again when SFE is in External mode, which you choose on the
+    <a routerLink="/admin" [queryParams]="installation">Installation page</a>.</p>
+} @else if (!spaceOn()) {
+    @if (scope() === 'space') {
+        <p class="share-off" data-shares-off i18n>Public links are off in this space, so nobody can make one, and the
+        links below don't work. A server administrator can turn them on with the space's setting
+        <code translate="no">shares.enabled</code>. When they are on again, the links that haven't ended work
+        again.</p>
+    } @else {
+        <p class="share-off" data-shares-off i18n>Public links are off in this space, so you can't make one, and your
+        links here don't work. An administrator of the space can turn them on.</p>
+    }
+}
+@if (scope() === 'space' && serverAdmin()) {
+    <label class="check">
+        <input type="checkbox" data-all-spaces [checked]="allSpaces()" (change)="everySpace($event)">
+        <span i18n>Show the links of every space</span>
+    </label>
+}
+@if (error(); as error) {
+    <p class="form-error" i18n>Could not load the links: {{ error }}</p>
+}
+<ul class="share-rows">
+    @for (share of shares(); track share.id) {
+        <li class="share-row" data-share-row [attr.data-share-id]="share.id">
+            <div class="share-row-text">
+                <span class="share-row-name">{{ name(share) }}</span>
+                <span class="share-row-where muted" translate="no">{{ where(share) }}</span>
+                <span class="share-row-status" [class]="statusClass(share)">{{ status(share) }}</span>
+                <span class="share-row-counts muted">
+                    {{ counts(share) }}
+                    @if (share.hasPassword) {
+                        <ng-container i18n>· with a password</ng-container>
+                    }
+                </span>
+                @if (scope() === 'space') {
+                    <span class="share-row-owner muted" i18n>Made by {{ share.owner }}</span>
+                }
+            </div>
+            <div class="share-row-actions">
+                @if (scope() === 'mine' && share.link) {
+                    <button
+                        type="button"
+                        class="button small"
+                        data-share-copy
+                        title="Copy the address of this link"
+                        i18n-title
+                        (click)="copy(share)"
+                        i18n
+                    >Copy link</button>
+                }
+                @if (share.status !== 'ended') {
+                    @if (scope() === 'mine') {
+                        <button
+                            type="button"
+                            class="button small"
+                            data-share-change
+                            title="Change the options of this link, its password or when it stops working"
+                            i18n-title
+                            (click)="change(share)"
+                            i18n
+                        >Change…</button>
+                    }
+                    <button
+                        type="button"
+                        class="button small"
+                        data-share-end
+                        title="Stop this link from working (asks first)"
+                        i18n-title
+                        (click)="end(share)"
+                        i18n
+                    >End</button>
+                }
+            </div>
+        </li>
+    } @empty {
+        @if (loaded() && !error()) {
+            @if (scope() === 'mine') {
+                <li class="share-row-empty muted" i18n>You haven't made a link yet. To make one, right-click a file
+                or a folder in the library, and choose Share….</li>
+            } @else {
+                <li class="share-row-empty muted" i18n>Nobody in this space has made a link yet.</li>
+            }
+        }
+    }
+</ul>
+@if (next() !== null) {
+    <button type="button" class="button" data-share-more [disabled]="loading()" (click)="load()" i18n>Show more</button>
+}
+@if (scope() === 'mine') {
+    <sfe-share-dialog #dialog (saved)="replace($event)" />
+}
