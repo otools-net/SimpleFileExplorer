@@ -100,7 +100,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | 3 | ~~E8 phone backup docs~~ done | 03 | – | F1 |
 | 4 | C1 watched state and resume (C1.1–C1.2 done; C1.3 next) | 07 | index | |
 | 4 | B7.1–B7.7 formats (B7.1–B7.2 done; B7.3–B7.7 next) | 06 | – | B1.1 for RAW |
-| 4 | Fix: first download back under its warning (979.5 of 980 kB after C1; NG8021 prefetch warning) | 01 | – | before the next client feature |
+| 4 | ~~Fix: first download back under its warning~~ done 2026-12-06: 979.5 → 926.9 kB (⋮ menu entries and search explanation deferred; NG8021 fixed) | 01 | – | |
 | 4 | F3 passkeys | 03 | accounts | F2 |
 | 5 | B5 similar pictures | 06 | index | |
 | 5 | C2 music (C2.1–C2.3) | 07 | index | |

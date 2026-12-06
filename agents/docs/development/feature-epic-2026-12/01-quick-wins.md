@@ -324,6 +324,9 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
   `[listing, tree, global]` once in three runs (found 2026-12-06 by F1.4): the folder tree's state leaks in.
 - [ ] **e2e: sign out from the main menu fails** on `edge` (found 2026-12-06 by A1.4, fails on its base too):
   `configuration is not loaded yet`, from `ScrollProgress` reading `pageSize` (accounts specs, three projects).
+  Likely cause (bundle trim agent, 2026-12-06): `SessionActions.signOut` calls `config.clear()`, then awaits
+  `forgetReceived()` before navigating, and the listing still on screen redraws in that gap. `accounts.spec.ts:74`,
+  `:96` and `:158` fail at `e7dac314`.
 - [ ] **e2e: `accounts.spec.ts:96`** second-step TOTP timeout on iphone (the code shared between devices) under load.
 - [ ] **Remove from index counts tagged files only** (`taggedFiles`): files with a rating or favourites are kept as
   missing too since QW3.5–3.6; the dialog's count and wording should say so.
