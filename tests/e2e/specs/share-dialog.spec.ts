@@ -32,6 +32,8 @@ test('@smoke a link made from the item menu opens for a guest, and stops once en
     browser,
     scratch,
 }) => {
+    // Two browsers, the owner's and the guest's: under the full run's load WebKit took more than the usual minute.
+    test.slow();
     await openFolder(page, scratch);
     await tapWhenSettled(page, item(page, `${scratch}/A.jpg`).locator('.item-menu-button'));
     await page.locator('.item-menu[role="menu"] [data-entry="share"]').tap();
