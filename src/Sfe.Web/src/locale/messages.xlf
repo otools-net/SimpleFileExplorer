@@ -3333,7 +3333,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/account/account-section.component.html:103,104</note>
         <note category="location">src/app/admin/admin-savebar.component.html:34,35</note>
-        <note category="location">src/app/files/received/received-page.component.html:86,87</note>
+        <note category="location">src/app/files/received/received-page.component.html:89,90</note>
       </notes>
       <segment>
         <source>Discard</source>
@@ -3798,7 +3798,7 @@ Space “Holiday photos”
         <note category="location">src/app/account/login-page.component.html:10</note>
         <note category="location">src/app/account/login-page.component.html:140,141</note>
         <note category="location">src/app/account/login-page.component.html:172,173</note>
-        <note category="location">src/app/files/received/received-page.component.html:75,76</note>
+        <note category="location">src/app/files/received/received-page.component.html:78,79</note>
         <note category="location">src/app/library/topbar/main-menu.component.html:230</note>
         <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:133</note>
       </notes>
@@ -8905,7 +8905,7 @@ Space “Holiday photos”
     <unit id="8300600606768002646">
       <notes>
         <note category="location">src/app/dashboard/dashboard-page.component.html:2</note>
-        <note category="location">src/app/files/received/received-page.component.html:16</note>
+        <note category="location">src/app/files/received/received-page.component.html:21</note>
         <note category="location">src/app/health/health-page.component.html:2</note>
       </notes>
       <segment>
@@ -8945,7 +8945,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/dashboard/dashboard-page.component.html:17,19</note>
         <note category="location">src/app/dashboard/dashboard-widgets.ts:25</note>
-        <note category="location">src/app/files/received/received-page.component.html:9,13</note>
+        <note category="location">src/app/files/received/received-page.component.html:14,18</note>
         <note category="location">src/app/health/health-page.component.html:17,20</note>
         <note category="location">src/app/library/items/listing.component.html:85,86</note>
         <note category="location">src/app/share/share-texts.ts:35</note>
@@ -14069,7 +14069,7 @@ Space “Holiday photos”
     </unit>
     <unit id="257235341136519375">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.html:8</note>
+        <note category="location">src/app/files/received/received-page.component.html:11,12</note>
         <note category="location">src/app/health/health-page.component.html:14,15</note>
       </notes>
       <segment>
@@ -14078,39 +14078,23 @@ Space “Holiday photos”
     </unit>
     <unit id="5976637537518204763">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.html:21,22</note>
+        <note category="location">src/app/files/received/received-page.component.html:26,27</note>
       </notes>
       <segment>
         <source>The shared files could not be kept</source>
       </segment>
     </unit>
-    <unit id="3588802889811695334">
-      <notes>
-        <note category="location">src/app/files/received/received-page.component.html:23,24</note>
-      </notes>
-      <segment>
-        <source>SFE could not keep the shared files on this device, maybe because they are too large. Open a folder in SFE and use its Upload button instead.</source>
-      </segment>
-    </unit>
     <unit id="4535032899171815758">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.html:30,31</note>
+        <note category="location">src/app/files/received/received-page.component.html:34,35</note>
       </notes>
       <segment>
         <source>No shared files</source>
       </segment>
     </unit>
-    <unit id="3178420904727403645">
-      <notes>
-        <note category="location">src/app/files/received/received-page.component.html:32,33</note>
-      </notes>
-      <segment>
-        <source>No files are waiting to be uploaded. To send files to SFE, share them from another app on your phone and choose SFE.</source>
-      </segment>
-    </unit>
     <unit id="8338195483273019144">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.html:39,40</note>
+        <note category="location">src/app/files/received/received-page.component.html:42,43</note>
       </notes>
       <segment>
         <source>To upload them, sign in with an account that can upload files. The files wait on this device until then.</source>
@@ -14118,7 +14102,7 @@ Space “Holiday photos”
     </unit>
     <unit id="984467228723666659">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.html:46,47</note>
+        <note category="location">src/app/files/received/received-page.component.html:49,50</note>
       </notes>
       <segment>
         <source>Your account can&apos;t upload files in this space. An administrator can give you the right to upload files.</source>
@@ -14126,7 +14110,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8556953973716840873">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.html:58,59</note>
+        <note category="location">src/app/files/received/received-page.component.html:61,62</note>
       </notes>
       <segment>
         <source>Open the folder where the files should go, then choose Upload here.</source>
@@ -14134,7 +14118,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8906994999381389814">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.html:72,73</note>
+        <note category="location">src/app/files/received/received-page.component.html:75,76</note>
       </notes>
       <segment>
         <source>Sign in with an account, then come back to this page.</source>
@@ -14142,7 +14126,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7217625262069470690">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.html:82,83</note>
+        <note category="location">src/app/files/received/received-page.component.html:85,86</note>
       </notes>
       <segment>
         <source>Forget the shared files without uploading them.</source>
@@ -14150,7 +14134,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8450932567850178694">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.html:93,94</note>
+        <note category="location">src/app/files/received/received-page.component.html:96,97</note>
       </notes>
       <segment>
         <source>Upload the files into “<ph id="0" equiv="INTERPOLATION" disp="{{ targetName() }}"/>”. The folder opens and shows how the upload goes.</source>
@@ -14158,15 +14142,31 @@ Space “Holiday photos”
     </unit>
     <unit id="7937799793493920432">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.html:98,99</note>
+        <note category="location">src/app/files/received/received-page.component.html:101,102</note>
       </notes>
       <segment>
         <source>Upload here</source>
       </segment>
     </unit>
+    <unit id="3588802889811695334">
+      <notes>
+        <note category="location">src/app/files/received/received-page.component.ts:48,49</note>
+      </notes>
+      <segment>
+        <source>SFE could not keep the shared files on this device, maybe because they are too large. Open a folder in SFE and use its Upload button instead.</source>
+      </segment>
+    </unit>
+    <unit id="3178420904727403645">
+      <notes>
+        <note category="location">src/app/files/received/received-page.component.ts:50,51</note>
+      </notes>
+      <segment>
+        <source>No files are waiting to be uploaded. To send files to SFE, share them from another app on your phone and choose SFE.</source>
+      </segment>
+    </unit>
     <unit id="5878890167760319920">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.ts:53,54</note>
+        <note category="location">src/app/files/received/received-page.component.ts:57,58</note>
       </notes>
       <segment>
         <source>{count, plural, one {You shared one file with SFE (<ph id="0" equiv="size"/>).} other {You shared # files with SFE (<ph id="1" equiv="size"/>).}}</source>
@@ -14174,7 +14174,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2192414482748475566">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.ts:60</note>
+        <note category="location">src/app/files/received/received-page.component.ts:64</note>
       </notes>
       <segment>
         <source>Open a folder.</source>
@@ -14182,7 +14182,7 @@ Space “Holiday photos”
     </unit>
     <unit id="647966888217347656">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.ts:63</note>
+        <note category="location">src/app/files/received/received-page.component.ts:67</note>
       </notes>
       <segment>
         <source>You can&apos;t upload files into this folder. Open another one.</source>
@@ -14190,7 +14190,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2066668522449564660">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.ts:68</note>
+        <note category="location">src/app/files/received/received-page.component.ts:72</note>
       </notes>
       <segment>
         <source>Upload shared files – SFE</source>

@@ -45,6 +45,10 @@ export class ReceivedPageComponent implements OnInit {
     protected readonly problem = signal('');
     protected readonly files = signal<PickedFile[]>([]);
     protected readonly browser = folderBrowser();
+    protected readonly failedText = $localize`SFE could not keep the shared files on this device, maybe because they \
+are too large. Open a folder in SFE and use its Upload button instead.`;
+    protected readonly emptyText = $localize`No files are waiting to be uploaded. To send files to SFE, share them \
+from another app on your phone and choose SFE.`;
 
     protected readonly summary = computed(() => {
         const files = this.files();

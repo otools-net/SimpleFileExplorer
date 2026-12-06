@@ -5,7 +5,12 @@
     </a>
     <h1 class="dashboard-title" i18n>Upload shared files</h1>
     <div class="actions">
-        <a class="button dashboard-files" routerLink="/" title="Browse the files of the library, from the top." i18n-title>
+        <a
+            class="button dashboard-files"
+            routerLink="/"
+            title="Browse the files of the library, from the top."
+            i18n-title
+        >
             <svg sfeIcon="folder"></svg><span i18n="the button opening the library's listing">Files</span>
         </a>
     </div>
@@ -20,8 +25,7 @@
                 icon="close"
                 heading="The shared files could not be kept"
                 i18n-heading
-                text="SFE could not keep the shared files on this device, maybe because they are too large. Open a folder in SFE and use its Upload button instead."
-                i18n-text
+                [text]="failedText"
             />
         }
         @case ('empty') {
@@ -29,8 +33,7 @@
                 icon="upload"
                 heading="No shared files"
                 i18n-heading
-                text="No files are waiting to be uploaded. To send files to SFE, share them from another app on your phone and choose SFE."
-                i18n-text
+                [text]="emptyText"
             />
         }
         @case ('signIn') {
