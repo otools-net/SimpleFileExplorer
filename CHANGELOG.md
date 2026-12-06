@@ -13,6 +13,12 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   page, scripts, styles and icons) on the device, so it opens even when the server can't be reached, but it never
   keeps your files, thumbnails or anything else that the server sends. After an upgrade of the server, the next page
   load uses the new version at once.
+- **Share files to SFE from an Android phone**: once SFE is installed on an Android phone, it appears in the phone's
+  share sheet. Share photos or other files from the gallery or any app and choose SFE. SFE then asks which folder
+  should receive them, starting with your home folder, and uploads them there. You need the right to upload files
+  into that folder. If you aren't signed in, SFE asks you to sign in first, and the files wait on the phone until
+  then. Signing out forgets the files that weren't uploaded. iPhones and iPads don't let web apps receive shared
+  files.
 - **Folder tree**: the sidebar has a new **Folders** section that shows the folders of the library as a tree. Click
   a folder to open it, or click its arrow to see the folders inside it. The folder that you are in is marked, and
   the tree opens the folders above it. The tree remembers the folders that you opened, in this browser, and loads

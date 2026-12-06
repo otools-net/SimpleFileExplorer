@@ -103,6 +103,43 @@ test.describe('installed app', () => {
         });
     });
 
+    test.describe('share target', () => {
+        test.use({ serviceWorkers: 'allow' });
+        test.skip(({ browserName }) => browserName !== 'chromium', 'Android Chrome is the share target');
+
+        test('files shared from another app are uploaded into the folder picked', async ({ page, scratch }) => {
+            await page.goto('./');
+            await workerReady(page);
+            // What Android does when SFE is picked in the share sheet: a form posted to the manifest's action.
+            await page.evaluate(() => {
+                const form = Object.assign(document.createElement('form'), {
+                    action: 'share-target',
+                    method: 'post',
+                    enctype: 'multipart/form-data',
+                });
+                const input = Object.assign(document.createElement('input'), { type: 'file', name: 'files' });
+                const files = new DataTransfer();
+                files.items.add(new File(['shared bytes'], 'Shared note.txt', { type: 'text/plain' }));
+                input.files = files.files;
+                form.append(input);
+                document.body.append(form);
+                form.submit();
+            });
+
+            await page.waitForURL(/\/received$/);
+            await expect(page.locator('main.received')).toContainText('You shared one file with SFE');
+            const [top, own] = scratch.split('/');
+            for (const folder of [top, own, 'Inside'])
+                await page.locator('.transfer-folder', { hasText: folder }).first().tap();
+            await expect(page.locator('.transfer-crumbs strong')).toHaveText('Inside');
+            await page.locator('[data-upload]').tap();
+
+            await page.waitForURL((url) => url.searchParams.get('path') === `${scratch}/Inside`);
+            await expect(page.locator(`sfe-listing [data-path="${scratch}/Inside/Shared note.txt"]`)).toBeVisible();
+            expect(await page.evaluate(async () => (await caches.keys()).includes('sfe-share-inbox'))).toBe(false);
+        });
+    });
+
     test('the ⋮ menu offers to install SFE when the browser does', async ({ page, browserName }) => {
         await openFolder(page, 'Photos');
         const menu = page.locator('sfe-main-menu #menu');

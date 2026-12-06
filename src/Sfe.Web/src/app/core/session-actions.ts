@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { Api } from './api/api.service';
+import { forgetReceived } from './browser/received-inbox';
 import { ConfigService } from './config.service';
 import { ToastService } from './feedback/toast.service';
 
@@ -16,6 +17,8 @@ export class SessionActions {
         try {
             await this.api.signOut();
             this.config.clear();
+            // Files shared to SFE and not uploaded yet stay on this device only until then (the installed app).
+            await forgetReceived();
             await this.router.navigate(['/login']);
         } catch (error) {
             this.toasts.error($localize`Could not sign out: ${(error as Error).message}:reason:`);

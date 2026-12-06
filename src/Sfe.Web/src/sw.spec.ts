@@ -3,61 +3,12 @@
  * (API answers, library files, thumbnails, the help, shared pages' data), and a new build replaces the shell at once.
  * The worker runs here on fakes of its global scope: its listeners, the cache storage and the network.
  */
+import { cacheKeyOf as keyOf, FakeCaches } from './testing/fake-caches';
+
 type Listener = (event: unknown) => void;
 
 const SCOPE = 'http://localhost/sfe/';
 const HTML = 'text/html; charset=utf-8';
-
-/** One named cache, keyed by address. */
-class FakeCache {
-    readonly entries = new Map<string, Response>();
-
-    async put(key: Request | URL | string, response: Response): Promise<void> {
-        this.entries.set(keyOf(key), response);
-    }
-
-    async match(key: Request | URL | string): Promise<Response | undefined> {
-        return this.entries.get(keyOf(key))?.clone();
-    }
-
-    async keys(): Promise<{ url: string }[]> {
-        return [...this.entries.keys()].map((url) => ({ url }));
-    }
-
-    async delete(key: Request | URL | string | { url: string }): Promise<boolean> {
-        return this.entries.delete(keyOf(key));
-    }
-}
-
-function keyOf(key: Request | URL | string | { url: string }): string {
-    return typeof key === 'string' ? key : key instanceof URL ? key.href : key.url;
-}
-
-class FakeCaches {
-    readonly named = new Map<string, FakeCache>();
-
-    async open(name: string): Promise<FakeCache> {
-        if (!this.named.has(name)) this.named.set(name, new FakeCache());
-        return this.named.get(name)!;
-    }
-
-    async match(key: URL, options: { cacheName: string }): Promise<Response | undefined> {
-        return this.named.get(options.cacheName)?.match(key);
-    }
-
-    async keys(): Promise<string[]> {
-        return [...this.named.keys()];
-    }
-
-    async delete(name: string): Promise<boolean> {
-        return this.named.delete(name);
-    }
-
-    /** Every address kept, in every cache. */
-    kept(): string[] {
-        return [...this.named.values()].flatMap((cache) => [...cache.entries.keys()]);
-    }
-}
 
 /** An answer of the server, as the worker sees one of its own origin. */
 function answer(body: string, type = 'text/javascript', headers: Record<string, string> = {}, status = 200): Response {
@@ -237,6 +188,38 @@ describe('service worker', () => {
         await send(page('migration'));
 
         expect(storage.kept()).toEqual([]);
+    });
+
+    it('keeps files shared from another app for the page that uploads them, in place of earlier ones', async () => {
+        (await storage.open('sfe-share-inbox')).entries.set(SCOPE + 'share-inbox/5', answer('earlier'));
+        const photo = new File(['jpeg bytes'], 'IMG 1.jpg', { type: 'image/jpeg', lastModified: 1_700_000_000_000 });
+        const form = { getAll: (name: string) => (name === 'files' ? [photo, 'not a file'] : []) };
+        const shared = { ...request('share-target', { method: 'POST' }), formData: async () => form } as Request;
+
+        const response = (await send(shared))!;
+
+        expect([response.status, response.headers.get('Location')]).toEqual([303, SCOPE + 'received']);
+        const inbox = storage.named.get('sfe-share-inbox')!;
+        expect([...inbox.entries.keys()]).toEqual([SCOPE + 'share-inbox/0']);
+        const kept = inbox.entries.get(SCOPE + 'share-inbox/0')!;
+        expect(kept.headers.get('X-Sfe-Name')).toBe('IMG%201.jpg');
+        expect(kept.headers.get('X-Sfe-Modified')).toBe('1700000000000');
+        expect(kept.headers.get('Content-Type')).toBe('image/jpeg');
+        // Nothing reached the server, nothing went into the shell's cache.
+        expect(fetched).toEqual([]);
+        expect(storage.named.has('sfe-shell-v1')).toBe(false);
+    });
+
+    it('sends to the page saying so when the shared files could not be kept', async () => {
+        const shared = {
+            ...request('share-target', { method: 'POST' }),
+            formData: () => Promise.reject(new DOMException('quota', 'QuotaExceededError')),
+        } as Request;
+
+        const response = (await send(shared))!;
+
+        expect(response.headers.get('Location')).toBe(SCOPE + 'received?failed=');
+        expect(storage.named.has('sfe-share-inbox')).toBe(false);
     });
 
     it('keeps the page at install, and drops what an earlier worker kept at activation', async () => {

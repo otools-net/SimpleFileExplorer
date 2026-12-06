@@ -138,6 +138,47 @@ async function answerStatic(event: WorkerFetchEvent): Promise<Response> {
     }
 }
 
+/** Files shared to SFE wait here for the page `received` (app/core/browser/received-inbox.ts: same names). */
+const SHARE_CACHE = 'sfe-share-inbox';
+/** The manifest's `share_target` action: Android posts the shared files there. */
+const SHARE_TARGET = 'share-target';
+
+function isShare(request: Request): boolean {
+    const url = new URL(request.url);
+    return (
+        request.method === 'POST' &&
+        url.origin === SHELL_SCOPE.origin &&
+        url.pathname === SHELL_SCOPE.pathname + SHARE_TARGET
+    );
+}
+
+/**
+ * Files shared from another app (Android's share sheet): kept in their own cache, in place of any shared before and
+ * never uploaded, for the page `received`, which asks the folder and uploads them with the person's rights. Nothing
+ * reaches the server here. `received?failed` when they couldn't be kept (too large for the browser's storage).
+ */
+async function receiveShare(request: Request): Promise<Response> {
+    const page = new URL('received', SHELL_SCOPE);
+    try {
+        const form = await request.formData();
+        const files = form.getAll('files').filter((value): value is File => typeof value !== 'string');
+        await caches.delete(SHARE_CACHE);
+        const cache = await caches.open(SHARE_CACHE);
+        for (const [index, file] of files.entries()) {
+            const headers = {
+                'Content-Type': file.type || 'application/octet-stream',
+                'X-Sfe-Name': encodeURIComponent(file.name),
+                'X-Sfe-Modified': String(file.lastModified),
+            };
+            await cache.put(new URL(`share-inbox/${index}`, SHELL_SCOPE), new Response(file, { headers }));
+        }
+    } catch {
+        await caches.delete(SHARE_CACHE).catch(() => false);
+        page.searchParams.set('failed', '');
+    }
+    return Response.redirect(page.href, 303);
+}
+
 const ANSWERS: Record<ShellPart, (event: WorkerFetchEvent) => Promise<Response>> = {
     page: answerPage,
     hashed: answerHashed,
@@ -181,6 +222,10 @@ async function activate(): Promise<void> {
 worker.addEventListener('install', (event) => event.waitUntil(install(event)));
 worker.addEventListener('activate', (event) => event.waitUntil(activate()));
 worker.addEventListener('fetch', (event) => {
+    if (isShare(event.request)) {
+        event.respondWith(receiveShare(event.request));
+        return;
+    }
     const part = shellPart(event.request);
     if (part) event.respondWith(ANSWERS[part](event));
 });

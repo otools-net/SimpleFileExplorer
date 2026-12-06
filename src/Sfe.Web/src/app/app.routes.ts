@@ -86,6 +86,11 @@ export const routes: Routes = [
     // The link of a reset message (`reset#u=…&c=…`): the sign-in page, its reset filled in.
     { path: 'reset', loadComponent: () => import('./account/login-page.component').then((m) => m.LoginPageComponent) },
     { path: 'setup', loadComponent: () => import('./account/setup-page.component').then((m) => m.SetupPageComponent) },
+    // Files shared to SFE from another app on a phone (the installed app's share target): the folder, then the upload.
+    {
+        path: 'received',
+        loadComponent: () => import('./files/received/received-page.component').then((m) => m.ReceivedPageComponent),
+    },
     // The update of an install to this version: the only page working until it is done.
     {
         path: 'migration',

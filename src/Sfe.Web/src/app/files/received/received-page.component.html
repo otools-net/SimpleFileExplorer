@@ -1,0 +1,101 @@
+<header class="topbar dashboard-topbar">
+    <a class="brand" routerLink="/" title="Go to the top of the library." i18n-title>
+        <svg sfeIcon="folder"></svg>
+        <span translate="no">SFE</span>
+    </a>
+    <h1 class="dashboard-title" i18n>Upload shared files</h1>
+</header>
+<main class="received" [attr.data-state]="state()">
+    @switch (state()) {
+        @case ('unreachable') {
+            <sfe-empty-state icon="close" heading="The server is not reachable" i18n-heading [text]="problem()" />
+        }
+        @case ('failed') {
+            <sfe-empty-state
+                icon="close"
+                heading="The shared files could not be kept"
+                i18n-heading
+                text="SFE could not keep the shared files on this device, maybe because they are too large. Open a folder in SFE and use its Upload button instead."
+                i18n-text
+            />
+        }
+        @case ('empty') {
+            <sfe-empty-state
+                icon="upload"
+                heading="No shared files"
+                i18n-heading
+                text="No files are waiting to be uploaded. To send files to SFE, share them from another app on your phone and choose SFE."
+                i18n-text
+            />
+        }
+        @case ('signIn') {
+            <p>{{ summary() }}</p>
+            <p class="field-hint" i18n
+                >To upload them, sign in with an account that can upload files. The files wait on this device until
+                then.</p
+            >
+        }
+        @case ('noRight') {
+            <p>{{ summary() }}</p>
+            <p class="field-hint" i18n
+                >Your account can't upload files in this space. An administrator can give you the right to upload
+                files.</p
+            >
+        }
+        @case ('ready') {
+            <p>{{ summary() }}</p>
+            <ul class="received-files">
+                @for (picked of files(); track $index) {
+                    <li><svg sfeIcon="file"></svg><span class="received-name">{{ picked.name }}</span>
+                        <small>{{ sizeOf(picked) }}</small></li>
+                }
+            </ul>
+            <p i18n>Open the folder where the files should go, then choose Upload here.</p>
+            <sfe-folder-browser [browser]="browser" />
+            @if (refusal(); as refusal) {
+                <p class="field-hint">{{ refusal }}</p>
+            }
+        }
+    }
+    @if (state() !== 'loading' && state() !== 'unreachable') {
+        <div class="received-actions">
+            @if (state() === 'signIn') {
+                <a
+                    class="button primary"
+                    routerLink="/login"
+                    [queryParams]="{ return: '/received' }"
+                    title="Sign in with an account, then come back to this page."
+                    i18n-title
+                    i18n
+                >Sign in</a>
+            }
+            @if (files().length) {
+                <button
+                    type="button"
+                    class="button"
+                    data-discard
+                    title="Forget the shared files without uploading them."
+                    i18n-title
+                    (click)="discard()"
+                    i18n
+                >Discard</button>
+            } @else {
+                <a class="button" routerLink="/" title="Browse the files of the library, from the top." i18n-title
+                    ><svg sfeIcon="folder"></svg><span i18n="the button opening the library's listing">Files</span></a
+                >
+            }
+            @if (state() === 'ready') {
+                <button
+                    type="button"
+                    class="button primary"
+                    data-upload
+                    title="Upload the files into “{{ targetName() }}”. The folder opens and shows how the upload goes."
+                    i18n-title
+                    [disabled]="refusal() !== null"
+                    (click)="upload()"
+                    i18n
+                >Upload here</button>
+            }
+        </div>
+    }
+</main>
