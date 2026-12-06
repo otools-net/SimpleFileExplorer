@@ -3,7 +3,7 @@
 // The samples are WebM: a browser that can't play them (WebKit on Windows: the app falls back to the server's
 // conversion, which needs ffmpeg, then says it can't play it) skips these.
 import type { Page } from '@playwright/test';
-import { closeMenu, expect, isSheetWidth, item, openFolder, test } from '../fixtures/test';
+import { closeMenu, expect, isSheetWidth, item, openFolder, quietScans, test } from '../fixtures/test';
 import { expectFitsScreen, expectNothingCut, expectTapTargets } from '../fixtures/layout';
 import { turn } from '../fixtures/viewport';
 
@@ -11,9 +11,11 @@ const player = 'dialog.viewer[open] sfe-video-player';
 
 /**
  * Opens the video and waits until the player has settled: its video's details loaded, or the app saying it can't play
- * it.
+ * it. Other tests' scans show no panel here: the result of one that ended came in above the listing as the video was
+ * tapped, and on WebKit the tap opened nothing (the poll below ran out).
  */
 async function openVideo(page: Page): Promise<void> {
+    await quietScans(page);
     await openFolder(page, 'Videos/Holidays');
     await item(page, 'Videos/Holidays/Campfire.webm').locator('.item-link').first().tap();
     const message = page.locator('dialog.viewer[open] .viewer-message');
