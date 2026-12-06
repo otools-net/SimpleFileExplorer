@@ -2,6 +2,60 @@
 import { closeMenu, expect, item, openFolder, test } from '../fixtures/test';
 import { expectFitsScreen, expectTapTargets } from '../fixtures/layout';
 import { watchBoxes } from '../fixtures/steady';
+import type { Page } from '@playwright/test';
+import fs from 'node:fs';
+import { auth } from '../paths';
+
+type ScanStatus = Record<string, unknown>;
+
+/**
+ * The page's scan status held until `release()`, then answered as `answer` makes it of the server's: the test chooses
+ * when the status comes (after the listing, as under load) and which scan it tells of. Other tests start scans on the
+ * shared server (their Scratch folders); the panels of these would come in or shrink at random times.
+ */
+async function holdScanStatus(page: Page, answer: (status: ScanStatus) => ScanStatus): Promise<() => void> {
+    let release!: () => void;
+    const released = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/\/api\/v1\/scan(\?.*)?$/, async (route) => {
+        if (route.request().method() !== 'GET') return route.fallback();
+        const response = await route.fetch();
+        await released;
+        await route.fulfill({ response, json: answer(await response.json()) });
+    });
+    return release;
+}
+
+/** When the setup's scan started: its result is dismissed in the saved browser state, so its panel never shows. */
+function setupScanStartedAt(): string | undefined {
+    const state = JSON.parse(fs.readFileSync(auth('admin'), 'utf8')) as {
+        origins: { localStorage: { name: string; value: string }[] }[];
+    };
+    const saved = state.origins.flatMap((origin) => origin.localStorage);
+    return saved.find((entry) => entry.name === 'sfe.scan.dismissed')?.value;
+}
+
+/**
+ * Opens `folder` and waits until the tiles on screen have their previews' shapes: each preview loaded (those below
+ * the screen load when scrolled to), then the row height worked out from them a frame later (`ratioGuess`), which
+ * packs the rows again. Tiles change size until then (the first test checks that the one under a finger stays put).
+ */
+async function openFolderShaped(page: Page, folder: string): Promise<void> {
+    await openFolder(page, folder);
+    await expect
+        .poll(() =>
+            page.evaluate(() =>
+                [...document.querySelectorAll<HTMLImageElement>('sfe-listing [data-path] img')]
+                    .filter((image) => {
+                        const box = image.getBoundingClientRect();
+                        return box.bottom > 0 && box.top < innerHeight;
+                    })
+                    .every((image) => image.complete),
+            ),
+        )
+        .toBe(true);
+    // The row height follows on the next frame.
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+}
 
 test.describe('listing', () => {
     // Tiles take their preview's shape once it loads (the placeholder's is a guess): rows above the screen change
@@ -17,11 +71,33 @@ test.describe('listing', () => {
     });
 
     // What comes in above the listing after it is shown (the scan panel's last result, read after the listing) pushes
-    // every item down: a tap aimed at one lands on another.
+    // every item down: a tap aimed at one lands on another. The status comes after the listing on purpose, and tells
+    // of the setup's scan, whose result was dismissed: no panel.
     test('the listing does not move once shown', async ({ page }) => {
-        await openFolder(page, 'Photos/2025 Mountains');
+        const startedAt = setupScanStartedAt();
+        const release = await holdScanStatus(page, (status) => ({ ...status, state: 'completed', startedAt }));
+        await openFolderShaped(page, 'Photos/2025 Mountains');
         const watch = await watchBoxes(page, { 'first tile': 'sfe-listing [data-path]' });
+        release();
         await watch.expectSteady(2500, 2);
+    });
+
+    // The page reads the scan status when it opens; under load the answer came after the listing, and the panel of a
+    // scan running elsewhere pushed the listing down for a frame (landscape: 72 px) before the page scrolled by as
+    // much: a tap at that moment landed on another item.
+    test("a scan's status read after the listing: its panel comes in, the listing stays put", async ({ page }) => {
+        const startedAt = new Date().toISOString();
+        const release = await holdScanStatus(page, (status) => ({
+            ...status,
+            state: 'running',
+            startedAt,
+            path: 'Elsewhere',
+        }));
+        await openFolderShaped(page, 'Photos/2025 Mountains');
+        const watch = await watchBoxes(page, { 'first tile': 'sfe-listing [data-path]' });
+        release();
+        await expect(page.locator('sfe-scan-panel')).toBeVisible();
+        await watch.expectSteady(600, 2);
     });
 
     // A scan started elsewhere (another user, a copy or an extraction indexing its folder) is found by the page's poll

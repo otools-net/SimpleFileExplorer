@@ -1,16 +1,8 @@
-import {
-    ChangeDetectionStrategy,
-    Component,
-    computed,
-    DestroyRef,
-    effect,
-    ElementRef,
-    inject,
-    signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, signal } from '@angular/core';
 import { formatElapsed } from '../../core/format';
 import { visibleInterval } from '../../core/browser/visible-interval';
 import { IconComponent } from '../../shared/icon.component';
+import { keepListingInPlace } from './scan-panel-place';
 import { describeScan, ScanService } from './scan.service';
 
 /** The panel's title by the scan's state: of a folder (`path`), or of the whole library (null). */
@@ -87,42 +79,10 @@ export class ScanPanelComponent {
         effect((onCleanup) => {
             if (this.scan.running()) onCleanup(visibleInterval(() => this.now.set(Date.now()), 1000));
         });
-        const destroyRef = inject(DestroyRef);
         this.scan.watch();
-
-        // The panel sticks under the top bar: its height (0 while hidden) puts the compact location bar below it.
-        if (typeof ResizeObserver !== 'undefined') {
-            const root = document.documentElement.style;
-            const listingTop = () => document.querySelector('sfe-listing')?.getBoundingClientRect().top ?? null;
-            let height = 0;
-            let top = listingTop();
-            const scrolled = () => (top = listingTop());
-            const panel = inject(ElementRef<HTMLElement>).nativeElement;
-            // The panel's size, and the page's (the listing coming in): where the listing is before the panel moves it.
-            const observer = new ResizeObserver((entries) => {
-                const entry = entries.find((each) => each.target === panel);
-                if (entry) {
-                    const next = entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height;
-                    root.setProperty('--scan-panel-h', `${next}px`);
-                    // Coming in (a scan started elsewhere, found by a poll) or growing, it pushes the listing down
-                    // under a finger: the page scrolls by as much, unless the browser already did (scroll anchoring,
-                    // Chrome once scrolled), and the panel covers the top instead (e2e selection.spec.ts, a long
-                    // press).
-                    const now = listingTop();
-                    if (next > height && top !== null && now !== null && Math.abs(now - top - (next - height)) < 1)
-                        scrollBy(0, next - height);
-                    height = next;
-                }
-                top = listingTop();
-            });
-            observer.observe(panel);
-            observer.observe(document.body);
-            addEventListener('scroll', scrolled, { passive: true });
-            destroyRef.onDestroy(() => {
-                observer.disconnect();
-                removeEventListener('scroll', scrolled);
-                root.removeProperty('--scan-panel-h');
-            });
-        }
+        keepListingInPlace(inject(ElementRef<HTMLElement>).nativeElement, () => [
+            this.scan.status(),
+            this.scan.visible(),
+        ]);
     }
 }
