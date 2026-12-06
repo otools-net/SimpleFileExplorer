@@ -4,8 +4,8 @@ namespace Otools.Net.Sfe.Core.Indexing.PictureHashes;
 
 /// <summary>
 /// The perceptual hash of a picture: the 64-bit difference hash (<see cref="DifferenceHash"/>) of its thumbnail shrunk
-/// to 9×8 grey pixels. Copies of a picture at another size, quality or format, or slightly cropped, differ by a few bits
-/// (measured on the samples with 480-pixel thumbnails: 0 to 2 re-encoded, 4 resized to half, 4 with 3 % cut from
+/// to 9×8 grey pixels. Copies of a picture at another size, quality or format, or slightly cropped, differ by a few
+/// bits (measured on the samples with 480-pixel thumbnails: 0 to 2 re-encoded, 4 resized to half, 4 with 3 % cut from
 /// each side), other pictures by about 32 (agents/docs/features/similar-pictures.md).
 /// </summary>
 /// <remarks>
@@ -39,9 +39,13 @@ public static class PictureHash
     /// <summary>Bits that differ between two stored hashes (0 to 64).</summary>
     public static int Distance(long a, long b) => DifferenceHash.Distance(unchecked((ulong)a), unchecked((ulong)b));
 
-    /// <summary>How alike two hashes <paramref name="distance"/> bits apart are, in percent (100 = the same hash).</summary>
+    /// <summary>
+    /// How alike two hashes <paramref name="distance"/> bits apart are, in percent (100 = the same hash).
+    /// </summary>
     public static int Similarity(int distance) => (Bits - distance) * 100 / Bits;
 
-    /// <summary>The most bits two hashes may differ by and still be <paramref name="minimumPercent"/> % alike.</summary>
+    /// <summary>
+    /// The most bits two hashes may differ by and still be <paramref name="minimumPercent"/> % alike.
+    /// </summary>
     public static int MaxDistance(int minimumPercent) => Bits * (100 - minimumPercent) / 100;
 }

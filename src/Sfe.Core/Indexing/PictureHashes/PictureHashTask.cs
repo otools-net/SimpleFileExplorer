@@ -111,9 +111,11 @@ public sealed class PictureHashTask(PictureHashBackfill backfill, TaskHistory hi
         {
             // Thumbnails turned off (or ffmpeg gone) meanwhile: what is left stays due.
             if (!backfill.CanHash)
+            {
                 throw new InvalidOperationException(
-                    "Thumbnails are off or ffmpeg can't be found: no hash can be made."
+                    "Thumbnails are turned off or ffmpeg can't be found, so no fingerprint can be made."
                 );
+            }
             var hashed = await backfill.HashAsync(batch, cancellationToken);
             lock (_gate)
                 _status = _status with { Hashed = _status.Hashed + hashed };

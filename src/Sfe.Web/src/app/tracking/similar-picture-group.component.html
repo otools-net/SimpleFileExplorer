@@ -56,7 +56,10 @@
                                 (change)="keep.set(valueOf($event))"
                             >
                                 @for (other of others; track other.path) {
-                                    <option [value]="other.path" [selected]="other.path === keep()">{{ other.path }}</option>
+                                    <option
+                                        [value]="other.path"
+                                        [selected]="other.path === keep()"
+                                    >{{ other.path }}</option>
                                 }
                             </select>
                         } @else {

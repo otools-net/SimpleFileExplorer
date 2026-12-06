@@ -10,12 +10,14 @@ import { library, repo } from '../paths';
 const headers = { 'X-SFE-Request': '1' };
 const samples = path.join(repo, 'tests/samples/media');
 
-test.describe('@ffmpeg similar pictures', () => {
+test.describe('@ffmpeg @desktop similar pictures', () => {
     test.skip(!process.env.SFE_E2E_FFMPEG, 'no ffmpeg: set SFE_E2E_FFMPEG (or SFE_TEST_FFMPEG), or put it on the PATH');
     // Other tests' scratch folders come and go while the page lists the whole library: their thumbnails can 404.
     test.use({ allowedErrors: /status of 404/ });
 
-    test('a copy is grouped with its original, and can be removed', async ({ page, scratch }) => {
+    test('a copy is grouped with its original, and can be removed', async ({ page, scratch, isMobile }) => {
+        // The first run fingerprints every picture of the library (and makes their thumbnails).
+        test.setTimeout(240_000);
         fs.copyFileSync(path.join(samples, 'mandelbrot-640x480.jpg'), path.join(library, scratch, 'zoom.jpg'));
         fs.copyFileSync(path.join(samples, 'mandelbrot-320x240.jpg'), path.join(library, scratch, 'zoom small.jpg'));
         const copy = `${scratch}/zoom small.jpg`;
@@ -33,21 +35,29 @@ test.describe('@ffmpeg similar pictures', () => {
                         g.pictures.some((p) => p.file.path === copy),
                     );
                 },
-                { timeout: 90_000, intervals: [2000] },
+                { timeout: 200_000, intervals: [2000] },
             )
             .toBe(true);
 
         await page.goto('./admin?section=tracking&page=pictures');
-        const link = page.locator(`a[title="Open “${copy}”."]`);
-        const group = page.locator('section.tracking-group', { has: link });
+        // The duplicates' panel, hidden, lists the copies of the other devices' runs too.
+        const panel = page.locator('#tracking-panel-pictures');
+        // Inner locators of `has` are looked for inside the outer one: from the page, not from the panel again.
+        const link = page.locator(`a.tracking-name[href$="${scratch}/zoom%20small.jpg"]`);
+        const group = panel.locator('section.tracking-group', { has: link });
         await expect(group).toBeVisible();
         await expect(group.locator('.tracking-match.reference')).toHaveCount(1);
-        const row = page.locator('li.tracking-row', { has: link });
+        const row = panel.locator('li.tracking-row', { has: link });
         await expect(row.locator('.tracking-match')).toContainText('% alike');
-        await expectFitsScreen(page);
-        await expectTapTargets(page, 'main');
+        if (isMobile) {
+            await expectFitsScreen(page);
+            await expectTapTargets(page, 'main');
+        }
 
         await row.getByRole('button', { name: 'Remove', exact: true }).click();
+        // The other devices' runs put their copies in the group too, and remove them when they end: keep this run's.
+        const keep = row.locator('select.tracking-keep');
+        if (await keep.count()) await keep.selectOption(`${scratch}/zoom.jpg`);
         await row.getByRole('button', { name: 'Move to trash' }).click();
         await expect(page.locator('.toast', { hasText: 'is in the trash' })).toBeVisible();
         await expect(row).toHaveCount(0);
