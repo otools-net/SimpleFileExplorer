@@ -93,6 +93,28 @@ public sealed class ConnectionIndexerTests
     }
 
     [TestMethod]
+    public async Task ItemsDeletedBetweenTwoPagesOfAFolderLeaveTheItemsAfterThemIndexed()
+    {
+        var source = new RecordingIndexSource(_storage);
+        source.BeforeList = (path, cursor) =>
+        {
+            // Deleted through SFE (or at the provider) after the first page of the folder was read.
+            if (path == "Docs/Big" && cursor is not null && _account.Exists("Docs/Big/1.txt"))
+            {
+                _storage.DeleteAsync("Docs/Big/1.txt", Token).GetAwaiter().GetResult();
+                _storage.DeleteAsync("Docs/Big/2.txt", Token).GetAwaiter().GetResult();
+            }
+        };
+
+        var result = await SyncAsync(source);
+
+        Assert.AreEqual((8L, 5L), (result.Files, result.Folders));
+        foreach (var name in new[] { "3", "4", "5" })
+            Assert.IsNotNull(await FindAsync($"docs/big/{name}.txt"), $"{name}.txt was listed after the deletes.");
+        Assert.IsNull(await FindAsync("docs/big/1.txt"));
+    }
+
+    [TestMethod]
     public async Task FilesRenamedOrMovedAtTheProviderKeepTheirRowsAndTags()
     {
         await SyncAsync();

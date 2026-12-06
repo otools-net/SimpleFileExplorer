@@ -62,6 +62,22 @@ public sealed class FakeStorageTests
     }
 
     [TestMethod]
+    public async Task APageCursorKeepsItsPlaceWhenItemsBeforeItAreDeleted()
+    {
+        var (_, storage) = Open();
+        var first = await storage.ListAsync("Photos", null, None);
+
+        foreach (var item in first.Items)
+            await storage.DeleteAsync(item.Path, None);
+        var next = await storage.ListAsync("Photos", first.Cursor, None);
+
+        // The folder held three items: the one after the first page is still met.
+        Assert.HasCount(1, next.Items);
+        Assert.IsNull(next.Cursor);
+        CollectionAssert.DoesNotContain(first.Items.Select(i => i.Path).ToList(), next.Items[0].Path);
+    }
+
+    [TestMethod]
     public async Task AMissingFolderIsNotFoundAndAMissingItemIsNull()
     {
         var (_, storage) = Open();

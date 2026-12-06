@@ -169,3 +169,7 @@ routes' problem types: [connection-files](connection-files.md).
 - `FakeProvider` (accounts by name; code `good:<name>` or password `secret` signs in), `FakeAccount` (`WithFile`,
   `Failing`, `Calls`, `Trash`), `FakeStorage`; `FakeStorageTests` is the behaviour a real provider must show. Suites
   use the fake; only a provider's own tests use recorded answers.
+- `FakeStorage.ListAsync` pages by the last id handed out, as a provider's own cursor does: an offset cursor skipped
+  the items after those deleted between two pages, so a background sync running during a delete indexed a folder
+  without them (the `ConnectionWriteRouteTests` trash flake, 2026-12-06;
+  `ConnectionIndexerTests.ItemsDeletedBetweenTwoPagesOfAFolderLeaveTheItemsAfterThemIndexed`).

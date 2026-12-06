@@ -19,12 +19,17 @@ public sealed class FakeStorage(FakeAccount account, string root, ProviderCapabi
             if (folder.Length > 0 && account.Find(folder) is not { IsFolder: true })
                 throw NotFound(path);
 
-            var skip = cursor is null ? 0 : int.Parse(cursor, CultureInfo.InvariantCulture);
-            var items = account.ChildrenOf(folder).OrderBy(e => e.Id, StringComparer.Ordinal).ToList();
-            var next = skip + account.PageSize;
+            // The cursor is the last id handed out, as a provider's own cursor keeps its place: items deleted or
+            // added before it don't shift the next pages (an offset skipped items when some before it were deleted).
+            var items = account
+                .ChildrenOf(folder)
+                .Where(e => cursor is null || string.CompareOrdinal(e.Id, cursor) > 0)
+                .OrderBy(e => e.Id, StringComparer.Ordinal)
+                .ToList();
+            var page = items.Take(account.PageSize).ToList();
             return new RemotePage(
-                [.. items.Skip(skip).Take(account.PageSize).Select(ToItem)],
-                next < items.Count ? next.ToString(CultureInfo.InvariantCulture) : null
+                [.. page.Select(ToItem)],
+                items.Count > page.Count ? page[^1].Id : null
             );
         });
 
