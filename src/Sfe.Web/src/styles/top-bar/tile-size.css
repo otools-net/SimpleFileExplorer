@@ -22,6 +22,10 @@
     flex: none;
 }
 
+.tile-size label {
+    min-height: 32px;
+}
+
 .tile-size input[type='range'] {
     width: 96px;
     accent-color: var(--accent);
@@ -35,6 +39,8 @@
 
 .tile-size.in-menu label {
     flex: 1;
+    /* A finger's target: the whole row, not the thin track. */
+    min-height: 40px;
 }
 
 .tile-size.in-menu input[type='range'] {
