@@ -12,6 +12,7 @@ using Otools.Net.Sfe.Core.Logs;
 using Otools.Net.Sfe.Core.Options.Accounts;
 using Otools.Net.Sfe.Core.Options.Email;
 using Otools.Net.Sfe.Core.Options.FileHandling;
+using Otools.Net.Sfe.Core.Options.Server;
 
 namespace Otools.Net.Sfe.Api.Security.ExposureChecks;
 
@@ -99,6 +100,15 @@ public sealed class ExposureCheck(
 
     /// <summary>The setting naming the trusted proxies.</summary>
     public const string TrustedProxiesKey = "Sfe:Security:TrustedProxies";
+
+    /// <summary>
+    /// The metrics page answers whoever sends its token, from anywhere (agents/docs/features/health-and-metrics.md).
+    /// Without a token it answers this computer only: no item then.
+    /// </summary>
+    public const string MetricsWithToken = "metrics-token";
+
+    /// <summary>The setting holding the metrics page's token.</summary>
+    public const string MetricsTokenKey = "Sfe:Metrics:Token";
 
     /// <summary>ffmpeg's source counts as old from this many years before the current one.</summary>
     public const int FfmpegAgeYears = 2;
@@ -281,7 +291,8 @@ public sealed class ExposureCheck(
     }
 
     /// <summary>
-    /// Host names not limited, links followed out of the libraries, a Windows service as Local System.
+    /// Host names not limited, links followed out of the libraries, a Windows service as Local System, the metrics
+    /// page open to its token.
     /// </summary>
     private IEnumerable<ExposureItem> ConfigurationItems()
     {
@@ -299,7 +310,14 @@ public sealed class ExposureCheck(
 
         if (OperatingSystem.IsWindows() && RunsAsLocalSystem())
             yield return new ExposureItem(ServiceAsLocalSystem, ExposureLevel.Notice);
+        if (MetricsOpenToItsToken())
+            yield return new ExposureItem(MetricsWithToken, ExposureLevel.Notice, Setting: MetricsTokenKey);
     }
+
+    /// <summary>The metrics page is on with a token it accepts (a shorter one keeps it closed).</summary>
+    private bool MetricsOpenToItsToken() =>
+        configuration.GetSection("Sfe:Metrics").Get<MetricsOptions>() is { Enabled: true, Token: { } token }
+        && token.Length >= MetricsOptions.MinimumTokenLength;
 
     private static bool IsThisComputer(string host) =>
         host.Equals("localhost", StringComparison.OrdinalIgnoreCase)

@@ -11,7 +11,7 @@ networks:
 
 services:
   sfe:
-    image: sfe:proxy-check
+    image: ${SFE_CHECK_IMAGE:-sfe:proxy-check}
     networks:
       net:
         ipv4_address: 172.31.251.2
@@ -24,6 +24,8 @@ services:
       Sfe__Security__AnonymousGuests: "false"
       # Public links on (shares.sh attacks them).
       Sfe__Shares__Enabled: "true"
+      # The metrics page on without a token: this computer only, never through the proxy on it (run.sh).
+      Sfe__Metrics__Enabled: "true"
     # Options with a dot or in lists: on the command line (the entry point's /bin/sh drops such variables).
     command:
       - "--Sfe:Security:MinimumPasswordLength=12"

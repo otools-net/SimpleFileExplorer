@@ -101,6 +101,14 @@ describe('Exposure check', () => {
         expect(settings.getAttribute('href')).toBe('/admin?section=access&page=shareSettings');
     });
 
+    it('tells that the metrics page answers whoever sends its token', async () => {
+        const items = [{ id: 'metrics-token', level: 'notice', setting: 'Sfe:Metrics:Token' }];
+        await create({ items } as ExposureReport);
+
+        expect(text()).toContain('The metrics page for Prometheus answers anyone who sends its token');
+        expect(text()).toContain('Sfe:Metrics:Token');
+    });
+
     it('says nothing was found on an External server set up well', async () => {
         await create({ items: [] });
 

@@ -198,6 +198,17 @@ at the levels of the standard `Logging` section of `appsettings.json` (`"Default
 |---|---|
 | `Sfe:Logs:Directory` | The logs folder, where the daily files go when the log is also saved to files (default `data/logs`, next to the database and the thumbnails); only set in the configuration |
 
+## Metrics
+
+The metrics page for Prometheus (`/metrics`) is described in
+[Health checks and metrics](administration/monitoring.md#metrics-for-prometheus). Its settings are only in the
+configuration.
+
+| Setting | Notes |
+|---|---|
+| `Sfe:Metrics:Enabled` | Default `false`. `true` turns the metrics page on. When it is off, `/metrics` answers 404 |
+| `Sfe:Metrics:Token` | A secret of at least 16 characters, which Prometheus sends as `Authorization: Bearer`. When it is set, anyone who sends it may read the page. When it is not set, only a program on SFE's own computer may read the page, never through a reverse proxy. A shorter token keeps the page closed |
+
 ## The settings file
 
 The administration page saves to `Sfe:SettingsFile` (`data/settings.json` in the application folder). When that

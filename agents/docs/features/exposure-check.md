@@ -43,5 +43,8 @@ Why: audit 2026-12 B1, B2 ([security-audit-2026-12](../development/security-audi
 - **`proxy-sign-in-on`** (notice, the user header), **`proxy-sign-in-no-proxy`** and **`proxy-sign-in-broad`**
   (warnings): `ProxySignInItems`, fed in `GetExposureAsync` with the server settings and `TrustedPeers`; they link to
   System › Proxy sign-in ([proxy-sign-in](proxy-sign-in.md)).
+- **`metrics-token`** (notice, in `ConfigurationItems`: also logged at start): the metrics page on with a token it
+  accepts (≥ 16), read from `IConfiguration` (no new dependency); without a token it answers this computer only, so
+  no item ([health-and-metrics](health-and-metrics.md)).
 - **Adding an item:** a constant in `ExposureCheck`, its line in `List` (with its level and setting), its sentence in
   `exposure-texts.ts`, the route's description, the user docs' list, a test in `ExposureCheckTests`.

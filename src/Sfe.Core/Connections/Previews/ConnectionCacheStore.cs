@@ -150,6 +150,19 @@ public sealed class ConnectionCacheStore
         }
     }
 
+    /// <summary>
+    /// The bytes the cache holds, as last counted (the metrics page); null until something needed the count, which is
+    /// never made for this alone (it reads every file of the cache).
+    /// </summary>
+    public long? KnownBytes
+    {
+        get
+        {
+            lock (_gate)
+                return _bytes;
+        }
+    }
+
     /// <summary>A file of <paramref name="bytes"/> was added.</summary>
     public void Added(long bytes)
     {

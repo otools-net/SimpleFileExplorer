@@ -121,11 +121,13 @@ public static class SecurityServiceCollectionExtensions
 
     /// <summary>
     /// Who a request is: on <c>/dav</c> the network drive's token alone (cookies are never read there), elsewhere the
-    /// access token of a bearer, or the sign-in cookie.
+    /// access token of a bearer, or the sign-in cookie. The metrics page's bearer is its own token
+    /// (<see cref="Monitoring.MetricsEndpoints"/>), never an access token: not counted as a wrong one.
     /// </summary>
     private static string SchemeOf(HttpContext context) =>
         DavPaths.IsDav(context.Request.Path) ? DavAuthentication.SchemeName
-        : BearerTokens.IsBearer(context.Request) ? AccessTokenAuthentication.SchemeName
+        : BearerTokens.IsBearer(context.Request) && !Monitoring.MetricsEndpoints.IsMetrics(context.Request.Path)
+            ? AccessTokenAuthentication.SchemeName
         : CookieAuthenticationDefaults.AuthenticationScheme;
 
     /// <summary>The sign-in cookie, or the access token of a request that carries a bearer.</summary>

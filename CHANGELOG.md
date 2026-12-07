@@ -27,6 +27,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   **Unhealthy**) that says nothing about the server. The Docker image now has a health check, so `docker ps` shows
   whether SFE is healthy. The new `--health` switch of SFE's program asks the SFE that runs on the same computer, and
   its exit code says whether SFE is ready. See [Health checks and metrics](docs/administration/monitoring.md).
+- **Metrics for Prometheus**: when you turn it on with `Sfe:Metrics:Enabled`, the page `/metrics` gives the requests
+  that SFE answered, the speed of scans, the work that waits in each space (thumbnails, trickplay frames, scans,
+  connection syncs), the cache of the connections' files and the memory that SFE uses. The page is off by default.
+  When it is on, only SFE's own computer may read it, unless you set a token (`Sfe:Metrics:Token`) that Prometheus
+  sends. See [Health checks and metrics](docs/administration/monitoring.md#metrics-for-prometheus).
 - **Markers and A-B loop in the video player**: the new **Markers** button opens a panel where you can mark the moment
   of a video where you are, with a name if you want. A marker can be yours alone, or for everyone who can see the
   video. The markers show as dots on the seek bar, and a click on one in the panel goes there. In the same panel,

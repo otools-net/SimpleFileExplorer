@@ -23,6 +23,7 @@ public sealed class AnonymousRouteTests
         ["HEAD /health/live"] = "the same probe without its word",
         ["GET /health/ready"] = "the readiness probe: Healthy, Degraded or Unhealthy, kept 5 seconds",
         ["HEAD /health/ready"] = "the same probe without its word",
+        ["GET /metrics"] = "Prometheus' page: off by default; its own token, or this computer only (404 otherwise)",
         ["ANY /dav/{**path}"] = "the network drive: checks its access token itself (Basic or Bearer, throttled), 401",
         ["GET /api/v1/files/flash/{token}/{**entry}"] = "the Flash frame of no origin: the signed link is the key",
         ["GET /api/v1/files/shared/{token}/{**name}"] = "a share link: the signed token is the key",

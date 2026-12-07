@@ -81,6 +81,9 @@ that nobody needs any more.`;
             return $localize`Public links are on, but SFE doesn't require https. Over plain http, the address of a \
 link, its password and the shared files cross the network in clear, so anyone on the way can read them. Use https \
 only.`;
+        case 'metrics-token':
+            return $localize`The metrics page for Prometheus answers anyone who sends its token, from any computer. \
+Keep the token secret, and don't let your reverse proxy pass the page to the internet.`;
         case 'old-ffmpeg':
             return $localize`ffmpeg's source dates from ${detail}:year:. Unless the system's updates keep it patched, \
 use a newer build: it reads files people upload.`;

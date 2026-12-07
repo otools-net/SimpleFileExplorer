@@ -102,6 +102,23 @@ public sealed class ExposureCheckTests
     }
 
     [TestMethod]
+    [DataRow("true", "a-metrics-token-of-32-characters", true)]
+    [DataRow("true", null, false)]
+    [DataRow("true", "short-token", false)]
+    [DataRow("false", "a-metrics-token-of-32-characters", false)]
+    public void AMetricsPageOpenToItsTokenIsTold(string enabled, string? token, bool told)
+    {
+        var settings = Safe();
+        settings["Sfe:Metrics:Enabled"] = enabled;
+        settings["Sfe:Metrics:Token"] = token;
+
+        var item = Check(settings).List([Closed], null, Year).SingleOrDefault();
+
+        Assert.AreEqual(told, item is { Id: ExposureCheck.MetricsWithToken, Level: ExposureLevel.Notice });
+        Assert.AreEqual(told ? ExposureCheck.MetricsTokenKey : null, item?.Setting);
+    }
+
+    [TestMethod]
     public void LinksFollowedOutOfTheLibraryAreTold()
     {
         var check = Check(Safe(), security => security.LinksOutsideLibrary = LinksOutsideLibrary.Follow);

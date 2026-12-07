@@ -146,6 +146,9 @@ public sealed class SfeOptions
     /// <inheritdoc cref="ProxySignInOptions"/>
     public ProxySignInOptions ProxySignIn { get; set; } = new();
 
+    /// <inheritdoc cref="MetricsOptions"/>
+    public MetricsOptions Metrics { get; set; } = new();
+
     /// <summary>
     /// Settings the web client cannot change at any level: the configured value applies to every library and user.
     /// Keys as the settings page names them (<c>player.seekSeconds</c>), <c>*</c> ending a prefix (<c>player.*</c>).

@@ -21,6 +21,9 @@ public sealed class TenantRegistry(
     private readonly ConcurrentDictionary<int, TenantHost> _hosts = new();
     private readonly SemaphoreSlim _gate = new(1, 1);
 
+    /// <summary>The libraries whose services run now (the metrics page reads them, never starts one).</summary>
+    public IReadOnlyCollection<TenantHost> Started => [.. _hosts.Values.OrderBy(host => host.Tenant.Id)];
+
     /// <summary>The services of a library; null when it doesn't exist or is disabled.</summary>
     public async Task<TenantHost?> GetAsync(int tenantId, CancellationToken cancellationToken = default)
     {

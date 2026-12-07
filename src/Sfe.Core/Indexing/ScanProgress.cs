@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using Otools.Net.Sfe.Core.Diagnostics;
 using Otools.Net.Sfe.Core.FileTracking;
 
 namespace Otools.Net.Sfe.Core.Indexing;
@@ -60,13 +61,21 @@ public sealed class ScanProgress
     public RelinkPassResult? Relink { get; set; }
 
     /// <summary>Counts a folder scanned.</summary>
-    public void AddDirectory() => Interlocked.Increment(ref _directories);
+    public void AddDirectory()
+    {
+        Interlocked.Increment(ref _directories);
+        SfeMeter.DirectoriesScanned.Add(1);
+    }
 
     /// <summary>Counts <paramref name="count"/> folders found.</summary>
     public void AddQueued(int count) => Interlocked.Add(ref _queued, count);
 
     /// <summary>Counts a file written to the index.</summary>
-    public void AddFile() => Interlocked.Increment(ref _files);
+    public void AddFile()
+    {
+        Interlocked.Increment(ref _files);
+        SfeMeter.FilesIndexed.Add(1);
+    }
 
     /// <summary>Files that entered the index during the scan (part of <see cref="Files"/>).</summary>
     public int New => _new;

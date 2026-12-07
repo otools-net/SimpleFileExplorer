@@ -21,9 +21,12 @@ if [ ! -f "$certs/cert.pem" ]; then
 fi
 export SFE_PROXY_CERTS="$certs" COMPOSE_BAKE=false MSYS_NO_PATHCONV=1
 
-if $build || ! docker image inspect sfe:proxy-check >/dev/null 2>&1; then
-    echo "== building sfe:proxy-check (several minutes the first time)"
-    docker build -q -t sfe:proxy-check "$repo" >/dev/null || exit 1
+# SFE_CHECK_IMAGE: another tag, so that a worktree's build doesn't replace the image others use.
+image="${SFE_CHECK_IMAGE:-sfe:proxy-check}"
+export SFE_CHECK_IMAGE="$image"
+if $build || ! docker image inspect "$image" >/dev/null 2>&1; then
+    echo "== building $image (several minutes the first time)"
+    docker build -q -t "$image" "$repo" >/dev/null || exit 1
 fi
 
 compose=(docker compose -f "$here/docker-compose.yml")
@@ -56,6 +59,22 @@ check "the installation page without code" '401|403' "$(status https://sfe.test/
 migration=$(hit https://sfe.test/api/v1/migration)
 check "version told to strangers" '' "$(grep -o '"appVersion":"[^"]\+"' <<<"$migration")"
 check "hosting told to strangers" '"hosting":"other"' "$(grep -o '"hosting":"[a-zA-Z]*"' <<<"$migration")"
+
+echo "== Health and metrics"
+check "readiness told to strangers" 'Healthy' "$(hit https://sfe.test/health/ready)"
+check "liveness told to strangers" 'Healthy' "$(hit https://sfe.test/health/live)"
+check "metrics through the proxy on SFE's computer" 404 "$(status https://sfe.test/metrics)"
+check "metrics with a made-up token" 404 "$(status -H 'Authorization: Bearer made-up-token-of-some-length' \
+    https://sfe.test/metrics)"
+check "metrics on SFE's own computer" 200 "$("${compose[@]}" exec -T nginx wget -q -S -O /dev/null \
+    http://localhost:8080/metrics 2>&1 | awk '/HTTP\//{print $2; exit}')"
+# Docker's first checks may still be running: up to a minute.
+for _ in $(seq 30); do
+    health=$(docker inspect --format '{{.State.Health.Status}}' "$("${compose[@]}" ps -q sfe)")
+    [ "$health" = starting ] || break
+    sleep 2
+done
+check "the container's health check" healthy "$health"
 
 echo "== Transport"
 check "plain http is redirected" 301 "$(status http://sfe.test/)"

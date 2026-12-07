@@ -107,7 +107,7 @@ builder.Services.Configure<ExceptionHandlerOptions>(options =>
 builder.Services.AddSingleton<LegacyPathLog>();
 builder.Services.AddSingleton<StorageUsageCache>();
 builder.Services.AddSingleton<ChangeFeedLimit>();
-builder.Services.AddSfeHealth();
+builder.Services.AddSfeMonitoring(builder.Configuration);
 
 // The document carries the application version, each route's rights and the problem type words (ApiDocument).
 builder.Services.AddOpenApi(ApiDocument.Configure);
@@ -120,6 +120,7 @@ app.Lifetime.ApplicationStopped.Register(() => watchedFiles.ForEach(watcher => w
 app.Logger.LogInformation("SFE {Version} ({Commit})", AppVersion.Version, AppVersion.Commit ?? "unknown commit");
 app.WarnIfKeysAreOpen();
 app.Services.GetRequiredService<ExposureCheck>().LogAtStart();
+app.UseSfeMonitoring(); // first: every request counted for the metrics page
 
 // The unversioned paths answer as v1 (LegacyApiPaths): rewritten before routing picks the endpoint, here, where
 // WebApplication would have put it.
@@ -174,8 +175,8 @@ app.UseSwaggerUI(options =>
 app.UseDefaultFiles();
 app.MapStaticAssets();
 
-// The probes of Docker, Kubernetes and load balancers, outside the API.
-app.MapHealthEndpoints();
+// The probes of Docker, Kubernetes and load balancers, and the metrics page for Prometheus, outside the API.
+app.MapSfeMonitoring();
 
 // Answers explaining a refusal or a failure go into the log (ProblemLog).
 var api = app.MapGroup(ApiRoutes.Base).LogProblems();

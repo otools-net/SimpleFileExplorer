@@ -84,6 +84,9 @@ wrong. What it can find:
   computer in them could sign in as anyone). Name only the proxy's own address.
 - **Proxy sign-in** (with its user header): a trusted proxy can sign people in by naming them in a header. Make sure
   that people reach SFE only through that proxy.
+- **The metrics page with a token**: anyone who sends the token of the [metrics page](monitoring.md#metrics-for-prometheus)
+  can read it, from any computer. Keep the token secret, and don't let your reverse proxy pass `/metrics` to the
+  internet.
 - **Any host name** (`AllowedHosts` is `*`), **spaces open to guests** (named), **links followed out of the libraries**
   (`Sfe:Security:LinksOutsideLibrary` is `Follow`), **the Windows service running as Local System**, **an old ffmpeg**
   (its source two years old or more), **administrators without a second step at sign-in**

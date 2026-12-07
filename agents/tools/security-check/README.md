@@ -11,13 +11,17 @@ bash agents/tools/security-check/run.sh --keep     # leaves it up (then: docker 
 ```
 
 - SFE is the image of the [proxy check](../proxy-check/README.md) (`sfe:proxy-check`, built from this checkout when
-  missing), External mode, listening on `localhost:8080` only, `AllowedHosts` `sfe.test;localhost`, `RequireHttps`,
-  no guests; set up with a fixed code and the account `owner`.
+  missing; `SFE_CHECK_IMAGE=sfe:wt-x` uses another tag, so that a worktree's `--build` leaves the shared one alone),
+  External mode, listening on `localhost:8080` only, `AllowedHosts` `sfe.test;localhost`, `RequireHttps`, no guests,
+  the metrics page on without a token; set up with a fixed code and the account `owner`.
 - nginx shares SFE's network (a proxy on the same computer) with the documented block on 443 and a redirect on 80,
   TLS by the proxy check's self-signed certificate for `sfe.test`.
 - The attacker (172.31.251.66) tries, through the proxy:
   - **anonymous** routes that need a session (401), the setup again, the installation page without the code, what
     the update page tells a stranger (no version, hosting `other`);
+  - **health and metrics** (F8): `/health/ready` and `/health/live` answer one word; `/metrics` through the proxy
+    on SFE's computer, and with a made-up token, answers 404, while `localhost:8080` from that computer reads it;
+    the container's own health check is `healthy`;
   - **transport**: plain http redirected, the headers of a page and of an error (HSTS, CSP, nosniff, frame, referrer,
     COOP, CORP, Permissions-Policy), a foreign `Host` refused;
   - **sign-in**: the cookie's flags (Secure, HttpOnly, SameSite), a cross-site POST without `X-SFE-Request`, a CORS
