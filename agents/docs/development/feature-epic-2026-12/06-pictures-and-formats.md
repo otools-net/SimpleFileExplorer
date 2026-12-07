@@ -44,6 +44,11 @@ camera files untested.
   `schemas.openxmlformats.org`/`schemas.microsoft.com` allowed in `WebClientHasNoExternalResources` (XML
   identifiers, never fetched). **Left: SheetJS CE** for XLSX/ODS — this machine's npm has `allow-remote=none`, which
   refuses SheetJS's CDN tarball (owner: allow it or vendor the build).
+- [ ] **B7.4b Spreadsheets in the viewer** (owner, 2026-12-07: vendor SheetJS CE). Put a pinned SheetJS CE build
+  (Apache-2.0, from SheetJS's own distribution, with its `LICENSE` and version noted) in the repository (e.g.
+  `src/Sfe.Web/vendor/sheetjs/`), referenced by a local path in `package.json` so `npm ci` stays offline; XLSX/ODS
+  read in a lazy chunk, sanitised like Word documents, bounded (sheets, rows, cells shown); how to update it
+  written in [office-previews](../../features/office-previews.md).
 - [ ] **B7.5 3D models** (glTF/GLB/STL/OBJ): three.js (MIT) viewer in a lazy chunk.
 - [ ] **B7.6 PSD/AI/EPS** embedded preview; **SVG** thumbnails rasterised on the server safely (no scripts, no
   external refs).
