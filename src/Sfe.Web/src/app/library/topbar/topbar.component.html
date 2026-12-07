@@ -24,6 +24,9 @@
 <form sfeSearchBox></form>
 
 <div class="actions">
+    @if (tileSized()) {
+        <sfe-tile-size class="in-topbar" />
+    }
     <div class="segmented" role="group" aria-label="Layout" i18n-aria-label>
         @for (button of views; track button.view) {
             <button

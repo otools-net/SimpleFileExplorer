@@ -1,0 +1,43 @@
+/*
+ * The slider sizing the tiles of the grid views (TileSizeComponent): in the top bar on wide screens, in the ⋮ menu on
+ * phones, where the top bar has no room for it.
+ */
+
+.tile-size label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+}
+
+.tile-size .icon {
+    width: 15px;
+    height: 15px;
+    flex: none;
+}
+
+.tile-size input[type='range'] {
+    width: 96px;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.tile-size.in-menu {
+    display: none;
+    padding: 6px 10px 8px;
+}
+
+.tile-size.in-menu input[type='range'] {
+    flex: 1;
+    width: auto;
+}
+
+/* The top bar can't hold it before the screen is wide enough for the search box and the layouts side by side. */
+@media (max-width: 1000px) {
+    .tile-size.in-topbar {
+        display: none;
+    }
+    .tile-size.in-menu {
+        display: block;
+    }
+}

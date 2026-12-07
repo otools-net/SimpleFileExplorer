@@ -32,6 +32,9 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   what it read in memory, so nothing is added to the database. For programs that use the API, the route
   `GET api/v1/videos/tracks` is new: it gives a video's chapters, its sound and subtitle tracks, and the subtitle
   files beside it.
+- **Tile size**: a slider next to the layout buttons makes the tiles of the **Grid** and **Timeline** layouts, and the
+  folder cards, smaller or larger. Your browser keeps the size that you choose. On a phone, the slider is in the
+  **⋮** menu.
 - **Activity**: the new **Activity** page shows what is done to the files of a space: files that are uploaded, made,
   extracted or found by a scan, and items that are moved, copied, renamed, deleted, put back from the trash or
   tagged, with who did it and when. Open it from the **⋮** menu: it shows the folder that is listed and the folders

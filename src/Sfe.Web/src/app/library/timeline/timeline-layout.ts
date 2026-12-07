@@ -38,22 +38,28 @@ export function sectionKey(item: LibraryItem): string {
     return item.takenAt ? item.takenAt.slice(0, 7) : UNDATED;
 }
 
-/** How many cells a row of `width` pixels holds: about 190 pixels each, 110 on a phone; 3 at least. */
-export function timelineColumns(width: number, phone: boolean): number {
-    return Math.max(3, Math.round(width / (phone ? 110 : 190)));
+/** The side of a cell at the usual tile size, in pixels: smaller on a phone. */
+export function cellSide(phone: boolean, scale = 1): number {
+    return (phone ? 110 : 190) * scale;
+}
+
+/** How many cells a row of `width` pixels holds: about `side` pixels each (`cellSide`); 3 at least. */
+export function timelineColumns(width: number, side: number): number {
+    return Math.max(3, Math.round(width / side));
 }
 
 /**
  * The sections of `buckets`, newest first and the files without a date last, placed one under the other in `width`
- * pixels. `counts` overrides the count of a section by key (the loaded files of a section read to its end).
+ * pixels, in cells of about `side` pixels. `counts` overrides the count of a section by key (the loaded files of a
+ * section read to its end).
  */
 export function layoutTimeline(
     buckets: TimelineBuckets,
     width: number,
-    phone: boolean,
+    side: number,
     counts: ReadonlyMap<string, number> = new Map(),
 ): TimelineLayout {
-    const columns = timelineColumns(width, phone);
+    const columns = timelineColumns(width, side);
     const cell = Math.max(1, Math.floor(width / columns));
     const sections: TimelineSection[] = [];
     let top = 0;

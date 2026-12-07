@@ -61,7 +61,7 @@
     }
     /* Two landscape or three portrait tiles across a phone. */
     .files.grid {
-        --tile-side: 120px;
+        --tile-side: calc(120px * var(--tile-scale, 1));
         gap: 10px;
     }
     .files.single {

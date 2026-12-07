@@ -16,9 +16,10 @@ import { EmptyStateComponent } from '../../shared/empty-state.component';
 import { ChangeFeed } from '../change-feed.service';
 import { FileTileComponent } from '../items/file-tile.component';
 import { ListingStore } from '../listing.store';
+import { TileSize } from '../items/tile-size';
 import { cellsBetween } from './timeline-cells';
 import { TIMELINE_KEYS } from './timeline-key-bindings';
-import { layoutTimeline, sectionAt, TimelineLayout } from './timeline-layout';
+import { cellSide, layoutTimeline, sectionAt, TimelineLayout } from './timeline-layout';
 import { TimelineLoader } from './timeline-loader';
 import { loadedCounts, readRun } from './timeline-run';
 import { TimelineScrubberComponent } from './timeline-scrubber.component';
@@ -49,6 +50,8 @@ const PHONE = '(max-width: 640px)';
 export class TimelineComponent {
     protected readonly store = inject(ListingStore);
     private readonly api = inject(Api);
+    /** The tile size slider: larger or smaller cells. */
+    private readonly tiles = inject(TileSize);
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
     protected readonly buckets = signal<TimelineBuckets | null>(null);
@@ -167,7 +170,8 @@ export class TimelineComponent {
 
     private layoutOf(counts: Map<string, number>): TimelineLayout | null {
         const buckets = this.buckets();
-        return buckets && this.width() > 0 ? layoutTimeline(buckets, this.width(), this.phone(), counts) : null;
+        const side = cellSide(this.phone(), this.tiles.scale());
+        return buckets && this.width() > 0 ? layoutTimeline(buckets, this.width(), side, counts) : null;
     }
 
     /** The counts of the scope, then the place to go back to (once, for the listing loaded). */

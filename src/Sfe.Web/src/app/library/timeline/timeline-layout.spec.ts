@@ -1,6 +1,14 @@
 import { LibraryItem } from '../../core/models/models';
 import { cellsBetween } from './timeline-cells';
-import { filesBetween, HEADING_HEIGHT, layoutTimeline, sectionAt, sectionKey, UNDATED } from './timeline-layout';
+import {
+    cellSide,
+    filesBetween,
+    HEADING_HEIGHT,
+    layoutTimeline,
+    sectionAt,
+    sectionKey,
+    UNDATED,
+} from './timeline-layout';
 import { JUMP_AFTER, loadedCounts, nextNeed, readRun } from './timeline-run';
 import { TimelineBuckets } from './timeline.models';
 
@@ -30,7 +38,7 @@ function month(key: string, count: number): LibraryItem[] {
 
 describe('timeline layout', () => {
     it('sizes each month from its count before anything is loaded, the files without a date last', () => {
-        const layout = layoutTimeline(BUCKETS, WIDTH, false);
+        const layout = layoutTimeline(BUCKETS, WIDTH, cellSide(false));
 
         expect(layout.columns).toBe(3);
         expect(layout.cell).toBe(200);
@@ -44,15 +52,21 @@ describe('timeline layout', () => {
     });
 
     it('takes the loaded count of a month read to its end, and smaller cells on a phone', () => {
-        const layout = layoutTimeline(BUCKETS, 360, true, new Map([['2024-07', 2]]));
+        const layout = layoutTimeline(BUCKETS, 360, cellSide(true), new Map([['2024-07', 2]]));
 
         expect(layout.columns).toBe(3);
         expect(layout.sections[0].count).toBe(2);
-        expect(layoutTimeline(BUCKETS, 1100, true).columns).toBe(10);
+        expect(layoutTimeline(BUCKETS, 1100, cellSide(true)).columns).toBe(10);
+    });
+
+    it('takes larger or smaller cells from the tile size slider', () => {
+        expect(layoutTimeline(BUCKETS, 1900, cellSide(false)).columns).toBe(10);
+        expect(layoutTimeline(BUCKETS, 1900, cellSide(false, 2)).columns).toBe(5);
+        expect(layoutTimeline(BUCKETS, 1900, cellSide(false, 0.5)).columns).toBe(20);
     });
 
     it('finds the section at a height, and counts the files between sections', () => {
-        const layout = layoutTimeline(BUCKETS, WIDTH, false);
+        const layout = layoutTimeline(BUCKETS, WIDTH, cellSide(false));
 
         expect(sectionAt(layout, 0)).toBe(0);
         expect(sectionAt(layout, HEADING_HEIGHT + 600)).toBe(1);
@@ -76,7 +90,7 @@ describe('timeline run', () => {
     });
 
     it('asks for the next page, the months just above, or a new start far away', () => {
-        const layout = layoutTimeline(BUCKETS, WIDTH, false);
+        const layout = layoutTimeline(BUCKETS, WIDTH, cellSide(false));
         const top = readRun(month('2024-07', 3), keys, true);
         const fromJanuary = readRun(month('2024-01', 2), keys, true);
         const far = layout.sections[2].top + 500 * 200;
@@ -96,7 +110,7 @@ describe('timeline run', () => {
 
 describe('timeline cells', () => {
     it('draws the rows between two heights, loaded files or their places, the first of each day marked', () => {
-        const layout = layoutTimeline(BUCKETS, WIDTH, false);
+        const layout = layoutTimeline(BUCKETS, WIDTH, cellSide(false));
         const files = [...month('2024-07', 3), file('2024-07/same-day.jpg', '2024-07-26T09:00:00')];
         const run = readRun(
             files,

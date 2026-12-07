@@ -10,7 +10,8 @@
  */
 .files.grid {
     --ratio-guess: 1.6;
-    --tile-side: 200px;
+    /* The tile size slider (TileSize) scales it. */
+    --tile-side: calc(200px * var(--tile-scale, 1));
     --row-h: min(var(--tile-side) / sqrt(var(--ratio-guess)), 60vh);
     display: flex;
     flex-wrap: wrap;

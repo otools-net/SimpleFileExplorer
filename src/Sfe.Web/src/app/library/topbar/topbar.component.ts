@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NotificationsComponent } from '../../notifications/notifications.component';
 import { IconComponent } from '../../shared/icon.component';
 import { ListingStore, View, VIEWS } from '../listing.store';
 import { SidebarService } from '../sidebar/sidebar.service';
+import { TileSizeComponent } from '../items/tile-size.component';
 import { DetailsPanel } from '../details/details-panel.service';
 import { MainMenuComponent } from './main-menu.component';
 import { Popovers } from './popovers.service';
@@ -26,10 +27,19 @@ const VIEW_BUTTONS: { view: View; icon: string; label: string; title: string }[]
     },
 ];
 
-/** The bar at the top: sidebar toggle, library root, search, layout switch, the notifications and the ⋮ menu. */
+/**
+ * The bar at the top: sidebar toggle, library root, search, tile size, layout switch, the notifications and the ⋮ menu.
+ */
 @Component({
     selector: 'header[sfeTopbar]',
-    imports: [IconComponent, RouterLink, SearchBoxComponent, NotificationsComponent, MainMenuComponent],
+    imports: [
+        IconComponent,
+        RouterLink,
+        SearchBoxComponent,
+        NotificationsComponent,
+        MainMenuComponent,
+        TileSizeComponent,
+    ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     // A press, not a click: iOS sends no click for a tap on what isn't clickable (the page's text, an empty area).
     host: { class: 'topbar', '(document:pointerdown)': 'closePopovers($event)' },
@@ -44,6 +54,8 @@ export class TopbarComponent {
     readonly searchBox = viewChild.required(SearchBoxComponent);
 
     protected readonly views = VIEW_BUTTONS;
+    /** The grid views have tiles to size (`TileSizeComponent`); the list and one-per-row views don't. */
+    protected readonly tileSized = computed(() => this.store.view() === 'grid' || this.store.timeline());
     protected readonly hideSidebar = $localize`Hide the sidebar: quick links and tags.`;
     protected readonly showSidebar = $localize`Show the sidebar: quick links and tags.`;
     protected readonly hideDetails = $localize`Hide the details panel (I).`;

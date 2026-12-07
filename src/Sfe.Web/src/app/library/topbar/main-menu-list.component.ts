@@ -15,19 +15,20 @@ import { ListingStore } from '../listing.store';
 import { ScanService } from '../scan/scan.service';
 import { Popovers } from './popovers.service';
 import { ShortcutEntryDirective } from './shortcut-entry.directive';
+import { TileSizeComponent } from '../items/tile-size.component';
 
 /**
- * The entries of the ⋮ menu: who is signed in, Undo (the tab's latest action that can be undone, as Ctrl+Z),
- * scanning the folder browsed or taking it out of the index, the other spaces of the account, full screen, a QR code
- * of the page for a phone, installing SFE as an app, the administration page (settings, tags, duplicates, background
- * tasks, people...), signing out, the version and the server's mode. Each entry shows only with its right. A line
- * says how keep alive goes (a link for `settings.keepAlive`), another when the server doesn't answer
- * (`ChangeFeed.serverLost`). `MainMenuComponent` shows it in a `@defer` block: it and the administration's sections
- * it reads stay out of the first download (agents/docs/development/bundle-size.md).
+ * The entries of the ⋮ menu: who is signed in, the tiles' size (phones), Undo (the tab's latest action that can be
+ * undone, as Ctrl+Z), scanning the folder browsed or taking it out of the index, the other spaces of the account,
+ * full screen, a QR code of the page for a phone, installing SFE as an app, the administration page (settings, tags,
+ * duplicates, background tasks, people...), signing out, the version and the server's mode. Each entry shows only with
+ * its right. A line says how keep alive goes (a link for `settings.keepAlive`), another when the server doesn't
+ * answer (`ChangeFeed.serverLost`). `MainMenuComponent` shows it in a `@defer` block: it and the administration's
+ * sections it reads stay out of the first download (agents/docs/development/bundle-size.md).
  */
 @Component({
     selector: '[sfeMainMenuList]',
-    imports: [IconComponent, RouterLink, ShortcutEntryDirective],
+    imports: [IconComponent, RouterLink, ShortcutEntryDirective, TileSizeComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './main-menu-list.component.html',
 })
@@ -49,6 +50,8 @@ export class MainMenuListComponent {
     /** The server doesn't answer (the change feed is lost): a line of its own, for everyone. */
     protected readonly serverLost = this.feed.serverLost;
 
+    /** The grid views have tiles to size: the slider, on phones (in the top bar on wider screens). */
+    protected readonly tileSized = computed(() => this.store.view() === 'grid' || this.store.timeline());
     protected readonly canScan = computed(() => this.configService.rights().has(Rights.scan));
     protected readonly canSearch = computed(() => this.configService.rights().has(Rights.browse));
     protected readonly canRemove = computed(() => this.configService.rights().has(Rights.removeFromIndex));

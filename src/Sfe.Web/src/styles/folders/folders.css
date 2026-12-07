@@ -41,14 +41,15 @@
  * `--cover-rows`). A folder without pictures keeps the same size, with its icon in the picture area.
  */
 .folders.covers {
-    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    /* The tile size slider (TileSize) scales the cards with the files' tiles. */
+    grid-template-columns: repeat(auto-fill, minmax(calc(190px * var(--tile-scale, 1)), 1fr));
     gap: 14px;
 }
 
 /* Two cards side by side on a phone. */
 @media (max-width: 760px) {
     .folders.covers {
-        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(calc(140px * var(--tile-scale, 1)), 1fr));
         gap: 10px;
     }
 }

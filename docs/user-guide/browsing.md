@@ -101,6 +101,13 @@ The buttons at the top right switch between these layouts:
 
 ![The one-per-row layout](../images/library-single.png)
 
+### Tile size
+
+In the **Grid** and **Timeline** layouts, the slider next to the layout buttons makes the tiles smaller or larger.
+Drag it to the left to see more files at once, or to the right to see each picture in more detail. The folder cards
+change size with the tiles. Your browser keeps the size that you choose, so the next folder that you open uses it too.
+On a phone, the slider is in the **⋮** menu.
+
 Each tile or row shows the file's name, resolution, size and date, its tags (click one to search for it) and, on
 hover, a checkbox to [select it](tags.md#several-files-at-once) and a tag button.
 
