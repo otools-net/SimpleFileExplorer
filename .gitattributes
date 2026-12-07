@@ -1,3 +1,7 @@
+# Line endings: every text file is LF in the repository and in every working copy, whatever core.autocrlf is
+# (the rules below still win: *.cmd CRLF, samples byte for byte).
+* text=auto eol=lf
+
 # Shell scripts run on Linux (AppImage build): a CRLF checkout would break them.
 *.sh text eol=lf
 build/linux/AppRun text eol=lf
