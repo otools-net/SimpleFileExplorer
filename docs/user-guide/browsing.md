@@ -101,19 +101,6 @@ The buttons at the top right switch between these layouts:
 
 ![The one-per-row layout](../images/library-single.png)
 
-### Tile size
-
-In the **Grid** and **Timeline** layouts, the slider next to the layout buttons makes the tiles smaller or larger.
-Drag it to the left to see more files at once, or to the right to see each picture in more detail. The folder cards
-change size with the tiles. Your browser keeps the size that you choose, so the next folder that you open uses it too.
-On a phone, the slider is in the **⋮** menu.
-
-The **Grid** layout shows each picture and video whole, in rows of the same height: a tall photo takes a narrow
-tile, and a panorama takes a wide one. SFE knows the shape of each file from the index, so the rows keep their place
-while the previews load. A file whose shape SFE doesn't know yet takes the usual shape of the folder's files. If you
-prefer tiles that are all the same, press the **Square tiles** button next to the slider. Each picture is then
-cropped to fill a square. Press the button again to go back to rows. Your browser keeps this choice too.
-
 Each tile or row shows the file's name, resolution, size and date, its tags (click one to search for it) and, on
 hover, a checkbox to [select it](tags.md#several-files-at-once) and a tag button.
 
@@ -130,6 +117,23 @@ them.
 An indexed folder shows how many items the index has **directly inside it** (its files and sub-folders, not what the
 sub-folders hold, as of the last scan): in the bottom-right corner of its card, or at the end of its line in the list
 layout. Hover the number for its meaning.
+
+### Tile size
+
+In the **Grid** and **Timeline** layouts, the slider next to the layout buttons makes the tiles smaller or larger.
+Drag it to the left to see more files at once, or to the right to see each picture in more detail. The folder cards
+change size with the tiles. Your browser keeps the size that you choose, so the next folder that you open uses it too.
+On a phone, the slider is in the **⋮** menu.
+
+![Larger tiles, with the slider at the top](../images/tile-size.png)
+
+The **Grid** layout shows each picture and video whole, in rows of the same height: a tall photo takes a narrow
+tile, and a panorama takes a wide one. SFE knows the shape of each file from the index, so the rows keep their place
+while the previews load. A file whose shape SFE doesn't know yet takes the usual shape of the folder's files. If you
+prefer tiles that are all the same, press the **Square tiles** button next to the slider. Each picture is then
+cropped to fill a square. Press the button again to go back to rows. Your browser keeps this choice too.
+
+![The same folder with square tiles](../images/square-tiles.png)
 
 ## Timeline
 

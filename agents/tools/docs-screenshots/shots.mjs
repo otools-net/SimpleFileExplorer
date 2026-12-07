@@ -211,6 +211,38 @@ const scenes = {
         await b.close();
     },
     /**
+     * The grid's tile size slider and square tiles (tile-size.md, grid-shapes.md), and a rectangle drawn with the
+     * mouse over the Mountains photos (rubber-band-selection.md). Both choices are forgotten after, for the other scenes.
+     */
+    async tiles() {
+        const b = await session();
+        await b.open('?path=Photos%2F2025%20Mountains');
+        const size = value => b.eval(`(() => { const i = document.querySelector('sfe-tile-size.in-topbar input'); i.value = '${value}'; i.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
+        await size(150);
+        await sleep(1500);
+        await b.shot(OUT + 'tile-size.png');
+        await b.click('sfe-tile-size.in-topbar button');
+        await size(100);
+        await sleep(1500);
+        await b.shot(OUT + 'square-tiles.png');
+        await b.click('sfe-tile-size.in-topbar button');
+        await sleep(1000);
+        // A rectangle from the gap after the first tile to the middle of the third, the button still held.
+        const first = await b.rect('sfe-listing .files > [data-path]');
+        const third = await b.rect('sfe-listing .files > [data-path]:nth-child(3)');
+        const from = { x: first.x + first.width + 7, y: first.y + 12 };
+        const to = { x: third.x + third.width * 0.6, y: third.y + third.height * 0.7 };
+        await b.mouse('mouseMoved', from.x, from.y);
+        await b.mouse('mousePressed', from.x, from.y);
+        for (let i = 1; i <= 8; i++)
+            await b.mouse('mouseMoved', from.x + ((to.x - from.x) * i) / 8, from.y + ((to.y - from.y) * i) / 8, { buttons: 1 });
+        await sleep(600);
+        await b.shot(OUT + 'rubber-band.png');
+        await b.mouse('mouseReleased', to.x, to.y);
+        await b.eval(`localStorage.removeItem('sfe.tileSize'); localStorage.removeItem('sfe.tileShape'); 1`);
+        await b.close();
+    },
+    /**
      * The dashboard, the start page: Home (the administrator's own choice, forgotten after, as in `homeFolder`), the
      * files (the top's folders), quick links, a saved search, notifications, tag history, storage and uploads, then the
      * administrators' index scan, background tasks and keep alive; on a phone, its cards in one column.
