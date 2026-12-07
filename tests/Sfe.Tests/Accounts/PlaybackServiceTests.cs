@@ -78,9 +78,11 @@ public sealed class PlaybackServiceTests
     [DataRow(".pdf", true)]
     [DataRow("EPUB", true)]
     [DataRow(".mkv", false)]
-    [DataRow(".cbz", false)]
+    [DataRow(".cbz", true)]
+    [DataRow("CBR", true)]
+    [DataRow(".zip", false)]
     [DataRow(null, false)]
-    public void PdfsAndBooksAreDocuments(string? extension, bool document) =>
+    public void PdfsBooksAndComicsAreDocuments(string? extension, bool document) =>
         Assert.AreEqual(document, PlaybackRules.IsDocument(extension), extension);
 
     [TestMethod]
