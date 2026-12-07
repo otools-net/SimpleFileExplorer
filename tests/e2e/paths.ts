@@ -1,15 +1,17 @@
 // Where a run keeps its things, shared by the config, the server script and the setup: nothing goes into the repo.
 import { spawnSync } from 'node:child_process';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { port, work } from './scripts/instance.mjs';
 
 export const here = path.dirname(fileURLToPath(import.meta.url));
 export const repo = path.resolve(here, '../..');
 
-/** Build, library copy, database, caches, sign-in states, reports: `SFE_E2E_WORK`, else `<tmp>/sfe-e2e`. */
-export const work = path.resolve(process.env.SFE_E2E_WORK ?? path.join(os.tmpdir(), 'sfe-e2e'));
-export const port = Number(process.env.SFE_E2E_PORT ?? 5181);
+/**
+ * Build, library copy, database, caches, sign-in states, reports (`work`) and the app's port: `SFE_E2E_WORK` and
+ * `SFE_E2E_PORT`, else the checkout's own (scripts/instance.mjs: 5181 and `<tmp>/sfe-e2e` in the main checkout).
+ */
+export { port, work };
 export const baseURL = `http://localhost:${port}/`;
 export const setupCode = 'e2e-setup-code-1';
 

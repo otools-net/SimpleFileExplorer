@@ -7,6 +7,8 @@ emulation can't see is checked on real phones by hand ([below](#by-hand-on-real-
   `Many photos/`: 600 copies of a 20 KB photo, made per run), starts the app on :5181 (External mode, SQLite) through
   Playwright's `webServer`, which stops it after; `setup/global-setup.ts` makes `admin` and `sam`, scans, saves their
   sign-ins. `SFE_E2E_SKIP_BUILD=1` reuses the build: ~10 s instead of ~45 s before the first test.
+- A git worktree gets its own port and work folder (`tests/e2e/scripts/instance.mjs`, a hash of its path), so e2e
+  runs of several worktrees at once don't share a server or a build; `SFE_E2E_PORT`/`SFE_E2E_WORK` still win.
 - The full set (2026-12-01): 502 passed, `smoke.spec` on `desktop` failed once (the item menu didn't open) and passed
   three times alone: a flake under load.
 - The default worker count (half the cores: 16 here) is fine; `SFE_E2E_WORKERS` is not needed. Every page signs in

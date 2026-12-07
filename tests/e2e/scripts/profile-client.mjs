@@ -4,12 +4,9 @@
 // --project=android-slow
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { repo, work } from './instance.mjs';
 
-const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-const work = path.resolve(process.env.SFE_E2E_WORK ?? path.join(os.tmpdir(), 'sfe-e2e'));
 const out = path.join(work, 'profile-client');
 fs.rmSync(out, { recursive: true, force: true });
 

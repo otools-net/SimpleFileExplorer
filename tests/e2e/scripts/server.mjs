@@ -1,16 +1,12 @@
 // Started by Playwright (`webServer` in playwright.config.ts), stopped by it after the run:
 //   build Sfe.Api (unless SFE_E2E_SKIP_BUILD=1 and a build is there) → fresh copy of tests/samples/library → the app
-//   on it, External mode, SQLite, everything under the work folder (SFE_E2E_WORK, default <tmp>/sfe-e2e).
+//   on it, External mode, SQLite, everything under the work folder (SFE_E2E_WORK, else scripts/instance.mjs).
 // Runs in the foreground until killed; the app's output goes to <work>/app.log.
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { port, repo, work } from './instance.mjs';
 
-const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-const work = path.resolve(process.env.SFE_E2E_WORK ?? path.join(os.tmpdir(), 'sfe-e2e'));
-const port = process.env.SFE_E2E_PORT ?? '5181';
 const build = path.join(work, 'build');
 const library = path.join(work, 'library');
 const data = path.join(work, 'data');

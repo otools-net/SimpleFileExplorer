@@ -20,17 +20,22 @@ npm run e2e -- specs/reported.spec.ts           # one file
 SFE_E2E_SKIP_BUILD=1 npm run e2e                # reuse the last build (no client or server change since)
 SFE_E2E_FFMPEG=<path to ffmpeg> npm run e2e -- --grep @ffmpeg   # trickplay specs (else ffmpeg from the PATH, or skipped)
 npm run typecheck                               # the specs and fixtures type-check (Playwright runs them unchecked)
-npx playwright show-report <tmp>/sfe-e2e/report # the HTML report, with traces and videos of failures
+npx playwright show-report <work>/report        # the HTML report, with traces and videos of failures
 ```
 
 Each run starts from scratch: `scripts/server.mjs` builds `Sfe.Api` (client included), copies
-`tests/samples/library`, and starts the app on it on port 5181 (External mode, SQLite); `setup/global-setup.ts`
+`tests/samples/library`, and starts the app on it on port 5181 (External mode, SQLite; a git worktree uses its own port, below); `setup/global-setup.ts`
 creates the accounts, scans and saves their sign-ins. The app stops when the run ends.
 
 | Environment | |
 |---|---|
 | `SFE_E2E_WORK` | work folder (build, library copy, database, report, traces); default `<tmp>/sfe-e2e` |
 | `SFE_E2E_PORT` | the app's port (default 5181) |
+
+In a git worktree (its `.git` is a file) the defaults are the worktree's own, from a hash of its path
+(`scripts/instance.mjs`): a port from 5300 to 5899 and `<tmp>/sfe-e2e-<folder>-<hash>`. Two checkouts can then run at
+once without sharing the server, the build (`SFE_E2E_SKIP_BUILD=1`) or the report; the variables still win.
+
 | `SFE_E2E_SKIP_BUILD=1` | use the build already in the work folder |
 | `SFE_E2E_CHANNEL` | Chromium channel (default `msedge` on Windows) |
 | `SFE_E2E_WORKERS` | parallel workers (default half the cores) |
@@ -41,6 +46,7 @@ creates the accounts, scans and saves their sign-ins. The app stops when the run
 |---|---|
 | `playwright.config.ts` | devices (projects), server, reports |
 | `paths.ts` | work folder, port, accounts |
+| `scripts/instance.mjs` | the default port and work folder of this checkout or worktree |
 | `scripts/server.mjs` | build + library + app, run by Playwright's `webServer` |
 | `setup/global-setup.ts` | setup, scan, accounts (`admin`, `sam`), sign-in states |
 | `fixtures/test.ts` | the `test` to import: signed in (`test.use({ account: 'sam' })`), fails on console errors, page errors, CSP violations, 5xx (`test.use({ allowedErrors: /…/ })` for expected ones); `scratch`: a folder of the test's own with `A.jpg`, `B.jpg`, `C.jpg`, `Inside/`; `openFolder`, `item`, `closeMenu`, `isSheetWidth` |

@@ -55,6 +55,10 @@ dotnet: FAILED: 2412 passed, 1 failed, 5 skipped (311 s)
   (`angular:test-bed-init`) gets a second copy of `vitest`, loaded through the other spelling. `run.mjs` puts the
   drive letter in capitals; by hand, `cd C:\…` (Git Bash: `cd /c/…` is fine) before `npm test`. Found 2026-11-27.
 - A `--reporters=json` without `--output-file` writes `src/Sfe.Web/.vitest/` (not ignored by git): delete it.
+- **e2e in worktrees**: each git worktree runs the app on its own port and work folder (from a hash of its path,
+  `tests/e2e/scripts/instance.mjs`; the main checkout keeps 5181 and `<tmp>/sfe-e2e`), so `run.mjs e2e` in two
+  worktrees at once no longer shares a server, a build or a report. `SFE_E2E_PORT` and `SFE_E2E_WORK` still win.
+  Before 2026-12-07 they shared both, and `SFE_E2E_SKIP_BUILD=1` reused the other worktree's build.
 - Files: `run.mjs` (arguments, running, the run folder), `dotnet.mjs`, `web.mjs`, `e2e.mjs` (one per runner: command
   and reading its report; `quickSet`, the quick set's arguments), `report.mjs` (what is printed).
 - `e2e -- --grep "@smoke|@reported"` without `--project` is **not** the quick set: the `@reported @timing` tests pick
@@ -65,7 +69,7 @@ dotnet: FAILED: 2412 passed, 1 failed, 5 skipped (311 s)
   peak, the servers left, the classes after which the heap grew most. Tests run in parallel: a trend, not a bill.
   The probe collects fully after each test: the whole run took 103 min instead of ~35 here, and 33 tests timed out
   ("The client aborted the request"), passing without it (2026-11-30). Measure with it; check without.
-- The tool's own tests: `node --test agents/tools/tests/*.test.mjs` (`quick-set.test.mjs`: `quickSet` is the `e2e:quick`
+- The tool's own tests: `node --test agents/tools/tests/*.test.mjs` (`e2e-instance.test.mjs`: the worktree defaults; `quick-set.test.mjs`: `quickSet` is the `e2e:quick`
   script of `tests/e2e/package.json`, and lists only tagged tests on the two phones).
 - `--filter "Name=A|Name=B"` re-runs failed tests by name, but misses a data-row test (`[DataRow]`, its name
   carries the row's values): re-run those by class, `--filter "FullyQualifiedName~SearchCombinationTests"`.
