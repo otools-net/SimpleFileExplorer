@@ -372,8 +372,10 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
   the update is not given back; read-only spaces and server-disabled rights still win. Side effects: Administrators
   members can write through WebDAV (when on) and make drop links (when shares are on). Raising `since` gives a right
   to every default group again (written in the rights note). Next new right: 29.
-- [ ] **Line endings**: `* text=auto eol=lf` at the top of `.gitattributes` (the rules below it still win), then
+- [x] **Line endings**: `* text=auto eol=lf` at the top of `.gitattributes` (the rules below it still win), then
   `git add --renormalize .` and fresh working copies; check that nothing but line endings changes.
+  Done 2026-12-07 (`f06d0c61`): the repository was already LF (only `.gitattributes` changed); working copies
+  rewritten; only `*.cmd` and the `-text` samples stay CRLF. New worktrees are LF.
 
 - [x] **.NET flake: `QuotaLimitTests.AChunkIsRefusedWhenTheLimitWasLowered`** failed once in a full suite under load
   (E13's run, 2026-12-07), passed alone.
