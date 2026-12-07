@@ -121,7 +121,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | 6 | ~~E5 justified grid, E6 rubber band, E10 branding~~ done | 05 | – | |
 | 6 | ~~E13 filter the folder by name (owner, 2026-12-07)~~ done | 05 | – | |
 | 7 | ~~A5.1 descriptions, A6 activity~~ done | 02 | index | |
-| 7 | ~~F8 health and metrics~~ done; F6.1 S3, F6.3 OneDrive | 03 | – | |
+| 7 | ~~F8 health and metrics, F6.1 S3~~ done; F6.3 OneDrive | 03 | – | |
 | 7 | ~~H1 Docker image on a newer base~~ done (Ubuntu 26.04, ffmpeg 8.0.1) | 03 | – | |
 | – | ~~H2 exposure check for server administrators only~~ not needed (owner, 2026-12-06: a tester signed in as an administrator) | 03 | – | |
 | 7 | ~~C3 tracks, chapters, markers~~ done | 07 | index (markers) | |
@@ -143,7 +143,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 |---|---|---|
 | 01-quick-wins | QW1–QW6, QW3.5–QW3.6 rework | fixes found on the way, real-phone checks |
 | 02-sharing | A1, A2, A3, A5.1, A6 (all built) | – |
-| 03-protocols | F1, E8, F2, F3, F5, F7, F8, H1 | F4, F6.1, F6.3 |
+| 03-protocols | F1, E8, F2, F3, F5, F6.1, F7, F8, H1 | F4, F6.3 |
 | 04-photo-metadata | B1, B2, B4 | B3 |
 | 05-browsing | E1, E2, E5, E6, E7, E10, E13 | E4, E11, E12 |
 | 06-pictures | B7, B5 (all built) | – |

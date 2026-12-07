@@ -65,6 +65,7 @@ Connections, transfers, sync:
 | [nextcloud](nextcloud.md) | Nextcloud (a kind on the WebDAV code) | `Connections/Nextcloud/`, `agents/tools/nextcloud-check/` |
 | [sftp](sftp.md) | SFTP, the shared `FileServers/` layer | `Connections/Sftp/`, `Connections/FileServers/`, `agents/tools/sftp-check/` |
 | [ftp](ftp.md) | FTP / FTPS | `Connections/Ftp/`, `agents/tools/ftp-check/` |
+| [s3-connections](s3-connections.md) | S3-compatible storage (AWS, B2, Wasabi, MinIO, Garage): SigV4, prefixes, multipart | `Connections/S3/`, `S3Signer`, `agents/tools/s3-check/` |
 | [transfers](transfers.md) | copy / move between the library and connections | `Core/Transfers/`, `TransferEndpoints` |
 | [sync-research](sync-research.md) | other sync tools compared, design inputs | `Core/Transfers/` |
 | [sync-jobs](sync-jobs.md) | saved sync jobs: runs, mirror, dry run, schedules | `Core/Sync/`, `SyncJobEndpoints`, `app/sync/` |

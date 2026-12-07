@@ -212,7 +212,13 @@ asks only with that right).
 Each implements `IConnectionProvider`, passes the contract tests
 ([connection-providers](../../features/connection-providers.md)) and has a check tool in `agents/tools/`.
 
-- [ ] **F6.1 S3-compatible** (AWS SDK, Apache-2.0): AWS, Backblaze B2, MinIO, Wasabi, Garage; check tool on MinIO in
+- [x] **F6.1 S3-compatible** (AWS SDK, Apache-2.0): AWS, Backblaze B2, MinIO, Wasabi, Garage; check tool on MinIO in
   Docker.
+  Done 2026-12-07 ([s3-connections](../../features/s3-connections.md); `94501567`, no migration, no dependency): no
+  `AWSSDK.S3`: SFE's own SigV4 over `OutboundPolicy` (AWS's documented example as a test; https only, no redirects,
+  DTDs refused); folders are prefixes with `name/` markers; listings paged by the service's token; uploads spooled,
+  multipart from 64 MB; copies over 5 GB in ranges; folder moves/copies ≤ 1 000 objects, deletes ≤ 10 000, refused
+  before anything changes; `agents/tools/s3-check` runs Garage and RustFS behind nginx (MinIO's image is no longer
+  published). Left: AWS, B2 and Wasabi by hand (owner).
 - [ ] ~~**F6.2 SMB without mounting**~~ not built (owner, 2026-12-05: SMBLibrary is LGPL; mount the share instead).
 - [ ] **F6.3 OneDrive** via Microsoft Graph (OAuth like Google Drive).

@@ -432,6 +432,11 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
 - [ ] **e2e load timeouts** in the full run (2026-12-07, 901 passed, 3 failed): `collections.spec.ts:55` on iphone and
   `watched.spec.ts:70` on desktop, both passing alone. Watch them; raise their timeout if they come back.
 
+- [ ] **Add-connection wizard blocks optional fields** (found by F6.1, 2026-12-07): `signInReady` requires every field,
+  so FTP's optional `certificate` and its unticked `plain` box keep **Next** disabled. Optional fields must not block.
+- [ ] **Connection screenshots out of date**: a fresh `connections` scene changes 6 images (the sidebar changed); retake
+  them, and `group-editor.png` (Administrators now have the file rights).
+
 ## Done
 
 (Steps move here as one line each when the feature is finished.)
