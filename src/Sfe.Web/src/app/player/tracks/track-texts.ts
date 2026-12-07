@@ -13,7 +13,16 @@ export const trackTexts = {
     /** A sound track with nothing known but its place among the sound tracks. */
     soundTrack: (number: number) => $localize`Sound track ${number}:number:`,
     soundTrackHint: () =>
-        $localize`Play this sound track. The server converts the video to play another track than the file's first.`,
+        $localize`Play this sound track. To play another track than the file's default one, the server converts \
+the video.`,
+    /** Subtitles inside the video with nothing known but their place among the subtitle tracks. */
+    subtitleTrack: (number: number) => $localize`Subtitles ${number}:number:`,
+    /** Subtitles that only translate what isn't in the film's language (signs, a foreign scene). */
+    forced: () => $localize`Forced`,
+    subtitlesOff: () => $localize`Subtitles off`,
+    subtitlesOffHint: () => $localize`Show no subtitles.`,
+    subtitlesHint: () => $localize`Show these subtitles on the video.`,
+    subtitlesFailed: () => $localize`Could not show the subtitles: the server could not read them.`,
 };
 
 /** A track's name in a list: what is known of it ("French · Commentary · stereo"), else `fallback`. */

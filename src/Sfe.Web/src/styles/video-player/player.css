@@ -153,3 +153,10 @@
         transform: rotate(360deg);
     }
 }
+
+/* Subtitles (PlayerSubtitles): the browser draws the cues; a shade behind them keeps them readable on any picture. */
+.player video::cue {
+    background: rgb(0 0 0 / 0.6);
+    color: #fff;
+    font-family: var(--font);
+}

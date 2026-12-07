@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.Net.Http.Headers;
 using Otools.Net.Sfe.Api.Security.RateLimits;
 using Otools.Net.Sfe.Api.Security.RightChecks;
 using Otools.Net.Sfe.Core.Access.RightSets;
@@ -12,6 +13,12 @@ public static class VideoEndpoints
     private const string GetVideoTracksDescription = """
         Read by ffmpeg when asked, and kept in memory while the file stays the same; empty lists without ffmpeg.
         404 when `path` is not a video of the library the caller may view.
+        """;
+
+    private const string GetVideoSubtitlesDescription = """
+        `track` counts the video's subtitle tracks from 0, as `videos/tracks` lists them; only tracks with `text`.
+        Taken out by ffmpeg the first time (which reads the whole video), then kept in the cache folder until the
+        video changes. 404 when the video has no such text track, ffmpeg is missing or could not read it.
         """;
 
     /// <summary>Maps the routes of videos (<c>/videos</c>…).</summary>
@@ -28,6 +35,15 @@ public static class VideoEndpoints
             .WithSummary("A video's chapters, sound tracks, subtitle tracks and the subtitle files beside it.")
             .WithDescription(GetVideoTracksDescription);
 
+        videos
+            .MapGet("/subtitles", SubtitlesAsync)
+            .RequireRateLimiting(RequestLimits.Media)
+            .RequireRight(Rights.ViewFiles)
+            .FolderScoped("files.view at the video")
+            .WithName("GetVideoSubtitles")
+            .WithSummary("A subtitle track of a video, as WebVTT.")
+            .WithDescription(GetVideoSubtitlesDescription);
+
         return api;
     }
 
@@ -37,7 +53,7 @@ public static class VideoEndpoints
         CancellationToken cancellationToken
     )
     {
-        var (reader, paths, current) = services;
+        var (reader, _, paths, current) = services;
         var state = await current.GetAsync();
         if (state.Check(paths, path, Rights.ViewFiles) != PathVerdict.Allowed)
             return TypedResults.NotFound();
@@ -51,6 +67,30 @@ public static class VideoEndpoints
             .ToList();
         return TypedResults.Ok(
             new VideoDetails(tracks.Duration, tracks.Chapters, tracks.Audio, tracks.Subtitles, files)
+        );
+    }
+
+    private static async Task<Results<PhysicalFileHttpResult, NotFound>> SubtitlesAsync(
+        [AsParameters] VideoServices services,
+        HttpContext context,
+        string path,
+        int track
+    )
+    {
+        var (reader, subtitles, paths, current) = services;
+        if ((await current.GetAsync()).Check(paths, path, Rights.ViewFiles) != PathVerdict.Allowed)
+            return TypedResults.NotFound();
+        if (track < 0 || !reader.TryResolve(path, out var fullPath))
+            return TypedResults.NotFound();
+        if (await subtitles.GetAsync(fullPath, track, context.RequestAborted) is not { } file)
+            return TypedResults.NotFound();
+
+        // Asked again at each opening: the answer is the same until the video changes (its date).
+        context.Response.Headers[HeaderNames.CacheControl] = "private, no-cache";
+        return TypedResults.PhysicalFile(
+            file,
+            "text/vtt; charset=utf-8",
+            lastModified: File.GetLastWriteTimeUtc(fullPath)
         );
     }
 }

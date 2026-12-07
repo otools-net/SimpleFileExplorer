@@ -8,4 +8,9 @@ namespace Otools.Net.Sfe.Api.Endpoints.Videos;
 /// What the routes of a video's tracks take from the container (bound with <c>[AsParameters]</c>; none of it is in
 /// the OpenAPI document).
 /// </summary>
-internal sealed record VideoServices(VideoTrackReader Tracks, LibraryPaths Paths, CurrentAccess Current);
+internal sealed record VideoServices(
+    VideoTrackReader Tracks,
+    SubtitleExtractor Subtitles,
+    LibraryPaths Paths,
+    CurrentAccess Current
+);

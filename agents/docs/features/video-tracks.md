@@ -17,7 +17,8 @@ chapters are `data:` URLs in `media.json`). User docs: `docs/user-guide/video-pl
   container's own title comes before any chapter and is dropped.
 - A track's `index` counts the tracks **of its kind** from 0, as ffmpeg's `0:a:N` / `0:s:N` specifiers do (a cover
   picture or a data stream doesn't shift them). Transport streams print the stream id (`[0x1100]`) next to the
-  language; the regex takes the id before or after the language. `und` = no language. `default` / `forced` come from `(default)` / `(forced)`.
+  language; the regex takes the id before or after the language. `und` = no language. `default` / `forced` come
+  from `(default)` / `(forced)`.
 - Bounds: 500 chapters, 32 tracks of each kind, 120 characters per title (`VideoTracksParser.Max…`).
 - `text` subtitles: the formats ffmpeg turns into WebVTT (subrip, ass/ssa, webvtt, mov_text, …); pictures
   (`hdmv_pgs_subtitle`, `dvd_subtitle`, `dvb_subtitle`) are listed but not offered.
@@ -32,6 +33,23 @@ chapters are `data:` URLs in `media.json`). User docs: `docs/user-guide/video-pl
   `Film.mkv`, by `File.Exists` (and, on a disk that ignores case, the name as written on disk: an exact-name
   enumeration is one lookup on Windows), each kept only when the caller may view it. `Film.en.srt` is not found (it
   would need a listing of the folder).
+
+## Subtitles taken out of the video (C3.3)
+
+- `GET videos/subtitles?path=&track=N` (`files.view`, `text/vtt`, `private, no-cache` + the video's date): only a
+  `text` track that `VideoTrackReader` lists. `SubtitleExtractor` runs `ffmpeg … -map 0:s:N -c:s webvtt -f webvtt
+  pipe:1` into `{name}.tmp`, then moves it to
+  `{CacheDirectory}/subtitles/{sharded thumbnail key}/{size}-{ticks}-{track}.vtt` (as trickplay's folder): a changed
+  video gets other names, and writing a new version deletes the folder's files of other versions. A failure writes
+  `….vtt.failed` (not tried again for that version). Not cleaned when a video is deleted (trickplay isn't either).
+- It reads the whole video: 10 minutes at most, `FfmpegLimits.Subtitles` (2 runs for the whole server), and one run
+  per file and track (`_running`; a player leaving doesn't stop it, the next one finds the file).
+- Client: `SubtitleChoice` (options = text tracks, then `subtitleFiles`; "Subtitles off" first, the default) and
+  `PlayerSubtitles`: `fetch` the text, parse it with media-captions (`import()`, the chunk the subtitles viewer has),
+  and add `VTTCue`s to a track of SFE's own (`video.addTextTrack('subtitles')`, which survives `src` changes, unlike
+  `<track>` elements). Cue times move by the conversion's offset (an effect on `playback().offset`). Cues are drawn by
+  the browser (`video::cue` in `player.css`). Bitmap tracks (PGS, VobSub) are not offered: they'd need burning into
+  the conversion.
 
 ## Player
 

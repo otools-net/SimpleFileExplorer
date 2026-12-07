@@ -5576,6 +5576,49 @@
         ]
       }
     },
+    "/api/v1/videos/subtitles": {
+      "get": {
+        "tags": [
+          "Videos"
+        ],
+        "summary": "A subtitle track of a video, as WebVTT.",
+        "description": "`track` counts the video's subtitle tracks from 0, as `videos/tracks` lists them; only tracks with `text`.\nTaken out by ffmpeg the first time (which reads the whole video), then kept in the cache folder until the\nvideo changes. 404 when the video has no such text track, ffmpeg is missing or could not read it.",
+        "operationId": "GetVideoSubtitles",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "track",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.view"
+          ]
+        ]
+      }
+    },
     "/api/v1/tasks": {
       "get": {
         "tags": [

@@ -176,6 +176,8 @@ export class VideoPlayerComponent {
         seekTo: (seconds) => this.source.seekTo(seconds),
         canConvert: () => Boolean(this.stream()),
         changeAudio: () => this.source.changeAudio(),
+        video: () => this.video,
+        offset: () => this.source.playback().offset,
     });
     /** What the video element plays: the file, or the conversion from `offset` seconds into the video. */
     protected readonly playback = this.source.playback;

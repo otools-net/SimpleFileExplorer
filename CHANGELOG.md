@@ -7,10 +7,16 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Subtitles in the video player**: the **Audio and subtitles** button lists the subtitles of a video, and shows the
+  ones that you choose on the video. These can be subtitles inside the video file, or a subtitle file beside the
+  video with the same name (`Film.srt` or `Film.vtt` next to `Film.mkv`). The server takes subtitles out of a video
+  with ffmpeg the first time that someone chooses them, and keeps them in its cache folder (`subtitles`, next to the
+  trickplay frames) until the video changes. Subtitles that are pictures (DVD, Blu-ray) are not offered. For programs
+  that use the API, the route `GET api/v1/videos/subtitles` is new: it gives a subtitle track of a video as WebVTT.
 - **Sound tracks in the video player**: when a video has several sound tracks (two languages, a commentary), the new
   **Audio and subtitles** button lists them, and you can choose the one to hear. A browser plays only the sound track
-  that the file marks as its default, so the player then plays the server's conversion of the video with the track that you chose. This is
-  offered when the server can convert videos. For programs that use the API, `GET api/v1/streaming/play` takes the
+  that the file marks as its default, so the player then plays the server's conversion of the video with the track
+  that you chose. This is offered when the server can convert videos. For programs that use the API, `GET api/v1/streaming/play` takes the
   new `audio` parameter.
 - **Chapters in the video player**: when a video of the library has chapters, the seek bar shows where each chapter
   starts, and the time above the bar names the chapter that you point at. The new **Chapters** button lists the

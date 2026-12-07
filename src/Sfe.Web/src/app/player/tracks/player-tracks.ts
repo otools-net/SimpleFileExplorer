@@ -2,6 +2,7 @@ import { afterNextRender, computed, DestroyRef, inject, signal } from '@angular/
 import { Api } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
 import { ContextMenu, MenuEntry } from '../../menus/context-menu';
+import { SubtitleChoice } from './subtitle-choice';
 import { languageName } from './track-names';
 import { trackLabel, trackTexts as texts } from './track-texts';
 import { VideoChapter, VideoDetails } from './video-tracks.models';
@@ -17,6 +18,9 @@ export interface PlayerTracksHost {
     canConvert(): boolean;
     /** Plays the sound track now chosen (`audioToPlay`). */
     changeAudio(): void;
+    video(): HTMLVideoElement;
+    /** Where the element's times start in the video (a conversion's offset), read as a signal. */
+    offset(): number;
 }
 
 /**
@@ -48,10 +52,14 @@ export class PlayerTracks {
         if (!audio.length) return null;
         return this.audioChosen() ?? audio.find((track) => track.default)?.index ?? 0;
     });
+    /** Only a conversion plays another sound track. */
+    private readonly audioChoice = computed(() => this.audio().length > 1 && this.host.canConvert());
+    readonly subtitles: SubtitleChoice;
     /** Audio and subtitles: offered when there is a choice to make. */
-    readonly hasChoices = computed(() => this.audio().length > 1 && this.host.canConvert());
+    readonly hasChoices = computed(() => this.audioChoice() || this.subtitles.options().length > 0);
 
     constructor(private readonly host: PlayerTracksHost) {
+        this.subtitles = new SubtitleChoice(this.details, host);
         afterNextRender(() => void this.load());
         inject(DestroyRef).onDestroy(() => this.aborted.abort());
     }
@@ -79,19 +87,22 @@ export class PlayerTracks {
         };
     }
 
-    /** Audio and subtitles › the sound tracks (when the server can convert the video), the one playing checked. */
+    /**
+     * Audio and subtitles › the sound tracks (when the server can convert the video), the one playing checked, then
+     * the subtitles.
+     */
     tracksEntry(): MenuEntry {
         return {
             id: 'tracks',
             label: texts.tracks(),
-            icon: 'audio',
+            icon: 'subtitles',
             title: texts.tracksHint(),
-            submenu: () => this.audioEntries(),
+            submenu: () => [...this.audioEntries(), ...this.subtitles.entries()],
         };
     }
 
     private audioEntries(): MenuEntry[] {
-        if (!this.hasChoices()) return [];
+        if (!this.audioChoice()) return [];
         const playing = this.audioToPlay();
         return this.audio().map((track) => ({
             id: `audio-${track.index}`,
