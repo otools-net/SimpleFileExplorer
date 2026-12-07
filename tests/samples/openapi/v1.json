@@ -2563,6 +2563,101 @@
         ]
       }
     },
+    "/api/v1/search/suggest": {
+      "get": {
+        "tags": [
+          "Library"
+        ],
+        "summary": "Suggestions for the word being typed in the search box.",
+        "description": "`q` is the word being typed (one term: `ta`, `t:hol`, `-artist:ni`, `e:j`), `path` the folder searched.\nA word alone gets the names of the terms starting with it (`kind: term`), the tags whose name, shorthand\nor alias starts with it (`tag`, as a `t:` term; only with tags.view) and the folders below `path` whose\nname starts with it (`folder`, with their `path`, opened rather than searched). After a term's name: its\nvalues (`value`): fixed ones (`type:`, `fav:`, `rating:`…), tags (`t:`), artists (`artist:`) and\nextensions (`e:`) found below `path`. A leading `-` or `*` is kept in `text`, which replaces the word.\nAt most 10 of each kind, read on the index by prefix; what is found in\n2 seconds. Cameras, albums and genres are not\nsuggested (no index).",
+        "operationId": "SuggestSearchTerms",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SearchSuggestion"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "library.browse"
+          ]
+        ]
+      }
+    },
+    "/api/v1/search/facets": {
+      "get": {
+        "tags": [
+          "Library"
+        ],
+        "summary": "The files of a search counted by kind, extension, year taken and tag.",
+        "description": "Counts the files a search (`q`, `path`, as for `/search`) finds by kind (`type:`), extension (`e:`), year\ntaken (`taken:`) and tag set on the file (`t:`; hidden tags left out), most first (years newest first),\n10,000 files at\nmost: above that, `tooMany` with nothing counted (`total` is then one more than that). `timedOut` when the\ncounts took more than 5 seconds. Each count gives the\n`term` that keeps only those files.",
+        "operationId": "CountSearchFacets",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchFacets"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "library.browse"
+          ]
+        ]
+      }
+    },
     "/api/v1/browse/folders": {
       "get": {
         "tags": [
@@ -18506,6 +18601,30 @@
           }
         }
       },
+      "FacetCount": {
+        "required": [
+          "value",
+          "term",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string"
+          },
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "FavouriteInput": {
         "required": [
           "path"
@@ -24997,6 +25116,58 @@
           }
         }
       },
+      "SearchFacets": {
+        "required": [
+          "total",
+          "tooMany",
+          "timedOut",
+          "kinds",
+          "extensions",
+          "years",
+          "tags"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "tooMany": {
+            "type": "boolean"
+          },
+          "timedOut": {
+            "type": "boolean"
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FacetCount"
+            }
+          },
+          "extensions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FacetCount"
+            }
+          },
+          "years": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FacetCount"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FacetCount"
+            }
+          }
+        }
+      },
       "SearchResults": {
         "required": [
           "query",
@@ -25081,6 +25252,31 @@
               "string"
             ],
             "format": "int32"
+          }
+        }
+      },
+      "SearchSuggestion": {
+        "required": [
+          "kind",
+          "text",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/SuggestionKind"
+          },
+          "text": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "path": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -27159,6 +27355,14 @@
             ]
           }
         }
+      },
+      "SuggestionKind": {
+        "enum": [
+          "term",
+          "value",
+          "tag",
+          "folder"
+        ]
       },
       "SyncAction": {
         "enum": [

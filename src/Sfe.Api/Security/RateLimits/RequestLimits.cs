@@ -18,6 +18,12 @@ public static class RequestLimits
     /// <summary>Searches of the index per minute and caller.</summary>
     public const string Search = "search";
 
+    /// <summary>
+    /// Suggestions of the search box per minute and caller: one per pause in typing, apart from the searches so that
+    /// typing never uses them up.
+    /// </summary>
+    public const string Suggest = "suggest";
+
     /// <summary>Uploads of edited pictures (up to 200 MB each, held in memory): one at a time per caller.</summary>
     public const string Upload = "upload";
 
@@ -73,6 +79,9 @@ public static class RequestLimits
     /// <summary>Searches per minute and caller.</summary>
     public const int SearchesPerMinute = 240;
 
+    /// <summary>Suggestions per minute and caller.</summary>
+    public const int SuggestionsPerMinute = 300;
+
     /// <summary>Adds the rate limits to <paramref name="options"/>.</summary>
     public static void AddPolicies(RateLimiterOptions options)
     {
@@ -89,6 +98,13 @@ public static class RequestLimits
             RateLimitPartition.GetFixedWindowLimiter(Caller(context), _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = SearchesPerMinute,
+                Window = TimeSpan.FromMinutes(1),
+            })
+        );
+        options.AddPolicy(Suggest, context =>
+            RateLimitPartition.GetFixedWindowLimiter(Caller(context), _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = SuggestionsPerMinute,
                 Window = TimeSpan.FromMinutes(1),
             })
         );

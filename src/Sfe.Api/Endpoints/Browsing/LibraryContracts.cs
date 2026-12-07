@@ -45,5 +45,13 @@ public sealed record TimelineQuery(
     [FromQuery(Name = "path")] string? Path = null
 );
 
+/// <summary>
+/// The word typed (<c>GET api/search/suggest</c>) or the search counted (<c>GET api/search/facets</c>), in a folder.
+/// </summary>
+public sealed record SearchAidQuery(
+    [FromQuery(Name = "q")] string? Q = null,
+    [FromQuery(Name = "path")] string? Path = null
+);
+
 /// <summary>The day of "on this day" (<c>GET api/timeline/on-this-day</c>), <c>yyyy-MM-dd</c>.</summary>
 public sealed record OnThisDayQuery([FromQuery(Name = "date")] string? Date = null);

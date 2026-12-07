@@ -28,6 +28,8 @@ using Otools.Net.Sfe.Core.Options.Server;
 using Otools.Net.Sfe.Core.Options.Viewing;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Search;
+using Otools.Net.Sfe.Core.Search.Facets;
+using Otools.Net.Sfe.Core.Search.Suggestions;
 using Otools.Net.Sfe.Core.Settings;
 using Otools.Net.Sfe.Core.Settings.Levels;
 using Otools.Net.Sfe.Core.Streaming;
@@ -155,6 +157,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Library.Watching.FolderWatchers>();
         services.AddSingleton<SearchTermSettings>();
         services.AddSingleton<FileSearchService>();
+        services.AddSingleton<SearchSuggestionService>();
+        services.AddSingleton<SearchFacetService>();
         services.AddSingleton<TimelineCounts>();
         services.AddSingleton<TimelineService>();
         services.AddSingleton<MediaDimensions>();

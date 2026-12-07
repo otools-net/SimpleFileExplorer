@@ -3,6 +3,8 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Search.Facets;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Search.Suggest;
 using Otools.Net.Sfe.Client.Generated.Models;
 using System.Collections.Generic;
 using System.IO;
@@ -17,6 +19,16 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Search
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SearchRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The facets property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Search.Facets.FacetsRequestBuilder Facets
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Search.Facets.FacetsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The suggest property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Search.Suggest.SuggestRequestBuilder Suggest
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Search.Suggest.SuggestRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>
         /// Instantiates a new <see cref="global::Otools.Net.Sfe.Client.Generated.Api.V1.Search.SearchRequestBuilder"/> and sets the default values.
         /// </summary>
