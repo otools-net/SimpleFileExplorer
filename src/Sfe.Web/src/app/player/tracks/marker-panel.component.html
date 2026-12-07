@@ -30,6 +30,23 @@
         }
     </form>
 }
+<div class="marker-loop">
+    <span class="marker-loop-title">{{ texts.loop() }}</span>
+    <div class="marker-loop-buttons">
+        <button type="button" class="button" [title]="texts.loopStartHint()" (click)="markers().setLoop('start')">
+            {{ texts.loopStart() }}
+        </button>
+        <button type="button" class="button" [title]="texts.loopEndHint()" (click)="markers().setLoop('end')">
+            {{ texts.loopEnd() }}
+        </button>
+        @if (markers().loopStart() !== null || markers().loopEnd() !== null) {
+            <button type="button" class="button" [title]="texts.clearLoopHint()" (click)="markers().clearLoop()">
+                {{ texts.clearLoop() }}
+            </button>
+        }
+    </div>
+    <span class="marker-loop-state">{{ texts.loopState(markers().loopStart(), markers().loopEnd()) }}</span>
+</div>
 @if (markers().markable()) {
     <ul class="marker-list">
         @for (marker of markers().list(); track marker.id) {
@@ -56,20 +73,3 @@
         }
     </ul>
 }
-<div class="marker-loop">
-    <span class="marker-loop-title">{{ texts.loop() }}</span>
-    <span class="marker-loop-state">{{ texts.loopState(markers().loopStart(), markers().loopEnd()) }}</span>
-    <div class="marker-loop-buttons">
-        <button type="button" class="button" [title]="texts.loopStartHint()" (click)="markers().setLoop('start')">
-            {{ texts.loopStart() }}
-        </button>
-        <button type="button" class="button" [title]="texts.loopEndHint()" (click)="markers().setLoop('end')">
-            {{ texts.loopEnd() }}
-        </button>
-        @if (markers().loopStart() !== null || markers().loopEnd() !== null) {
-            <button type="button" class="button" [title]="texts.clearLoopHint()" (click)="markers().clearLoop()">
-                {{ texts.clearLoop() }}
-            </button>
-        }
-    </div>
-</div>

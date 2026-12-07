@@ -951,6 +951,31 @@ const scenes = {
         await forgetPlayback(phone);
         await phone.close();
     },
+    // Markers on the seek bar, the Markers panel and an A-B loop (video-player.md#markers-and-a-b-loop).
+    async markers() {
+        const b = await session();
+        const film = 'Videos/Holidays/Beach walk.webm';
+        await b.eval(api('POST', 'api/v1/videos/markers', { path: film, seconds: 6, label: 'Waves on the rocks', shared: true }));
+        await b.eval(api('POST', 'api/v1/videos/markers', { path: film, seconds: 27, label: 'The seagull', shared: false }));
+        await b.open('?path=Videos%2FHolidays', 2500);
+        await b.click('a.item-link[href*="Beach"]');
+        await sleep(2500);
+        const at = (seconds) => `(async () => { const v = document.querySelector('video'); v.pause(); v.currentTime = ${seconds}; await new Promise(r => setTimeout(r, 400)); return 1; })()`;
+        const loop = (end) => `[...document.querySelectorAll('.marker-loop button')].find((e) => e.textContent.trim() === '${end}').click()`;
+        await b.click('.player-markers-button');
+        await sleep(500);
+        await b.eval(at(14));
+        await b.eval(loop('A'));
+        await b.eval(at(22));
+        await b.eval(loop('B'));
+        await b.eval(at(17.5));
+        await b.mouse('mouseMoved', 640, 400);
+        await sleep(500);
+        await b.shot(OUT + 'player-markers.png');
+        await b.eval(`fetch('api/v1/videos/markers?path=${enc(film)}').then(r => r.json()).then((list) => Promise.all(list.map((m) => fetch('api/v1/videos/markers/' + m.id, { method: 'DELETE', headers: { 'X-SFE-Request': '1' } }))))`);
+        await forgetPlayback(b);
+        await b.close();
+    },
     async videos() {
         const b = await session();
         await b.open('?path=Videos%2FHolidays', 5000);

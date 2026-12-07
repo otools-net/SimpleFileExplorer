@@ -81,6 +81,8 @@ want one, and click **Add for me** or **Add for everyone**:
 - A marker **for everyone** is seen by everyone who can see the video. It needs the right `files.markers`
   (**Mark moments in videos for everyone**), which the Administrators and Users groups have.
 
+![The Markers panel over a video, with two markers and a loop from 0:14 to 0:22 on the seek bar](../images/player-markers.png)
+
 The panel lists the markers in order, and a click on one goes to that moment. On the seek bar, each marker is a dot
 above the track: white for yours, in the accent colour for those of everyone. The bin next to a marker removes it,
 when you may change it. Markers stay with the video when you rename or move it in SFE, and they go when the video is
