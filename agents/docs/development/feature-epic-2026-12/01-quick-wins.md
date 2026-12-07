@@ -403,21 +403,34 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
   moment's lock gave a 500 (update page and Administration › System); the test then fetched `/` from an empty link.
   `SqliteCopy` sets `busy_timeout` and retries up to 30 s; `BackupWriterTests`.
 
-- [ ] **.NET test `VideoSubtitleTests.ATextTrackComesAsWebVttAndIsKeptUntilTheVideoChanges`** fails wherever Ubuntu's
+- [x] **.NET test `VideoSubtitleTests.ATextTrackComesAsWebVttAndIsKeptUntilTheVideoChanges`** fails wherever Ubuntu's
   ffmpeg (6.1 and 8.0) is installed: the cues come 23 ms later (`00:00.523`) because the sample starts at −0.023 s
   (AAC priming); the Windows build gives `.500`. Accept the shift or use a sample without priming (found by H1).
+  Fixed 2026-12-07 (`deafa5f6`, test only): Ubuntu's ffmpeg counts cues from the file's start (−0.023 s), as SFE's
+  conversion streams do (no `-copyts`), so the cues stay in step with them; no shift in SFE; the test accepts
+  0.500–0.549; passes on Ubuntu 26.04 (image-ffmpeg-tests).
 
-- [ ] **e2e: `similar-pictures.spec.ts` floods every admin page with toasts** ("search for similar pictures is done")
+- [x] **e2e: `similar-pictures.spec.ts` floods every admin page with toasts** ("search for similar pictures is done")
   when it runs beside other specs (5 devices at once), covering taps and breaking `picture-editor.spec.ts`. Give it its
   own account or stop the broadcast before the next full e2e run (found 2026-12-07).
-- [ ] **e2e iPhone flakes**: `stacks.spec.ts:48` opens the DNG of a pair; `folder-filter.spec.ts:39/42`'s crumb tap
+  Fixed 2026-12-07 (`fb7e076c`): telling only the starting account is by design; the spec signs in as its own
+  administrator (`signInAsOwnAdministrator` in `fixtures/accounts.ts`; `quotas.spec` uses it too).
+- [x] **e2e iPhone flakes**: `stacks.spec.ts:48` opens the DNG of a pair; `folder-filter.spec.ts:39/42`'s crumb tap
   doesn't always navigate; a tile tap sometimes doesn't open the viewer (models, design, office); `harness.spec.ts:38`
   on iPhone and landscape; WebKit logs "ResizeObserver loop completed…" as a console error now and then.
+  Fixed 2026-12-07 (`9f107d88`, test only): WebKit on Windows sometimes gives a tap's click `shiftKey: true`, so
+  the app did a Shift+click (new tab, crumb left to the browser): the `tapKeys` fixture corrects it; under load WebKit
+  starves animation frames, so `settled` takes a frame or 50 ms and `tapSteady` handles a stability check that never
+  ends; the guard ignores the ResizeObserver notice. stacks:48 and harness:38 did not reproduce.
 
 - [ ] **.NET flake: `SearchSuggestionTests.OutOfTimeGivesWhatWasFoundAndAnUnknownFolderNothing`** fails when its class
   runs as a whole (also on an unchanged checkout), passes alone (found by E10, 2026-12-07).
-- [ ] **e2e `pages.spec.ts:18` [landscape]**: the help page's `a.help-name` tap target is 56×20 (failed twice; not
+- [x] **e2e `pages.spec.ts:18` [landscape]**: the help page's `a.help-name` tap target is 56×20 (failed twice; not
   confirmed on a build before E10).
+  Fixed 2026-12-07 (`ccc80528`, CHANGELOG Fixed): the help bar's **Help** link is at least 24 px high.
+
+- [ ] **e2e load timeouts** in the full run (2026-12-07, 901 passed, 3 failed): `collections.spec.ts:55` on iphone and
+  `watched.spec.ts:70` on desktop, both passing alone. Watch them; raise their timeout if they come back.
 
 ## Done
 
