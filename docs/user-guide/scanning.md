@@ -66,12 +66,13 @@ the index. Not possible while a scan runs.
 
 ![Removing a folder from the index](../images/remove-from-index.png)
 
-- It says first how many folders, files and tagged files that is.
+- It says first how many folders and files that is, and how many of the files have tags, a rating, a description,
+  or are in someone's favourites or in a collection.
 - The files stay on the disk and browsing still shows them; search no longer finds them. Opening the folder again
   indexes it again ([Folders you open](#folders-you-open)), unless it is skipped in scans.
-- Files with tags, a rating or favourites are kept with the
-  [moved files](../administration/duplicates-and-moves.md#moved-files) (unless relinking is off), so scanning the
-  folder again gives them back.
+- SFE keeps the files that have tags, a rating, a description, or are in someone's favourites or in a collection
+  with the [moved files](../administration/duplicates-and-moves.md#moved-files), unless relinking is off. When the
+  folder is scanned again, these files get all of this back.
 - **Skip this folder in future scans** (ticked by default) adds it to **Excluded folders**
   ([Scanning › What to scan](../administration/scanning.md#what-to-scan)), so a scan of a folder above it leaves it out;
   without it, the next such scan, or opening the folder, indexes it again.

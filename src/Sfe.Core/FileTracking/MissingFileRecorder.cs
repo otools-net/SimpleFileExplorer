@@ -12,7 +12,7 @@ namespace Otools.Net.Sfe.Core.FileTracking;
 internal static class MissingFileRecorder
 {
     /// <summary>The files with something that follows them when they turn up elsewhere.</summary>
-    private static readonly Expression<Func<FileEntry, bool>> HasWhatFollows = f =>
+    internal static readonly Expression<Func<FileEntry, bool>> HasWhatFollows = f =>
         f.TagLinks.Any() || f.Rating != null || f.Marks.Any() || f.CollectionItems.Any() || f.Note != null;
 
     /// <summary>

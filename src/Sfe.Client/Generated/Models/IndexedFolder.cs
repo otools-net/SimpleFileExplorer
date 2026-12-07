@@ -22,6 +22,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public int? Files { get; set; }
         /// <summary>The indexed property</summary>
         public bool? Indexed { get; set; }
+        /// <summary>The keptFiles property</summary>
+        public int? KeptFiles { get; set; }
         /// <summary>The path property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -61,6 +63,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "excluded", n => { Excluded = n.GetBoolValue(); } },
                 { "files", n => { Files = n.GetIntValue(); } },
                 { "indexed", n => { Indexed = n.GetBoolValue(); } },
+                { "keptFiles", n => { KeptFiles = n.GetIntValue(); } },
                 { "path", n => { Path = n.GetStringValue(); } },
                 { "taggedFiles", n => { TaggedFiles = n.GetIntValue(); } },
             };
@@ -76,6 +79,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteBoolValue("excluded", Excluded);
             writer.WriteIntValue("files", Files);
             writer.WriteBoolValue("indexed", Indexed);
+            writer.WriteIntValue("keptFiles", KeptFiles);
             writer.WriteStringValue("path", Path);
             writer.WriteIntValue("taggedFiles", TaggedFiles);
             writer.WriteAdditionalData(AdditionalData);

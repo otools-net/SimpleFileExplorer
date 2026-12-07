@@ -5,4 +5,6 @@ namespace Otools.Net.Sfe.Core.Indexing;
 /// <param name="Directories">The folder and its sub-folders in the index.</param>
 /// <param name="Files">The files in them.</param>
 /// <param name="TaggedFiles">Of <paramref name="Files"/>, those with tags.</param>
-public sealed record IndexedFolderStats(bool Indexed, int Directories, int Files, int TaggedFiles);
+/// <param name="KeptFiles">Of <paramref name="Files"/>, those kept as missing files when they leave the index: with
+/// tags, a rating, favourites, collections or a description (<see cref="FileTracking.MissingFileRecorder"/>).</param>
+public sealed record IndexedFolderStats(bool Indexed, int Directories, int Files, int TaggedFiles, int KeptFiles);

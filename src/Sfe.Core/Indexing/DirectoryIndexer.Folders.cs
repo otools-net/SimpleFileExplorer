@@ -9,8 +9,8 @@ namespace Otools.Net.Sfe.Core.Indexing;
 public sealed partial class DirectoryIndexer
 {
     /// <summary>
-    /// Removes a folder, its sub-folders and (through cascade) their files from the index; tagged files are kept as
-    /// missing files first, a whole folder moving (or its drive missing) being the case relinking matters most for.
+    /// Removes a folder, its sub-folders and (through cascade) their files from the index; files with tags, a rating,
+    /// favourites, collections or a description are kept as missing files first, a whole folder moving (or its drive missing) being the case relinking matters most for.
     /// </summary>
     private async Task<int> DeleteTreeAsync(SfeDbContext db, string fullName, CancellationToken cancellationToken) =>
         await MissingFileRecorder.DeleteAsync(
@@ -105,7 +105,8 @@ public sealed partial class DirectoryIndexer
                 cancellationToken
             ),
             await files.CountAsync(cancellationToken),
-            await files.CountAsync(f => f.TagLinks.Any(), cancellationToken)
+            await files.CountAsync(f => f.TagLinks.Any(), cancellationToken),
+            await files.CountAsync(MissingFileRecorder.HasWhatFollows, cancellationToken)
         );
     }
 }

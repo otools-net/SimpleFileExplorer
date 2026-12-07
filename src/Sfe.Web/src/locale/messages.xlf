@@ -607,7 +607,7 @@
         <note category="location">src/app/library/quick-links/search-link.dialog.ts:33,34</note>
         <note category="location">src/app/library/scan/exclusions-section.component.html:52,53</note>
         <note category="location">src/app/library/scan/folder-exclusions.dialog.html:33,34</note>
-        <note category="location">src/app/library/scan/remove-from-index.dialog.html:51,52</note>
+        <note category="location">src/app/library/scan/remove-from-index.dialog.html:53,54</note>
         <note category="location">src/app/library/scan/scan-panel.component.ts:46,47</note>
         <note category="location">src/app/player/mini/save-playlist.dialog.html:29,30</note>
         <note category="location">src/app/sharing/share.dialog.html:234</note>
@@ -9559,7 +9559,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/collections/collection.dialog.html:50</note>
         <note category="location">src/app/library/scan/folder-exclusions.dialog.html:29,30</note>
-        <note category="location">src/app/library/scan/remove-from-index.dialog.html:47,48</note>
+        <note category="location">src/app/library/scan/remove-from-index.dialog.html:49,50</note>
       </notes>
       <segment>
         <source>Close without changing anything (Esc).</source>
@@ -23290,7 +23290,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1423388579464336303">
       <notes>
-        <note category="location">src/app/library/listing.store.ts:217</note>
+        <note category="location">src/app/library/listing.store.ts:216</note>
       </notes>
       <segment>
         <source>Could not load more items: <ph id="0" equiv="reason" disp="error.message"/></source>
@@ -24869,27 +24869,31 @@ Space “Holiday photos”
         <source>The index holds <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ counts() }}"/></pc> of <ph id="2" equiv="INTERPOLATION_1" disp="{{ name() }}"/> and its sub-folders. Search will no longer find them; the files themselves stay on the disk, and browsing still shows them.</source>
       </segment>
     </unit>
-    <unit id="887785268725337661">
+    <unit id="1829847037188848152">
       <notes>
-        <note category="location">src/app/library/scan/remove-from-index.dialog.html:9,11</note>
+        <note category="location">src/app/library/scan/remove-from-index.dialog.html:9,12</note>
       </notes>
       <segment>
-        <source>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/> file has tags.} other {<ph id="1" equiv="INTERPOLATION"/> files have tags.}}</source>
+        <source>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/> file has tags, a rating, a description, or is in someone&apos;s
+                    favourites or in a collection.} other {<ph id="1" equiv="INTERPOLATION"/> files have tags, a rating, a description, or are in
+                    someone&apos;s favourites or in a collection.}}</source>
       </segment>
     </unit>
-    <unit id="9011336971329920873">
+    <unit id="8419303893581495414">
       <notes>
-        <note category="location">src/app/library/scan/remove-from-index.dialog.html:9,13</note>
+        <note category="location">src/app/library/scan/remove-from-index.dialog.html:9,15</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="ICU" disp="{folder.taggedFiles, plural,
-                    one {{{ folder.taggedFiles | number }} file has tags.}
-                    other {{{ folder.taggedFiles | number }} files have tags.}}" subFlows="8983144917578338929"/> They are kept with the moved files (Duplicates &amp; moves) unless “Keep the tags, ratings and favourites of moved files” is off: scanning the folder again gives the tags back.</source>
+        <source><ph id="0" equiv="ICU" disp="{folder.keptFiles, plural,
+                    one {{{ folder.keptFiles | number }} file has tags, a rating, a description, or is in someone&apos;s
+                    favourites or in a collection.}
+                    other {{{ folder.keptFiles | number }} files have tags, a rating, a description, or are in
+                    someone&apos;s favourites or in a collection.}}" subFlows="5786052973592745493"/> SFE keeps these files with the moved files (Duplicates &amp; moves), so they get all of this back when the folder is scanned again. This doesn&apos;t happen when “Keep the tags, ratings and favourites of moved files” is off.</source>
       </segment>
     </unit>
     <unit id="6755766343095937258">
       <notes>
-        <note category="location">src/app/library/scan/remove-from-index.dialog.html:16,18</note>
+        <note category="location">src/app/library/scan/remove-from-index.dialog.html:18,20</note>
       </notes>
       <segment>
         <source>Nothing of <ph id="0" equiv="INTERPOLATION" disp="{{ name() }}"/> is in the index.</source>
@@ -24897,7 +24901,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4799003276608153432">
       <notes>
-        <note category="location">src/app/library/scan/remove-from-index.dialog.html:27,28</note>
+        <note category="location">src/app/library/scan/remove-from-index.dialog.html:29,30</note>
       </notes>
       <segment>
         <source>Skip this folder in future scans</source>
@@ -24905,7 +24909,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3025118888935327946">
       <notes>
-        <note category="location">src/app/library/scan/remove-from-index.dialog.html:29,30</note>
+        <note category="location">src/app/library/scan/remove-from-index.dialog.html:31,32</note>
       </notes>
       <segment>
         <source>Already skipped: it is in Administration › Scanning › What to scan › Excluded folders.</source>
@@ -24913,7 +24917,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8755455212782032283">
       <notes>
-        <note category="location">src/app/library/scan/remove-from-index.dialog.html:32,34</note>
+        <note category="location">src/app/library/scan/remove-from-index.dialog.html:34,36</note>
       </notes>
       <segment>
         <source>Adds it to Administration › Scanning › What to scan › Excluded folders, so that scans of the folders above it leave it out. Without it, opening the folder or the next scan of a parent folder indexes it again.</source>
@@ -24921,7 +24925,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4535813184025517904">
       <notes>
-        <note category="location">src/app/library/scan/remove-from-index.dialog.html:40,41</note>
+        <note category="location">src/app/library/scan/remove-from-index.dialog.html:42,44</note>
       </notes>
       <segment>
         <source>Counting what the index holds…</source>

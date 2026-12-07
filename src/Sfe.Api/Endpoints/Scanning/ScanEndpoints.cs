@@ -158,7 +158,15 @@ public static partial class ScanEndpoints
         var stats = await indexer.GetStatsAsync(paths.Resolve(relative), cancellationToken);
         var excluded = options.CurrentValue.Scan.ExcludedFolders.Contains(relative, LibraryPaths.PathComparer);
         return TypedResults.Ok(
-            new IndexedFolder(relative, stats.Indexed, stats.Directories, stats.Files, stats.TaggedFiles, excluded)
+            new IndexedFolder(
+                relative,
+                stats.Indexed,
+                stats.Directories,
+                stats.Files,
+                stats.TaggedFiles,
+                excluded,
+                stats.KeptFiles
+            )
         );
     }
 
@@ -181,7 +189,14 @@ public static partial class ScanEndpoints
         if (excluded)
             await settings.ExcludeFolderAsync(relative, cancellationToken: cancellationToken);
         return TypedResults.Ok(
-            new RemovedFromIndex(relative, removed.Directories, removed.Files, removed.TaggedFiles, excluded)
+            new RemovedFromIndex(
+                relative,
+                removed.Directories,
+                removed.Files,
+                removed.TaggedFiles,
+                excluded,
+                removed.KeptFiles
+            )
         );
     }
 

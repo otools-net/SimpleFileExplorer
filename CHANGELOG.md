@@ -453,6 +453,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   changed at the same moment, for example because another program wrote in it, SFE could read the folder again before
   the server had answered the rename. The viewer then thought that the file had gone: it showed the next file and said
   that the file had been moved or deleted elsewhere. SFE now waits for the answer before it reads the folder again.
+- **Remove from index now counts every file that it keeps.** Before you remove a folder from the index, the dialog
+  said how many of its files have tags, because SFE keeps those files with the moved files. SFE also keeps the files
+  that have a rating, a description, or are in someone's favourites or in a collection, but the dialog didn't count
+  them. The dialog now counts all of them and says what SFE keeps. For programs that use the API, the answers of
+  `GET` and `DELETE api/v1/index/folder` have a new property, `keptFiles`.
 
 ## 2.0.0
 

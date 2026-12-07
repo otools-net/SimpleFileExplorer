@@ -389,6 +389,7 @@ describe('RemoveFromIndexDialog', () => {
             files: 120,
             taggedFiles: 4,
             excluded: false,
+            keptFiles: 6,
         });
         api.removeFromIndex.mockResolvedValue({
             path: 'Movies',
@@ -396,6 +397,7 @@ describe('RemoveFromIndexDialog', () => {
             files: 120,
             taggedFiles: 4,
             excluded: true,
+            keptFiles: 6,
         });
         const fixture = TestBed.createComponent(RemoveFromIndexDialog);
         const element: HTMLElement = fixture.nativeElement;
@@ -403,7 +405,8 @@ describe('RemoveFromIndexDialog', () => {
         await settle();
 
         expect(element.textContent).toContain('3 folders and 120 files');
-        expect(element.textContent).toContain('4 files have tags');
+        // Tags, but also ratings, favourites, collections and descriptions keep a file (MissingFileRecorder).
+        expect(element.textContent).toContain('6 files have tags, a rating, a description');
         expect(element.querySelector<HTMLInputElement>('.check input')!.checked).toBe(true);
 
         buttonNamed(element, 'Remove from index')!.click();
@@ -419,6 +422,7 @@ describe('RemoveFromIndexDialog', () => {
             files: 500,
             taggedFiles: 0,
             excluded: false,
+            keptFiles: 0,
         });
         api.removeFromIndex.mockResolvedValue({
             path: '',
@@ -426,6 +430,7 @@ describe('RemoveFromIndexDialog', () => {
             files: 500,
             taggedFiles: 0,
             excluded: false,
+            keptFiles: 0,
         });
         const fixture = TestBed.createComponent(RemoveFromIndexDialog);
         const element: HTMLElement = fixture.nativeElement;

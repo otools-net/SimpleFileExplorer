@@ -228,6 +228,8 @@ export interface IndexedFolder {
     taggedFiles: number;
     /** In the scans' excluded folders. */
     excluded: boolean;
+    /** Files kept as missing files when the folder leaves the index (tags, a rating, favourites…). */
+    keptFiles: number;
 }
 
 export interface RemovedFromIndex {
@@ -236,6 +238,8 @@ export interface RemovedFromIndex {
     files: number;
     taggedFiles: number;
     excluded: boolean;
+    /** Files kept as missing files (when relinking is on). */
+    keptFiles: number;
 }
 
 /**

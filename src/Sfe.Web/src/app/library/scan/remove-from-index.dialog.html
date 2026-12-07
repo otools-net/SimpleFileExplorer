@@ -5,12 +5,14 @@
         @if (folder.files || folder.directories) {
             <p i18n>The index holds <strong>{{ counts() }}</strong> of {{ name() }} and its sub-folders. Search will
             no longer find them; the files themselves stay on the disk, and browsing still shows them.</p>
-            @if (folder.taggedFiles) {
-                <p class="field-hint" i18n>{folder.taggedFiles, plural,
-                    one {{{ folder.taggedFiles | number }} file has tags.}
-                    other {{{ folder.taggedFiles | number }} files have tags.}} They are
-                kept with the moved files (Duplicates &amp; moves) unless “Keep the tags, ratings and favourites
-                of moved files” is off: scanning the folder again gives the tags back.</p>
+            @if (folder.keptFiles) {
+                <p class="field-hint" i18n>{folder.keptFiles, plural,
+                    one {{{ folder.keptFiles | number }} file has tags, a rating, a description, or is in someone's
+                    favourites or in a collection.}
+                    other {{{ folder.keptFiles | number }} files have tags, a rating, a description, or are in
+                    someone's favourites or in a collection.}} SFE keeps these files with the moved files
+                (Duplicates &amp; moves), so they get all of this back when the folder is scanned again. This doesn't
+                happen when “Keep the tags, ratings and favourites of moved files” is off.</p>
             }
         } @else {
             <p i18n>Nothing of {{ name() }} is in the index.</p>

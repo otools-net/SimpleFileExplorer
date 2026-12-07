@@ -367,10 +367,37 @@ public sealed class TaskTests
         Assert.AreEqual(before, removed);
 
         var after = await indexer.GetStatsAsync(media, TestContext.CancellationToken);
-        Assert.AreEqual(new IndexedFolderStats(false, 0, 0, 0), after);
+        Assert.AreEqual(new IndexedFolderStats(false, 0, 0, 0, 0), after);
         Assert.IsTrue(File.Exists(_library.FullPath("Media/Holiday 2020.mp4")), "the files stay on the disk");
         Assert.IsTrue(
             (await indexer.GetStatsAsync(_library.FullPath("ChildDir"), TestContext.CancellationToken)).Indexed
+        );
+    }
+
+    [TestMethod]
+    public async Task RemovingAFolderCountsTheRatedFilesItKeepsAsMissing()
+    {
+        var scan = _services.Get<ScanCoordinator>();
+        Assert.IsTrue(scan.TryStart(""));
+        await scan.Completion!;
+        var video = _library.FullPath("Media/Holiday 2020.mp4");
+        await using (var db = await CreateDbAsync())
+        {
+            await db
+                .Files.Where(f => f.FullName == video)
+                .ExecuteUpdateAsync(s => s.SetProperty(f => f.Rating, 4), TestContext.CancellationToken);
+        }
+
+        var media = _library.FullPath("Media");
+        var before = await _services.Get<DirectoryIndexer>().GetStatsAsync(media, TestContext.CancellationToken);
+        Assert.AreEqual(0, before.TaggedFiles);
+        Assert.AreEqual(1, before.KeptFiles, "a rating follows the file like tags do");
+
+        var removed = await scan.RemoveFromIndexAsync("Media", TestContext.CancellationToken);
+        Assert.AreEqual(1, removed!.KeptFiles);
+        await using var after = await CreateDbAsync();
+        Assert.IsTrue(
+            await after.MissingFiles.AnyAsync(m => m.FullName == video && m.Rating == 4, TestContext.CancellationToken)
         );
     }
 

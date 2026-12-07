@@ -20677,7 +20677,8 @@
           "directories",
           "files",
           "taggedFiles",
-          "excluded"
+          "excluded",
+          "keptFiles"
         ],
         "type": "object",
         "properties": {
@@ -20713,6 +20714,14 @@
           },
           "excluded": {
             "type": "boolean"
+          },
+          "keptFiles": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -24666,7 +24675,8 @@
           "directories",
           "files",
           "taggedFiles",
-          "excluded"
+          "excluded",
+          "keptFiles"
         ],
         "type": "object",
         "properties": {
@@ -24699,6 +24709,14 @@
           },
           "excluded": {
             "type": "boolean"
+          },
+          "keptFiles": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
