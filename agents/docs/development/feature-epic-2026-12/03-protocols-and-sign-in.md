@@ -160,9 +160,17 @@ spec uses a server administrator instead) — to look into.
 
 ## F8. Health and metrics — S
 
-- [ ] **F8.1** `/health` (live, ready) for Docker and Kubernetes; Dockerfile `HEALTHCHECK`.
-- [ ] **F8.2** Optional Prometheus `/metrics` through OpenTelemetry's exporter (Apache-2.0): request counts, task
+- [x] **F8.1** `/health` (live, ready) for Docker and Kubernetes; Dockerfile `HEALTHCHECK`.
+  Done 2026-12-07 ([health-and-metrics](../../features/health-and-metrics.md); `c3abe6ed`): `/health/live` and
+  `/health/ready` (ASP.NET Core health checks, outside `/api`, anonymous, one word, no version), ready = the accounts
+  database answers within 3 s, kept 5 s; a waiting update is `Degraded` with 200 so the update page stays reachable;
+  `Sfe.Api --health [address]` is the Dockerfile's `HEALTHCHECK` (no curl in `runtime-deps`). H1 keeps that line.
+- [x] **F8.2** Optional Prometheus `/metrics` through OpenTelemetry's exporter (Apache-2.0): request counts, task
   queue lengths, scan rates, cache sizes; off by default, behind a token or local only. Docs.
+  Done 2026-12-07 (`5567c75e`, `2871586a`; no dependency): SFE's own Prometheus text exporter (the OpenTelemetry
+  one is still 1.21.0-beta.1); off by default, configuration only; a Bearer token of ≥ 16 characters, or this
+  computer only and never through a proxy; memory-only reads, no thumbnail/trickplay cache sizes; exposure notice
+  `metrics-token`; security-check covers it and takes `SFE_CHECK_IMAGE`.
 
 ## H1. Docker image on a newer base — S/M
 

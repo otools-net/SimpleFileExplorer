@@ -93,9 +93,16 @@ and past the middle, or ended; `PUT me/playback` and `me/playback/batch` (≤ 10
 
 ## C4. Comic and manga reader — S/M
 
-- [ ] **C4.1** A reader in `app/formats/` for CBZ/CBR/CB7 and folders of images: natural sort, page/scroll modes,
+- [x] **C4.1** A reader in `app/formats/` for CBZ/CBR/CB7 and folders of images: natural sort, page/scroll modes,
   double page, right-to-left, fit width, prefetch; first image as the thumbnail (check it already is). Progress
   through C1.3 when it exists.
+  Done 2026-12-07 ([comic-reader](../../features/comic-reader.md); `de977e64`, `992d902f`; no migration, right or
+  dependency): `GET files/comic/pages` (catalog, natural order by path segment, ≤ 10 000 pages among ≤ 100 000
+  files) and `GET files/comic/page/…` (pictures inline with `files.view` only, decided like the EPUB route; explore
+  entries keep `files.download`); first page as thumbnail (`ComicCovers`, ≤ 32 MB, ≤ 256 MB skipped in solid
+  archives); CBZ/CB7/CBR/CBT (RAR through SharpCompress, read only); one or two pages or scroll, fits, right to left,
+  3 + 1 pages loaded ahead; folders through "Read as a comic" on the view page (`asComic=1`); progress like a PDF,
+  none for folders. Left: encrypted comics, connections and shares, direction from ComicInfo.xml.
 
 ## C5. OPDS catalogue — not built (owner, 2026-12-07)
 

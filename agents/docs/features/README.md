@@ -30,6 +30,7 @@ Access, accounts, server:
 | [local-start](local-start.md) | browser at start, command line, setup link, fast sign-in | `BrowserLauncher`, `CommandLine`, `LocalVisitor` |
 | [installation-page](installation-page.md) | root, Urls, ffmpeg, https only from the web | `Maintenance/InstallationSettings` |
 | [exposure-check](exposure-check.md) | how the server is exposed to the internet | `ExposureCheck`, `UnannouncedProxy`, `admin/exposure/` |
+| [health-and-metrics](health-and-metrics.md) | `/health/live` and `/health/ready`, the `--health` probe and Docker `HEALTHCHECK`, the optional Prometheus `/metrics` page | `Monitoring/`, `ReadinessCheck`, `MetricsReport` |
 | [server-modes](server-modes.md) | Local / External mode | `ServerModes`, `RequestGuard`, `core/server-modes.ts` |
 | [update-migration](update-migration.md) | version check and update page after an upgrade | `MigrationCoordinator`, `app/migration/` |
 | [backups](backups.md) | backup zip, download links | `BackupSources`, `Core/Backup/` |
@@ -115,6 +116,7 @@ Index, search, tags:
 | [picture-stacks](picture-stacks.md) | a RAW file and its JPEG, Live Photos and bursts shown as one tile, acting on all their files | `stack-rules.ts`, `ListingStacks`, `StackPartsComponent` |
 | [office-previews](office-previews.md) | thumbnails from the picture office documents hold, Word documents and spreadsheets in the viewer | `OfficeThumbnails`, `WordViewComponent`, `SpreadsheetViewComponent` |
 | [model-viewer](model-viewer.md) | 3D models (glTF, GLB, STL, OBJ) turned and zoomed in the viewer | `ModelViewComponent`, `model-resources.ts`, `model-scene.ts` |
+| [comic-reader](comic-reader.md) | comic books (CBZ/CB7/CBR/CBT) and folders of pictures read page by page, their covers and reading progress | `ComicCovers`, `ExploreEndpoints.Comics`, `formats/comic/` |
 | [design-files](design-files.md) | Photoshop, Illustrator, EPS and SVG files shown by the picture SFE takes out of them; SVG cleaned before drawing | `DesignPictures`, `SvgCleaner`, `DesignViewComponent` |
 | [heic-and-raw](heic-and-raw.md) | HEIC through ffmpeg from extracted tiles, RAW through the camera's JPEG preview, the pictures route and cache | `PictureDecoding`, `ShownPictures`, `HeifReader` |
 | [timeline](timeline.md) | the timeline view by date taken, its counts per month, On this day | `TimelineService`, `library/timeline/`, `ListingTimeline` |

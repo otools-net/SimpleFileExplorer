@@ -8030,9 +8030,17 @@ Space “Holiday photos”
         <source>Public links are on, but SFE doesn&apos;t require https. Over plain http, the address of a link, its password and the shared files cross the network in clear, so anyone on the way can read them. Use https only.</source>
       </segment>
     </unit>
-    <unit id="5448732588982801246">
+    <unit id="3448939066203512290">
       <notes>
         <note category="location">src/app/admin/exposure/exposure-texts.ts:85</note>
+      </notes>
+      <segment>
+        <source>The metrics page for Prometheus answers anyone who sends its token, from any computer. Keep the token secret, and don&apos;t let your reverse proxy pass the page to the internet.</source>
+      </segment>
+    </unit>
+    <unit id="5448732588982801246">
+      <notes>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:88</note>
       </notes>
       <segment>
         <source>ffmpeg&apos;s source dates from <ph id="0" equiv="year" disp="detail"/>. Unless the system&apos;s updates keep it patched, use a newer build: it reads files people upload.</source>
@@ -8040,7 +8048,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2871967154505065041">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:96</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:99</note>
       </notes>
       <segment>
         <source>A trusted proxy can sign people in by naming them in the header <ph id="0" equiv="header" disp="detail"/>. Make sure that people can reach SFE only through that proxy, and that the proxy removes this header from the requests that it receives.</source>
@@ -8048,7 +8056,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1595223444391646939">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:100</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:103</note>
       </notes>
       <segment>
         <source>Proxy sign-in is on, but no proxy is named in the trusted proxies, so SFE ignores the header and nobody can sign in this way. Add the proxy&apos;s address to the trusted proxies.</source>
@@ -8056,7 +8064,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4438513280774666634">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:103,104</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:106,107</note>
       </notes>
       <segment>
         <source>Proxy sign-in trusts whole networks: <ph id="0" equiv="networks" disp="detail"/>. Every computer in these networks could name any person in the header and be signed in as them. Name only the proxy&apos;s own address.</source>
