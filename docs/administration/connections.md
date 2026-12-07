@@ -1,9 +1,9 @@
 # Connections
 
 **Connections** link SFE to storage outside its libraries: Dropbox, Google Drive, Nextcloud, WebDAV servers (a
-NAS, a web host), SFTP servers (a NAS, a computer running SSH) and FTP servers (FTPS, or plain FTP on a network you
-trust), for now. For Dropbox and Google Drive, whoever runs the server registers an app at the provider once; a
-Nextcloud, a WebDAV, an SFTP or an FTP server needs nothing set up. Then people with the rights connect their account, or one
+NAS, a web host), SFTP servers (a NAS, a computer running SSH), FTP servers (FTPS, or plain FTP on a network you
+trust) and S3-compatible storage (Amazon S3, Backblaze B2, Wasabi, MinIO, Garage…), for now. For Dropbox and Google Drive, whoever runs the server registers an app at the provider once; a
+Nextcloud, a WebDAV, an SFTP or an FTP server and an S3-compatible storage need nothing set up. Then people with the rights connect their account, or one
 for a space or for the whole server. Google Drive's own documents (Docs, Sheets, Slides) can't be opened from SFE yet.
 
 Connections are made, signed in to again and managed here; their files are browsed and downloaded
@@ -137,6 +137,45 @@ connecting ([below](#adding-a-connection)).
   FTP session can't do more). A session lost during an operation is opened again and the operation goes on. A
   video seeking in an FTP file opens a new session each time it jumps (FTP can't stop a download halfway otherwise).
 
+### S3-compatible storage
+
+There is nothing to set up. Each person types the address of the storage service, its region, the bucket and an
+access key when they connect ([below](#adding-a-connection)). A connection shows the files of one bucket, or of one
+folder of it.
+
+- SFE calls the service itself, over **https** only. As for WebDAV, a service on this computer or its network (a
+  MinIO on a NAS at home) is refused unless `Sfe:Connections:AllowPrivateAddresses` is `true` in the
+  [configuration](../configuration.md), and `Sfe:Connections:AllowedHosts` can name the only services that people
+  may type.
+- The access key needs the right to list the bucket and to read, write and delete its files. A key that may only
+  list and read gives a connection that you can browse, but every change fails.
+- S3 has no real folders. A folder is the start of the names of the files in it (`Photos/2024/`). When SFE makes an
+  empty folder, it writes an empty file named after the folder (`Photos/2024/`), as other tools do, and it keeps
+  that file when the last item of a folder is moved or deleted, so the folder stays. Folders have no date.
+- Because there are no folders, a folder that is renamed, moved or copied is made again: SFE asks the service to
+  copy each file in it, then deletes the old ones for a move. SFE does this for folders of up to 1,000 files, and it
+  deletes folders of up to 10,000 files. For a larger folder, work on smaller parts of it, or use the service's own
+  tools.
+- Names differ by case: `Photo.jpg` and `photo.jpg` are two files. Files whose names SFE can't show (names with two
+  `/` in a row, or a part that is `.` or `..`) are left out of the listings.
+- A file's date is the time when it was written to the storage, not the date that it had on your computer.
+- Which address and region to type depends on the service:
+
+| Service | Address | Region |
+|---|---|---|
+| Amazon S3 | `https://s3.<region>.amazonaws.com`, such as `https://s3.eu-west-3.amazonaws.com` | The region of the bucket, as the AWS console shows it (`eu-west-3`) |
+| Backblaze B2 | The **Endpoint** that the bucket's page shows, with `https://` before it, such as `https://s3.us-west-004.backblazeb2.com` | The part of the endpoint after `s3.` (`us-west-004`) |
+| Wasabi | `https://s3.<region>.wasabisys.com`, such as `https://s3.eu-central-1.wasabisys.com` | The region of the bucket (`eu-central-1`) |
+| MinIO, RustFS | The address of the S3 API (often on port 9000), served over https | `us-east-1`, unless the server sets another region |
+| Garage | The address of the S3 API (port 3900), behind a proxy that serves https | The `s3_region` of `garage.toml` (often `garage`) |
+
+- On Amazon S3, SFE reaches the bucket at `<bucket>.s3.<region>.amazonaws.com`, unless the bucket's name holds a
+  dot. Every other service is reached at `<address>/<bucket>`. On Backblaze B2, use an application key: its
+  **keyID** is the access key ID, and its **applicationKey** is the secret access key. In Garage, make the key with
+  `garage key create` and allow it on the bucket with `garage bucket allow --read --write`.
+- SFE was tried with Garage and RustFS (a server like MinIO). Amazon S3, Backblaze B2 and Wasabi follow the same S3
+  API, but they haven't been tried with SFE yet.
+
 ![Administration › Connections › Settings](../images/admin-connections-settings.png)
 
 The **Settings** say whether connections are allowed at all, of which kinds and at which levels; `Sfe:Locked` in the
@@ -200,6 +239,15 @@ for all of it).
 
 ![Adding an FTP connection](../images/connections-add-ftp.png)
 
+- **S3-compatible storage** asks the address of the service (`https://s3.eu-west-3.amazonaws.com`, see the table
+  [above](#s3-compatible-storage)), the region, the bucket, the access key ID and the secret access key. When you
+  click **Continue**, SFE lists the bucket with that key and connects at once, or says what to change: the key was
+  refused, there is no bucket of that name, or the bucket is in another region. Type a **folder** in the form to
+  show only that folder of the bucket. SFE keeps the secret access key with the connection, protected by the server's
+  keys, and never shows it again. It never sends the secret to the service: each request is signed with it.
+
+![Adding an S3-compatible connection](../images/connections-add-s3.png)
+
 A sign-in lasts 10 minutes and works once, for the account that started it.
 
 **Step by step** next to the add buttons opens the [Add a connection wizard](wizards.md#add-a-connection), which also
@@ -237,7 +285,7 @@ downloaded for it). Listings, searches and tags use it (below).
 - The first sync lists every folder, one after the other: Dropbox answers about three folders a second, and 500 files
   of one folder in about half a second, so a million files in ten thousand folders take about an hour. It goes on
   where it stopped after a restart. Later syncs only read what changed since (Dropbox and Google Drive tell it; a
-  folder moved into a Google Drive connection from elsewhere is listed then). A Nextcloud, WebDAV, SFTP or FTP server tells no
+  folder moved into a Google Drive connection from elsewhere is listed then). A Nextcloud, WebDAV, SFTP or FTP server and an S3-compatible storage tell no
   changes: each sync lists every folder again, and a folder open in SFE shows what was changed elsewhere when it is listed again.
 - What you change through SFE (new folders, uploads, renames, moves, deletes, copies with the library) is in the
   index at once. A folder copied inside the connection gets its contents at the next sync.
@@ -316,8 +364,8 @@ in the usual listing: folders first, sorted as you choose, pictures and videos s
   small lock in a listing read from the provider.
 - Where the connection gives you **reads and changes**: **New folder**, **Rename** (F2) and batch rename, **Delete**
   (into Dropbox's deleted files, Google Drive's trash or Nextcloud's deleted files, where they are kept for a while, as
-  the delete dialog says: no Undo in SFE; restore them at the provider; on a WebDAV, SFTP or FTP server **for good**: the dialog
-  says it can't be undone),
+  the delete dialog says: no Undo in SFE; restore them at the provider; on a WebDAV, SFTP or FTP server or an S3-compatible storage **for good**: the dialog
+  says it can't be undone; a bucket that keeps versions keeps the old ones at the service),
   and moving or copying inside the connection by cut and paste
   (Ctrl+X / Ctrl+C, Ctrl+V) or by dragging onto a folder. A connection made read only shows none of them. Google
   Drive copies files only: a folder copied there is made again and its files copied one by one, which takes a while
@@ -328,7 +376,8 @@ in the usual listing: folders first, sorted as you choose, pictures and videos s
 - **Upload** files or folders (the button, or dropping them from the desktop) on such a connection: each part goes
   on to the provider as it arrives, nothing is kept on the server. A Nextcloud or WebDAV server takes a file in one
   piece: the parts wait in a file on the server running SFE (its free space is checked first) and are sent once the last one
-  is there. An SFTP or FTP server takes each part as it arrives, into `name.1a2b3c4d.sfe-partial` in its folder, renamed
+  is there. An S3-compatible storage works the same way, except that a file of 64 MB or more is then sent in parts
+  of 16 MB or more (up to 5 TB in all), so a part that fails is sent again on its own. An SFTP or FTP server takes each part as it arrives, into `name.1a2b3c4d.sfe-partial` in its folder, renamed
   once the last one is there. In Google Drive, a file being uploaded appears
   once its last part is sent as `name.1a2b3c4d.sfe-partial` in its folder, and takes its name when the upload
   finishes; one left so (the upload given up at the very end) can be deleted. As in the library, a name already taken asks keep both,
@@ -346,7 +395,7 @@ in the usual listing: folders first, sorted as you choose, pictures and videos s
   administrator turned previews on for) and are kept on the server, so a folder seen again shows them at once without asking the
   storage; a file changed there gets a new one. Pictures Dropbox doesn't thumbnail (photos
   over 20 MB, formats it doesn't know) are made by the server from the file itself, when the server has ffmpeg.
-  A WebDAV, SFTP or FTP server makes none: the server running SFE makes pictures' thumbnails from the files (downloaded into its
+  A WebDAV, SFTP or FTP server or an S3-compatible storage makes none: the server running SFE makes pictures' thumbnails from the files (downloaded into its
   cache, with ffmpeg), and a video's once it has been played.
 - **Videos** the browser plays are played straight from Dropbox, seeking as usual. Others (HEVC, AVI, MKV…) are
   converted by the server, as in the library, when the space converts videos

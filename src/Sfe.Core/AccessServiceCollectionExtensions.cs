@@ -24,6 +24,7 @@ using Otools.Net.Sfe.Core.Connections.Listings;
 using Otools.Net.Sfe.Core.Connections.Nextcloud;
 using Otools.Net.Sfe.Core.Connections.Outbound;
 using Otools.Net.Sfe.Core.Connections.Rules;
+using Otools.Net.Sfe.Core.Connections.S3;
 using Otools.Net.Sfe.Core.Connections.Sftp;
 using Otools.Net.Sfe.Core.Connections.Sharing;
 using Otools.Net.Sfe.Core.Connections.SignIns;
@@ -249,6 +250,7 @@ public static class AccessServiceCollectionExtensions
         services.AddSingleton<IConnectionProvider, SftpProvider>();
         services.AddSingleton<IFtpConnector, FtpConnector>();
         services.AddSingleton<IConnectionProvider, FtpProvider>();
+        services.AddSingleton<IConnectionProvider, S3Provider>();
         // Their credentials are protected by the Api's keys (ICredentialProtector, AddSfeSecurity).
         services.AddSingleton<ConnectionService>();
         services.AddSingleton<ConnectionSharing>();

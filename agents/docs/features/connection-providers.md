@@ -9,7 +9,7 @@ filter on the three sign-in routes),
 `OutboundPolicyTests`, `RemotePathsTests`; `tests/Sfe.Tests/Infrastructure/Connections/FakeProvider.cs` (with
 `FakeAccount`, `FakeStorage`). Built: [dropbox](dropbox.md), [google-drive](google-drive.md), [webdav](webdav.md),
 [nextcloud](nextcloud.md) (a kind on WebDAV's code), [sftp](sftp.md) and [ftp](ftp.md) (both on the shared `FileServers/`
-code). The
+code), [s3-connections](s3-connections.md) (S3-compatible, its own SigV4 signing). The
 model and rules: [connections](connections.md).
 
 **Done when a kind is added by writing one folder of code** (`Connections/<Kind>/`) and registering it: no route,

@@ -1,0 +1,23 @@
+# Two small S3-compatible servers for S3LiveTests (run.sh): Garage and RustFS (MinIO's image is no longer published,
+# 2026-12), behind nginx serving https. Data in tmpfs mounts, memory capped: nothing is kept after `down`.
+name: sfe-s3-check
+services:
+  garage:
+    image: dxflrs/garage:v2.6.0
+    volumes: ["./garage.toml:/etc/garage.toml:ro"]
+    tmpfs: ["/var/lib/garage:size=96m,mode=1777"]
+    mem_limit: 128m
+  rustfs:
+    image: rustfs/rustfs:1.0.7
+    command: ["/data"]
+    environment:
+      RUSTFS_ACCESS_KEY: sfe-check
+      RUSTFS_SECRET_KEY: sfe-check-secret/1
+    tmpfs: ["/data:size=96m,mode=1777"]
+    mem_limit: 256m
+  tls:
+    image: nginx:1.29-alpine
+    volumes: ["./nginx.conf:/etc/nginx/nginx.conf:ro", "${SFE_S3_CERTS:?}:/certs:ro"]
+    ports: ["127.0.0.1:8451:8451", "127.0.0.1:8452:8452"]
+    depends_on: [garage, rustfs]
+    mem_limit: 64m

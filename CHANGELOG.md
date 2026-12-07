@@ -14,6 +14,13 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   says so. Every page shows the colour from its first moment. Logos and pictures can be PNG, JPEG or WebP pictures;
   SVG pictures aren't accepted. See [Branding](docs/administration/interface.md#branding). For programs that use the
   API, the settings `branding.name` and `branding.accent` and the routes under `api/v1/branding` are new.
+- **S3-compatible storage as a connection**: a connection can now show a bucket of Amazon S3, Backblaze B2, Wasabi,
+  MinIO, Garage or another storage that speaks the S3 API. You type the address of the service, its region, the
+  bucket and an access key, and nothing has to be set up on the server first. You can browse, play videos with
+  seeking, upload (large files are sent in parts), rename, move, copy and delete. Because S3 has no real folders, SFE
+  renames, moves or copies folders of up to 1,000 files, and deletes folders of up to 10,000 files. SFE signs each
+  request itself, so no new package is needed. See
+  [S3-compatible storage](docs/administration/connections.md#s3-compatible-storage).
 - **Filter a folder by name**: the new funnel button next to the sort list, or the key <kbd>F</kbd>, opens a box that
   shows only the items of the folder whose name contains the text that you type. Case and accents don't matter, and
   the box tells how many items match, for example "12 of 340 items". The filter acts on the whole folder, even a

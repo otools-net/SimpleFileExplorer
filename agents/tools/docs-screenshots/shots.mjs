@@ -2006,6 +2006,23 @@ const scenes = {
             return 1; })()`);
         await sleep(300);
         await b.shot(OUT + 'connections-add-ftp.png');
+        // S3-compatible picked: the service's address, the region, the bucket and an access key.
+        await b.eval(`(() => { const kind = document.querySelector('[data-kind]'); kind.value = 's3';
+            kind.dispatchEvent(new Event('change')); return 1; })()`);
+        await sleep(400);
+        await b.eval(`(() => {
+            const set = (selector, v) => { const input = document.querySelector(selector);
+                input.value = v; input.dispatchEvent(new Event('input')); };
+            set('[data-name]', 'Photo archive');
+            set('[data-root]', '/Archive');
+            set('[data-field=address]', 'https://s3.eu-central-003.backblazeb2.com');
+            set('[data-field=region]', 'eu-central-003');
+            set('[data-field=bucket]', 'family-photos');
+            set('[data-field=accessKey]', '003a1b2c3d4e5f60000000001');
+            set('[data-field=secretKey]', 'secret');
+            return 1; })()`);
+        await sleep(300);
+        await b.shot(OUT + 'connections-add-s3.png');
         await b.eval(appKey(null));
         await b.close();
     },
