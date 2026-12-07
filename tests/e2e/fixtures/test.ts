@@ -44,7 +44,46 @@ function goneScratch(url: string): boolean {
     return !!folder && (`Scratch/${folder}` !== scratchState.own || scratchState.removed);
 }
 
-export const test = base.extend<Options & { guard: void; slowCpu: void; finalLayout: void; scratch: string }>({
+declare global {
+    interface Window {
+        /** How many tap clicks `tapsWithoutKeys` gave back the keys of their finger. */
+        __sfeTapKeysFixed?: number;
+    }
+}
+
+/**
+ * WebKit (Playwright 1.64 on Windows) sometimes gives a tap's `click` `shiftKey: true`, though Playwright sends no key
+ * and the tap's pointer events have none: the app then does what Shift+click does (a link opens in a new tab, the
+ * router leaves it to the browser), and the viewer or the folder never opens (design, models, office, stacks,
+ * folder-filter on iPhone, 2026-12). A finger has no keys: in the WebKit touch projects, a click that comes within a
+ * second of a finger's `pointerdown` reads that finger's keys (counted in `__sfeTapKeysFixed`, annotated by `tapKeys`).
+ * Runs in the page, before the app's own listeners.
+ */
+function tapsWithoutKeys(): void {
+    const keys = ['shiftKey', 'ctrlKey', 'altKey', 'metaKey'] as const;
+    let finger: { event: PointerEvent; at: number } | null = null;
+    const capture = { capture: true };
+    addEventListener(
+        'pointerdown',
+        (event) => (finger = event.pointerType === 'touch' ? { event, at: performance.now() } : null),
+        capture,
+    );
+    addEventListener(
+        'click',
+        (event) => {
+            if (!finger || !event.isTrusted || event.detail === 0 || performance.now() - finger.at > 1000) return;
+            const down = finger.event;
+            const wrong = keys.filter((key) => event[key] !== down[key]);
+            for (const key of wrong) Object.defineProperty(event, key, { value: down[key] });
+            if (wrong.length) window.__sfeTapKeysFixed = (window.__sfeTapKeysFixed ?? 0) + 1;
+        },
+        capture,
+    );
+}
+
+export const test = base.extend<
+    Options & { guard: void; slowCpu: void; finalLayout: void; tapKeys: void; scratch: string }
+>({
     /**
      * A folder of this test's own, for what changes files (workers run in parallel on one library): `Scratch/<id>`
      * with three sample photos (`A.jpg`, `B.jpg`, `C.jpg`) and an empty folder `Inside`; removed after the test.
@@ -107,6 +146,16 @@ export const test = base.extend<Options & { guard: void; slowCpu: void; finalLay
         },
         { auto: true },
     ],
+    tapKeys: [
+        async ({ page, browserName, hasTouch }, use, testInfo) => {
+            if (browserName !== 'webkit' || !hasTouch) return use();
+            await page.addInitScript(tapsWithoutKeys);
+            await use();
+            const fixed = page.isClosed() ? 0 : await page.evaluate(() => window.__sfeTapKeysFixed ?? 0).catch(() => 0);
+            if (fixed) testInfo.annotations.push({ type: 'tap keys', description: `${fixed} click(s) without Shift` });
+        },
+        { auto: true },
+    ],
     storageState: async ({ account }, use) => use(auth(account)),
     guard: [
         async ({ page, allowedErrors }, use) => {
@@ -139,6 +188,11 @@ export const test = base.extend<Options & { guard: void; slowCpu: void; finalLay
                     ? `${message.text()} ${message.location().url}`
                     : message.text();
                 if (message.type() !== 'error' || allowed(text)) return;
+                // The browser's notice that a ResizeObserver's callback resized what it observes: the rest comes at
+                // the next frame, as the specification says (a loop that never settles would show as a page that
+                // never comes to rest). The app's global error listener logs it as "ERROR Error: …"; WebKit raises it
+                // now and then.
+                if (/^ERROR Error: ResizeObserver loop completed with undelivered notifications\.$/.test(text)) return;
                 if (/\bNG0750\b/.test(text)) cancelled.push({ text: `console: ${text}`, at: Date.now() });
                 else problems.push(`console: ${text}`);
             });

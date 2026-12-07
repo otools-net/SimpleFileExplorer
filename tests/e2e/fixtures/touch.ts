@@ -202,10 +202,11 @@ export async function pinch(
  * Taps `locator` once the page has settled after scrolling it into view (no scroll for 200 ms, its box the same over
  * two frames). WebKit (Playwright on Windows) sends a tap's `click` to what was under the finger before a scroll that
  * just happened (Playwright's own retry scrolls included): the touch events reach the ⋮ button, the click its tile.
+ * The tap is `tapSteady`'s: WebKit under load also left a still dialog button "not stable" (stacks.spec.ts, 2026-12).
  */
 export async function tapWhenSettled(page: Page, locator: Locator): Promise<void> {
     await settled(locator);
-    await locator.tap();
+    await tapSteady(locator);
 }
 
 /**
@@ -220,16 +221,18 @@ export async function press(page: Page, locator: Locator): Promise<void> {
 /**
  * `locator.tap()` that WebKit's load can't stop. Playwright taps once the element's box is the same over two animation
  * frames ("stable"); WebKit (Playwright on Windows) under a full run's load never got there for a still button
- * (accounts.spec.ts, iPhone, 2026-12): the tap waited until the test timed out. After `wait` ms of "not stable" only,
- * the same checks are made here: visible, enabled, its box the same over two frames with no scroll for 200 ms, nothing
- * over its centre; then the tap is sent without Playwright's. Waiting for anything else goes on as `tap()` does.
+ * (accounts.spec.ts, iPhone, 2026-12): the tap waited until the test timed out; or its check itself never ended, the
+ * call log stopping at "waiting for element to be visible, enabled and stable" (stacks.spec.ts' Delete, 2026-12).
+ * After `wait` ms of either, the same checks are made here: visible, enabled, its box the same over two frames with no
+ * scroll for 200 ms, nothing over its centre; then the tap is sent without Playwright's. Waiting for anything else
+ * goes on as `tap()` does.
  */
 export async function tapSteady(locator: Locator, wait = 5_000): Promise<void> {
     try {
         return await locator.tap({ timeout: wait });
     } catch (error) {
         // Waiting for something else (shown, enabled, uncovered): Playwright's own tap goes on waiting.
-        if (!(error instanceof Error) || !/not stable/.test(error.message)) return await locator.tap();
+        if (!(error instanceof Error) || !stuckOnStable(error.message)) return await locator.tap();
         test.info().annotations.push({ type: 'tap not stable', description: `${locator}` });
     }
     await expect(locator).toBeVisible();
@@ -239,7 +242,18 @@ export async function tapSteady(locator: Locator, wait = 5_000): Promise<void> {
     await locator.tap({ force: true });
 }
 
-/** `locator` scrolled into view, the page still (no scroll for 200 ms, its box the same over two frames). */
+/** A tap that timed out on "not stable", or inside the stability check (the last line of its call log). */
+function stuckOnStable(message: string): boolean {
+    // eslint-disable-next-line no-control-regex
+    const plain = message.replace(/\u001b\[[0-9;]*m/g, '');
+    return /not stable/.test(plain) || /waiting for element to be visible, enabled and stable\s*$/.test(plain);
+}
+
+/**
+ * `locator` scrolled into view, the page still (no scroll for 200 ms, its box the same over two frames). A frame is an
+ * animation frame or 50 ms, whichever comes first: WebKit (Playwright on Windows, software painting) under a full run's
+ * load gave as few as 5 animation frames in 3 s (timers ran ~30 a second), and the wait never ended (2026-12).
+ */
 async function settled(locator: Locator): Promise<void> {
     await locator.scrollIntoViewIfNeeded();
     await locator.evaluate(
@@ -260,10 +274,22 @@ async function settled(locator: Locator): Promise<void> {
                         removeEventListener('scroll', scrolled, { capture: true });
                         resolve();
                     } else {
-                        requestAnimationFrame(frame);
+                        next();
                     }
                 };
-                requestAnimationFrame(frame);
+                const next = () => {
+                    let done = false;
+                    const once = () => {
+                        if (done) return;
+                        done = true;
+                        cancelAnimationFrame(animation);
+                        clearTimeout(timer);
+                        frame();
+                    };
+                    const animation = requestAnimationFrame(once);
+                    const timer = setTimeout(once, 50);
+                };
+                next();
             }),
     );
 }

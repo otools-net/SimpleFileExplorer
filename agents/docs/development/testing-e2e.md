@@ -53,7 +53,21 @@ emulation can't see is checked on real phones by hand ([below](#by-hand-on-real-
 - WebKit under a full run's load can leave a still button "not stable" for Playwright until the test times out
   (`accounts.spec.ts` on iPhone, 2026-12): `tapSteady` (`fixtures/touch.ts`) taps, and after 5 s of "not stable"
   only makes the same checks itself (visible, enabled, still over two frames, uncovered) and taps with `force`; an
-  annotation `tap not stable` marks it. Used in `accounts.spec.ts`; use it where WebKit shows the same.
+  annotation `tap not stable` marks it. `tapWhenSettled` (so `press`) taps through it. It also takes a tap whose
+  stability check never ended (call log stopped at "waiting for element to be visible, enabled and stable": a delete
+  dialog's button, `stacks.spec.ts`, 2026-12).
+- WebKit (Windows, software painting) under load starves animation frames: 10–15 a second, once 5 in 3 s, while
+  timers ran ~30 a second (2026-12). Playwright's "stable" counts frames, so taps waited; `settled` (touch.ts) takes
+  an animation frame or 50 ms, whichever comes first.
+- WebKit (Playwright 1.64 on Windows) sometimes gives a tap's `click` `shiftKey: true`: no test presses Shift,
+  Playwright sends no modifier and the tap's `pointerdown`/`pointerup` have none. The app then does Shift+click: a
+  file's link opens a new tab instead of the viewer (design, models, office, stacks), a crumb is left to the browser
+  (folder-filter): the "iPhone tile tap opens nothing" flakes (2026-12, up to 13 of 42 in a run, none in others).
+  `tapKeys` (fixtures/test.ts) gives a click within a second of a finger's `pointerdown` that finger's keys, in the
+  WebKit touch projects, and annotates the test `tap keys`. Not known on a real iPhone.
+- The guard ignores "ERROR Error: ResizeObserver loop completed with undelivered notifications." (the browser's
+  benign notice that an observer's callback resized what it observes, logged by the app's global error listener;
+  WebKit, now and then). A loop that never settles would show as taps never "stable" and a moving page.
 - `expectOpensWithin` prints the tap's events when nothing shows (`pointerdown`/`touchend`/`click` targets, the
   element in and out): a `click` on another element than the `pointerdown` means the page moved under the finger.
 - `android-slow` (the `@timing` budgets) runs after the other devices, one test at a time (`dependencies`,
