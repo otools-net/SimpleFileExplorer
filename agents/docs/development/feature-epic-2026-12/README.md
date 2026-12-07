@@ -16,7 +16,7 @@ current").
 | 4 | [04-photo-metadata](04-photo-metadata.md) | B1 EXIF/XMP, B2 timeline, B4 on this day, B3 map | S–L |
 | 5 | [05-browsing-and-interface](05-browsing-and-interface.md) | E1 folder tree, E2 details panel, E7 PWA, E5 justified grid, E6 rubber band, E4 two panes, E10–E12 | S–M |
 | 6 | [06-pictures-and-formats](06-pictures-and-formats.md) | B7 HEIC/RAW/stacks/office/3D, B5 similar pictures | S–M each |
-| 7 | [07-video-music-reading](07-video-music-reading.md) | C1 watched/resume, C2 music, C3 tracks and markers, C4 comics, C5 OPDS, C6 casting | S–L |
+| 7 | [07-video-music-reading](07-video-music-reading.md) | C1 watched/resume, C2 music, C3 tracks and markers, C4 comics, ~~C5 OPDS~~ (not built), C6 casting | S–L |
 | 8 | [08-search-and-organisation](08-search-and-organisation.md) | D1 filter panel, D5 treemap, D7 XMP sidecars, D6 workflows, D3 full text | M–L |
 | 9 | [09-data-safety](09-data-safety.md) | G1 integrity check, G2 offline drives | M–L |
 | 10 | [10-local-ml-and-languages](10-local-ml-and-languages.md) | B6 OCR/CLIP/faces, E9 languages | M–XL |
@@ -114,7 +114,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | 4 | ~~F3 passkeys~~ done | 03 | accounts | F2 |
 | 5 | ~~B5 similar pictures~~ done | 06 | index | |
 | 5 | ~~C2 music (C2.1–C2.3)~~ done | 07 | index | |
-| 5 | C4 comics, C5 OPDS, C6.1 casting | 07 | – | C1 for C4's progress |
+| 5 | C4 comics, C6.1 casting | 07 | – | C1 for C4's progress |
 | 5 | ~~D1 filter panel and autocomplete~~ done | 08 | – | |
 | 6 | ~~A3 collections~~ done | 02 | index, accounts | A1 |
 | 6 | ~~F5 quotas, F7 webhooks~~ done | 03 | accounts | |
@@ -135,6 +135,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | – | ~~B6 local ML~~ | 10 | | **not built** (owner, 2026-12-07) |
 | – | E9 second language | 10 | | **owner names the language** (2026-12-07: not yet) |
 | – | ~~A5.2 comments, C2.4 Subsonic, C6.2 DLNA, F6.2 SMB~~ | 02, 07, 03 | | **not built** (owner, 2026-12-05) |
+| – | ~~C5 OPDS catalogue~~ | 07 | | **not built** (owner, 2026-12-07) |
 
 ## Progress
 
@@ -146,7 +147,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | 04-photo-metadata | B1, B2, B4 | B3 |
 | 05-browsing | E1, E2, E5, E6, E7 | E4, E10, E11, E12, E13 |
 | 06-pictures | B7, B5 (all built) | – |
-| 07-video-music | C1, C2, C3 | C4, C5, C6.1 |
+| 07-video-music | C1, C2, C3 | C4, C6.1 |
 | 08-search | D1 | D3, D5, D6, D7 |
 | 09 to 10 | 0 | everything (B6 not built; E9 waits for the owner) |
 

@@ -97,10 +97,11 @@ and past the middle, or ended; `PUT me/playback` and `me/playback/batch` (≤ 10
   double page, right-to-left, fit width, prefetch; first image as the thumbnail (check it already is). Progress
   through C1.3 when it exists.
 
-## C5. OPDS catalogue — S/M
+## C5. OPDS catalogue — not built (owner, 2026-12-07)
 
-- [ ] **C5.1** OPDS 1.2 Atom feeds per folder and a search feed (keyset paged), EPUB/PDF/CBZ acquisition links;
-  basic auth with an access token as password; right `files.opds`; tested with KOReader. Docs.
+- [ ] ~~**C5.1** OPDS 1.2 Atom feeds per folder and a search feed (keyset paged), EPUB/PDF/CBZ acquisition links;
+  basic auth with an access token as password; right `files.opds`; tested with KOReader. Docs.~~
+  Not built (owner, 2026-12-07).
 
 ## C6. Casting and TV — M
 
