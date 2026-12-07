@@ -331,21 +331,36 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
 - [x] **e2e flakes `listing.spec.ts:21` and `video.spec.ts:103`** fixed 2026-12-06: the scan panel moved the listing
   for one frame (`a428519c`, app fix `scan/scan-panel-place.ts`, CHANGELOG); `openVideo` quiets other tests' scans
   (`a0739365`). Not fixed: a shrinking scan panel still moves the listing up.
-- [ ] **e2e runs of two worktrees share port 5181 and `%TEMP%/sfe-e2e`** (and `SFE_E2E_SKIP_BUILD=1` reuses the
+- [x] **e2e runs of two worktrees share port 5181 and `%TEMP%/sfe-e2e`** (and `SFE_E2E_SKIP_BUILD=1` reuses the
   other's build): give each worktree its own port and work folder in `run.mjs`/the e2e server. Agents set
   `SFE_E2E_PORT` and `SFE_E2E_WORK` meanwhile. Also machine-wide: `sfe:proxy-check` and the compose project
   `sfe-security-check`.
-- [ ] **Web unit flake: `phone-card.component.spec.ts`** "offers the server's addresses…" got `…:5000/reset` once
+  Fixed 2026-12-07 (`dc7f5bd5`): each worktree gets its own e2e port (5300–5899) and `<tmp>/sfe-e2e-<folder>-<hash>` from
+  `tests/e2e/scripts/instance.mjs`; the main checkout keeps 5181 and `<tmp>/sfe-e2e`; the variables still win. Still
+  shared machine-wide: `sfe:proxy-check` and the compose project `sfe-security-check`.
+- [x] **Web unit flake: `phone-card.component.spec.ts`** "offers the server's addresses…" got `…:5000/reset` once
   (another spec's page address leaks in).
-- [ ] **e2e: `viewer-menu.spec.ts` "rename the picture shown"** fails on android under load (2 of 3; 5/5 alone); suspected
+  Fixed 2026-12-07 (`e4211d65`): `setup.ts` resets the page address to `/` before each test (`account.spec` left
+  `/reset`). Also fixed (`7ba108b4`): the `placeFormatsOnly` leak (`share-file-source.spec`, no EPUB).
+- [x] **e2e: `viewer-menu.spec.ts` "rename the picture shown"** fails on android under load (2 of 3; 5/5 alone); suspected
   `ViewerFollow` race: the change feed's refresh arriving before the rename answer looks like the file leaving.
-- [ ] **e2e: a new member of the Administrators group had no upload button** (found 2026-12-07 by F5; the quotas
+  Fixed 2026-12-07 (`f8b0ef07`, CHANGELOG Fixed): a real race. `ListingStore.refresh` waits for this tab's renames and
+  deletions (`OwnWrites`, `ListingPages.reread`); a read that a write started during is read again.
+- [x] **e2e: a new member of the Administrators group had no upload button** (found 2026-12-07 by F5; the quotas
   spec uses a server administrator instead). Check whether a space administrator lacks `files.upload` somewhere.
-- [ ] **WebKit taps never "stable" under load** (`accounts.spec.ts:156` on iPhone once).
-- [ ] **Remove from index counts tagged files only** (`taggedFiles`): files with a rating or favourites are kept as
+  Checked 2026-12-07: not a bug. Write rights, `files.upload` included, have no default group (`LibraryRights.cs`,
+  documented in the user docs); a spec must give the group the right. Owner question in the README.
+- [x] **WebKit taps never "stable" under load** (`accounts.spec.ts:156` on iPhone once).
+  Fixed 2026-12-07 (`77986e66`): `tapSteady` in `fixtures/touch.ts` (after 5 s of "not stable", its own checks, then
+  a forced tap, annotated); used in `accounts.spec.ts` only.
+- [x] **Remove from index counts tagged files only** (`taggedFiles`): files with a rating or favourites are kept as
   missing too since QW3.5–3.6; the dialog's count and wording should say so.
-- [ ] **Screenshot scenes failing**: `tags` (`selection-bar-phone.png`: `.selection-box input` null), `wizards` and `searchBox` (`getBoundingClientRect` of null; `search-help.png` out of date);
+  Fixed 2026-12-07 (`d13710c7`, CHANGELOG Fixed): `keptFiles` (tags, rating, favourites, collections, description;
+  `MissingFileRecorder.HasWhatFollows`) in the stats and in `GET`/`DELETE api/v1/index/folder`; dialog and docs say it.
+- [x] **Screenshot scenes failing**: `tags` (`selection-bar-phone.png`: `.selection-box input` null), `wizards` and `searchBox` (`getBoundingClientRect` of null; `search-help.png` out of date);
   `selection-bar-phone.png` is out of date since QW3.
+  Fixed 2026-12-07 (`3e5d627b`): `tags` (`.select-box input`), `searchBox` (`?path=Photos`) and `wizards` (the picker
+  starts in the library; path masked); the affected shots regenerated.
 
 ## Done
 

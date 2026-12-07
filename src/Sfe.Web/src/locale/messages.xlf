@@ -24925,7 +24925,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4535813184025517904">
       <notes>
-        <note category="location">src/app/library/scan/remove-from-index.dialog.html:42,44</note>
+        <note category="location">src/app/library/scan/remove-from-index.dialog.html:42,43</note>
       </notes>
       <segment>
         <source>Counting what the index holds…</source>

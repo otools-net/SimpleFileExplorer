@@ -96,7 +96,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 |---|---|---|---|---|
 | 0 | ~~QW3.6 favourites that last~~ done | 01 | index | QW3.5 |
 | 0 | ~~Fixes: initial bundle back under its warning~~ done | 01 | – | |
-| 0 | Fixes: e2e flakes, `postgres-check/run.sh`, `NG0750` | 01 | – | |
+| 0 | ~~Fixes: e2e flakes, `postgres-check/run.sh`, `NG0750`~~ done (2026-12-07 batch: worktree e2e ports, flakes, rename race, kept-files count, scenes) | 01 | – | |
 | 1 | ~~A1.0–A1.5 public shares~~ done | 02 | accounts | fixes |
 | 1 | ~~F1.0–F1.4 WebDAV server~~ done | 03 | – | fixes |
 | 1 | ~~E1 folder tree~~ done | 05 | – | fixes |
@@ -203,4 +203,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 
 ## Open questions (for the owner)
 
-- None open.
+- **Administrators and the write rights** (2026-12-07): no built-in group gets `files.upload` or the other write
+  rights (`LibraryRights.cs`, as the user docs say), so a new member of Administrators can't upload until a space
+  administrator gives the right. Should Administrators get the write rights by default? (Existing installs would get
+  them through a `since:` revision.)
