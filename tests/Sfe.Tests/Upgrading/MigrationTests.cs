@@ -296,6 +296,12 @@ public sealed class MigrationTests
             new MigrationInput(TestLibrary.SetupCode),
             TestContext.CancellationToken
         );
+        // Else the link is read from a problem: no Url, and "/" downloads the client's page.
+        Assert.AreEqual(
+            HttpStatusCode.OK,
+            made.StatusCode,
+            await made.Content.ReadAsStringAsync(TestContext.CancellationToken)
+        );
         var link = (await made.Content.ReadFromJsonAsync<BackupLink>(Json, TestContext.CancellationToken))!;
         using var download = await client.GetAsync("/" + link.Url, TestContext.CancellationToken);
         var zip = await download.Content.ReadAsByteArrayAsync(TestContext.CancellationToken);

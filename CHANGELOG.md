@@ -561,6 +561,9 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   that have a rating, a description, or are in someone's favourites or in a collection, but the dialog didn't count
   them. The dialog now counts all of them and says what SFE keeps. For programs that use the API, the answers of
   `GET` and `DELETE api/v1/index/folder` have a new property, `keptFiles`.
+- **A backup no longer fails when the database is busy for a moment.** On an install that uses SQLite, a backup
+  failed with a server error (500) if SFE was writing to the database at the same moment. This could happen on the
+  update page and in **Administration › System**. SFE now waits until the database is free, for up to 30 seconds.
 
 ## 2.0.0
 

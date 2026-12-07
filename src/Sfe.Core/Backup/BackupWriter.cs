@@ -160,7 +160,7 @@ public sealed class BackupWriter(IOptionsMonitor<BackupOptions> options, ILogger
             {
                 from.Open();
                 to.Open();
-                from.BackupDatabase(to);
+                SqliteCopy.Run(from, to);
             }
 
             zip.CreateEntryFromFile(copy, database.Entry, CompressionLevel.Fastest);
