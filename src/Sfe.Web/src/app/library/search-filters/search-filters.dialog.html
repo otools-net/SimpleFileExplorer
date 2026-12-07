@@ -1,0 +1,256 @@
+<sfe-sheet
+    #sheet
+    heading="Filters"
+    i18n-heading
+    subtitle="The filters are written into the search, so you can also change them in the search box."
+    i18n-subtitle
+    variant="search-filters"
+>
+    @if (!readable()) {
+        <p class="search-filters-note" i18n>This search has alternatives that are separated by commas. The filters
+            can't be added to a search like that, so remove the commas first.</p>
+    }
+    <form id="search-filters-form" class="search-filters-form" novalidate (submit)="$event.preventDefault(); apply()">
+        <fieldset class="search-filters-group" [disabled]="!readable()">
+            <legend i18n>Type</legend>
+            <div class="search-filters-checks">
+                @for (kind of kinds; track kind) {
+                    <label class="check">
+                        <input #check type="checkbox" [name]="'type-' + kind" [checked]="filters().types.includes(kind)"
+                               (change)="toggleKind(kind, check.checked)">
+                        <span>{{ kindLabel(kind) }}</span>
+                    </label>
+                }
+            </div>
+        </fieldset>
+
+        <fieldset class="search-filters-group" [disabled]="!readable()">
+            <legend i18n>Date taken</legend>
+            <div class="search-filters-pair">
+                <label class="field">
+                    <span class="field-label" i18n>From</span>
+                    <input #takenFrom type="text" name="taken-from" placeholder="2024" autocomplete="off"
+                           [value]="filters().takenFrom" (input)="setText('takenFrom', takenFrom.value)">
+                    @if (invalid().has('takenFrom')) {
+                        <span class="field-error" i18n>SFE can't read this date, so the search leaves it out.</span>
+                    }
+                </label>
+                <label class="field">
+                    <span class="field-label" i18n>To</span>
+                    <input #takenTo type="text" name="taken-to" placeholder="2024-07-14" autocomplete="off"
+                           [value]="filters().takenTo" (input)="setText('takenTo', takenTo.value)">
+                    @if (invalid().has('takenTo')) {
+                        <span class="field-error" i18n>SFE can't read this date, so the search leaves it out.</span>
+                    }
+                </label>
+            </div>
+            <span class="field-hint" i18n>Type a year, a month or a day, for example 2024, 2024-07 or 2024-07-14.</span>
+        </fieldset>
+
+        <fieldset class="search-filters-group" [disabled]="!readable()">
+            <legend i18n>Size</legend>
+            <div class="search-filters-pair">
+                <label class="field">
+                    <span class="field-label" i18n>At least</span>
+                    <input #sizeMin type="text" name="size-min" placeholder="10mb" autocomplete="off"
+                           [value]="filters().sizeMin" (input)="setText('sizeMin', sizeMin.value)">
+                </label>
+                <label class="field">
+                    <span class="field-label" i18n>At most</span>
+                    <input #sizeMax type="text" name="size-max" placeholder="2gb" autocomplete="off"
+                           [value]="filters().sizeMax" (input)="setText('sizeMax', sizeMax.value)">
+                </label>
+            </div>
+            @if (invalid().has('sizeMin') || invalid().has('sizeMax')) {
+                <span class="field-error" i18n>SFE can't read this size, so the search leaves it out.</span>
+            }
+            <span class="field-hint" i18n>Type a number with a unit, for example 500kb, 10mb or 2gb. A number without
+                a unit is in megabytes.</span>
+        </fieldset>
+
+        <fieldset class="search-filters-group" [disabled]="!readable()">
+            <legend i18n>Resolution</legend>
+            <label class="field">
+                <span class="field-label" i18n>Photos and videos</span>
+                <select #level name="level" (change)="setLevel(level.value)">
+                    <option value="" [selected]="!filters().level" i18n>Any resolution</option>
+                    <option value="hr" [selected]="filters().level === 'hr'" i18n>High resolution</option>
+                    <option value="lr" [selected]="filters().level === 'lr'" i18n>Low resolution</option>
+                </select>
+            </label>
+            <div class="search-filters-pair">
+                <label class="field">
+                    <span class="field-label" i18n>Width at least</span>
+                    <input #widthMin type="text" inputmode="numeric" name="width-min" placeholder="1920"
+                           autocomplete="off" [value]="filters().widthMin" (input)="setText('widthMin', widthMin.value)">
+                </label>
+                <label class="field">
+                    <span class="field-label" i18n>Height at least</span>
+                    <input #heightMin type="text" inputmode="numeric" name="height-min" placeholder="1080"
+                           autocomplete="off" [value]="filters().heightMin"
+                           (input)="setText('heightMin', heightMin.value)">
+                </label>
+            </div>
+            @if (invalid().has('widthMin') || invalid().has('heightMin')) {
+                <span class="field-error" i18n>Type a number of pixels. The search leaves this value out.</span>
+            }
+        </fieldset>
+
+        <fieldset class="search-filters-group" [disabled]="!readable()">
+            <legend i18n>Duration</legend>
+            <div class="search-filters-pair">
+                <label class="field">
+                    <span class="field-label" i18n>At least</span>
+                    <input #durationMin type="text" name="duration-min" placeholder="10m" autocomplete="off"
+                           [value]="filters().durationMin" (input)="setText('durationMin', durationMin.value)">
+                </label>
+                <label class="field">
+                    <span class="field-label" i18n>At most</span>
+                    <input #durationMax type="text" name="duration-max" placeholder="1:30:00" autocomplete="off"
+                           [value]="filters().durationMax" (input)="setText('durationMax', durationMax.value)">
+                </label>
+            </div>
+            @if (invalid().has('durationMin') || invalid().has('durationMax')) {
+                <span class="field-error" i18n>SFE can't read this duration, so the search leaves it out.</span>
+            }
+            <span class="field-hint" i18n>Type minutes, or a number with a unit, for example 90s, 10m or 1h. A time
+                such as 1:30:00 also works.</span>
+        </fieldset>
+
+        <fieldset class="search-filters-group" [disabled]="!readable()">
+            <legend i18n>Tags</legend>
+            @if (filters().tags.length) {
+                <ul class="search-filters-tags">
+                    @for (tag of filters().tags; track tag) {
+                        <li>
+                            <span>{{ tag }}</span>
+                            <button type="button" class="icon-button ghost small" aria-label="Remove this tag"
+                                    i18n-aria-label title="Remove this tag from the filters." i18n-title
+                                    (click)="removeTag(tag)">
+                                <svg sfeIcon="close"></svg>
+                            </button>
+                        </li>
+                    }
+                </ul>
+            }
+            <div class="search-filters-add">
+                <input #tag type="text" name="tag" autocomplete="off" aria-label="Tag to add" i18n-aria-label
+                       placeholder="Tag name" i18n-placeholder [value]="tagText()" (input)="tagText.set(tag.value)"
+                       (keydown.enter)="addTag($event)">
+                <button type="button" class="button" title="Add this tag to the filters." i18n-title
+                        [disabled]="!tagText().trim()" (click)="addTag()" i18n>Add</button>
+            </div>
+            <span class="field-hint" i18n>The search finds the files that have every tag in the list.</span>
+        </fieldset>
+
+        <fieldset class="search-filters-group" [disabled]="!readable()">
+            <legend i18n>Marks</legend>
+            <label class="field">
+                <span class="field-label" i18n>Rating</span>
+                <select #rating name="rating" (change)="setText('rating', rating.value)">
+                    <option value="" [selected]="!filters().rating" i18n>Any rating</option>
+                    @for (value of ratings; track value) {
+                        <option [value]="value" [selected]="filters().rating === value">{{ ratingLabel(value) }}</option>
+                    }
+                </select>
+            </label>
+            <label class="field">
+                <span class="field-label" i18n>My favourites</span>
+                <select #favourite name="favourite" (change)="setChoice('favourite', favourite.value)">
+                    <option value="" [selected]="!filters().favourite" i18n>Any file</option>
+                    <option value="yes" [selected]="filters().favourite === 'yes'" i18n>Only my favourites</option>
+                    <option value="no" [selected]="filters().favourite === 'no'" i18n>Not my favourites</option>
+                </select>
+            </label>
+            <label class="field">
+                <span class="field-label" i18n>Watched or read</span>
+                <select #watched name="watched" (change)="setChoice('watched', watched.value)">
+                    <option value="" [selected]="!filters().watched" i18n>Any file</option>
+                    <option value="yes" [selected]="filters().watched === 'yes'" i18n>Watched or read</option>
+                    <option value="no" [selected]="filters().watched === 'no'" i18n>Not watched or read yet</option>
+                </select>
+            </label>
+        </fieldset>
+
+        <fieldset class="search-filters-group" [disabled]="!readable()">
+            <legend i18n>Camera and music</legend>
+            <label class="field">
+                <span class="field-label" i18n>Camera</span>
+                <input #camera type="text" name="camera" placeholder="X100V" autocomplete="off"
+                       [value]="filters().camera" (input)="setText('camera', camera.value)">
+            </label>
+            <div class="search-filters-pair">
+                <label class="field">
+                    <span class="field-label" i18n>Artist</span>
+                    <input #artist type="text" name="artist" autocomplete="off" [value]="filters().artist"
+                           (input)="setText('artist', artist.value)">
+                </label>
+                <label class="field">
+                    <span class="field-label" i18n>Album</span>
+                    <input #album type="text" name="album" autocomplete="off" [value]="filters().album"
+                           (input)="setText('album', album.value)">
+                </label>
+            </div>
+            <div class="search-filters-pair">
+                <label class="field">
+                    <span class="field-label" i18n>Genre</span>
+                    <input #genre type="text" name="genre" autocomplete="off" [value]="filters().genre"
+                           (input)="setText('genre', genre.value)">
+                </label>
+                <label class="field">
+                    <span class="field-label" i18n>Year</span>
+                    <input #year type="text" name="year" placeholder="1990..1999" autocomplete="off"
+                           [value]="filters().year" (input)="setText('year', year.value)">
+                </label>
+            </div>
+            @if (invalid().has('year')) {
+                <span class="field-error" i18n>SFE can't read this year, so the search leaves it out.</span>
+            }
+            <span class="field-hint" i18n>The camera, the artist, the album and the genre are found by a part of their
+                name. Type a year, or a range of years such as >=2000 or 1990..1999.</span>
+        </fieldset>
+    </form>
+
+    <section class="search-filters-counts" aria-live="polite">
+        <div class="search-filters-counts-head">
+            <h3 i18n>Counts</h3>
+            <button type="button" class="button" [disabled]="counting() || !readable()"
+                    title="Count the files that this search finds, by type, extension, year taken and tag."
+                    i18n-title (click)="showCounts()" i18n>Show counts</button>
+        </div>
+        @if (countError()) {
+            <p class="field-error">{{ countError() }}</p>
+        }
+        @if (counts(); as found) {
+            <p class="search-filters-count-summary">{{ countSummary() }}</p>
+            @for (group of [
+                { title: kindsTitle, values: found.kinds },
+                { title: extensionsTitle, values: found.extensions },
+                { title: yearsTitle, values: found.years },
+                { title: tagsTitle, values: found.tags }
+            ]; track group.title) {
+                @if (group.values.length) {
+                    <h4>{{ group.title }}</h4>
+                    <ul class="search-filters-count-list">
+                        @for (count of group.values; track count.term) {
+                            <li>
+                                <button type="button" class="search-filters-count" [title]="narrowTitle"
+                                        (click)="narrow(count)">
+                                    <span>{{ group.values === found.kinds ? kindLabel(count.value) : count.value }}</span>
+                                    <span class="search-filters-count-number">{{ count.count.toLocaleString() }}</span>
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                }
+            }
+        }
+    </section>
+
+    <p sheetFooter class="search-filters-query"><code>{{ query() || '—' }}</code></p>
+    <button sheetFooter type="button" class="button"
+            title="Clear the fields of this panel. The words and the other terms of the search stay." i18n-title
+            [disabled]="!readable()" (click)="clear()" i18n>Clear the filters</button>
+    <button sheetFooter type="submit" form="search-filters-form" class="button primary" [disabled]="!readable()"
+            title="Search with these filters." i18n-title i18n>Search</button>
+</sfe-sheet>

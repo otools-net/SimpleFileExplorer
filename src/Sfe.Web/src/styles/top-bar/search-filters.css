@@ -1,0 +1,123 @@
+/* The search box's suggestions for the word typed: an icon, the label, a quiet hint at the end. */
+.search-suggestion svg {
+    flex: none;
+    color: var(--text-muted);
+}
+.search-suggestion-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.search-suggestion-hint {
+    min-width: 0;
+    margin-left: auto;
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* The filter panel: a side panel on wide screens (a sheet on phones, as every dialog.sheet). */
+@media (min-width: 761px) {
+    dialog.sheet.search-filters {
+        height: 100dvh;
+        max-height: 100dvh;
+        margin: 0 0 0 auto;
+        border-radius: var(--radius) 0 0 var(--radius);
+    }
+}
+.search-filters-note {
+    margin: 0 0 12px;
+    color: var(--danger);
+}
+.search-filters-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 0 16px;
+    padding: 0;
+    border: 0;
+}
+.search-filters-group legend {
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+.search-filters-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+}
+.search-filters-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+.search-filters-add {
+    display: flex;
+    gap: 8px;
+}
+.search-filters-add input {
+    flex: 1;
+    min-width: 0;
+}
+.search-filters-tags,
+.search-filters-count-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.search-filters-tags li {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 2px 0 10px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-3);
+}
+.search-filters-counts {
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+.search-filters-counts-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.search-filters-counts h3,
+.search-filters-counts h4 {
+    margin: 0;
+}
+.search-filters-counts h4 {
+    margin: 12px 0 6px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+.search-filters-count {
+    display: inline-flex;
+    gap: 8px;
+    min-height: 28px;
+    padding: 2px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+    color: var(--text);
+    cursor: pointer;
+}
+.search-filters-count-number {
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+.search-filters-query {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

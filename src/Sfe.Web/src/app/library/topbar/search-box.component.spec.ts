@@ -9,6 +9,7 @@ import { matchedParts, SearchHistory } from '../search-history.service';
 import { Dialogs } from '../dialogs.service';
 import { SearchBoxComponent } from './search-box.component';
 import { SEARCH_SYNTAX } from './search-help.dialog';
+import { SearchSuggestion } from '../search-filters/search-filters.models';
 
 describe('SearchBoxComponent', () => {
     let api: ApiMock;
@@ -379,6 +380,100 @@ describe('SearchBoxComponent', () => {
         });
     });
 
+    describe('word suggestions', () => {
+        const suggestion = (kind: SearchSuggestion['kind'], text: string, label = text, path?: string) => ({
+            kind,
+            text,
+            label,
+            path,
+        });
+        const labels = () => options().map((li) => li.querySelector('.search-suggestion-label')?.textContent);
+
+        beforeEach(() =>
+            api.searchSuggestions.mockResolvedValue([
+                suggestion('term', 'taken:'),
+                suggestion('tag', 't:Holiday', 'Holiday'),
+                suggestion('folder', 'Holiday 2024', 'Holiday 2024', 'Photos/Holiday 2024'),
+            ]),
+        );
+
+        it('asks the server for the word at the caret, in the folder browsed, and lists what it gives', async () => {
+            store.route.set({ path: 'Photos', q: '', sort: '', desc: false });
+            await settle();
+
+            await typeText('cats ho|', 300);
+
+            expect(api.searchSuggestions).toHaveBeenLastCalledWith(
+                { q: 'ho', path: 'Photos' },
+                expect.any(AbortSignal),
+            );
+            expect(labels()).toEqual(['taken:', 'Holiday', 'Holiday 2024']);
+            expect(active()).toBe(-1);
+            expect(input().getAttribute('aria-expanded')).toBe('true');
+        });
+
+        it('cancels the request of a word typed before', async () => {
+            await typeText('h', 300);
+            const first = api.searchSuggestions.mock.calls.at(-1)![1] as AbortSignal;
+
+            await typeText('ho', 300);
+
+            expect(first.aborted).toBe(true);
+        });
+
+        it('completes a term name with Tab and asks for its values', async () => {
+            await typeText('cats ta', 300);
+
+            const tab = await key('Tab');
+            await settle(300);
+
+            expect(tab.defaultPrevented).toBe(true);
+            expect(input().value).toBe('cats taken:');
+            expect(api.searchSuggestions).toHaveBeenLastCalledWith({ q: 'taken:', path: '' }, expect.any(AbortSignal));
+        });
+
+        it('takes the suggestion picked with the arrows on Enter, and searches it', async () => {
+            await typeText('ho', 300);
+
+            await key('ArrowDown');
+            await key('ArrowDown');
+            const enter = await key('Enter');
+
+            expect(enter.defaultPrevented).toBe(true);
+            expect(input().value).toBe('t:Holiday ');
+            expect(navigate).toHaveBeenCalledWith({ q: 't:Holiday' }, { replace: false });
+        });
+
+        it('opens a folder picked, instead of searching it', async () => {
+            await typeText('ho', 300);
+
+            options()[2].click();
+
+            expect(navigate).toHaveBeenCalledWith({ path: 'Photos/Holiday 2024', q: '' });
+            expect(input().value).toBe('');
+        });
+
+        it('closes with Escape, and leaves Enter to search the box when none is picked', async () => {
+            await typeText('ho', 300);
+
+            const enter = await key('Enter');
+            await typeText('ho', 300);
+            await key('Escape');
+
+            expect(enter.defaultPrevented).toBe(false);
+            expect(list().hidden).toBe(true);
+        });
+
+        it('asks nothing in a connection: its search is not the library', async () => {
+            store.route.set({ c: 3, path: '', q: '', sort: '', desc: false });
+            await settle();
+
+            await typeText('ho', 300);
+
+            expect(api.searchSuggestions).not.toHaveBeenCalled();
+        });
+    });
+
     describe('syntax help', () => {
         const dialog = () => element.querySelector<HTMLDialogElement>('dialog.search-help')!;
         const examples = () => [...dialog().querySelectorAll<HTMLButtonElement>('.search-help-example')];
@@ -435,7 +530,7 @@ describe('SearchBoxComponent', () => {
             await typeText('');
 
             expect(list().hidden).toBe(false);
-            expect(list().getAttribute('aria-label')).toBe('Recent searches');
+            expect(list().getAttribute('aria-label')).toBe('Suggestions and recent searches');
             expect(texts()).toEqual(['cats', 'dogs']);
             expect(JSON.parse(localStorage.getItem('sfe.searchHistory')!)).toEqual(['cats', 'dogs']);
         });

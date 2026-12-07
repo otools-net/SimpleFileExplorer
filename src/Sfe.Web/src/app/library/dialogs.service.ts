@@ -17,6 +17,7 @@ import type { ViewerComponent } from './viewer/viewer.component';
 import type { RemoveFromIndexDialog } from './scan/remove-from-index.dialog';
 import type { FolderExclusionsDialog } from './scan/folder-exclusions.dialog';
 import type { SearchHelpDialog } from './topbar/search-help.dialog';
+import type { SearchFiltersDialog } from './search-filters/search-filters.dialog';
 import type { SearchLinkDialog } from './quick-links/search-link.dialog';
 import type { PhoneLinkDialog } from './phone-link/phone-link.dialog';
 import type { FolderTreeSheetDialog } from './folder-tree/folder-tree-sheet.dialog';
@@ -40,6 +41,8 @@ export class Dialogs {
     readonly folderExclusions = signal<FolderExclusionsDialog | null>(null);
     readonly imageEditor = signal<ImageEditorDialog | null>(null);
     readonly searchHelp = signal<SearchHelpDialog | null>(null);
+    /** The filter panel of the search box. */
+    readonly searchFilters = signal<SearchFiltersDialog | null>(null);
     /** Save this search, and Rename of a saved search. */
     readonly searchLink = signal<SearchLinkDialog | null>(null);
     /** New folder and Rename. */

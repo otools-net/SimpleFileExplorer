@@ -17,6 +17,7 @@ import {
     ConnectionSearchResults,
 } from '../../library/library.models';
 import type { OnThisDay, TimelineBuckets } from '../../library/timeline/timeline.models';
+import type { SearchFacets, SearchSuggestion } from '../../library/search-filters/search-filters.models';
 import { LogQuery, LogSearchResult } from '../../logs/log.models';
 import { TaskOverview, TaskRunDetails, TaskSchedule, TaskScheduleInput } from '../../tasks/task.models';
 import { ClientConfig } from '../models/config.models';
@@ -25,13 +26,7 @@ import { TaskActionResult, TaskInfo, TaskKind, TaskRunPage } from '../models/tas
 import { helpFile } from '../../help/help-files';
 import { HelpIndex } from '../../help/help.models';
 import { SyncDryRunPage, SyncJobInput, SyncJobView } from '../models/sync.models';
-import {
-    WebhookCreated,
-    WebhookDelivery,
-    WebhookInput,
-    WebhookList,
-    WebhookView,
-} from '../models/webhook.models';
+import { WebhookCreated, WebhookDelivery, WebhookInput, WebhookList, WebhookView } from '../models/webhook.models';
 
 /**
  * The routes of the library (the base of `Api`): the client's configuration, the help, browsing and searching, the
@@ -56,6 +51,12 @@ export abstract class LibraryRoutes extends ApiRequests {
         this.post<FolderCover[]>('browse/covers', { paths }, signal);
     /** `after`: the `next` value of the previous page; a connection's files: `connectionSearch` (its index). */
     readonly search = (query: SearchAsk, signal?: AbortSignal) => this.get<SearchResults>('search', query, signal);
+    /** Suggestions for the word `q` being typed in the search box, searching in `path`. */
+    readonly searchSuggestions = (query: { q: string; path: string }, signal?: AbortSignal) =>
+        this.get<SearchSuggestion[]>('search/suggest', query, signal);
+    /** The files a search finds counted by kind, extension, year taken and tag (the filter panel's counts). */
+    readonly searchFacets = (query: { q: string; path: string }, signal?: AbortSignal) =>
+        this.get<SearchFacets>('search/facets', query, signal);
     /** How many pictures and videos of a folder (or a search there) were taken each month: the timeline's sizes. */
     readonly timeline = (query: { path: string; q: string }, signal?: AbortSignal) =>
         this.get<TimelineBuckets>('timeline', query, signal);
@@ -124,8 +125,7 @@ export abstract class LibraryRoutes extends ApiRequests {
     readonly deleteWebhook = (id: number) => this.changeOrRefused<void>('DELETE', `webhooks/${id}`);
     readonly renewWebhookSecret = (id: number) =>
         this.changeOrRefused<{ secret: string }>('POST', `webhooks/${id}/secret`);
-    readonly testWebhook = (id: number) =>
-        this.changeOrRefused<{ deliveryId: number }>('POST', `webhooks/${id}/test`);
+    readonly testWebhook = (id: number) => this.changeOrRefused<{ deliveryId: number }>('POST', `webhooks/${id}/test`);
     readonly webhookDeliveries = (id: number) => this.get<WebhookDelivery[]>(`webhooks/${id}/deliveries`);
 
     readonly logs = (query: LogQuery, signal?: AbortSignal) => this.get<LogSearchResult>('logs', { ...query }, signal);

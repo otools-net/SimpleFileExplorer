@@ -21,12 +21,15 @@ import { ListingStore } from '../listing.store';
 import { SearchBoxState } from '../search-explain/search-box-state';
 import { matchedParts, SearchHistory } from '../search-history.service';
 import { SearchHelpDialog } from './search-help.dialog';
+import { SearchFiltersDialog } from '../search-filters/search-filters.dialog';
 import { Dialogs } from '../dialogs.service';
 import { ConfigService } from '../../core/config.service';
 import { canSaveSearch, saveSearch } from '../quick-links/save-search';
 import { historyEntryTarget } from './search-history-menu';
 import { scopeText, scopeTitle } from './search-scope';
 import { SearchScopeMenu } from './search-scope-menu';
+import type { ShownSuggestion } from '../search-filters/search-suggest';
+import { SearchBoxSuggestions } from './search-box-suggestions';
 
 const LIVE_SEARCH_MIN_LENGTH = 4; // search as you type once the query is longer than 3 characters
 const LIVE_SEARCH_DELAY = 300; // ms of typing pause before the search runs
@@ -35,12 +38,13 @@ const LIST_ID = 'search-suggestions';
 /**
  * The search box: searches as you type (after a pause, once the query is long enough), in the folder browsed.
  * While a `t:` term is typed it suggests tags; a half-typed tag name matches nothing, so the live search waits until
- * a tag is picked or the caret leaves the term. Elsewhere it suggests the searches made before (`SearchHistory`),
- * those starting with the text first; a search is kept when submitted, picked, or when the box is left on its results.
+ * a tag is picked or the caret leaves the term. Elsewhere it suggests what completes the word (`SearchBoxSuggestions`),
+ * then the searches made before (`SearchHistory`), those starting with the text first; a search is kept when
+ * submitted, picked, or when the box is left on its results. The filter panel is deferred, opened by its button.
  */
 @Component({
     selector: 'form[sfeSearchBox]',
-    imports: [IconComponent, SearchHelpDialog, TagChipComponent, ContextMenuDirective],
+    imports: [IconComponent, SearchHelpDialog, SearchFiltersDialog, TagChipComponent, ContextMenuDirective],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'search', role: 'search', autocomplete: 'off', '(submit)': 'submit($event)' },
     templateUrl: './search-box.component.html',
@@ -59,6 +63,9 @@ export class SearchBoxComponent {
 
     protected readonly listId = LIST_ID;
     protected readonly options = signal<TagDetails[]>([]);
+    /** What completes the word typed (not in a tag term), listed before the searches made before. */
+    protected readonly server = new SearchBoxSuggestions(this.api);
+    protected readonly suggestions = this.server.items;
     /** Searches made before, suggested while no tag term is typed. */
     protected readonly recent = signal<string[]>([]);
     /** The text the searches were suggested for, shown in bold in them. */
@@ -69,7 +76,7 @@ export class SearchBoxComponent {
     protected readonly describe = describeTag;
     protected readonly hideExplanation = $localize`Hide the explanation of this search.`;
     protected readonly showExplanation = $localize`Explain this search in plain words.`;
-    protected readonly recentLabel = $localize`Recent searches`;
+    protected readonly suggestionsLabel = $localize`Suggestions and recent searches`;
     protected readonly tagsLabel = $localize`Tags`;
 
     private liveSearchTimer = 0;
@@ -132,6 +139,11 @@ export class SearchBoxComponent {
         input.select();
     }
 
+    /** The filter panel, once its deferred chunk has registered it. */
+    protected openFilters(): void {
+        this.dialogs.searchFilters()?.open();
+    }
+
     /** The syntax help, once its deferred chunk has registered it. */
     protected openHelp(): void {
         this.dialogs.searchHelp()?.open();
@@ -185,6 +197,7 @@ export class SearchBoxComponent {
         const request = ++this.sequence;
         if (!term) {
             this.showRecent();
+            void this.loadSuggestions(request);
             return;
         }
         this.recent.set([]);
@@ -201,6 +214,34 @@ export class SearchBoxComponent {
         this.active.set(options.length ? 0 : -1);
         this.emptyText.set(term.text ? $localize`No tag matches “${term.text}:text:”.` : $localize`No tags yet.`);
         this.suggesting.set(true);
+    }
+
+    /** The server's suggestions for the word typed; not in a connection's files (they come from the library). */
+    private async loadSuggestions(request: number): Promise<void> {
+        const input = this.input().nativeElement;
+        if (this.store.route().c != null) return;
+        const current = () => request === this.sequence && document.activeElement === input;
+        if (!(await this.server.load(input, this.store.route().path, current))) return;
+        this.active.set(-1);
+        this.suggesting.set(this.suggestions().length > 0 || this.recent().length > 0);
+    }
+
+    /** Completes the word typed (a term's name, then its values are suggested; else searched), or opens a folder. */
+    protected pickSuggestion(suggestion: ShownSuggestion): void {
+        const input = this.input().nativeElement;
+        this.hideSuggestions();
+        if (suggestion.kind === 'folder') {
+            input.value = '';
+            this.search.text.set('');
+            input.blur();
+            this.store.navigate({ path: suggestion.path ?? '', q: '' });
+            return;
+        }
+        if (!this.server.apply(input, suggestion)) return;
+        this.search.text.set(input.value);
+        clearTimeout(this.liveSearchTimer);
+        if (suggestion.text.endsWith(':')) void this.updateSuggestions();
+        else this.liveSearch(true);
     }
 
     /** Leaving the box on the results of what it holds (searched as typed) keeps that search. */
@@ -258,9 +299,8 @@ export class SearchBoxComponent {
 
     protected onKeydown(event: KeyboardEvent): void {
         if (!this.suggesting()) return;
-        const recent = this.recent();
-        if (recent.length) {
-            this.onHistoryKeydown(event, recent);
+        if (this.recent().length || this.suggestions().length) {
+            this.onListKeydown(event);
             return;
         }
         const options = this.options();
@@ -307,6 +347,7 @@ export class SearchBoxComponent {
 
     private hideSuggestions(): void {
         this.sequence++;
+        this.server.clear();
         this.options.set([]);
         this.recent.set([]);
         this.active.set(-1);
@@ -318,22 +359,33 @@ export class SearchBoxComponent {
         const input = this.input().nativeElement;
         const recent = document.activeElement === input ? this.history.suggest(input.value) : [];
         this.options.set([]);
+        this.server.clear();
         this.recent.set(recent);
         this.recentFor.set(input.value);
         this.active.set(-1);
         this.suggesting.set(recent.length > 0);
     }
 
-    /** The arrows go round the searches and back to none (-1); Enter searches the highlighted one, else the box. */
-    private onHistoryKeydown(event: KeyboardEvent, recent: string[]): void {
+    /**
+     * The suggestions, then the searches made before: the arrows go round them and back to none (-1); Enter takes the
+     * highlighted one, else searches the box; Tab completes the word with the highlighted suggestion, or the first.
+     */
+    private onListKeydown(event: KeyboardEvent): void {
+        const suggestions = this.suggestions();
+        const recent = this.recent();
+        const active = this.active();
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault();
-            const count = recent.length + 1;
-            this.active.update((active) => ((active + 1 + (event.key === 'ArrowDown' ? 1 : -1) + count) % count) - 1);
+            const count = suggestions.length + recent.length + 1;
+            this.active.set(((active + 1 + (event.key === 'ArrowDown' ? 1 : -1) + count) % count) - 1);
             this.scrollActiveIntoView();
-        } else if (event.key === 'Enter' && this.active() >= 0) {
+        } else if (event.key === 'Enter' && active >= 0) {
             event.preventDefault();
-            this.pickRecent(recent[this.active()]);
+            if (active < suggestions.length) this.pickSuggestion(suggestions[active]);
+            else this.pickRecent(recent[active - suggestions.length]);
+        } else if (event.key === 'Tab' && !event.shiftKey && suggestions.length) {
+            event.preventDefault();
+            this.pickSuggestion(suggestions[active >= 0 && active < suggestions.length ? active : 0]);
         } else if (event.key === 'Escape') {
             event.preventDefault();
             this.hideSuggestions();
