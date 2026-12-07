@@ -28,6 +28,7 @@ export class OpeningCommands {
         openFolder: (scope) => this.single(scope) && this.openFolder(scope),
         openAsText: (scope) => this.single(scope) && this.openAsText(scope),
         openAsArchive: (scope) => this.single(scope) && this.openAsArchive(scope),
+        readAsComic: (scope) => this.single(scope) && this.readAsComic(scope),
         editText: (scope) => this.single(scope) && this.editText(scope),
         editPicture: (scope) => this.single(scope) && this.editPicture(scope),
     };
@@ -110,6 +111,19 @@ export class OpeningCommands {
             icon: 'extract',
             title: $localize`Show the files and folders inside it, in the viewer.`,
             run: () => this.dialogs.viewer()?.open(item, { asArchive: true }),
+        };
+        return refused(entry, this.store.can(Rights.viewFiles, item), 'view', [item.name]);
+    }
+
+    /** A folder of the library: its pictures read as the pages of a comic book, on a page of their own. */
+    private readAsComic({ item }: ItemScope): ItemMenuEntry | null {
+        if (item.kind !== 'directory' || !formatOf(item, { asComic: true })) return null;
+        const entry: ItemMenuEntry = {
+            id: 'readAsComic',
+            label: $localize`Read as a comic`,
+            icon: 'image',
+            title: $localize`Read the pictures of this folder page by page, as a comic book.`,
+            run: () => void this.router.navigate(['/view'], { queryParams: { path: item.path, asComic: '1' } }),
         };
         return refused(entry, this.store.can(Rights.viewFiles, item), 'view', [item.name]);
     }

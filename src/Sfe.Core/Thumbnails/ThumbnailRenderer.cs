@@ -4,6 +4,7 @@ using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Options.Viewing;
 using Otools.Net.Sfe.Core.Pictures;
+using Otools.Net.Sfe.Core.Pictures.Comics;
 using Otools.Net.Sfe.Core.Pictures.Design;
 using Otools.Net.Sfe.Core.Pictures.Office;
 
@@ -25,14 +26,18 @@ public sealed class ThumbnailRenderer(
 
     /// <summary>
     /// The files that get a thumbnail: pictures, videos, audio files (their cover, else their waveform:
-    /// <see cref="AudioThumbnails"/>), and the office documents (<see cref="OfficeFormats"/>) and design files
-    /// (<see cref="DesignFormats"/>) that may hold a picture of their own.
+    /// <see cref="AudioThumbnails"/>), the office documents (<see cref="OfficeFormats"/>) and design files
+    /// (<see cref="DesignFormats"/>) that may hold a picture of their own, and comic books (their first page:
+    /// <see cref="ComicFormats"/>).
     /// </summary>
     /// <param name="kind">The file's kind, from its extension.</param>
     /// <param name="extension">With or without the leading dot.</param>
     public static bool HasThumbnail(ItemKind kind, string extension) =>
         kind is ItemKind.Video or ItemKind.Image or ItemKind.Audio
-        || (kind == ItemKind.File && (OfficeFormats.IsOffice(extension) || DesignFormats.IsDesign(extension)));
+        || (kind == ItemKind.File && HoldsPicture(extension));
+
+    private static bool HoldsPicture(string extension) =>
+        OfficeFormats.IsOffice(extension) || DesignFormats.IsDesign(extension) || ComicFormats.IsComic(extension);
 
     /// <summary>
     /// The ffmpeg found can make the thumbnail of a file with this extension: SVG drawings need its librsvg reader

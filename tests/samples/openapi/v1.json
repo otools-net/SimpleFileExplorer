@@ -9032,6 +9032,103 @@
         ]
       }
     },
+    "/api/v1/files/comic/pages": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "The pages of a comic book (an archive of pictures), in reading order.",
+        "description": "The pictures of the archive (JPEG, PNG, GIF, WebP, AVIF, BMP), in reading order: their paths compared\nfolder by folder, numbers by their value (\"page 2\" before \"page 10\"). At most 10000 pages,\nfound among the first 100000 files of the list (`complete` false past either). Encrypted\npictures are left out and counted (`encrypted`). The first question reads the archive's list, as\n`GET explore` does: 202 while it is read (ask again), the same limits and refusals.",
+        "operationId": "GetComicPages",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComicPages"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchiveReading"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.view"
+          ]
+        ]
+      }
+    },
+    "/api/v1/files/comic/page/{archive}/{id}/{name}": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "One page of a comic book: a picture inside the archive, shown as it is read.",
+        "description": "`archive` is the archive's path, UTF-8 in base64url; `id` the page's id from `comic/pages`; `name` its\nname. Only pictures; always shown, never downloaded (`files.view` is enough). Larger than\n`Files:Archives:MaxPreviewMegabytes`: 413. The same checks as `GET explore/entry`.",
+        "operationId": "GetComicPage",
+        "parameters": [
+          {
+            "name": "archive",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.view"
+          ]
+        ]
+      }
+    },
     "/api/v1/settings": {
       "get": {
         "tags": [
@@ -17435,6 +17532,70 @@
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "ComicPage": {
+        "required": [
+          "id",
+          "name",
+          "path",
+          "size"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "size": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "ComicPages": {
+        "required": [
+          "pages",
+          "complete",
+          "needsPassword",
+          "encrypted"
+        ],
+        "type": "object",
+        "properties": {
+          "pages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComicPage"
+            }
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "needsPassword": {
+            "type": "boolean"
+          },
+          "encrypted": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
               "integer",
               "string"
             ],

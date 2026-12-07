@@ -52,6 +52,15 @@ describe('PreviewsService', () => {
             expect(previews.sources(item(name)), name).toEqual([`api/v1/thumbnails/${name}`]);
     });
 
+    it('shows comic books by their first page, which the server takes out of them', async () => {
+        await setUp();
+        const previews = TestBed.inject(PreviewsService);
+
+        for (const name of ['issue1.cbz', 'manga.CBR', 'old.cb7', 'scans.cbt'])
+            expect(previews.sources(item(name, { kind: 'file' })), name).toEqual([`api/v1/thumbnails/${name}`]);
+        expect(previews.sources(item('backup.zip', { kind: 'file' }))).toEqual([]);
+    });
+
     it("shows an audio file by the server's thumbnail (its cover, else its waveform), square at first", async () => {
         await setUp();
         const previews = TestBed.inject(PreviewsService);

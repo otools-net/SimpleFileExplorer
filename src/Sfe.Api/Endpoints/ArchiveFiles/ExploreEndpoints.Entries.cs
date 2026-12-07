@@ -4,7 +4,6 @@ using Otools.Net.Sfe.Api.Endpoints.Browsing;
 using Otools.Net.Sfe.Api.Endpoints.Viewers;
 using Otools.Net.Sfe.Api.Security.ExposureChecks;
 using Otools.Net.Sfe.Api.Security.RateLimits;
-using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Files.Compression;
 using Otools.Net.Sfe.Core.Files.Compression.Catalogs;
 using Otools.Net.Sfe.Core.Files.Compression.Reading;
@@ -195,39 +194,18 @@ public static partial class ExploreEndpoints
         $"{ArchiveCatalogs.KeyOf(canonical, archive.Length, archive.LastWriteTimeUtc)[..16]}-{id:x}";
 
     /// <summary>
-    /// An entry by its id (and its name, when given: it must be that), or by its path in the archive.
-    /// </summary>
-    private sealed record EntryKey(long? Id, string? Name, string? At);
-
-    /// <summary>What <see cref="OpenEntryAsync"/> opens, and how: see there.</summary>
-    private sealed record EntryOpening(string? Path, EntryKey Key, long? MaxSize, string? Unlock, bool Stored = false);
-
-    /// <param name="Refused">Why it isn't opened (404, 403, a problem); else <paramref name="Data"/> is the entry's
-    /// content, held to its declared size.</param>
-    /// <param name="Data">The entry's content, held to its declared size; null when refused.</param>
-    /// <param name="File">The entry; null when refused.</param>
-    /// <param name="Full">The archive's full path.</param>
-    /// <param name="Canonical">The archive's path in the library.</param>
-    private sealed record OpenedEntry(
-        Results<FileStreamHttpResult, NotFound, ForbidHttpResult, ProblemHttpResult>? Refused,
-        Stream? Data,
-        ArchiveFile? File,
-        string Full,
-        string Canonical
-    );
-
-    /// <summary>
-    /// A file of an archive opened to be read (<c>files.view</c> and <c>files.download</c> at the archive): only from a
-    /// list already read (it never starts one), found as its key says; refused larger than its maximum size (413),
-    /// claiming more than the compression ratio allows (422), encrypted without the password (403), or when reaching
-    /// it would unpack too much before it (413). <see cref="EntryOpening.Stored"/>: a stored, unencrypted zip entry
-    /// comes as a seekable slice of the archive, whatever its size (nothing is unpacked).
+    /// A file of an archive opened to be read (the opening's rights at the archive: <c>files.view</c> and
+    /// <c>files.download</c> unless it says otherwise): only from a list already read (it never starts one), found as
+    /// its key says; refused larger than its maximum size (413), claiming more than the compression ratio allows (422),
+    /// encrypted without the password (403), or when reaching it would unpack too much before it (413).
+    /// <see cref="EntryOpening.Stored"/>: a stored, unencrypted zip entry comes as a seekable slice of the archive,
+    /// whatever its size (nothing is unpacked).
     /// </summary>
     private static async Task<OpenedEntry> OpenEntryAsync(ExploreServices services, EntryOpening opening)
     {
         var (catalogs, _, _, _, _, unlocks, _, _, current, context) = services;
         var options = services.Options.CurrentValue;
-        var (full, canonical, refused) = await ResolveAsync(services, opening.Path, Rights.ViewFiles, Rights.Download);
+        var (full, canonical, refused) = await ResolveAsync(services, opening.Path, opening.Needed);
         var opener = new EntryOpener(full, canonical, options.Files.Archives);
         if (refused is { } forbidden)
             return opener.Refused(forbidden ? TypedResults.Forbid() : TypedResults.NotFound());

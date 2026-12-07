@@ -132,6 +132,7 @@ public static partial class ExploreEndpoints
 
         MapListing(explore);
         MapEntries(explore);
+        MapComics(api);
         api.MapPost("/files/jobs/extract", Extract)
             .RequireRight(Rights.ExtractFiles)
             .RequireRateLimiting(RequestLimits.Unlock)

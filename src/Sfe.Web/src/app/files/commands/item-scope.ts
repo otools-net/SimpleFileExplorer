@@ -20,6 +20,7 @@ export type ItemCommandId =
     | 'openFolder'
     | 'openAsText'
     | 'openAsArchive'
+    | 'readAsComic'
     | 'playFolder'
     | 'playPlaylist'
     | 'playAfter'

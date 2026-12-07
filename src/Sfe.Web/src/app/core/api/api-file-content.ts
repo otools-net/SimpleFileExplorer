@@ -9,6 +9,7 @@ import { TextVersion, SubtitleVideo, SaveTextResult, EditedImage, SaveImageResul
 import { FileDetails, FileNote, ItemProperties, FileOperationResult } from '../models/models';
 import { placeRoute } from '../connection-place';
 import type { PlaylistView } from '../../formats/playlist/playlist.models';
+import type { ComicPagesAnswer } from '../../formats/comic/comic.models';
 
 /**
  * The routes of what files hold (a base of `Api`): properties, archives explored, texts read and saved, pictures
@@ -103,6 +104,9 @@ export abstract class FileContentRoutes extends FileRoutes {
      */
     readonly unlockArchive = (path: string, password: string) =>
         this.post<ArchiveUnlockAnswer>('files/explore/unlock', { path, password });
+    /** The pages of a comic book (its pictures, in reading order), the reading of its list so far, or 409. */
+    readonly comicPages = (path: string, signal?: AbortSignal) =>
+        this.get<ComicPagesAnswer>('files/comic/pages', { path }, signal);
     /** A text file (413 `too-large`, 415 `not-text`), in `encoding` if given; a connection's (read only) if given. */
     readonly textFile = (path: string, signal?: AbortSignal, encoding?: string | null, connection?: number | null) =>
         this.get<TextFile>(`${placeRoute(connection)}files/text`, { path, encoding }, signal);

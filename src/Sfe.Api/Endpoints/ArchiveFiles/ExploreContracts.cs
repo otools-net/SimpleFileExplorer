@@ -153,3 +153,16 @@ public sealed record ArchiveTextQuery(
     [FromQuery(Name = "encoding")] string? Encoding,
     [FromHeader(Name = ExploreEndpoints.UnlockHeader)] string? Unlock
 );
+
+/// <param name="Id">Its id in the archive's listing (the page's address names it).</param>
+/// <param name="Name">Its file name.</param>
+/// <param name="Path">Its path in the archive (folders separated by <c>/</c>).</param>
+/// <param name="Size">Bytes once extracted.</param>
+public sealed record ComicPage(long Id, string Name, string Path, long Size);
+
+/// <param name="Pages">The pictures of the archive, in reading order.</param>
+/// <param name="Complete">False when not every page may be there: the archive's list stopped, or a bound of the
+/// route cut it.</param>
+/// <param name="NeedsPassword">The archive's list is encrypted: its pages can't be listed.</param>
+/// <param name="Encrypted">Pictures left out because their data is encrypted.</param>
+public sealed record ComicPages(IReadOnlyList<ComicPage> Pages, bool Complete, bool NeedsPassword, int Encrypted);

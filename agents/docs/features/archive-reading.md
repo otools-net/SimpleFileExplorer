@@ -19,7 +19,7 @@ proportion to its entries.
 | `.tar.gz`/`.tgz`, `.tar.bz2`, `.tar.xz` | extract; explore only up to `MaxCompressedTarMegabytes` | later, if asked | **the whole stream decompressed**: no index exists |
 | `.gz`, `.bz2`, `.xz` alone (one file) | extract only | no | nothing (one file) |
 
-`.cbz`/`.cbr`, `.epub`, `.docx` are zips too but keep their own viewer: "Open as archive" explores them
+`.cbz`/`.cbr`, `.epub`, `.docx` are zips too but keep their own viewer (comics: [comic-reader](comic-reader.md), which lists their pictures from the same catalogs): "Open as archive" explores them
 ([archive-viewer](archive-viewer.md)).
 
 - `ArchiveFormats.Detect(path)`: the first 512 bytes decide the family (zip `PK\3\4` or `PK\5\6`, 7z, `Rar!`, gzip,

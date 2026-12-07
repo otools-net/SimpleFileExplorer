@@ -219,6 +219,49 @@ with Draco, meshopt or KTX2. A model larger than 64 MB isn't shown, and neither 
 larger than 128 MB together. Download these models and open them in a 3D program. The listings show these files with
 their file icon: SFE makes no thumbnails of 3D models.
 
+## Comic books
+
+Comic books open in the viewer as a reader, page by page. SFE reads CBZ, CB7, CBR and CBT files (`.cbz`, `.cb7`,
+`.cbr`, `.cbt`), which are archives of pictures. A folder of pictures can be read as a comic book too: open the
+folder's menu (right click, or ⋮) and choose **Read as a comic**. The folder then opens on a page of its own.
+
+![A comic book in the viewer, two pages side by side](../images/viewer-comic.png)
+
+The pages come in the order of their names, and SFE reads the numbers in the names as numbers, so `Page 2` comes
+before `Page 10`. When the pages are in folders, such as one folder for each chapter, SFE reads the folders in the
+same order. The files in a comic book that aren't pictures, such as `ComicInfo.xml`, are left out.
+
+The bar at the top has these choices, and this browser keeps them for the next comic books:
+
+| Choice | |
+|---|---|
+| **One page**, **Two pages**, **Scroll** | Shows one page at a time, two pages side by side as in a printed book, or all the pages one under the other. With two pages, the cover is shown alone, and so is a page that is wider than it is tall, because such a page is usually two pages drawn as one picture. |
+| **Fit width**, **Fit height**, **Original size** | Makes the pages as wide as the window, as tall as the window, or shows them at the size of their pictures. |
+| **Right to left** | Reads the pages from right to left, as manga are read. With two pages, the first page is then on the right. |
+
+To turn the pages:
+
+- Press <kbd>→</kbd> or <kbd>←</kbd>. When you read right to left, <kbd>←</kbd> goes to the next page.
+- Press <kbd>Space</kbd> or <kbd>Page Down</kbd>. If the page is taller than the window, these keys scroll down first,
+  then they turn the page. <kbd>Home</kbd> and <kbd>End</kbd> go to the first and the last page.
+- Click or tap the left or the right third of the page. The middle third does nothing, so that you can scroll.
+- On a phone, swipe sideways.
+- Turn the mouse wheel when the page can't scroll any further.
+- Type a page number in the box of the bar and press <kbd>Enter</kbd>.
+
+SFE loads the next pages while you read, so they show at once when you turn to them.
+
+A comic book opens at the page where you stopped reading it, as a PDF does (see
+[Where you stopped reading](text-files.md#where-you-stopped-reading)). It counts as read when you reach its last page.
+A folder that you read as a comic book opens where you stopped in this browser only.
+
+In the listings, a comic book shows its first page as its picture. SFE needs [ffmpeg](../administration/thumbnails.md)
+to make this picture, as for photos.
+
+Some comic books can't be read here. SFE can't list the pages of a comic book whose list of files is protected by a
+password. For a comic book whose pictures are protected by a password, choose **Open as archive**, type the password,
+and open its pictures one by one. SFE shows at most 10,000 pages of a comic book or a folder. The files of connections
+aren't read as comic books. Download them instead.
 ## Flash movies
 
 Flash movies and games (`.swf`) play in the viewer, through [Ruffle](https://ruffle.rs), a Flash Player emulator that

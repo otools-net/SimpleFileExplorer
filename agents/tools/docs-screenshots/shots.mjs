@@ -2478,6 +2478,61 @@ const scenes = {
             fs.rmSync(folder, { recursive: true, force: true });
         }
     },
+    /**
+     * A comic book (comic-reader.md), in a folder made for the shot and removed after: pages drawn in the browser from
+     * photos of the library (panels with captions), saved as a CBZ, read two pages side by side in the viewer.
+     */
+    async comics() {
+        const folder = path.join(process.env.SFE_LIBRARY, 'Documents', 'Comics');
+        const b = await session({ height: 760 });
+        try {
+            await b.open('?path=Documents');
+            const photos = ['2025 Mountains/Summit.jpg', '2025 Mountains/Forest trail.jpg', '2025 Mountains/Valley at noon.jpg',
+                '2025 Mountains/Starry sky.jpg', '2024 Beach trip/Lighthouse.jpg']
+                .map(name => fs.readFileSync(path.join(process.env.SFE_LIBRARY, 'Photos', name)).toString('base64'));
+            const pages = JSON.parse(await b.eval(`(async () => {
+                const photos = await Promise.all(${JSON.stringify(photos)}.map(data => createImageBitmap(new Blob(
+                    [Uint8Array.from(atob(data), c => c.charCodeAt(0))], { type: 'image/jpeg' }))));
+                const captions = ['The climb starts at dawn.', 'Into the forest…', 'A lake on the way!', 'Night at the hut.',
+                    'The light keeper waves.', 'Home again.'];
+                const panel = (g, photo, x, y, w, h, caption) => {
+                    const scale = Math.max(w / photo.width, h / photo.height);
+                    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+                    g.drawImage(photo, x + (w - photo.width * scale) / 2, y + (h - photo.height * scale) / 2, photo.width * scale, photo.height * scale);
+                    g.restore(); g.lineWidth = 6; g.strokeStyle = '#111'; g.strokeRect(x, y, w, h);
+                    g.font = 'bold 26px sans-serif'; const width = g.measureText(caption).width + 28;
+                    g.fillStyle = '#fff8dc'; g.fillRect(x + 14, y + 14, width, 44); g.strokeRect(x + 14, y + 14, width, 44);
+                    g.fillStyle = '#111'; g.fillText(caption, x + 28, y + 45);
+                };
+                const pages = [];
+                for (let n = 0; n < 6; n++) {
+                    const c = document.createElement('canvas'); c.width = 600; c.height = 900;
+                    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 600, 900);
+                    if (n === 0) {
+                        panel(g, photos[0], 24, 24, 552, 852, 'Hut adventures');
+                    } else {
+                        panel(g, photos[n % 5], 24, 24, 552, 410, captions[(2 * n - 2) % 6]);
+                        panel(g, photos[(n + 2) % 5], 24, 458, 552, 418, captions[(2 * n - 1) % 6]);
+                    }
+                    pages.push(c.toDataURL('image/jpeg', 0.85).split(',')[1]);
+                }
+                return JSON.stringify(pages);
+            })()`));
+            writeZip(path.join(folder, 'Hut adventures.cbz'),
+                pages.map((data, n) => ({ name: `Page ${n + 1}.jpg`, data: Buffer.from(data, 'base64') })));
+            await b.eval(`localStorage.setItem('sfe.comic.mode', 'double'); localStorage.setItem('sfe.comic.fit', 'height'); 1`);
+            await b.open('?path=Documents%2FComics', 4000);
+            await b.click('a.item-link[href*="adventures.cbz"]');
+            await sleep(3000);
+            // The button rather than a key: a key would light the focus ring of the pages.
+            await b.eval("document.querySelector('sfe-comic-view [data-turn-right]').click(); 1");
+            await sleep(2000);
+            await b.shot(OUT + 'viewer-comic.png');
+        } finally {
+            await b.close();
+            fs.rmSync(folder, { recursive: true, force: true });
+        }
+    },
 };
 
 const names = process.argv.slice(2);

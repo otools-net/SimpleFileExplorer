@@ -4,6 +4,8 @@ import { LibraryItem } from '../../core/models/models';
 import { isConvertedPicture } from '../../core/picture-formats';
 import { hasDesignThumbnail } from '../../formats/design/design-files';
 import { isOfficeDocument } from '../../formats/office/office-files';
+import { COMIC_EXTENSIONS } from '../../formats/comic/comic-files';
+import { extensionOf } from '../../formats/file-extension';
 
 /**
  * Previews of the listed files (thumbnails or originals), and the tile shapes learned from them: a tile is as wide
@@ -84,9 +86,10 @@ export class PreviewsService {
 }
 
 /**
- * An office document, a design file or an audio file: the server may take a thumbnail out of it (an audio file's
- * cover, else its waveform), not on a connection.
+ * An office document, a design file, a comic book or an audio file: the server may take a thumbnail out of it (a
+ * comic's first page, an audio file's cover, else its waveform), not on a connection.
  */
 function hasPictureInside(item: LibraryItem): boolean {
-    return item.kind === 'audio' || isOfficeDocument(item) || hasDesignThumbnail(item);
+    const comic = item.kind === 'file' && COMIC_EXTENSIONS.has(extensionOf(item));
+    return item.kind === 'audio' || isOfficeDocument(item) || hasDesignThumbnail(item) || comic;
 }

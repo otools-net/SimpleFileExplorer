@@ -1,0 +1,86 @@
+/*
+ * The comic reader (comic-view.component): the pages on a dark stage that scrolls when they are larger than it.
+ * fit-width / fit-height / fit-original size them; mode-scroll puts them all in a column.
+ */
+.comic-stage {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: #101114;
+    outline: none;
+}
+.comic-stage:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--accent);
+}
+.comic-page {
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+/* One page or two side by side, centred; read right to left, the first of two is on the right. */
+.comic-spread {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: max-content;
+    min-width: 100%;
+    min-height: 100%;
+}
+:host(.right-to-left) .comic-spread {
+    flex-direction: row-reverse;
+}
+.fit-height .comic-spread {
+    height: 100%;
+}
+.fit-height .comic-spread .comic-page {
+    width: auto;
+    height: 100%;
+}
+.fit-width .comic-spread {
+    width: 100%;
+    align-items: flex-start;
+}
+.fit-width .comic-spread .comic-page {
+    width: 100%;
+    height: auto;
+}
+.fit-width .comic-spread.pair .comic-page {
+    width: 50%;
+}
+.fit-original .comic-page {
+    width: auto;
+    max-width: none;
+    height: auto;
+}
+
+/* All the pages in a column; a page not loaded yet keeps the room of a usual page (aspect-ratio). */
+.mode-scroll .comic-page {
+    margin: 0 auto 4px;
+}
+.mode-scroll.fit-width .comic-page {
+    width: 100%;
+    height: auto;
+}
+.mode-scroll.fit-height .comic-page {
+    width: auto;
+    height: 100%;
+}
+.mode-scroll.fit-original .comic-page.pending {
+    min-width: 40%;
+    min-height: 60%;
+}
+
+.comic-note {
+    color: var(--reader-muted);
+}
+
+/* A toggle with its name: an icon couldn't say "right to left" without being taken for the previous page. */
+.text-toolbar .comic-direction {
+    width: auto;
+    padding: 0 10px;
+    font-size: 13px;
+    white-space: nowrap;
+}

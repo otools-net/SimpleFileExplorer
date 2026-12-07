@@ -36,11 +36,12 @@ public static class PlaybackRules
     public const double BookLength = 100;
 
     /// <summary>
-    /// A document whose reading is kept on the same rows (the extension, with or without its dot): a PDF, whose
-    /// position is its page and length its pages, or an EPUB book, whose position is the percentage read and its
-    /// place a CFI.
+    /// A document whose reading is kept on the same rows (the extension, with or without its dot): a PDF or a comic
+    /// book, whose position is its page and length its pages, or an EPUB book, whose position is the percentage read
+    /// and its place a CFI.
     /// </summary>
-    public static bool IsDocument(string? extension) => IsPdf(extension) || IsBook(extension);
+    public static bool IsDocument(string? extension) =>
+        IsPdf(extension) || IsBook(extension) || Pictures.Comics.ComicFormats.IsComic(extension);
 
     /// <summary>A PDF (the extension, with or without its dot).</summary>
     public static bool IsPdf(string? extension) => Is(extension, "pdf");

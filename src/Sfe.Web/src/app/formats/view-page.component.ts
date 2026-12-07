@@ -15,7 +15,8 @@ import { FILE_VIEW_HOST, FileFormat, FileViewHost, formatOf } from './formats';
 /**
  * `view?path=…`: one file in its format's viewer, filling a page of its own (a text file opened in a new tab, from a
  * listing or from the viewer). `asText=1` shows any file as text, `edit=1` opens it ready to be changed (a copy just
- * saved). Formats without a page (media) go to the file itself. Unsaved changes are asked about before leaving.
+ * saved), `asComic=1` a folder as a comic book. Formats without a page (media) go to the file itself. Unsaved
+ * changes are asked about before leaving.
  */
 @Component({
     selector: 'sfe-view-page',
@@ -35,6 +36,8 @@ export class ViewPageComponent implements OnInit {
     protected readonly path = this.params.get('path') || '';
     private readonly asText = this.params.get('asText') === '1';
     private readonly asArchive = this.params.get('asArchive') === '1';
+    /** A folder read as a comic book (its pictures as its pages). */
+    private readonly asComic = this.params.get('asComic') === '1';
     protected readonly edit = this.params.get('edit') === '1';
     protected readonly name = baseName(this.path);
     protected readonly state = signal<'loading' | 'ready' | 'missing' | 'unviewable' | 'unreachable'>('loading');
@@ -91,7 +94,7 @@ export class ViewPageComponent implements OnInit {
             return;
         }
         const format = this.config.can(Rights.viewFiles)
-            ? formatOf(item, { asText: this.asText, asArchive: this.asArchive })
+            ? formatOf(item, { asText: this.asText, asArchive: this.asArchive, asComic: this.asComic })
             : null;
         if (!format) {
             this.state.set('unviewable');

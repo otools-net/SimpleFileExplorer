@@ -7,6 +7,7 @@ import { isSpreadsheet, isThumbnailOnlyDocument, isWordDocument } from './office
 import { isModel } from './model/model-files';
 import { isDesignFile } from './design/design-files';
 import { isPlaylist } from './playlist/playlist-files';
+import { isComic } from './comic/comic-files';
 
 export { extensionOf } from './file-extension';
 export {
@@ -288,6 +289,19 @@ export const PLAYLIST_FORMAT: FileFormat = {
     page: true,
 };
 
+/**
+ * Comic books (CBZ, CB7, CBR, CBT) and folders of pictures read as one: page by page, two pages side by side or
+ * scrolled, left to right or right to left (comic-reader.md).
+ */
+export const COMIC_FORMAT: FileFormat = {
+    id: 'comic',
+    label: $localize`:a kind of file:Comic book`,
+    priority: 20,
+    matches: isComic,
+    view: { load: () => import('./comic/comic-view.component').then((m) => m.ComicViewComponent) },
+    page: true,
+};
+
 /** Only `PLACE_FORMATS` open: a connection is listed. */
 const placeFormatsOnly = signal(false);
 
@@ -317,27 +331,38 @@ export const FORMATS: readonly FileFormat[] = [
     DESIGN_FORMAT,
     MODEL_FORMAT,
     PLAYLIST_FORMAT,
+    COMIC_FORMAT,
 ];
 
 /**
- * A connection's files: no EPUB, Flash, archive or playlist reader (they read the file through the library's routes),
- * no office or design file's picture (the server makes none of a connection's files).
+ * A connection's files: no EPUB, Flash, archive, comic or playlist reader (they read the file through the library's
+ * routes), no office or design file's picture (the server makes none of a connection's files).
  */
 const PLACE_FORMATS = FORMATS.filter(
     (format) =>
-        ![EPUB_FORMAT, FLASH_FORMAT, ARCHIVE_FORMAT, OFFICE_FORMAT, DESIGN_FORMAT, PLAYLIST_FORMAT].includes(format),
+        ![
+            EPUB_FORMAT,
+            FLASH_FORMAT,
+            ARCHIVE_FORMAT,
+            OFFICE_FORMAT,
+            DESIGN_FORMAT,
+            PLAYLIST_FORMAT,
+            COMIC_FORMAT,
+        ].includes(format),
 );
 
 /**
  * How `item` is shown, or null when it isn't (downloaded, or opened in a tab). `asText` shows any file as text
- * ("Open as text"): the server refuses what isn't; `asArchive` a container as an archive ("Open as archive").
+ * ("Open as text"): the server refuses what isn't; `asArchive` a container as an archive ("Open as archive");
+ * `asComic` a folder of the library as a comic book, its pictures as its pages ("Read as a comic").
  */
 export function formatOf(
     item: LibraryItem | null | undefined,
-    options?: { asText?: boolean; asArchive?: boolean },
+    options?: { asText?: boolean; asArchive?: boolean; asComic?: boolean },
 ): FileFormat | null {
-    if (!item || item.kind === 'directory') return null;
+    if (!item) return null;
     const placeOnly = placeFormatsOnly();
+    if (item.kind === 'directory') return options?.asComic && !placeOnly ? COMIC_FORMAT : null;
     if (options?.asArchive && !placeOnly && isContainer(item)) return ARCHIVE_FORMAT;
     if (options?.asText && isPlaylist(item)) return TEXT_FORMAT;
     let best: FileFormat | null = null;

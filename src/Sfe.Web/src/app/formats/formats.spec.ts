@@ -1,6 +1,7 @@
 import { item } from '../../testing/fakes';
 import {
     ARCHIVE_FORMAT,
+    COMIC_FORMAT,
     CSV_FORMAT,
     EPUB_FORMAT,
     extensionOf,
@@ -189,6 +190,26 @@ describe('formats', () => {
             'nor without the configuration',
         ).toBeNull();
         expect(formatOf(item('a/report.docx', { kind: 'file' }), { asArchive: true })).toBe(WORD_FORMAT);
+    });
+
+    it('reads comic books and, when asked, a folder as one; never on a connection', () => {
+        const comic = item('a/Issue 1.CBZ', { kind: 'file' });
+        const folder = item('a/Scans', { kind: 'directory' });
+        expect(formatOf(comic), 'off until the configuration says so (archives explored)').toBeNull();
+        expect(formatOf(folder, { asComic: true }), 'a folder needs no archive').toBe(COMIC_FORMAT);
+        expect(formatOf(folder), 'a folder is opened, not read').toBeNull();
+        expect(isViewable(folder)).toBe(false);
+
+        setArchives({ maxCompressedTarMegabytes: 10 });
+        for (const name of ['Issue 1.CBZ', 'manga.cbr', 'old.cb7', 'scans.cbt'])
+            expect(formatOf(item(`a/${name}`, { kind: 'file' })), name).toBe(COMIC_FORMAT);
+        expect(formatOf(comic, { asArchive: true }), 'Open as archive still explores it').toBe(ARCHIVE_FORMAT);
+        expect(COMIC_FORMAT.page).toBe(true);
+        expect(COMIC_FORMAT.edits).toBeFalsy();
+
+        setPlaceFormatsOnly(true);
+        expect(formatOf(comic)).toBeNull();
+        expect(formatOf(folder, { asComic: true })).toBeNull();
     });
 
     it('shows Photoshop, Illustrator and EPS files by their picture, SVG drawings as text, none on a connection', () => {

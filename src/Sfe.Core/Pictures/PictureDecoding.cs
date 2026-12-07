@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Indexing.PhotoMetadata;
+using Otools.Net.Sfe.Core.Pictures.Comics;
 using Otools.Net.Sfe.Core.Pictures.Design;
 using Otools.Net.Sfe.Core.Pictures.Heif;
 using Otools.Net.Sfe.Core.Pictures.Office;
@@ -28,9 +29,10 @@ public sealed class PictureDecoding(RawPreviews raws, ILogger<PictureDecoding> l
 
     /// <summary>
     /// The picture of a HEIC or RAW file, the thumbnail an office document holds (<see cref="OfficeThumbnails"/>), or
-    /// the picture of a design file (<see cref="DesignPictures"/>), as ffmpeg's input; null when the file is none of
-    /// them, or not one SFE can show (malformed, a picture coded otherwise, a RAW file without a JPEG preview, a
-    /// document without a JPEG or PNG thumbnail).
+    /// the picture of a design file (<see cref="DesignPictures"/>), or a comic book's cover
+    /// (<see cref="ComicCovers"/>), as ffmpeg's input; null when the file is none of them, or not one SFE can show
+    /// (malformed, a picture coded otherwise, a RAW file without a JPEG preview, a document without a JPEG or PNG
+    /// thumbnail).
     /// </summary>
     /// <exception cref="IOException">The file can't be opened now.</exception>
     public PictureSource? Open(string fullPath)
@@ -40,6 +42,8 @@ public sealed class PictureDecoding(RawPreviews raws, ILogger<PictureDecoding> l
             return OfficeThumbnails.Find(fullPath)?.Source();
         if (DesignFormats.IsDesign(extension))
             return DesignPictures.Open(fullPath);
+        if (ComicFormats.IsComic(extension))
+            return ComicCovers.Find(fullPath);
         if (PictureFormats.IsHeif(extension))
             return OpenHeif(fullPath);
         if (!PictureFormats.IsRaw(extension) || raws.Find(fullPath) is not { } preview)

@@ -107,6 +107,19 @@ public sealed class ReadingProgressTests
     }
 
     [TestMethod]
+    public async Task AComicsPageIsKeptAsAPdfsAndItsLastPageReadsIt()
+    {
+        _library.AddFile("Books/Comic.cbz", 10);
+        var admin = await ApiClients.SetUpAsync(Factory(), Token);
+
+        var page = await ReportAsync(admin, new PlaybackInput("Books/Comic.cbz", 23, 24));
+        var last = await ReportAsync(admin, new PlaybackInput("Books/Comic.cbz", 24, 24));
+
+        Assert.AreEqual(new PlaybackView("Books/Comic.cbz", 23, 24, false), page, "One page before the end");
+        Assert.IsTrue(last.Finished, "Read once the last page is reached, not by the films' rule");
+    }
+
+    [TestMethod]
     public async Task APlaceTooLongIsRefused()
     {
         var admin = await ApiClients.SetUpAsync(Factory(), Token);

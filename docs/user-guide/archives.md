@@ -29,7 +29,8 @@ is read again.
 
 Comic books (`.cbz`, `.cbr`), EPUB books, Word, Excel and PowerPoint documents (`.docx`, `.xlsx`, `.pptx`),
 OpenDocument files and packages (`.jar`, `.apk`, `.nupkg`…) are archives too, underneath. They keep their own viewer,
-or none; **Open as archive** in their menu (right click, or ⋮) shows the files they are made of instead.
+or none. Comic books, for example, open in the [comic reader](viewer.md#comic-books). **Open as archive** in their
+menu (right click, or ⋮) shows the files they are made of instead.
 
 ## Files inside an archive
 

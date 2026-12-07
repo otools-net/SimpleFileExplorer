@@ -98,7 +98,7 @@ Code: server `src/Sfe.Core/Marking/` (`PlaybackService`, `PlaybackRows`, `Playba
 - Words: **Mark as read / unread** when every target is a document (else watched), "documents marked as read", tile
   labels "You have read …". Search `read:` is **another name for `watched:`** (same `Finished` rows, negatable, same
   SQL): one term would surprise a person searching books, two predicates would split one table for nothing.
-- No comic reader exists (CBZ opens as an archive): C4 adds its progress on the same rows (page / pages, as a PDF).
+- Comic books (C4, [comic-reader](comic-reader.md)) use the same rows as a PDF: page / pages, `Place` null; a folder read as a comic keeps no row (the browser's page only).
 
 ## Continue (dashboard)
 

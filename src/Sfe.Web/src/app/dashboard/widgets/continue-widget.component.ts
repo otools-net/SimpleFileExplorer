@@ -39,8 +39,8 @@ export const CONTINUE_SHOWN = 12;
         @if (state() === 'failed') {
             <p class="dashboard-card-note" i18n>The files you started could not be read.</p>
         } @else if (state() === 'ready' && !files().length) {
-            <p class="dashboard-card-note" i18n>Nothing to continue. When you stop a video, a song, a PDF or a book
-            before its end, it shows here.</p>
+            <p class="dashboard-card-note" i18n>Nothing to continue. When you stop a video, a song, a PDF, a book or a
+            comic before its end, it shows here.</p>
         }
     `,
 })
@@ -81,7 +81,7 @@ export class ContinueWidgetComponent implements OnInit {
         if (!playback) return '';
         const document = readDocument(file);
         const length = playback.duration ?? file.duration;
-        if (document === 'pdf' && length)
+        if ((document === 'pdf' || document === 'comic') && length)
             return $localize`Page ${Math.round(playback.position)}:page: of ${length}:pages:`;
         if (document) return $localize`${Math.round(playback.position)}:percent: % read`;
         const at = formatDuration(playback.position);

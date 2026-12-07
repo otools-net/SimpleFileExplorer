@@ -27,7 +27,7 @@ const OPEN_AS: Submenu = {
     icon: 'file',
     label: () => $localize`Open as`,
     title: () => $localize`Open it in the viewer as something else.`,
-    ids: ['openAsText', 'openAsArchive'],
+    ids: ['openAsText', 'openAsArchive', 'readAsComic'],
 };
 
 const ARCHIVE: Submenu = {

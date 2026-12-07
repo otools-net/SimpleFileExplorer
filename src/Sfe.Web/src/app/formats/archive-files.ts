@@ -13,6 +13,11 @@ export function setArchives(settings: { maxCompressedTarMegabytes: number } | nu
     archiveSettings.set(settings ?? null);
 }
 
+/** The library explores archives (`config.archives`): comics are read through the same routes. */
+export function exploresArchives(): boolean {
+    return archiveSettings() !== null;
+}
+
 /** Archives explored by their name; compressed tars (no list of entries: listing one decompresses it) up to a size. */
 const ARCHIVE_SUFFIXES: readonly string[] = ['.zip', '.7z', '.rar', '.tar'];
 const COMPRESSED_TAR_SUFFIXES: readonly string[] = ['.tar.gz', '.tgz', '.tar.bz2', '.tbz2', '.tbz', '.tar.xz', '.txz'];

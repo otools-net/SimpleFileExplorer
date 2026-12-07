@@ -9,7 +9,7 @@ Code: `src/Sfe.Core/Thumbnails/` (`ThumbnailService` (disk cache, concurrency ga
   file = no thumbnail. Trickplay uses the same key ([trickplay.md](trickplay.md)).
 - What gets one: `ThumbnailRenderer.HasThumbnail` (pictures, videos, audio files
   ([audio-thumbnails](audio-thumbnails.md)), office documents ([office-previews](office-previews.md)), design files
-  ([design-files](design-files.md))). The ffmpeg runs are
+  ([design-files](design-files.md)), comic books, by their first page ([comic-reader](comic-reader.md))). The ffmpeg runs are
   `ThumbnailRenderer`'s; the cache and the jobs are `ThumbnailService`'s.
 - `Thumbnails:ExcludedFolders`: cached ones served, none made ([folder-exclusions.md](folder-exclusions.md)).
 - Unwanted thumbnail jobs are dropped before ffmpeg ([scale.md](../development/scale.md)).

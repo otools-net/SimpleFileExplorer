@@ -316,6 +316,23 @@ describe('ItemMenu', () => {
         },
     );
 
+    it('reads a folder as a comic book on a page of its own, for those who may open files', async () => {
+        await setUp([Rights.browse, Rights.viewFiles]);
+        const menu = TestBed.inject(ItemMenu);
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+        entryOf(menu.entries(folder), 'readAsComic').run();
+
+        expect(navigate).toHaveBeenCalledWith(['/view'], { queryParams: { path: 'Media/Holidays', asComic: '1' } });
+        expect(
+            menu.entries(photo).map((e) => e.id),
+            'a file is no folder',
+        ).not.toContain('readAsComic');
+        TestBed.resetTestingModule();
+        await setUp([Rights.browse]);
+        expect(usableIds(TestBed.inject(ItemMenu).entries(folder))).not.toContain('readAsComic');
+    });
+
     it('edits text files in the viewer and crops pictures, for those who may', async () => {
         await setUp([Rights.browse, Rights.viewFiles, Rights.createFiles, Rights.editImages]);
         const menu = TestBed.inject(ItemMenu);

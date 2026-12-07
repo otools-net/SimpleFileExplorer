@@ -10,7 +10,7 @@
             <strong>{{ name }}</strong>
             <span>{{ meta() }}</span>
         </div>
-        @if (item() && config.can('files.download')) {
+        @if (item() && item()?.kind !== 'directory' && config.can('files.download')) {
             <a
                 class="icon-button"
                 [href]="config.links.download(path)"

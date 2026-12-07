@@ -12,6 +12,16 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   the box tells how many items match, for example "12 of 340 items". The filter acts on the whole folder, even a
   folder of thousands of items, and it ends when you open another folder or a search. For programs that use the API,
   `GET api/v1/browse` and `GET api/v1/connections/{id}/browse` take the new `nameFilter` parameter.
+- **Comic reader**: comic books (`.cbz`, `.cb7`, `.cbr`, `.cbt`) open in the viewer as a reader. It shows one page
+  at a time, two pages side by side as in a printed book, or all the pages one under the other. The pages can be as
+  wide as the window, as tall as the window, or at their own size, and **Right to left** reads them as manga are read.
+  The pages come in the order of their names, with numbers read as numbers, so `Page 2` comes before `Page 10`. You
+  turn them with the arrow keys, Space, a click or a tap on the side of the page, a swipe or the mouse wheel, and SFE
+  loads the next pages while you read. A comic book opens at the page where you stopped, as a PDF does, and it counts
+  as read at its last page. In the listings, a comic book shows its first page as its picture (with ffmpeg). A folder
+  of pictures can be read the same way with **Read as a comic** in its menu. Reading a comic book needs only the
+  right to view files, as reading a book does. For programs that use the API, the routes
+  `GET api/v1/files/comic/pages` and `GET api/v1/files/comic/page/{archive}/{id}/{name}` are new.
 - **Markers and A-B loop in the video player**: the new **Markers** button opens a panel where you can mark the moment
   of a video where you are, with a name if you want. A marker can be yours alone, or for everyone who can see the
   video. The markers show as dots on the seek bar, and a click on one in the panel goes there. In the same panel,

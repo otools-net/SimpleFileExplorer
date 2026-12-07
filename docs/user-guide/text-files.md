@@ -195,8 +195,9 @@ EPUB books open in a reader, with three ways to lay them out, in the bar:
 
 ## Where you stopped reading
 
-SFE remembers how far you read each PDF document and EPUB book, as it remembers how far you played a video. Each
-account keeps its own, with the right `account.playback`, which the Administrators and Users groups have.
+SFE remembers how far you read each PDF document, EPUB book and [comic book](viewer.md#comic-books), as it
+remembers how far you played a video. Each account keeps its own, with the right `account.playback`, which the
+Administrators and Users groups have.
 
 - When you open a document again, it opens at the page where you stopped, on any device where you sign in with
   your account. A book opens at the exact place, whatever its layout or text size. Without an account, the browser

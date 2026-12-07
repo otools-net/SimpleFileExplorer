@@ -1,0 +1,184 @@
+<div
+    class="text-toolbar"
+    role="toolbar"
+    aria-label="Comic book"
+    i18n-aria-label
+    sfeOverflowRow="Comic book"
+    i18n-sfeOverflowRow
+>
+    <button
+        type="button"
+        class="icon-button"
+        [sfeOverflowItem]="null"
+        overflowStay
+        [title]="texts.leftHint(settings.rightToLeft())"
+        aria-label="Turn left"
+        i18n-aria-label
+        data-turn-left
+        [disabled]="source.state() !== 'ready' || (settings.rightToLeft() ? atEnd() : atStart())"
+        (click)="turnSide('left')"
+        ><svg sfeIcon="left"></svg
+    ></button>
+    <input
+        type="text"
+        inputmode="numeric"
+        class="json-filter pdf-page"
+        [sfeOverflowItem]="null"
+        overflowStay
+        data-page
+        aria-label="Page"
+        i18n-aria-label
+        title="Type a page number and press Enter to go to it."
+        i18n-title
+        [value]="firstShown()"
+        [disabled]="source.state() !== 'ready'"
+        (keydown.enter)="goTo($any($event.target).value)"
+        (blur)="$any($event.target).value = firstShown()"
+    />
+    <span
+        class="pdf-pages"
+        [sfeOverflowItem]="null"
+        overflowStay
+        data-pages
+        i18n="the number of pages, after the page number typed"
+        >/ {{ pages().length }}</span
+    >
+    <button
+        type="button"
+        class="icon-button"
+        [sfeOverflowItem]="null"
+        overflowStay
+        [title]="texts.rightHint(settings.rightToLeft())"
+        aria-label="Turn right"
+        i18n-aria-label
+        data-turn-right
+        [disabled]="source.state() !== 'ready' || (settings.rightToLeft() ? atStart() : atEnd())"
+        (click)="turnSide('right')"
+        ><svg sfeIcon="right"></svg
+    ></button>
+    <select
+        class="csv-delimiter"
+        data-mode
+        [sfeOverflowItem]="more.mode"
+        aria-label="Layout"
+        i18n-aria-label
+        [title]="texts.layoutHint()"
+        (change)="setMode($any($event.target).value)"
+    >
+        @for (mode of settings.modes; track mode) {
+            <option [value]="mode" [selected]="mode === settings.mode()">{{ texts.mode(mode) }}</option>
+        }
+    </select>
+    <select
+        class="csv-delimiter"
+        data-fit
+        [sfeOverflowItem]="more.fit"
+        aria-label="Size"
+        i18n-aria-label
+        [title]="texts.sizeHint()"
+        (change)="setFit($any($event.target).value)"
+    >
+        @for (fit of settings.fits; track fit) {
+            <option [value]="fit" [selected]="fit === settings.fit()">{{ texts.fit(fit) }}</option>
+        }
+    </select>
+    <button
+        type="button"
+        class="icon-button comic-direction"
+        data-direction
+        [sfeOverflowItem]="more.direction"
+        [class.active]="settings.rightToLeft()"
+        [attr.aria-pressed]="settings.rightToLeft()"
+        [title]="texts.rightToLeftHint()"
+        (click)="settings.toggleDirection()"
+    >
+        <span i18n>Right to left</span>
+    </button>
+    <button class="icon-button" sfeOverflowMore></button>
+</div>
+<!-- Always there: the grid's second row, so that the pages take the third. -->
+<div class="pdf-messages">
+    @switch (source.state()) {
+        @case ('loading') {
+            @if (source.reading(); as read) {
+                <p class="text-message">{{ texts.reading(read) }}</p>
+            } @else {
+                <p class="text-message" i18n>Loading…</p>
+            }
+        }
+        @case ('empty') {
+            @if (item().kind === 'directory') {
+                <p class="text-message" i18n>This folder has no pictures that can be read as pages.</p>
+            } @else {
+                <p class="text-message" i18n>This comic book holds no pictures that can be shown as pages.</p>
+            }
+        }
+        @case ('locked') {
+            <p class="text-message" i18n
+                >This comic book is protected by a password. Open it as an archive, type the password there, and open
+                its pictures one by one.</p
+            >
+        }
+        @case ('failed') {
+            <p class="text-message">{{ source.message() }}</p>
+        }
+        @case ('ready') {
+            @if (source.incomplete()) {
+                <p class="text-message comic-note" i18n
+                    >Some pictures of this comic book are not shown: there are too many of them, or they are protected
+                    by a password.</p
+                >
+            }
+        }
+    }
+</div>
+<div
+    #stage
+    class="comic-stage"
+    tabindex="0"
+    data-comic-stage
+    [class]="'fit-' + settings.fit() + ' mode-' + settings.mode()"
+    [attr.aria-label]="item().name"
+    (click)="gestures.click($event)"
+    (touchstart)="gestures.touchstart($event)"
+    (touchend)="gestures.touchend($event)"
+    (wheel)="gestures.wheel($event)"
+    (scroll)="onScroll()"
+>
+    @if (source.state() === 'ready') {
+        @if (scrolling()) {
+            @for (page of pages(); track $index) {
+                <img
+                    class="comic-page"
+                    loading="lazy"
+                    decoding="async"
+                    [src]="page.url"
+                    [alt]="page.name"
+                    [attr.data-page]="$index"
+                    [style.aspect-ratio]="aspect($index)"
+                    [class.pending]="!known($index)"
+                    (load)="measured($index, $event)"
+                />
+            }
+        } @else {
+            <div class="comic-spread" [class.pair]="shown().length > 1">
+                @for (index of shown(); track index) {
+                    <img
+                        class="comic-page"
+                        decoding="async"
+                        [src]="pageUrl(index)"
+                        [alt]="pages()[index]?.name ?? ''"
+                        [attr.data-page]="index"
+                        (load)="measured(index, $event)"
+                    />
+                }
+            </div>
+        }
+    }
+</div>
+@if (source.state() === 'ready') {
+    <footer class="text-status" aria-live="polite">
+        <span>{{ details() }}</span>
+        <span data-page-status>{{ shownText() }}</span>
+    </footer>
+}
