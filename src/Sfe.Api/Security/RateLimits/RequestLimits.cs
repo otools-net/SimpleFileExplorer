@@ -94,41 +94,11 @@ public static class RequestLimits
             })
         );
         options.AddPolicy(Connections, context => ConnectionsPartition(Caller(context)));
-        options.AddPolicy(Search, context =>
-            RateLimitPartition.GetFixedWindowLimiter(Caller(context), _ => new FixedWindowRateLimiterOptions
-            {
-                PermitLimit = SearchesPerMinute,
-                Window = TimeSpan.FromMinutes(1),
-            })
-        );
-        options.AddPolicy(Suggest, context =>
-            RateLimitPartition.GetFixedWindowLimiter(Caller(context), _ => new FixedWindowRateLimiterOptions
-            {
-                PermitLimit = SuggestionsPerMinute,
-                Window = TimeSpan.FromMinutes(1),
-            })
-        );
-        options.AddPolicy(TestMail, context =>
-            RateLimitPartition.GetFixedWindowLimiter(Caller(context), _ => new FixedWindowRateLimiterOptions
-            {
-                PermitLimit = TestMailsPerMinute,
-                Window = TimeSpan.FromMinutes(1),
-            })
-        );
-        options.AddPolicy(TestSingleSignOn, context =>
-            RateLimitPartition.GetFixedWindowLimiter(Caller(context), _ => new FixedWindowRateLimiterOptions
-            {
-                PermitLimit = SingleSignOnTestsPerMinute,
-                Window = TimeSpan.FromMinutes(1),
-            })
-        );
-        options.AddPolicy(Unlock, context =>
-            RateLimitPartition.GetFixedWindowLimiter(Caller(context), _ => new FixedWindowRateLimiterOptions
-            {
-                PermitLimit = UnlocksPerMinute,
-                Window = TimeSpan.FromMinutes(1),
-            })
-        );
+        AddPerMinute(options, Search, SearchesPerMinute);
+        AddPerMinute(options, Suggest, SuggestionsPerMinute);
+        AddPerMinute(options, TestMail, TestMailsPerMinute);
+        AddPerMinute(options, TestSingleSignOn, SingleSignOnTestsPerMinute);
+        AddPerMinute(options, Unlock, UnlocksPerMinute);
         options.AddPolicy(Chunks, context =>
             RateLimitPartition.GetConcurrencyLimiter(Caller(context), _ => new ConcurrencyLimiterOptions
             {
@@ -146,6 +116,16 @@ public static class RequestLimits
             })
         );
     }
+
+    /// <summary>A policy of at most <paramref name="limit"/> requests a minute per caller.</summary>
+    private static void AddPerMinute(RateLimiterOptions options, string policy, int limit) =>
+        options.AddPolicy(policy, context =>
+            RateLimitPartition.GetFixedWindowLimiter(Caller(context), _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = limit,
+                Window = TimeSpan.FromMinutes(1),
+            })
+        );
 
     /// <summary>The <see cref="Connections"/> limit of one caller (<see cref="Caller"/>).</summary>
     internal static RateLimitPartition<string> ConnectionsPartition(string caller) =>
