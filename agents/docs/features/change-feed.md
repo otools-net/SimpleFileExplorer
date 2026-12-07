@@ -39,6 +39,10 @@ Decided 2026-10-17: a live feed (not a refresh on focus).
 - Client: `EventSource('api/files/changes')` opened by the library page (closed when leaving it); a change of the folder
   listed (not a search) refreshes it 400 ms later: `refresh()` fetches the loaded count again and replaces the items in
   place (status stays `ready`, scroll stays, the selection keeps what is still there).
+- `refresh()` waits for this tab's renames and deletions (`OwnWrites`, counted by `PlaceFiles`; `ListingPages.reread`):
+  read before their answer (a watcher's `outside` event, another tab's change), the file renamed left the listing
+  and `ViewerFollow` showed the next file with "moved or deleted elsewhere" (viewer-menu.spec under load,
+  2026-12-07). A read that a write started during is dropped; one refresh follows once all have their answer.
 - `ChangeFeed.listen(listener)` (1.69.0): other parts hear the changes made by other tabs, whatever is listed (an open
   text file checks its version when its folder changed).
 - It also carries `event: keepAlive` (`{ state }`, sent first and on each change) for the ⋮ indicator:

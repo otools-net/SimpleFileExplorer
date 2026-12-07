@@ -19,7 +19,6 @@ import { ListingReveal } from './listing-reveal';
 import { ListingItems } from './listing-items';
 import { ListingPages } from './listing-pages';
 import { ItemChange, fileTagsChange, scopeTagsChange, tagChangedChange, tagDeletedChange } from './listing-tags';
-import { browseAgain } from './listing-refresh';
 import { folderAllows } from './listing-access';
 import { ListingTimeline } from './listing-timeline';
 import { readView, View, writeView } from './listing-view';
@@ -227,7 +226,7 @@ export class ListingStore {
     /**
      * The folder listed changed elsewhere (another tab, another person, a job: the change feed): the part loaded so
      * far is fetched again and replaces the items in place, keeping the scroll position and the selection of what is
-     * still there. Searches are left as they are.
+     * still there, after this tab's renames and deletions (`ListingPages.reread`). Searches are left as they are.
      */
     async refresh(): Promise<void> {
         const route = this.route();
@@ -236,7 +235,7 @@ export class ListingStore {
         const wanted = Math.max(this.pageSize(), this.items().length);
         const folder = { path: route.path, sort: this.sort(), desc: this.descending() };
         const current = () => generation === this.generation();
-        const again = await browseAgain(this.api, folder, wanted, this.pages.signal, current);
+        const again = await this.pages.reread(folder, wanted, current);
         if (!again || !current() || this.loading) return;
         this.loaded.replace(again.loaded, again.last);
         this.picked.keepOnly(again.loaded);

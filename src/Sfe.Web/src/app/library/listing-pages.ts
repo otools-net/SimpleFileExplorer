@@ -1,10 +1,12 @@
 import { inject, WritableSignal } from '@angular/core';
 import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
+import { OwnWrites } from '../core/own-writes';
 import { FolderSiblings, ListingPage, SortField } from './library.models';
 import { LibraryRoute } from './library-route';
 import { connectionPage, searchPage } from './connection-pages';
 import { ListingItems } from './listing-items';
+import { browseAgain, FolderAsk, LoadedAgain } from './listing-refresh';
 
 /** What `ListingPages` reads of the listing (`ListingStore`). */
 export interface PagesHost {
@@ -16,6 +18,8 @@ export interface PagesHost {
     timeline: () => boolean;
     generation: () => number;
     siblings: WritableSignal<FolderSiblings | null>;
+    /** Reads the folder listed again (`reread`). */
+    refresh: () => Promise<void>;
 }
 
 /**
@@ -25,6 +29,9 @@ export interface PagesHost {
 export class ListingPages {
     private readonly api = inject(Api);
     private readonly config = inject(ConfigService);
+    private readonly writes = inject(OwnWrites);
+    /** A read again waits for this tab's renames and deletions (`reread`). */
+    private rereadWaits = false;
     /** The current listing's requests: navigating cancels them, on the server too. */
     private requests = new AbortController();
 
@@ -73,6 +80,30 @@ export class ListingPages {
         const { path, q } = this.host.route();
         const ask = { q, path, after, limit, sort: 'taken' as const, desc: true, picturesAndVideos: true };
         return this.api.search(ask, this.requests.signal);
+    }
+
+    /**
+     * The first `wanted` items of the library folder `folder` again (`ListingStore.refresh`), when this tab waits for
+     * no rename or deletion (`OwnWrites`): read before their answer, the file renamed would leave the listing, and the
+     * viewer showing it would take it for gone. Null when the folder wasn't read, or one started while it was: the
+     * host then refreshes once they all have their answer.
+     */
+    async reread(folder: FolderAsk, wanted: number, current: () => boolean): Promise<LoadedAgain | null> {
+        if (this.writes.running()) return this.rereadLater();
+        const started = this.writes.started();
+        const again = await browseAgain(this.api, folder, wanted, this.requests.signal, current);
+        return this.writes.started() === started ? again : this.rereadLater();
+    }
+
+    /** The host refreshes once this tab's renames and deletions have their answer: once for any number of calls. */
+    private rereadLater(): null {
+        if (this.rereadWaits) return null;
+        this.rereadWaits = true;
+        this.writes.afterAll(() => {
+            this.rereadWaits = false;
+            void this.host.refresh();
+        });
+        return null;
     }
 
     /**

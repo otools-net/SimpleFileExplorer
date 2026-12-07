@@ -449,6 +449,10 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 - **Recent files records every file again when one account opens several files at the same time.** This happens,
   for example, when you use SFE on a phone and on a computer at once. The server sometimes answered with an error,
   and the file was missing from the dashboard's **Recent files** card.
+- **The viewer keeps showing a file that you rename or delete while the folder changes elsewhere.** If the folder
+  changed at the same moment, for example because another program wrote in it, SFE could read the folder again before
+  the server had answered the rename. The viewer then thought that the file had gone: it showed the next file and said
+  that the file had been moved or deleted elsewhere. SFE now waits for the answer before it reads the folder again.
 
 ## 2.0.0
 
