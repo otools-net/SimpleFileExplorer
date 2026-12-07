@@ -45,7 +45,9 @@ RUN rid="linux-$( [ "$TARGETARCH" = arm64 ] && echo arm64 || echo x64 )" \
         -p:SfePortable=true -p:SfeSkipWebClient=true ${SFE_COMMIT:+-p:SourceRevisionId=$SFE_COMMIT} -o /app
 
 # ---- The image: the program, ffmpeg, and nothing of the build ----
-FROM mcr.microsoft.com/dotnet/runtime-deps:10.0
+# Ubuntu 26.04 LTS rather than the default 10.0 tag (Ubuntu 24.04): its ffmpeg is 8.0 instead of 6.1, reads HEIF
+# itself, and isn't reported as old by the exposure check. Why this base: agents/docs/environment/docker.md.
+FROM mcr.microsoft.com/dotnet/runtime-deps:10.0-resolute
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ffmpeg \
     && rm -rf /var/lib/apt/lists/*

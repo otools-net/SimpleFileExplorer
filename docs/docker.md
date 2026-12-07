@@ -5,6 +5,10 @@ from their devices; the library folder and ffmpeg come from the container's envi
 ffmpeg is in the image. It is published at `ghcr.io/otools-net/sfe` for `linux/amd64` and `linux/arm64` (a PC or
 server, a NAS, a Raspberry Pi 4/5).
 
+The image is built on Ubuntu 26.04 LTS, and its ffmpeg is Ubuntu's ffmpeg package, version 8.0. Ubuntu's ffmpeg is
+licensed under the GNU GPL, version 2 or later. SFE itself is licensed under the MIT licence: it runs ffmpeg as a
+separate program and contains none of ffmpeg's code.
+
 ## Run it
 
 ```sh
@@ -58,9 +62,9 @@ SFE can't read its database. A compose file can start another service only once 
 | `1.80` | The last fix of 1.80 |
 | `edge` | The work not released yet (each change to the main branch): to try, not for your library |
 
-The last release (`latest` and its two tags) is built again every week from the same source, on the newest base
-system and ffmpeg: `docker compose pull` then brings their security fixes without changing SFE. Older versions'
-tags stay as they were.
+The last release (`latest` and its two tags) is built again every week from the same source, with the newest
+packages of Ubuntu. `docker compose pull` then brings the security fixes that Ubuntu has published since, for the
+system and for ffmpeg, without changing SFE. Older versions' tags stay as they were.
 
 ### Building it yourself
 

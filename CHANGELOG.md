@@ -491,6 +491,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Changed
 
+- **The Docker image is built on Ubuntu 26.04 LTS, with ffmpeg 8.0.** Until now, it was built on Ubuntu 24.04, with
+  ffmpeg 6.1. ffmpeg 8.0 is two years newer, so the exposure check no longer reports an old ffmpeg in the image. An
+  existing container keeps its volumes, its settings, its index and its thumbnails: pull the new image and start it
+  as before. The image is about 40 MB larger to download. See [Upgrading](docs/upgrading.md#to-21).
+
 - **The Administrators group may change files**: in every space, the Administrators group now has the file
   management rights (create folders and files, rename, move, copy, compress, extract, upload, move to the trash and
   delete permanently). Until now, no group had them unless an administrator gave them. The update gives them once to

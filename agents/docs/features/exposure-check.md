@@ -29,7 +29,9 @@ Why: audit 2026-12 B1, B2 ([security-audit-2026-12](../development/security-audi
 - **"https not required"** compares with `IOptions<SecurityOptions>` (the value since start: the cookie policy and
   HSTS are set up then), not the monitor: a value saved on the installation page counts after the restart.
 - **ffmpeg's age** comes from the last year of its `Copyright (c) 2000-2024` line, read once with the version
-  (`Ffmpeg.GetSourceYearAsync`). Distributions patch old versions (Ubuntu's 6.1 in the image), so it is a notice.
+  (`Ffmpeg.GetSourceYearAsync`). Distributions patch old versions, so it is a notice. The image's ffmpeg is 8.0.1
+  (2025) since H1 (Ubuntu 26.04; 6.1 of 2023 before): no notice there until 2027
+  ([docker](../environment/docker.md#base-system-h1-2026-12-07)).
 - **Texts** are the client's (`exposure-texts.ts`, translated): the server sends ids, a detail and the setting; an
   id the client doesn't know is left out, so the server may add one first.
 - **Log at start** (`LogAtStart`, Program.cs): the configuration items of an External server, as security warnings.

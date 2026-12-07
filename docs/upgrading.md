@@ -33,6 +33,13 @@ to the earlier version by installing it again.
 
 ## To 2.1
 
+- **The Docker image is built on Ubuntu 26.04 LTS** instead of Ubuntu 24.04, and its ffmpeg is version 8.0 instead
+  of 6.1. You have nothing to do: pull the new image and start it as before. The container keeps its volumes, so the
+  settings, the index, the thumbnails and the sessions are kept, and SFE runs as the same user. Because ffmpeg is
+  newer, the [exposure check](administration/README.md#exposure-check) no longer reports an old ffmpeg. If you build
+  your own image on top of SFE's image, check the Ubuntu packages that you add: some of them have other names or
+  versions in Ubuntu 26.04.
+
 - **Storage limits get a table and a column** (`StorageQuotas`, and `DefaultQuotaMegabytes` in `Tenants`, added by
   the update's migration; on SQLite at start). No account has a limit until an administrator sets one. After the
   update, SFE counts what each account's home folder holds from the index, one folder at a time, in the background.

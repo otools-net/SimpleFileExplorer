@@ -12,7 +12,8 @@ Files: `Dockerfile`, `build/docker/entrypoint.sh`, `.dockerignore`, `docker-comp
 - Three stages: `node:24-bookworm-slim` runs `npm ci` + `npm run build` (writes `src/Sfe.Api/wwwroot`); the SDK stage
   restores with only the project files first (layer cache), then publishes the **portable** build
   (`-p:SfePortable=true -p:SfeSkipWebClient=true`, RID from `TARGETARCH`: `amd64` → `linux-x64`, `arm64` →
-  `linux-arm64`); `runtime-deps:10.0` (Ubuntu, has ICU) + `apt-get install ffmpeg`, user `$APP_UID` (1654).
+  `linux-arm64`); `runtime-deps:10.0-resolute` (Ubuntu 26.04, has ICU) + `apt-get install ffmpeg`, user `$APP_UID`
+  (1654). Why that base: "Base system" below.
 - Both build stages run on `$BUILDPLATFORM`: an arm64 image only emulates the last stage's `apt-get`.
 - Portable build = web root next to the exe, content root `--contentRoot /data` (as `build/linux/AppRun`). The
   configuration is read from the content root: the entry point copies the shipped `appsettings.json` to `/data` on
@@ -52,3 +53,45 @@ Files: `Dockerfile`, `build/docker/entrypoint.sh`, `.dockerignore`, `docker-comp
   container with `ffmpeg -f lavfi -i testsrc`) in `/cache`, nothing under `/data/data` but keys and the setup code;
   `SFE_CACHE_DIR=/usr/x` exits 1 naming the folder. arm64: built with `docker buildx build --platform linux/arm64
   --load` (emulated), the binary starts.
+
+## Base system (H1, 2026-12-07)
+
+- `runtime-deps:10.0-resolute` (Ubuntu 26.04 LTS, both platforms) since H1; before, `10.0` = `10.0-noble` (Ubuntu
+  24.04, ffmpeg 6.1.1, "Copyright 2000-2023": the exposure check's `old-ffmpeg` notice, no HEIF reader). The
+  build stages stay on `sdk:10.0` and `node:24-bookworm-slim`: the self-contained build only needs a glibc as old.
+- .NET 10 `runtime-deps` tags on 2026-12-07 (MCR's tag list): `noble`, `resolute`, `alpine3.22`–`3.24`,
+  `azurelinux3.0`/`4.0` (+ distroless); **no Debian** (`trixie-slim` only for the previews). Their ffmpeg:
+
+  | Base | ffmpeg | Repository | Licence of the build |
+  |---|---|---|---|
+  | `noble` (Ubuntu 24.04) | 6.1.1-3ubuntu5 | universe; never updated in the public archive since 2024 | GPL-2.0+ |
+  | `resolute` (Ubuntu 26.04) | 8.0.1-3ubuntu2 | universe; no update yet | GPL-2.0+ |
+  | `alpine3.24` | 8.1.4 | community (kept until the next Alpine release, ~6 months) | GPL-3.0+ (`--enable-version3`) |
+  | `azurelinux3.0`, `4.0` | none | | |
+
+- **Why Ubuntu 26.04:** the same family as before (glibc, apt, ICU, user 1654, same environment variables): no change
+  of RID, entry point or behaviour for existing installs; LTS until 2031 for the system's own packages (OpenSSL,
+  glibc, ICU are in main and patched). ffmpeg 8.0 is two major versions newer. **Not solved:** Ubuntu's ffmpeg is in
+  universe, whose security fixes are not promised (noble's never got one in the public archive): the weekly rebuild
+  brings the system's fixes, not ffmpeg's. The notice comes back in 2027 (source year 2025 ≤ year − 2) unless Ubuntu
+  updates it.
+- **Alpine, not chosen:** newer ffmpeg (8.1) updated within its branch, but musl means another RID
+  (`linux-musl-x64`/`arm64`) for the published binary, no ICU in `runtime-deps:…-alpine` (the `-extra` tags have it),
+  busybox, and a base bump every six months as community support ends. A candidate if ffmpeg updates matter more
+  than staying on glibc.
+- **ffmpeg's licence:** Ubuntu builds it with `--enable-gpl` (libx264, libx265), without `--enable-nonfree` or
+  `version3`, in both 24.04 and 26.04: GPL-2.0-or-later, unchanged by H1. SFE (MIT) only runs it as a separate
+  program; the image ships it as the distribution's package, as before. Said in `docs/docker.md`.
+- **HEIF in ffmpeg 8.0.1:** a single picture (`still.heic`) decodes directly; a grid shows as a "Tile Grid" stream
+  group, but the command line takes only its first tile (64×48 of the 120×90 sample) and ignores `irot`. SFE's own
+  tile path ([heic-and-raw](../features/heic-and-raw.md)) stays; `TheGridLooksAsFfmpegsOwnHeifReaderShowsIt` is
+  inconclusive there (Windows' 2026 git build reads grids).
+- **Size:** 1.08 GB → 1.22 GB unpacked, 338 → 379 MB compressed (amd64, `docker image inspect` `.Size`): ffmpeg 8's
+  libraries (613 MB of packages installed instead of 532). arm64 (`docker buildx build --platform linux/arm64
+  --load`, emulated, about 4 minutes): ffmpeg 8.0.1 too, 360 MB compressed, `--health` answers 200 Healthy.
+- **Checks of the move:** [image-ffmpeg-tests](../../tools/image-ffmpeg-tests/README.md) (the ffmpeg tests on the
+  image's Ubuntu and ffmpeg), [image-upgrade-check](../../tools/image-upgrade-check/README.md) (an install made with
+  the old image started with the new one), proxy-check and security-check with `SFE_CHECK_IMAGE`.
+- **Subtitles on Ubuntu's ffmpeg (6.1 and 8.0 alike, not H1):** `tracks-4s-chapters.mkv` starts at −0.023 s (AAC
+  priming); Ubuntu's ffmpeg shifts the WebVTT cues by +23 ms (`00:00.523`), Windows' 2026 build doesn't, so
+  `VideoSubtitleTests.ATextTrackComesAsWebVttAndIsKeptUntilTheVideoChanges` fails there.

@@ -24,8 +24,9 @@ Code: `src/Sfe.Core/Pictures/` (`PictureFormats`, `PictureDecoding`, `PictureSou
 
 ## HEIC: SFE extracts, ffmpeg decodes
 
-- ffmpeg before 7.0 can't read HEIF at all and 7.0 not its grids (the Docker image's Ubuntu 24.04 has 6.1, Debian 12
-  5.1). So `HeifReader` reads the `meta` box only (≤ 4 MB, through `BoundedReadStream`): `pitm`, `iinf` (infe v2/3),
+- ffmpeg before 7.0 can't read HEIF at all and 7.0 not its grids (Ubuntu 24.04 has 6.1, Debian 12 5.1); the Docker
+  image's 8.0.1 (Ubuntu 26.04, since H1) reads a single picture but takes only a grid's first tile, without `irot`.
+  So `HeifReader` reads the `meta` box only (≤ 4 MB, through `BoundedReadStream`): `pitm`, `iinf` (infe v2/3),
   `iloc` (v0–2, methods 0 and 1), `iref` `dimg`, `iprp` (`ipco` + `ipma`), `idat`. Primary `hvc1` → one tile;
   `grid` → rows × columns tiles from its description (8 or 12 bytes, often in `idat`); other codecs (`av01`) → null,
   then the file goes to ffmpeg as is (7.1+ may read it).
@@ -41,6 +42,8 @@ Code: `src/Sfe.Core/Pictures/` (`PictureFormats`, `PictureDecoding`, `PictureSou
 - Checked 2026-12-06 in the SFE Docker image (Ubuntu 24.04, ffmpeg 6.1.1): `ffmpeg -i x.heic` fails ("moov atom not
   found"), SFE's stdin stream with the same filters gives RGB identical to ffmpeg 2026 on Windows; the RAW thumbnail
   path (`jpeg_pipe`) works there too. WSL's Ubuntu has no ffmpeg (no sudo): the HEIC tests are inconclusive there.
+- Checked 2026-12-07 on Ubuntu 26.04's ffmpeg 8.0.1 (H1, `agents/tools/image-ffmpeg-tests/`): the HEIC and RAW tests
+  pass; the comparison with ffmpeg's own reader is inconclusive (it gives the first 64×48 tile of the grid).
 
 ## RAW: the camera's JPEG preview
 
