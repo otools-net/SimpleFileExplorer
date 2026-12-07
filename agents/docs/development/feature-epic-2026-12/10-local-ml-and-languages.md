@@ -4,7 +4,9 @@ Research items B6 and E9 ([research](../feature-research-2026-12.md)). Immich, P
 AGPL: their code, pipelines and model choices are not read; models are picked from their own model cards and
 licences ([clean-room](../clean-room.md)). Every step also follows the list in the [README](README.md).
 
-## B6. OCR, smart search, faces — XL (owner's go first)
+## ~~B6. OCR, smart search, faces~~ — not built (owner, 2026-12-07)
+
+Dropped from the plan by the owner on 2026-12-07; the steps below stay as a record of what it would take.
 
 - [ ] **B6.0 Owner's go and design note** (owner, 2026-12-04: last in the plan, nothing decided about how it is
   built; do not start without a new go): worth the weight? Models downloaded by the administrator (button with
@@ -22,6 +24,7 @@ licences ([clean-room](../clean-room.md)). Every step also follows the list in t
 The owner's answer of 2026-11-20 was "languages: prepare only" ([after-2.0-plan](../after-2.0-plan.md)).
 
 Owner, 2026-12-04: **English first**; the app and `docs/` stay English until the owner names another language.
+Owner, 2026-12-07: no second language yet.
 
 - [ ] **E9.0 Owner**: which second language, docs translated or not, per-language builds or runtime loading.
 - [ ] **E9.1 Language setting** per account (browser default), dates and numbers in the user's locale.
