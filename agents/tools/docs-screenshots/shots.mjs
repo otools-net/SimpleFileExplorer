@@ -22,8 +22,13 @@ async function session({ user = 'admin', password = 'admin-password-1', ...opts 
     };
     b.clickText = async (selector, text) => {
         const ok = await b.eval(`(() => { const el = [...document.querySelectorAll(${JSON.stringify(selector)})].find(e => e.textContent.trim().includes(${JSON.stringify(text)})); if (!el) return false; el.click(); return true; })()`);
-        if (!ok) throw new Error(`no ${selector} with ${text}`);
-        await sleep(800);
+        if (ok) {
+            await sleep(800);
+            return;
+        }
+        // What there is instead, for the failure: the scene usually needs another text.
+        const found = await b.eval(`[...document.querySelectorAll(${JSON.stringify(selector)})].map(e => e.textContent.trim()).slice(0, 20)`);
+        throw new Error(`no ${selector} with ${text}; there: ${JSON.stringify(found)}`);
     };
     b.clickTitle = async title => { await b.click(`[title^="${title}"]`); await sleep(800); };
     return b;
@@ -472,9 +477,14 @@ const scenes = {
             // The allowed root here is tests/samples: its sample library holds Photos.
             await sleep(1000);
             await b.clickTitle('Choose “');
-            await b.clickText('.folder-picker button', 'library');
+            // The first place is the samples folder (then its library) or, now, the library itself.
+            const inSamples = await b.eval(`[...document.querySelectorAll('.folder-picker button')]
+                .some((e) => e.textContent.trim() === 'library')`);
+            if (inSamples) await b.clickText('.folder-picker button', 'library');
             await b.clickText('.folder-picker button', 'Photos');
             await maskSamples(b);
+            // The library of the work folder (<tmp>/sfe-docs/library), where the picker now starts.
+            await mask(b);
         };
         /** This checkout's sample library (its path, as the picker and the review show it) as D:\Media. */
         const maskSamples = (b) => b.eval(`(() => {
@@ -495,6 +505,7 @@ const scenes = {
         await b.click('.wizard-actions [type="submit"]');
         await sleep(1000);
         await maskSamples(b);
+        await mask(b);
         await b.shot(OUT + 'wizard-review.png');
         // The share-a-folder wizard on its level step (not finished: the rule would change the other scenes).
         await b.open('wizard?id=share-folder', 2500);
@@ -1053,7 +1064,7 @@ const scenes = {
         // A phone: the bar on one line, the count short, the buttons that don't fit in its "⋯" menu.
         const phone = await session({ width: 390, height: 844, mobile: true });
         await phone.open('?path=Photos');
-        await phone.eval(`document.querySelector('.selection-box input').click(); 1`);
+        await phone.eval(`document.querySelector('.select-box input').click(); 1`);
         await sleep(400);
         await phone.clickText('.selection-bar button', 'Select all');
         await phone.click('.selection-bar > .overflow-more.shown');
@@ -1210,12 +1221,13 @@ const scenes = {
     },
     async searchBox() {
         const b = await session();
-        await b.open('');
+        // A folder: the library's root opens the dashboard, which has no search box.
+        await b.open('?path=Photos');
         await b.realClick('input[aria-label="Search"]');
         await b.type('sunset');
         await b.key('Enter', 'Enter', 13);
         await sleep(2000);
-        await b.open('');
+        await b.open('?path=Photos');
         await b.realClick('input[aria-label="Search"]');
         await b.type('t:mo');
         await sleep(1200);
@@ -1224,7 +1236,7 @@ const scenes = {
         await sleep(1000);
         await b.shot(OUT + 'search-history.png', { x: 0, y: 0, width: 1280, height: 420 });
         await b.key('Escape', 'Escape', 27);
-        await b.open('');
+        await b.open('?path=Photos');
         await b.clickTitle('Show the search syntax and tips');
         await sleep(800);
         await b.shot(OUT + 'search-help.png');
@@ -1542,7 +1554,7 @@ const scenes = {
         await b.key('Escape', 'Escape', 27);
         await sleep(400);
         // A folder and a file selected: the bar counts both and offers what applies.
-        await b.realClick('.folder-item[data-path="Photos/2025 Mountains"] .selection-box input');
+        await b.realClick('.folder-item[data-path="Photos/2025 Mountains"] .select-box input');
         await b.realClick('input[aria-label="Select “Sunrise.jpg”"]');
         await sleep(600);
         await b.shot(OUT + 'selection-folders.png');
