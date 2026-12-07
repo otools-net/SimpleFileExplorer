@@ -13,6 +13,8 @@ export interface FolderAsk {
     path: string;
     sort: SortField;
     desc: boolean;
+    /** Only the items whose name contains it (the folder filter); '' or none for all. */
+    nameFilter?: string;
 }
 
 /**
@@ -31,8 +33,9 @@ export async function browseAgain(
     let page: DirectoryListing;
     try {
         do {
-            const { path, sort, desc } = folder;
-            page = await api.browse({ path, offset: loaded.size, limit: wanted - loaded.size, sort, desc }, signal);
+            const { path, sort, desc, nameFilter } = folder;
+            const limit = wanted - loaded.size;
+            page = await api.browse({ path, offset: loaded.size, limit, sort, desc, nameFilter }, signal);
             if (!current()) return null;
             for (const item of page.items) loaded.set(item.path, loaded.get(item.path) ?? item);
         } while (loaded.size < wanted && page.items.length && page.offset + page.items.length < page.total);

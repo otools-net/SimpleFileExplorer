@@ -24,6 +24,7 @@ import { FolderItemComponent } from './folder-item.component';
 import { PreviewsService } from './previews.service';
 import type { BandListing } from './rubber-band';
 import { ScrollProgressComponent } from './scroll-progress.component';
+import { FolderFilter } from '../folder-filter/folder-filter';
 import { TileSize } from './tile-size';
 
 /**
@@ -52,6 +53,7 @@ export class ListingComponent {
     private readonly connections = inject(UsableConnections);
     private readonly injector = inject(Injector);
     private readonly tiles = inject(TileSize);
+    protected readonly filter = inject(FolderFilter);
 
     private readonly sentinel = viewChild.required<ElementRef<HTMLElement>>('sentinel');
 
@@ -101,6 +103,9 @@ export class ListingComponent {
         this.store.route().c
             ? $localize`Nothing in the index of this connection matches this search.`
             : $localize`Nothing in the index matches this search. If files were added recently, scan this folder.`,
+    );
+    protected readonly noMatchText = computed(
+        () => $localize`No item in this folder has a name that contains “${this.filter.applied()}:text:”.`,
     );
     protected readonly errorHeading = computed(() =>
         this.store.error()?.status === 404

@@ -7,6 +7,7 @@ import { LibraryRoute } from './library-route';
 import { connectionPage, searchPage } from './connection-pages';
 import { ListingItems } from './listing-items';
 import { browseAgain, FolderAsk, LoadedAgain } from './listing-refresh';
+import { FolderFilter } from './folder-filter/folder-filter';
 
 /** What `ListingPages` reads of the listing (`ListingStore`). */
 export interface PagesHost {
@@ -30,6 +31,7 @@ export class ListingPages {
     private readonly api = inject(Api);
     private readonly config = inject(ConfigService);
     private readonly writes = inject(OwnWrites);
+    private readonly filter = inject(FolderFilter);
     /** A read again waits for this tab's renames and deletions (`reread`). */
     private rereadWaits = false;
     /** The current listing's requests: navigating cancels them, on the server too. */
@@ -66,13 +68,18 @@ export class ListingPages {
         const sort = this.host.sort();
         const signal = this.requests.signal;
         const after = previous && 'next' in previous ? previous.next : null;
+        // Asked first: listing another place closes the filter. None sent without a text.
+        const nameFilter = this.filter.textFor(route, this.host.timeline()) || undefined;
         if (this.host.timeline()) return this.fetchAfter(after, limit);
         if (route.col) return this.api.collectionItems(route.col, { after, limit }, signal);
         if (q) return searchPage(this.api, this.config, route, { q, path, after, limit, sort, desc }, signal);
         const offset = this.loaded.nextOffset(previous);
         return c
-            ? connectionPage(this.api, this.config, c, { path, offset, limit, sort, desc }, signal)
-            : this.api.browse({ path, offset, limit, sort, desc, folderOrder: this.host.folderOrders() }, signal);
+            ? connectionPage(this.api, this.config, c, { path, offset, limit, sort, desc, nameFilter }, signal)
+            : this.api.browse(
+                  { path, offset, limit, sort, desc, folderOrder: this.host.folderOrders(), nameFilter },
+                  signal,
+              );
     }
 
     /** The timeline's page that follows the cursor `after` (null: the first page). */
@@ -91,7 +98,8 @@ export class ListingPages {
     async reread(folder: FolderAsk, wanted: number, current: () => boolean): Promise<LoadedAgain | null> {
         if (this.writes.running()) return this.rereadLater();
         const started = this.writes.started();
-        const again = await browseAgain(this.api, folder, wanted, this.requests.signal, current);
+        const ask = { ...folder, nameFilter: this.filter.textFor(this.host.route(), false) || undefined };
+        const again = await browseAgain(this.api, ask, wanted, this.requests.signal, current);
         return this.writes.started() === started ? again : this.rereadLater();
     }
 

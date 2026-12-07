@@ -27,6 +27,8 @@ export const LISTING_KEYS = {
     details: { keys: ['i'], shift: false, or: { keys: ['enter'], alt: true, shift: false } },
     rename: { keys: ['f2'], alt: 'any' },
     search: { keys: ['/'], alt: 'any' },
+    /** The folder filter (folder-filter.md): folders only, not searches nor the timeline. */
+    filter: { keys: ['f'], shift: false },
     parent: { keys: ['backspace'], alt: 'any', or: { keys: ['arrowup'], alt: true } },
     previousFolder: { keys: ['['], alt: 'any' },
     nextFolder: { keys: [']'], alt: 'any' },

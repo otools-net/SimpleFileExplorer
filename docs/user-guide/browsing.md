@@ -187,6 +187,25 @@ Choose another layout to see the folders again.
   arrows scroll the page as usual. Press <kbd>?</kbd> to see every key that you can use, and <kbd>Ctrl</kbd>+<kbd>K</kbd> to
   open the [command palette](keyboard.md#command-palette).
 
+## Filtering a folder by name
+
+When a folder holds many items, you can show only the items whose name contains a text. Click the funnel button next
+to the sort list, or press <kbd>F</kbd>, and type part of a name. The folder shows the items that match as you type,
+and the box tells how many items match out of all the items in the folder, for example "12 of 340 items".
+
+![A folder filtered by name, with the number of matching items](../images/folder-filter.png)
+
+- The filter looks at the whole name, with its extension, so `.mp4` shows the MP4 files. Upper and lower case don't
+  matter, and neither do accents: `cafe` finds `Café`. In the folder of a connection, the accents can count, as they
+  do in a search there. The text is taken as you type it, so `*` and the
+  [search terms](search.md) have no special meaning here.
+- The filter acts on the whole folder, not only on the items that are already loaded. Selecting, **Select all**, the
+  arrow keys and the viewer's previous and next buttons work on the items that match.
+- Press <kbd>Esc</kbd> in the box, or click its **×** button, to clear the filter and see the whole folder again.
+- The filter belongs to the folder: it ends when you open another folder or a search. It is not part of the page's
+  address, so a link or a reload shows the whole folder.
+- To find files in every folder, or by their tags, size or date, use the [search](search.md) instead.
+
 ## Folder tree
 
 The sidebar's **Folders** section shows the folders of the library as a tree. Click a folder to open it in the page,

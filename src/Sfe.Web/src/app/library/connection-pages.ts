@@ -4,7 +4,7 @@ import { ConnectionListing, ConnectionPlace } from '../core/models/connection.mo
 import { DirectoryListing } from '../core/models/models';
 import { setPlaceFormatsOnly } from '../formats/formats';
 import { LibraryRoute } from './library-route';
-import { ConnectionSearchResults, SearchAsk, SearchCoverage, SearchResults, SortField } from './library.models';
+import { BrowseAsk, ConnectionSearchResults, SearchAsk, SearchCoverage, SearchResults } from './library.models';
 
 /**
  * A page of a connection's folder for the listing (`?c=`): the library's listing shape, and the connection made the
@@ -14,7 +14,7 @@ export async function connectionPage(
     api: Api,
     config: ConfigService,
     id: number,
-    query: { path: string; offset: number; limit: number; sort: SortField; desc: boolean },
+    query: BrowseAsk,
     signal: AbortSignal,
 ): Promise<DirectoryListing> {
     const page = await api.connectionBrowse(id, query, signal);

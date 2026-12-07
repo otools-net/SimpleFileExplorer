@@ -7,6 +7,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Filter a folder by name**: the new funnel button next to the sort list, or the key <kbd>F</kbd>, opens a box that
+  shows only the items of the folder whose name contains the text that you type. Case and accents don't matter, and
+  the box tells how many items match, for example "12 of 340 items". The filter acts on the whole folder, even a
+  folder of thousands of items, and it ends when you open another folder or a search. For programs that use the API,
+  `GET api/v1/browse` and `GET api/v1/connections/{id}/browse` take the new `nameFilter` parameter.
 - **Markers and A-B loop in the video player**: the new **Markers** button opens a panel where you can mark the moment
   of a video where you are, with a name if you want. A marker can be yours alone, or for everyone who can see the
   video. The markers show as dots on the seek bar, and a click on one in the panel goes there. In the same panel,

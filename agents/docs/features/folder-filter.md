@@ -55,6 +55,24 @@ PG_ROWS
   `%text%`; a trigram index (PostgreSQL `pg_trgm`) is the way if it ever matters, as for the search.
 - The provider path costs the provider's reads of the folder (as an unfiltered first page does), then memory.
 
+## Client
+
+- `FolderFilter` (root, eager, tiny): `open`, `applied` (the text the listing is asked with), `whole` (the folder's
+  count before filtering, for "N of M items"), `focusRequests`; `textFor(route, timeline)` is called by every
+  `ListingPages.fetch` and `reread`: another place (folder, connection, search, collection, timeline) **closes** it, so
+  the filter ends when the user goes elsewhere and is never in the address. A sort change keeps it.
+- The box (`sfe-folder-filter`, `@defer` in the location component, its CSS in its chunk via `styleUrl` +
+  `ViewEncapsulation.None`): typing waits `FILTER_PAUSE_MS` (250 ms) then sets `applied` and calls `store.load()`
+  (a new generation: the earlier request is aborted, the selection cleared, items replaced); Esc or × close it and
+  list the whole folder again; the focus goes back to the button.
+- Opened by the funnel button in the location bar (`.filter-button`, next to the sort, also on phones) or **F**
+  (`LISTING_KEYS.filter`, not in searches, collections or the timeline); F while open focuses the box.
+- Everything else acts on the filtered items because they are the store's items: selection, Select all, arrow keys,
+  the viewer's next/previous, drags, the change feed's `refresh()` (which re-reads with the text).
+- Empty result: "No name matches" with the text (`listing.component.html`).
+- First download: 970.7 → 973.4 kB raw (the service, the button, the key, the empty state); the box and its CSS
+  are a lazy chunk. No `nameFilter` is sent without a text (`|| undefined`: the specs compare whole requests).
+
 ## Traps
 
 - `CachedListing` is a record with private caches: a `with` copy would share them (positions, matches); `Matching`

@@ -75,6 +75,8 @@
                         />
                     } @else if (store.searching()) {
                         <sfe-empty-state icon="search" heading="No results" i18n-heading [text]="noResultsText()" />
+                    } @else if (filter.applied()) {
+                        <sfe-empty-state icon="filter" heading="No name matches" i18n-heading [text]="noMatchText()" />
                     } @else {
                         <sfe-empty-state icon="folder" heading="This folder is empty" i18n-heading />
                     }

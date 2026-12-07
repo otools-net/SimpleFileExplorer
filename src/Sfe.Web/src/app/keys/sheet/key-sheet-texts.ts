@@ -45,6 +45,7 @@ const LISTING_LABELS: Labels<typeof LISTING_KEYS> = {
     details: $localize`Show or hide the details panel`,
     rename: $localize`Rename the item, or the items selected`,
     search: $localize`Go to the search box`,
+    filter: $localize`Filter the folder by name`,
     parent: $localize`Open the parent folder`,
     previousFolder: $localize`Open the folder before this one`,
     nextFolder: $localize`Open the folder after this one`,

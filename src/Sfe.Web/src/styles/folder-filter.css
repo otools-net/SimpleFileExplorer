@@ -1,0 +1,49 @@
+/* The folder filter's box (agents/docs/features/folder-filter.md): in its component's chunk, not the first download. */
+.folder-filter {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 520px;
+    margin-top: 6px;
+    padding: 0 4px 0 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+}
+.folder-filter:focus-within {
+    border-color: var(--accent);
+}
+.folder-filter-icon {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    color: var(--text-muted);
+}
+.folder-filter-input {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+}
+.folder-filter-count {
+    flex-shrink: 0;
+    color: var(--text-muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+@media (pointer: coarse) {
+    .folder-filter-input {
+        height: 40px;
+        /* 16 px at least: phones zoom into a smaller field. */
+        font-size: 16px;
+    }
+}
+/* The box has its own clear button, which also closes it. */
+.folder-filter-input::-webkit-search-cancel-button {
+    display: none;
+}

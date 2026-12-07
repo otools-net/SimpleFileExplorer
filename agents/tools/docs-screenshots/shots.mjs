@@ -211,6 +211,17 @@ const scenes = {
         await sleep(800);
         await b.close();
     },
+    /** The folder filter (folder-filter.md): the beach photos whose name contains "un", "2 of 6 items". */
+    async 'folder-filter'() {
+        const b = await session();
+        await b.open('?path=Photos%2F2024%20Beach%20trip');
+        await b.click('section.location .filter-button');
+        await b.waitFor('sfe-folder-filter input');
+        await b.type('un');
+        await sleep(2000);
+        await b.shot(OUT + 'folder-filter.png', { x: 0, y: 0, width: 1280, height: 520 });
+        await b.close();
+    },
     /**
      * The grid's tile size slider and square tiles (tile-size.md, grid-shapes.md), and a rectangle drawn with the
      * mouse over the Mountains photos (rubber-band-selection.md). Both choices are forgotten after, for the other scenes.

@@ -203,7 +203,8 @@ button.exclusion-chip:focus-visible {
     transform: rotate(180deg);
 }
 
-/* On while the folder keeps an order of its own (folder-order.md). */
+/* On while the folder keeps an order of its own (folder-order.md), and while the folder filter is open. */
+.filter-button.active,
 .sort-keep.active {
     border-color: var(--accent);
     background: var(--accent);

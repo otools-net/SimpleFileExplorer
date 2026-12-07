@@ -139,6 +139,8 @@ export type BrowseAsk = {
     desc: boolean;
     /** List the folder in the order the account keeps for it, if any (library folders only). */
     folderOrder?: boolean;
+    /** Only the items whose name contains this text (the folder filter, folder-filter.md); '' or none for all. */
+    nameFilter?: string;
 };
 
 /**

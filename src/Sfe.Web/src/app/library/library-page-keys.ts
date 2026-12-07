@@ -12,6 +12,7 @@ import { focusedListItem, focusItem, listedItems, neighbour } from './items/list
 import { LISTING_KEYS } from './listing-key-bindings';
 import { ListingStore } from './listing.store';
 import { Popovers } from './topbar/popovers.service';
+import { FolderFilter } from './folder-filter/folder-filter';
 
 /** The listing's clipboard keys: Ctrl+X, Ctrl+C, Ctrl+V. */
 type ClipboardKey = 'cut' | 'copy' | 'paste';
@@ -31,6 +32,7 @@ export class LibraryPageKeys {
     private readonly fileActions = inject(FileActions);
     private readonly transfers = inject(FileTransfers);
     private readonly details = inject(DetailsPanel);
+    private readonly filter = inject(FolderFilter);
 
     /** A key pressed on the page; `focusSearch` puts the focus in the search box (/). */
     onKeydown(event: KeyboardEvent, focusSearch: () => void): void {
@@ -199,6 +201,8 @@ export class LibraryPageKeys {
         if (pressed(event, LISTING_KEYS.search)) {
             event.preventDefault();
             focusSearch();
+        } else if (pressed(event, LISTING_KEYS.filter)) {
+            this.filterByKey(event);
         } else if (pressed(event, LISTING_KEYS.parent) && !q && path) {
             event.preventDefault();
             if (!this.store.passesThrough(parentPath(path))) this.store.navigate({ path: parentPath(path) });
@@ -209,6 +213,13 @@ export class LibraryPageKeys {
             if (this.popovers.open()) this.popovers.close();
             else this.store.clearSelection();
         }
+    }
+
+    /** F: the folder filter opens, or takes the focus again; not in a search, a collection or the timeline. */
+    private filterByKey(event: KeyboardEvent): void {
+        if (!FolderFilter.filterable(this.store.route(), this.store.timeline())) return;
+        event.preventDefault();
+        this.filter.show(this.store.route(), this.store.total()?.count ?? null);
     }
 
     private siblingByKey(event: KeyboardEvent): boolean {

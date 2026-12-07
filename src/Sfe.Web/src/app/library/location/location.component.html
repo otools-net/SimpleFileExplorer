@@ -152,6 +152,21 @@
     <!-- The timeline has one order: by date taken, newest first. -->
     @if (!store.timeline()) {
         <div class="sort">
+            @if (canFilter()) {
+                <button
+                    type="button"
+                    class="icon-button small filter-button"
+                    [class.active]="filter.open()"
+                    [attr.aria-pressed]="filter.open()"
+                    aria-label="Filter by name"
+                    i18n-aria-label
+                    title="Show only the items whose name contains a text you type (F)."
+                    i18n-title
+                    (click)="toggleFilter()"
+                >
+                    <svg sfeIcon="filter"></svg>
+                </button>
+            }
             <label for="sort-select" class="visually-hidden" i18n>Sort by</label>
             <select id="sort-select" (change)="changeSort($event)">
                 @for (option of sortOptions; track option[0]) {
@@ -189,3 +204,9 @@
         </div>
     }
 </div>
+<!-- The folder filter (folder-filter.md): a chunk of its own, fetched the first time it is opened. -->
+@if (filter.open()) {
+    @defer (on immediate) {
+        <sfe-folder-filter />
+    }
+}

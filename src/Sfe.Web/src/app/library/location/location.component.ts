@@ -27,6 +27,8 @@ import { SearchBoxState } from '../search-explain/search-box-state';
 import { SearchExplainComponent } from '../search-explain/search-explain.component';
 import { PinButtonComponent } from '../quick-links/pin-button.component';
 import { FolderNavComponent } from './folder-nav.component';
+import { FolderFilter } from '../folder-filter/folder-filter';
+import { FolderFilterBoxComponent } from '../folder-filter/folder-filter-box.component';
 import { TreeButtonComponent } from './tree-button.component';
 import { LocationLinks } from './location-links.service';
 import { READ_ONLY_LABEL, readOnlyReason, readOnlyText } from '../read-only';
@@ -56,6 +58,7 @@ const SORT_OPTIONS: [SortField, string][] = [
         TreeButtonComponent,
         PinButtonComponent,
         DefaultTagsBadgeComponent,
+        FolderFilterBoxComponent,
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'location' },
@@ -69,6 +72,7 @@ export class LocationComponent {
     protected readonly uploads = inject(UploadQueue);
     protected readonly folder = inject(FolderMenu);
     protected readonly order = inject(FolderOrderService);
+    protected readonly filter = inject(FolderFilter);
     private readonly contextMenu = inject(ContextMenu);
 
     private readonly head = viewChild.required<ElementRef<HTMLElement>>('head');
@@ -207,6 +211,20 @@ other folders again.`;
     protected toggleDirection(): void {
         if (this.order.kept()) void this.order.change(this.store.sort(), !this.store.descending());
         else this.store.navigate({ desc: !this.store.route().desc }, { replace: true });
+    }
+
+    /** The folder filter's button: a folder of the library or of a connection, not a search nor the timeline. */
+    protected readonly canFilter = computed(() => FolderFilter.filterable(this.store.route(), this.store.timeline()));
+
+    /** Opens the folder filter, or closes it and lists the whole folder again. */
+    protected toggleFilter(): void {
+        if (!this.filter.open()) {
+            this.filter.show(this.store.route(), this.store.total()?.count ?? null);
+            return;
+        }
+        const filtered = this.filter.applied() !== '';
+        this.filter.close();
+        if (filtered) void this.store.load();
     }
 
     protected toggleKeep(): void {
