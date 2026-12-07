@@ -12409,8 +12409,8 @@ Space “Holiday photos”
     <unit id="6162693758764653365">
       <notes>
         <note category="location">src/app/editor/edits.ts:177</note>
-        <note category="location">src/app/formats/formats.ts:92</note>
-        <note category="location">src/app/formats/formats.ts:103</note>
+        <note category="location">src/app/formats/formats.ts:93</note>
+        <note category="location">src/app/formats/formats.ts:104</note>
         <note category="location">src/app/formats/text/text-view.component.html:5</note>
         <note category="location">src/app/formats/text/text-view.component.html:7</note>
         <note category="location">src/app/logs/logs-section.component.html:11,12</note>
@@ -13451,7 +13451,7 @@ Space “Holiday photos”
         <note category="location">src/app/files/commands/item-commands.ts:36</note>
         <note category="location">src/app/formats/archive/archive-view.component.html:1</note>
         <note category="location">src/app/formats/archive/archive-view.component.html:2</note>
-        <note category="location">src/app/formats/formats.ts:220</note>
+        <note category="location">src/app/formats/formats.ts:221</note>
       </notes>
       <segment>
         <source>Archive</source>
@@ -17946,7 +17946,7 @@ Space “Holiday photos”
         <note category="location">src/app/formats/csv/csv-texts.ts:17</note>
         <note category="location">src/app/formats/csv/csv-view.component.html:5</note>
         <note category="location">src/app/formats/csv/csv-view.component.html:7</note>
-        <note category="location">src/app/formats/formats.ts:155</note>
+        <note category="location">src/app/formats/formats.ts:156</note>
         <note category="description">show a CSV file as a table</note>
       </notes>
       <segment>
@@ -18483,7 +18483,7 @@ Space “Holiday photos”
     <unit id="4335548177977692221">
       <notes>
         <note category="location">src/app/formats/epub/epub-view.component.html:1</note>
-        <note category="location">src/app/formats/formats.ts:191</note>
+        <note category="location">src/app/formats/formats.ts:192</note>
       </notes>
       <segment>
         <source>Book</source>
@@ -18738,7 +18738,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3392209594183402175">
       <notes>
-        <note category="location">src/app/formats/formats.ts:68</note>
+        <note category="location">src/app/formats/formats.ts:69</note>
         <note category="description">a kind of file</note>
       </notes>
       <segment>
@@ -18747,7 +18747,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6549265851868599441">
       <notes>
-        <note category="location">src/app/formats/formats.ts:75</note>
+        <note category="location">src/app/formats/formats.ts:76</note>
         <note category="description">a kind of file</note>
       </notes>
       <segment>
@@ -18756,7 +18756,7 @@ Space “Holiday photos”
     </unit>
     <unit id="347407180135731058">
       <notes>
-        <note category="location">src/app/formats/formats.ts:82</note>
+        <note category="location">src/app/formats/formats.ts:83</note>
         <note category="location">src/app/settings/tabs/scanning-settings.ts:84</note>
         <note category="description">a kind of file</note>
       </notes>
@@ -18766,7 +18766,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7153255681393081191">
       <notes>
-        <note category="location">src/app/formats/formats.ts:117</note>
+        <note category="location">src/app/formats/formats.ts:118</note>
         <note category="description">a kind of file</note>
       </notes>
       <segment>
@@ -18775,7 +18775,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2742664813202759813">
       <notes>
-        <note category="location">src/app/formats/formats.ts:141</note>
+        <note category="location">src/app/formats/formats.ts:142</note>
         <note category="description">a kind of file</note>
       </notes>
       <segment>
@@ -18784,7 +18784,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2631340539474479416">
       <notes>
-        <note category="location">src/app/formats/formats.ts:169</note>
+        <note category="location">src/app/formats/formats.ts:170</note>
         <note category="location">src/app/formats/subtitles/subtitles-view.component.html:4,5</note>
         <note category="location">src/app/formats/subtitles/subtitles-view.component.html:6,7</note>
         <note category="description">a kind of file</note>
@@ -18795,7 +18795,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6437441283465569103">
       <notes>
-        <note category="location">src/app/formats/formats.ts:181</note>
+        <note category="location">src/app/formats/formats.ts:182</note>
         <note category="description">a kind of file</note>
       </notes>
       <segment>
@@ -18804,7 +18804,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1889285841762768492">
       <notes>
-        <note category="location">src/app/formats/formats.ts:210</note>
+        <note category="location">src/app/formats/formats.ts:211</note>
         <note category="description">a kind of file</note>
       </notes>
       <segment>
@@ -18813,25 +18813,44 @@ Space “Holiday photos”
     </unit>
     <unit id="7898834083088095358">
       <notes>
-        <note category="location">src/app/formats/formats.ts:230</note>
+        <note category="location">src/app/formats/formats.ts:231</note>
         <note category="description">a kind of file</note>
       </notes>
       <segment>
         <source>Word document</source>
       </segment>
     </unit>
+    <unit id="6801023204965215367">
+      <notes>
+        <note category="location">src/app/formats/formats.ts:241</note>
+        <note category="description">a kind of file</note>
+      </notes>
+      <segment>
+        <source>Spreadsheet</source>
+      </segment>
+    </unit>
     <unit id="2196302576824333115">
       <notes>
-        <note category="location">src/app/formats/formats.ts:240</note>
+        <note category="location">src/app/formats/formats.ts:251</note>
         <note category="description">a kind of file</note>
       </notes>
       <segment>
         <source>Office document</source>
       </segment>
     </unit>
+    <unit id="1354892669590821402">
+      <notes>
+        <note category="location">src/app/formats/formats.ts:263</note>
+        <note category="location">src/app/formats/model/model-view.component.html:1</note>
+        <note category="description">a kind of file</note>
+      </notes>
+      <segment>
+        <source>3D model</source>
+      </segment>
+    </unit>
     <unit id="5344791164491756179">
       <notes>
-        <note category="location">src/app/formats/formats.ts:252</note>
+        <note category="location">src/app/formats/formats.ts:273</note>
         <note category="description">a kind of file</note>
       </notes>
       <segment>
@@ -19287,6 +19306,102 @@ Space “Holiday photos”
         <source>Load the images from their sites. Those sites can then tell that this document is read.</source>
       </segment>
     </unit>
+    <unit id="8997792042909472724">
+      <notes>
+        <note category="location">src/app/formats/model/model-texts.ts:11</note>
+      </notes>
+      <segment>
+        <source>{count, plural, one {# triangle} other {{count, number} triangles}}</source>
+      </segment>
+    </unit>
+    <unit id="7730425637364479867">
+      <notes>
+        <note category="location">src/app/formats/model/model-texts.ts:16,17</note>
+      </notes>
+      <segment>
+        <source>This model is larger than <ph id="0" equiv="size" disp="formatSize(MAX_MODEL_BYTES)"/>, so SFE doesn&apos;t show it here. Download it to open it in a 3D program.</source>
+      </segment>
+    </unit>
+    <unit id="1394378942234852330">
+      <notes>
+        <note category="location">src/app/formats/model/model-texts.ts:19,20</note>
+      </notes>
+      <segment>
+        <source>This model needs the file “<ph id="0" equiv="name" disp="uri"/>”, which is outside the model&apos;s folder or on another site. SFE only loads the files that are in the same folder as the model, so it can&apos;t show this one.</source>
+      </segment>
+    </unit>
+    <unit id="5405245927737799523">
+      <notes>
+        <note category="location">src/app/formats/model/model-texts.ts:22</note>
+      </notes>
+      <segment>
+        <source>This model needs the file “<ph id="0" equiv="name" disp="uri"/>”, but SFE can&apos;t find it in the model&apos;s folder, or you aren&apos;t allowed to open it.</source>
+      </segment>
+    </unit>
+    <unit id="2228794862010691832">
+      <notes>
+        <note category="location">src/app/formats/model/model-texts.ts:25,26</note>
+      </notes>
+      <segment>
+        <source>The files that this model needs are larger than <ph id="0" equiv="size" disp="formatSize(MAX_RESOURCE_BYTES)"/> together, so SFE doesn&apos;t show it here. Download the model to open it in a 3D program.</source>
+      </segment>
+    </unit>
+    <unit id="3033191487819536519">
+      <notes>
+        <note category="location">src/app/formats/model/model-texts.ts:29,30</note>
+      </notes>
+      <segment>
+        <source>This model needs more than <ph id="0" equiv="count" disp="MAX_RESOURCES"/> other files, so SFE doesn&apos;t show it here. Download the model to open it in a 3D program.</source>
+      </segment>
+    </unit>
+    <unit id="2749025985928436692">
+      <notes>
+        <note category="location">src/app/formats/model/model-texts.ts:32</note>
+      </notes>
+      <segment>
+        <source>Your browser can&apos;t draw in 3D here, because WebGL is turned off or not available. Turn it on in the browser&apos;s settings, or download the model to open it in a 3D program.</source>
+      </segment>
+    </unit>
+    <unit id="7930905342237184375">
+      <notes>
+        <note category="location">src/app/formats/model/model-texts.ts:35</note>
+      </notes>
+      <segment>
+        <source>SFE could not show this model. It may be damaged, or saved in a way that SFE doesn&apos;t read. Download it to open it in a 3D program.</source>
+      </segment>
+    </unit>
+    <unit id="5708818734069327583">
+      <notes>
+        <note category="location">src/app/formats/model/model-view.component.html:7,8</note>
+      </notes>
+      <segment>
+        <source>Show the whole model again, as it was when it opened.</source>
+      </segment>
+    </unit>
+    <unit id="9157063978643571311">
+      <notes>
+        <note category="location">src/app/formats/model/model-view.component.html:9,10</note>
+      </notes>
+      <segment>
+        <source>Reset the view</source>
+      </segment>
+    </unit>
+    <unit id="5128143389326738907">
+      <notes>
+        <note category="location">src/app/formats/model/model-view.component.html:13,14</note>
+      </notes>
+      <segment>
+        <source>Drag to turn the model. Scroll or pinch to zoom.</source>
+      </segment>
+    </unit>
+    <unit id="3905261762463799131">
+      <notes>
+        <note category="location">src/app/formats/model/model-view.component.html:19,20</note>
+      </notes>
+      <segment>
+        <source>Opening the model…</source>
+      </segment>
+    </unit>
     <unit id="8653819275357957174">
       <notes>
         <note category="location">src/app/formats/office/office-thumbnail-view.component.ts:21,22</note>
@@ -19311,9 +19426,105 @@ Space “Holiday photos”
         <source> This document holds no picture that SFE can show. Download it to open it in its program. </source>
       </segment>
     </unit>
+    <unit id="1782942361304020151">
+      <notes>
+        <note category="location">src/app/formats/office/spreadsheet-texts.ts:15</note>
+      </notes>
+      <segment>
+        <source>This sheet has {rows, plural, one {# more row} other {# more rows}} and {columns, plural, one {# more column} other {# more columns}} than SFE shows here.</source>
+      </segment>
+    </unit>
+    <unit id="3502679015508925639">
+      <notes>
+        <note category="location">src/app/formats/office/spreadsheet-texts.ts:22</note>
+      </notes>
+      <segment>
+        <source>This sheet has {rows, plural, one {# more row} other {# more rows}} than SFE shows here.</source>
+      </segment>
+    </unit>
+    <unit id="2930609194869423929">
+      <notes>
+        <note category="location">src/app/formats/office/spreadsheet-texts.ts:29</note>
+      </notes>
+      <segment>
+        <source>This sheet has {columns, plural, one {# more column} other {# more columns}} than SFE shows here.</source>
+      </segment>
+    </unit>
+    <unit id="6108846854583891763">
+      <notes>
+        <note category="location">src/app/formats/office/spreadsheet-texts.ts:38</note>
+      </notes>
+      <segment>
+        <source>The spreadsheet has {sheets, plural, one {# more sheet} other {# more sheets}} than SFE shows here.</source>
+      </segment>
+    </unit>
+    <unit id="4286514124066787786">
+      <notes>
+        <note category="location">src/app/formats/office/spreadsheet-texts.ts:45</note>
+      </notes>
+      <segment>
+        <source>Download the spreadsheet to see all of it.</source>
+      </segment>
+    </unit>
+    <unit id="6766426644752531343">
+      <notes>
+        <note category="location">src/app/formats/office/spreadsheet-view.component.html:3,4</note>
+      </notes>
+      <segment>
+        <source>Opening the spreadsheet…</source>
+      </segment>
+    </unit>
+    <unit id="4718543039515249786">
+      <notes>
+        <note category="location">src/app/formats/office/spreadsheet-view.component.html:10</note>
+      </notes>
+      <segment>
+        <source> This spreadsheet is protected by a password, so SFE can&apos;t show it. Download it to open it in its program. </source>
+      </segment>
+    </unit>
+    <unit id="1094164044431191309">
+      <notes>
+        <note category="location">src/app/formats/office/spreadsheet-view.component.html:15,16</note>
+      </notes>
+      <segment>
+        <source> SFE could not show this spreadsheet. It may be damaged, or saved in a way that SFE doesn&apos;t read. Download it to open it in its program. </source>
+      </segment>
+    </unit>
+    <unit id="9198082646081610272">
+      <notes>
+        <note category="location">src/app/formats/office/spreadsheet-view.component.html:22,23</note>
+      </notes>
+      <segment>
+        <source>Sheets</source>
+      </segment>
+    </unit>
+    <unit id="1256677264376233272">
+      <notes>
+        <note category="location">src/app/formats/office/spreadsheet-view.component.html:70,71</note>
+      </notes>
+      <segment>
+        <source>This sheet is empty.</source>
+      </segment>
+    </unit>
+    <unit id="6948796636264024443">
+      <notes>
+        <note category="location">src/app/formats/office/spreadsheet-view.component.html:76,77</note>
+      </notes>
+      <segment>
+        <source>This spreadsheet has no sheets that SFE can show.</source>
+      </segment>
+    </unit>
+    <unit id="4030435509216840578">
+      <notes>
+        <note category="location">src/app/formats/office/spreadsheet-view.component.ts:74,75</note>
+      </notes>
+      <segment>
+        <source>This spreadsheet is larger than <ph id="0" equiv="size" disp="formatSize(MAX_SPREADSHEET_BYTES)"/>, so SFE doesn&apos;t show it here. Download it to open it in its program.</source>
+      </segment>
+    </unit>
     <unit id="743564385371217520">
       <notes>
-        <note category="location">src/app/formats/office/word-view.component.ts:45,46</note>
+        <note category="location">src/app/formats/office/word-view.component.ts:49,50</note>
       </notes>
       <segment>
         <source>Opening the document…</source>
@@ -19321,7 +19532,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2260390211179060357">
       <notes>
-        <note category="location">src/app/formats/office/word-view.component.ts:52,53</note>
+        <note category="location">src/app/formats/office/word-view.component.ts:56,57</note>
       </notes>
       <segment>
         <source> SFE could not show this document. It may be damaged, or saved in a way that SFE doesn&apos;t read. Download it to open it in its program. </source>
@@ -19329,7 +19540,7 @@ Space “Holiday photos”
     </unit>
     <unit id="9128776709272308817">
       <notes>
-        <note category="location">src/app/formats/office/word-view.component.ts:102,103</note>
+        <note category="location">src/app/formats/office/word-view.component.ts:106,107</note>
       </notes>
       <segment>
         <source>This document is larger than <ph id="0" equiv="size" disp="formatSize(MAX_WORD_BYTES)"/>, so SFE doesn&apos;t show it here. Download it to open it in its program.</source>

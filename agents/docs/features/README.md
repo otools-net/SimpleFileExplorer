@@ -108,7 +108,8 @@ Index, search, tags:
 | [playlists](playlists.md) | M3U/M3U8 playlists read, shown, played and saved | `PlaylistEndpoints`, `PlaylistLocations`, `formats/playlist/` |
 | [music-tags](music-tags.md) | tags of audio files read at scan time, their columns, the Read music tags task, `artist:`/`album:`/`genre:`/`year:`, Artist sort | `MusicTagsReader`, `MusicTagsTask`, `SearchMusicTerms` |
 | [picture-stacks](picture-stacks.md) | a RAW file and its JPEG, Live Photos and bursts shown as one tile, acting on all their files | `stack-rules.ts`, `ListingStacks`, `StackPartsComponent` |
-| [office-previews](office-previews.md) | thumbnails from the picture office documents hold, Word documents in the viewer | `OfficeThumbnails`, `WordViewComponent`, `rendered-document.ts` |
+| [office-previews](office-previews.md) | thumbnails from the picture office documents hold, Word documents and spreadsheets in the viewer | `OfficeThumbnails`, `WordViewComponent`, `SpreadsheetViewComponent` |
+| [model-viewer](model-viewer.md) | 3D models (glTF, GLB, STL, OBJ) turned and zoomed in the viewer | `ModelViewComponent`, `model-resources.ts`, `model-scene.ts` |
 | [heic-and-raw](heic-and-raw.md) | HEIC through ffmpeg from extracted tiles, RAW through the camera's JPEG preview, the pictures route and cache | `PictureDecoding`, `ShownPictures`, `HeifReader` |
 | [timeline](timeline.md) | the timeline view by date taken, its counts per month, On this day | `TimelineService`, `library/timeline/`, `ListingTimeline` |
 | [search-terms](search-terms.md) | query language, negation rule, quirks | `Core/Search/` |

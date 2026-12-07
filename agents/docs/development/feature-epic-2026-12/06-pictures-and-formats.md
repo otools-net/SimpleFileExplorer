@@ -44,12 +44,23 @@ camera files untested.
   `schemas.openxmlformats.org`/`schemas.microsoft.com` allowed in `WebClientHasNoExternalResources` (XML
   identifiers, never fetched). **Left: SheetJS CE** for XLSX/ODS — this machine's npm has `allow-remote=none`, which
   refuses SheetJS's CDN tarball (owner: allow it or vendor the build).
-- [ ] **B7.4b Spreadsheets in the viewer** (owner, 2026-12-07: vendor SheetJS CE). Put a pinned SheetJS CE build
+- [x] **B7.4b Spreadsheets in the viewer** (owner, 2026-12-07: vendor SheetJS CE). Put a pinned SheetJS CE build
   (Apache-2.0, from SheetJS's own distribution, with its `LICENSE` and version noted) in the repository (e.g.
   `src/Sfe.Web/vendor/sheetjs/`), referenced by a local path in `package.json` so `npm ci` stays offline; XLSX/ODS
   read in a lazy chunk, sanitised like Word documents, bounded (sheets, rows, cells shown); how to update it
   written in [office-previews](../../features/office-previews.md).
-- [ ] **B7.5 3D models** (glTF/GLB/STL/OBJ): three.js (MIT) viewer in a lazy chunk.
+  Done 2026-12-07 (`5943cb4f`, fix `da648406`): SheetJS CE 0.20.3 (Apache-2.0) vendored as the release tarball
+  `src/Sfe.Web/vendor/sheetjs/xlsx-0.20.3.tgz` (a folder link left it out of `3rdpartylicenses.txt`), `npm ci`
+  offline, the Dockerfile copies `vendor/` first; `xlsx xlsm xlsb xls ods` as sheet tabs of cached values (no
+  formulas, no HTML from the file, links only http(s)/mailto), ≤ 50 sheets, 1000 rows, 100 columns, 50 000 cells,
+  20 MB; lazy chunk 500 kB / 135 kB gzip. Word and spreadsheet views own the wheel (it jumped to the next file).
+  Left: `.fods`, merged cells and styles, codepage tables for old XLS, a web worker.
+- [x] **B7.5 3D models** (glTF/GLB/STL/OBJ): three.js (MIT) viewer in a lazy chunk.
+  Done 2026-12-07 (`67217d50`, [model-viewer](../../features/model-viewer.md)): three.js 0.187.0 (MIT) in a lazy
+  chunk (664 kB / 137 kB gzip); orbit, framing, Reset; a `.gltf`'s files only from its own folder through SFE's file
+  route (no scheme, no `..`; 64 MB model, 128 MB of files, 256 files); three.js's GLTFParser loaders replaced because
+  the CSP refuses `fetch(blob:/data:)` (internal fields: re-check on updates). No thumbnails, Draco, meshopt, KTX2,
+  `.mtl` or animations. First download 962.2 kB.
 - [ ] **B7.6 PSD/AI/EPS** embedded preview; **SVG** thumbnails rasterised on the server safely (no scripts, no
   external refs).
 - [ ] **B7.7 Audio waveform/spectrogram thumbnail** through ffmpeg (cover art is the media-tools plan's A.4).
