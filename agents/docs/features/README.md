@@ -118,7 +118,7 @@ Index, search, tags:
 | [favourites-and-ratings](favourites-and-ratings.md) | each account's favourites, one shared rating per file, `fav:` / `rating:`, Rating sort | `FavouriteService`, `RatingService`, `library/marks/` |
 | [search-filters](search-filters.md) | search box suggestions, filter panel, facet counts | `SearchSuggestionService`, `SearchFacetService`, `library/search-filters/` |
 | [descriptions](descriptions.md) | one Markdown description per file for the space, `desc:` search, in the details panel, properties and under the viewer | `FileNoteService`, `FileNoteEndpoints`, `library/notes/` |
-| [collections](collections.md) | albums of files in an order of their own, shared with the space or private | `CollectionStore`, `CollectionEndpoints`, `app/collections/` |
+| [collections](collections.md) | albums of files in an order of their own, shared with the space or private, and links to them (A3.3) | `CollectionStore`, `CollectionEndpoints`, `app/collections/` |
 | [watched-and-resume](watched-and-resume.md) | what each account played or read: resume, watched/read state, the Continue card | `PlaybackService`, `ContinueList`, `MediaPlayback` |
 | [scope-tagging](scope-tagging.md) | tagging a whole folder or search | `ScopeTagger`, `ScopeTagsDialog` |
 | [default-tags](default-tags.md) | default tags of folders | `FolderDefaultTags`, `DirectoryIndexer.NewEntry` |

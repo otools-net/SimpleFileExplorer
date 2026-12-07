@@ -112,7 +112,15 @@ A1 opens SFE to people with no account: read [security](../security.md) and the
   relinked; deleted files leave (cascade), the trash keeps no membership; duplicate removal moves places to the kept
   copy; the page is the listing's `?col=` mode (counted as a search: paste and the background menu are off there),
   drag on desktop, Move up/down on phones; no `in:` search term. +6.2 kB first download (948.1 kB).
-- [ ] **A3.3 Share a collection** as one A1 link (target kind collection).
+- [x] **A3.3 Share a collection** as one A1 link (target kind collection).
+  Done 2026-12-07 (`896c5948`…`71e41281`, accounts migration `PublicShareCollections`): `PublicShareKind.Collection`
+  plus `PublicShares.CollectionId` (`Path` null, so path moves and deletes never touch these rows); only the
+  collection's owner shares it (private 404, shared 400 for others); read at each request as the owner sees it then
+  (folder rules in SQL, then `files.view` + `files.share` per file; losing `files.share` or being disabled pauses
+  it); guests name files by index id (positions shift), file names only, never folders; pages by cursor
+  (`items?after=`); the zip leaves out what can't be downloaded (view-only links 403), bounded by the zip limits;
+  deleting the collection ends its links (`Deleted`), a request finding it gone or another owner's ends them
+  (`Missing`); lists name the collection, read per request. `shares.sh` 137 checks. +0.6 kB first download.
 
 ## A5. Descriptions and comments — M
 

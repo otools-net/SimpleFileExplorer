@@ -115,7 +115,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | 5 | ~~C2 music (C2.1–C2.3)~~ done | 07 | index | |
 | 5 | C4 comics, C5 OPDS, C6.1 casting | 07 | – | C1 for C4's progress |
 | 5 | ~~D1 filter panel and autocomplete~~ done | 08 | – | |
-| 6 | A3 collections (A3.1–A3.2 done; A3.3 share link next) | 02 | accounts (A3.3) | A1 |
+| 6 | ~~A3 collections~~ done | 02 | index, accounts | A1 |
 | 6 | ~~F5 quotas, F7 webhooks~~ done | 03 | accounts | |
 | 6 | E5 justified grid, E6 rubber band, E10 branding | 05 | – | |
 | 7 | A6 activity (A5.1 descriptions done) | 02 | index | |
@@ -139,7 +139,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | File | Done | Left |
 |---|---|---|
 | 01-quick-wins | QW1–QW6, QW3.5–QW3.6 rework | fixes found on the way, real-phone checks |
-| 02-sharing | A1, A2, A3.1–A3.2, A5.1 | A3.3, A6 |
+| 02-sharing | A1, A2, A3, A5.1 | A6 |
 | 03-protocols | F1, E8, F2, F3, F5, F7 | F4, F8, F6.1, F6.3, H1 |
 | 04-photo-metadata | B1, B2, B4 | B3 |
 | 05-browsing | E1, E2, E7 | E4, E5, E6, E10, E11, E12 |
