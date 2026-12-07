@@ -240,6 +240,7 @@ async function shootSharePage() {
         })()`));
         await shootOwnerSide(owner, shareUrl);
         await shootDropDialog(owner, shareUrl);
+        await shootCollectionDialog(owner, shareUrl);
         await owner.close();
         const shoot = async (link, file, size, ready) => {
             const b = await launch(size);
@@ -308,6 +309,21 @@ async function shootDropDialog(b, shareUrl) {
     await b.type('Photos of the picnic');
     await sleep(800);
     await b.shot(path.join(repo, 'docs/images', 'share-dialog-drop.png'));
+}
+
+/** The share dialog of a collection, opened with Share… in its heading, in the owner's browser. */
+async function shootCollectionDialog(b, shareUrl) {
+    const make = {
+        name: 'Best of the year',
+        paths: ['Photos/2024 Beach trip/Sunset over the bay.jpg', 'Photos/2025 Mountains/Summit.jpg'],
+    };
+    const id = await b.eval(`fetch('api/v1/collections', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-SFE-Request': '1' }, body: ${JSON.stringify(JSON.stringify(make))} }).then(r => r.json()).then(c => c.id)`);
+    await b.goto(shareUrl + `?col=${id}`, 3000);
+    await b.waitFor('[data-collection-link]');
+    await b.click('[data-collection-link]');
+    await b.waitFor('dialog.share-dialog[open] [data-share-collection]');
+    await sleep(800);
+    await b.shot(path.join(repo, 'docs/images', 'share-dialog-collection.png'));
 }
 
 /**

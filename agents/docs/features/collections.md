@@ -68,7 +68,9 @@ Decided 2026-12-07 (A3.0): **own tables**, not a tag (a tag has no order, no cov
   `POST collections/{id}/items/remove` `{ paths }`, `PUT collections/{id}/order` `{ paths, before? }` → 204.
 - Adding needs the right at every file (`AllowsAll`, else 400 `paths`); removing and moving take only files the asker
   sees, others are ignored. `before` unknown: the end.
-- A3.3 (share a collection as a public link) is not built: a share would target the collection's id.
+- A3.3: a collection is shared with people without an account as one public link (`Kind = Collection`, by its id),
+  only by its owner, read at each visit as the owner sees it then; deleting the collection ends its links
+  ([public-shares](public-shares.md), "Built (A3.3)"). The head's **Share…** opens the share dialog on it.
 
 ## Client
 

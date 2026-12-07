@@ -124,6 +124,63 @@ check "the others are refused as full (409 twice)" 2 "$(grep -o 409 <<<"$starts"
 check "an upload of the drop link through the owner's own routes" 404 "$(chunk -b /tmp/owner.jar --data-binary 'x' \
     "$api/files/uploads/$upload?offset=0")"
 
+# Links to a collection (A3.3, agents/docs/features/collections.md): the sharer's collection holds a file of Album and
+# one of Private; the owner (an administrator) has a private and a shared collection of its own. Files are named by
+# their ids in the index: the attacker tries the ids of other collections' files and guesses more.
+echo "== Links to a collection"
+"${compose[@]}" exec -T -u 0 sfe sh -c 'mkdir -p /library/Private && echo hidden > /library/Private/hidden.txt \
+    && chmod -R a+rX /library/Private'
+# Disabling the sharer above ended its session: it signs in again.
+post -c /tmp/sharer.jar -o /dev/null --data "{\"userName\":\"sharer\",\"password\":\"$password\"}" \
+    "$api/session/login"
+album=$(post -b /tmp/sharer.jar --data '{"name":"Trip","paths":["Album/a.txt","Private/hidden.txt"]}' \
+    "$api/collections" | field id)
+owner_private=$(post -b /tmp/owner.jar --data '{"name":"Mine","paths":["secret.txt"]}' "$api/collections" | field id)
+owner_shared=$(post -b /tmp/owner.jar --data '{"name":"Ours","shared":true,"paths":["secret.txt"]}' \
+    "$api/collections" | field id)
+check "the sharer can't share the owner's private collection" 404 "$(status -H 'X-SFE-Request: 1' \
+    -H 'Content-Type: application/json' -b /tmp/sharer.jar --data "{\"collection\":$owner_private}" "$api/me/shares")"
+check "nor the owner's collection shared with the space" 400 "$(status -H 'X-SFE-Request: 1' \
+    -H 'Content-Type: application/json' -b /tmp/sharer.jar --data "{\"collection\":$owner_shared}" "$api/me/shares")"
+album_share=$(post -b /tmp/sharer.jar --data "{\"collection\":$album}" "$api/me/shares")
+album_id=$(field id <<<"$album_share")
+album_token=$(field link <<<"$album_share" | sed 's/^share#//')
+owner_link=$(post -b /tmp/owner.jar --data "{\"collection\":$owner_private}" "$api/me/shares")
+post -c /tmp/album.jar -o /dev/null --data "{\"token\":\"$album_token\"}" "$api/shared/open"
+post -c /tmp/other.jar -o /dev/null --data "{\"token\":\"$(field link <<<"$owner_link" | sed 's/^share#//')\"}" \
+    "$api/shared/open"
+listed=$(hit -b /tmp/album.jar "$api/shared/$album_id/items")
+check "a guest lists the collection" 1 "$(grep -c '"name":"a.txt"' <<<"$listed")"
+check "no folder of the library is named" 0 "$(grep -c 'Album\|Private' <<<"$listed")"
+hidden_id=$(grep -o '"name":"hidden.txt","path":"[0-9]*"' <<<"$listed" | grep -o '[0-9]*"$' | tr -d '"')
+secret_id=$(hit -b /tmp/other.jar "$api/shared/$(field id <<<"$owner_link")/items" | grep -o '"path":"[0-9]*"' \
+    | head -1 | grep -o '[0-9]*')
+private_rule="{\"path\":\"Private\",\"groupId\":$users,\"level\":\"hidden\"}"
+post -b /tmp/owner.jar -o /dev/null -X PUT --data "$private_rule" "$api/access/folder-rules"
+check "a file that the sharer no longer sees leaves the list" 0 \
+    "$(hit -b /tmp/album.jar "$api/shared/$album_id/items" | grep -c 'hidden.txt')"
+for id in "$hidden_id" "$secret_id"; do
+    for route in items raw thumbnail zip; do
+        check "$route?path=$id (outside the sharer's rights, or another collection's file)" 404 \
+            "$(status -b /tmp/album.jar "$api/shared/$album_id/$route?path=$id")"
+    done
+done
+for path in 'Album/a.txt' 'a.txt' '..%2fsecret.txt' "$hidden_id/x" "-$hidden_id" '%20'"$hidden_id"; do
+    check "raw?path=$path (a path, not an id of the collection)" 404 \
+        "$(status -b /tmp/album.jar "$api/shared/$album_id/raw?path=$path")"
+done
+a_id=$(grep -o '"name":"a.txt","path":"[0-9]*"' <<<"$listed" | grep -o '[0-9]*"$' | tr -d '"')
+answered=0
+for id in $(seq 1 $((a_id + 30))); do
+    [[ "$(status -b /tmp/album.jar "$api/shared/$album_id/raw?path=$id")" == 200 ]] && answered=$((answered + 1))
+done
+check "guessing ids one by one gives only the collection's file" 1 "$answered"
+check "the zip of the collection holds what the sharer may download" 200 \
+    "$(status -b /tmp/album.jar "$api/shared/$album_id/zip")"
+check "the zip names no folder" 0 "$(hit -b /tmp/album.jar "$api/shared/$album_id/zip" | grep -ac 'Album/\|Private/')"
+hit -b /tmp/sharer.jar -o /dev/null -X DELETE -H 'X-SFE-Request: 1' "$api/collections/$album"
+check "a collection deleted ends its link" 404 "$(status -b /tmp/album.jar "$api/shared/$album_id/items")"
+
 # Guessing links: after the minute of the opening limit (30 a minute per address), 21 made-up links, each another
 # lookup; by the twentieth the address waits, so the real link is refused too.
 sleep 61

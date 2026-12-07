@@ -3,7 +3,8 @@
 Status: **built** (2026-12-06): A1.1 (data and owner API), A1.2 (guests' routes), A1.3 (guest page), A1.3b
 (preview), A1.4 (share dialog and lists) and A1.5 (settings page, exposure check, security check, docs)
 ([02-sharing](../development/feature-epic-2026-12/02-sharing.md)); what was built and where it bent: "Built" below.
-Links that receive files (A2.1, `Kind = Drop`): [file-drop](file-drop.md).
+Links that receive files (A2.1, `Kind = Drop`): [file-drop](file-drop.md). Links to a collection (A3.3,
+`Kind = Collection`): "Built (A3.3)" below and [collections](collections.md).
 Threats and their answers: [public-shares-security](public-shares-security.md). Code it builds on: `ShareLink` / `ShareLinkStore` and
 `FileLinkEndpoints.SharedAsync` ([external-player](external-player.md)), `AccessTokenSecret`
 ([access-tokens](access-tokens.md)), `PasswordHashing`, `FolderChecks` / `AccessState`
@@ -30,7 +31,8 @@ exactly as they are. "My account › Share links" shows both lists.
 |---|---|
 | `Id` long | never in a URL given out (it would tell how many exist); in the pass cookie and API paths after opening |
 | `TenantId`, `UserId` | the space and the owner; both FK cascade (as `ShareLinks`: an account or space deleted takes its shares) |
-| `Kind` string(16) | `File`, `Folder`, `Items` (a selection, or a search's results frozen); A3 adds `Collection` |
+| `Kind` string(16) | `File`, `Folder`, `Items` (a selection, or a search's results frozen), `Drop` (A2), `Collection` (A3.3) |
+| `CollectionId` int null | A3.3: the collection's id in the space's index (no FK); index (`TenantId`, `CollectionId`) |
 | `Path` string(260) null | the target of `File`/`Folder`; for `Items` null (the items' rows hold the paths) |
 | `Label` string(200) null | the title the guest sees; the target's name when null |
 | `Lookup` string(11), `SecretHash` binary(32) | the token's two parts (§2); unique index on `Lookup` |
@@ -423,3 +425,40 @@ the internet checklist.
 - **Exposure** as WebDAV's: External only, spaces read through `TenantRegistry` (running spaces, none while an update
   waits), not in `NothingToFix` (the getting-started item reads no space): no getting-started item either, since
   turning links on is a choice, not a set-up step.
+
+## Built (A3.3: a link to a collection)
+
+Code: `PublicShareKind.Collection`, `PublicShare.CollectionId` (accounts migration `PublicShareCollections`, both
+folders; SQLite at start), `Core/Collections/CollectionFiles` (pages, one file, all, by the owner's `PathFilter`),
+`CollectionStore.NamesAsync`, `PublicShareTargets.EndCollectionAsync`, `LibraryShareEndings.EndCollectionAsync`;
+Api `ShareTargets.CollectionAsync` (`ShareTargetServices`), `SharedGate.CollectionAnswersAsync`,
+`SharedScope.ResolveAsync` / `CollectionPlace` / `Collection`, `SharedCollections`, `ShareCollectionNames`,
+`SharedArchiveAccess(scope, chosen)`; client `ShareAsk` `collection`, `CollectionHeadComponent` **Share…**
+(`[data-collection-link]`), `ShareFolder` cursor (`after`). Tests: `Sharing/SharedCollectionTests`,
+`SharedCollectionSecurityTests`, `SharedCollectionUpgradeTests`, `share.dialog.spec.ts`, `share-list.component.spec.ts`,
+`share-page.component.spec.ts`, e2e `share-collection.spec.ts`; `security-check/shares.sh` section "Links to a
+collection". Screenshot `share-dialog-collection.png` (`run.mjs` scene `share-page`).
+
+- **A kind and a column**, as `Drop`: `Path` stays null, so `PathMoves` and `EndAtOrBelowAsync` never touch these
+  rows (a collection id stored as a path would have matched a folder named `12`). Downloads and the end as A1;
+  `ShowSubfolders` always false (files only).
+- **Read at each request**: the gate reads the collection (`CollectionStore.GetAsync`) and keeps it in the scope; a
+  collection gone, or no longer the link owner's (an index rebuilt with ids reused), ends the link `Missing`; deleting
+  it through its route ends its links `Deleted`. Pages take the owner's folder rules in SQL (`WhereVisible`, as
+  `CollectionReader`), then each file of the page goes through `SharedScope.Place` (view and share now, on the disk,
+  outside server files): nothing per request beyond a page (200) and a count (≤ 10 000, the collection's cap).
+- **Guest paths are file ids** (`"123"`): stable while the collection changes (positions shift), no folder named.
+  Anything else (a path, `id/x`, `-id`, an id of another collection's file) is the one 404. `Resolve` answers null
+  for a collection link (only `ResolveAsync` finds its files). Pages: `items?after=` (the cursor `position:fileId`),
+  `after` in the answer, `total` on every page.
+- **Who shares**: only the collection's owner, private or shared with the space (a shared one is 400 for others, a
+  private one 404). The owner's `collections.edit` is not checked at request time: `files.share` and the files' own
+  rights are.
+- **Zip of the whole collection**: the files the owner may download now (others left out, not refused; a view-only
+  link is 403 at once); `Archives.Plan` bounds it (10 000 items, `MaxArchiveMegabytes`); entries by file name, ` (2)`
+  for repeats; `SharedArchiveAccess` checks paths against a set of the chosen files (not a scan of a list). Named by
+  the title, else the collection's name.
+- **Lists**: `collectionName` filled by the Api per page (one query per space of the page through `TenantRegistry`),
+  so a rename shows; null when the collection or its space is gone (the client says "A collection that is no longer
+  there").
+- First download +0.6 kB (954.6 → 955.3 kB: `share-status` names, the head's button wiring).

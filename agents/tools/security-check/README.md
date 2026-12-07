@@ -40,6 +40,12 @@ bash agents/tools/security-check/run.sh --keep     # leaves it up (then: docker 
     (404); a file sent as `a.txt` keeps the one there and both are kept; four files of 10 bytes started at once with
     25 bytes left: two start, two are refused as full (409). An empty POST goes with `--data ''` (Content-Length 0,
     as browsers send it): nginx answers 400 to a POST without any length.
+  - **links to a collection** (`shares.sh`, A3.3; `Private/hidden.txt` added): the sharer's collection holds
+    `Album/a.txt` and `Private/hidden.txt`; the owner's private and shared collections can't be shared by the sharer
+    (404, 400). The guest's list names no folder; once a folder rule hides `Private` from Users, the hidden file
+    leaves the list, and its id and the id of the owner's collection's file answer 404 on `items`, `raw`,
+    `thumbnail` and `zip`; paths and malformed ids (404); ids guessed one by one answer only for `a.txt`; the zip
+    (200) names no folder; the collection deleted ends the link (404).
 - Light: SFE under 768 MB; a run takes about three minutes once the image exists (two waits of a minute for the
   rate limits).
 - Afterwards, free the machine: `docker image rm sfe:proxy-check nginx:1.27-alpine curlimages/curl:8.10.1`,

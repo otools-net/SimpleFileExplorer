@@ -46,6 +46,20 @@ proxy in `shares.sh`.
 | **Flooding** | `share-drop` 240 a minute per address, `share-drop-chunks` 4 at once per address, 8 chunks at once per link | by review |
 | **Partial files seen** | parts in the work folder, never in the target; never in an account's upload list | not listed; only `all=true` shows them |
 
+## Links to a collection (A3.3)
+
+Tests in `SharedCollectionSecurityTests`, `SharedCollectionTests`, and through the proxy in `shares.sh`.
+
+| Threat | Answer | Test |
+|---|---|---|
+| **A file outside the owner's rights** shown through the collection (a folder rule made later, a right lost) | every page and file request filters by the owner's folder rules now (SQL), then checks `files.view` and `files.share` at each file; `files.share` lost or the owner disabled pauses the link (gate, as A1) | a folder rule hiding a file: gone from the list and the count, its id 404; right lost then back |
+| **Files of other collections or of the library** asked by id | a file answers only when it is an item of the link's collection now and passes the checks; one 404 for everything else | ids of another collection's files on `items`, `raw`, `thumbnail`, `zip` |
+| **Enumeration of file ids** | ids are not secret, but an id answers only for the collection's files; every request needs the link's pass | ids 0–60 guessed: only the collection's answer |
+| **Paths and folder names leaking** | guests name files by id; answers give names only; the zip has file names only (` (2)` for repeats) | paths, `id/x`, `-id` on every route: 404; no folder in the list or the zip |
+| **Someone else's collection shared** | only the collection's owner may make the link (private: 404, shared with the space: 400) | `OnlyTheCollectionsOwnerSharesIt` |
+| **A link outliving its collection**, or another collection taking its id | deleting ends it (`Deleted`); a request finding it gone or owned by another account ends it (`Missing`); never revived | delete through the route, and in the database |
+| **Scale** (a collection of 10 000 files) | pages of 200 by key, a count bounded by the collection's cap; the zip bounded by `Archives` (10 000 items, the space's zip size) | 205 files paged; a zip over the size refused |
+
 Known limits, said in the user docs: "view only" is not copy protection (what a browser shows can be saved); the
 download count is per request, not per person; whoever has the link (and password) is the guest, so a forwarded
 link works for anyone until it ends.

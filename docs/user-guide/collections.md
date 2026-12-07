@@ -71,7 +71,29 @@ The buttons at the right of the collection's heading are for its owner:
 - The pen renames the collection.
 - The people button shares the collection with everyone in your space. When it is lit, the collection is shared;
   click it again to make the collection private.
-- The bin deletes the collection, after asking. The files stay in the library.
+- The share button (**Share…**) makes a public link to the collection, for people who have no account. It shows only
+  when public links are on in your space. See [A link to a collection](#a-link-to-a-collection).
+- The bin deletes the collection, after asking. The files stay in the library. Its public links stop working.
+
+## A link to a collection
+
+You can give a collection to people who have no account, as one public link. Click **Share…** in the collection's
+heading, choose the options of the link, and click **Make the link**. The options are the same as for any
+[share link](sharing.md#making-a-share-link): a title, when the link stops working, a password, and whether people may
+download the files.
+
+![The share dialog of a collection](../images/share-dialog-collection.png)
+
+People who open the link see the collection's name, or the title that you gave the link, and its files in the
+collection's order. They can open the files in the viewer, and if the link allows downloads, they can download each
+file or a zip of the whole collection. They see only the names of the files, never the folders that the files are in.
+
+The link shows the collection as it is when someone opens it. Files that you add later appear, and files that you take
+out disappear. The link also follows your rights: it shows only the files that you may see and share at that moment.
+If you lose the right to share, the link stops working until you get the right back.
+
+Only the person who made a collection can make a link to it, even when the collection is shared with the space. When
+you delete the collection, its links stop working for good.
 
 ## When files move or disappear
 

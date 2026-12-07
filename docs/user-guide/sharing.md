@@ -21,6 +21,10 @@ You can share:
 - **The results of a search.** Right-click an empty place of the results and choose **Share the results…**. A
   [saved search](search.md#saving-a-search) in the quick links has the same entry in its menu. The link gives the
   files that the search finds at that moment. Files that the search finds later aren't added.
+- **One of your collections.** Open the collection and click **Share…** in its heading. The link gives the
+  collection's files in its order, as they are when someone opens the link: files that you add later appear, and
+  files that you take out disappear. Only the person who made a collection can share it this way. See
+  [A link to a collection](collections.md#a-link-to-a-collection).
 
 A folder rule can keep you from sharing some folders. Their **Share…** entry is then greyed out, and its hint says
 why.
@@ -140,6 +144,8 @@ The page shows the title of the share and the files that it gives:
 - A shared folder shows its folders and its files. If the owner lets you see the folders inside it, click a folder
   to open it. The path above the files leads back to the folders that you came from.
 - A set of chosen files shows them in the order that the owner chose.
+- A collection shows its name and its files in the collection's order, as the collection is when you open the link.
+  You see the names of the files, but not the folders that they are in.
 - A single shared file opens in the viewer at once.
 
 The two buttons at the top right show the files as tiles with their pictures, or as a list with their sizes and
