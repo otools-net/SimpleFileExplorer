@@ -40,10 +40,11 @@ public sealed partial class DirectoryIndexer
                     await AddFilesAsync(db, new DirectoryInfo(folder.Key), folder.ToList(), cancellationToken);
                     break;
                 }
-                catch (DbUpdateException) when (attempt == 1)
+                catch (DbUpdateException) when (attempt < 3)
                 {
-                    // A scan running at the same time added the folder or some of the files first: start again
-                    // from its rows.
+                    // A scan, or another request indexing the same files (a player's report and a marker), added
+                    // the folder or some of the files first: start again from its rows. Twice: the folder can be
+                    // taken on the first attempt and a file on the second.
                 }
                 finally
                 {

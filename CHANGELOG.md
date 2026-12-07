@@ -468,6 +468,9 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Fixed
 
+- When two requests needed the same new file in the index at the same moment, one of them could fail with a server
+  error. This happened, for example, when the video player reported where a video was paused while a marker was
+  added to the same video. SFE now tries again.
 - **Signing out from the ⋮ menu no longer causes an error in the browser.** When you signed out while a folder was
   shown, SFE forgot the account's settings before the sign-in page appeared. The folder that was still on the screen
   then failed, and the browser's console showed the error "The configuration is not loaded yet". SFE now forgets the
