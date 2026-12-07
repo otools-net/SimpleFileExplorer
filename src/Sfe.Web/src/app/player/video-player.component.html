@@ -64,6 +64,7 @@
             (pointercancel)="endSeekPreview($event)"
             (blur)="endSeekPreview($event)"
         >
+        <sfe-seek-marks [chapters]="tracks.chapters()" [length]="tracks.length()" />
         <div #preview class="player-preview" aria-hidden="true">
             <div #frame class="player-preview-frame"></div>
             <span #previewTime class="player-preview-time"></span>
@@ -147,6 +148,20 @@
                 </div>
             }
         </div>
+        @if (tracks.chapters().length) {
+            <button
+                #chaptersButton
+                type="button"
+                class="player-button"
+                [sfeOverflowItem]="more.chapters"
+                [title]="tracks.chaptersEntry().title"
+                [attr.aria-label]="tracks.chaptersEntry().label"
+                aria-haspopup="menu"
+                (click)="tracks.toggleMenu(more.chapters(), chaptersButton); showControls()"
+            >
+                <svg sfeIcon="list"></svg>
+            </button>
+        }
         @if (stream() && !playback().streamed) {
             <button
                 type="button"

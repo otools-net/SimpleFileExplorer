@@ -5523,6 +5523,46 @@
         ]
       }
     },
+    "/api/v1/videos/tracks": {
+      "get": {
+        "tags": [
+          "Videos"
+        ],
+        "summary": "A video's chapters, sound tracks, subtitle tracks and the subtitle files beside it.",
+        "description": "Read by ffmpeg when asked, and kept in memory while the file stays the same; empty lists without ffmpeg.\n404 when `path` is not a video of the library the caller may view.",
+        "operationId": "GetVideoTracks",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.view"
+          ]
+        ]
+      }
+    },
     "/api/v1/tasks": {
       "get": {
         "tags": [
@@ -16372,6 +16412,51 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "AudioTrack": {
+        "required": [
+          "index",
+          "codec",
+          "language",
+          "title",
+          "channels",
+          "default"
+        ],
+        "type": "object",
+        "properties": {
+          "index": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "codec": {
+            "type": "string"
+          },
+          "language": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "channels": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "default": {
+            "type": "boolean"
           }
         }
       },
@@ -27600,6 +27685,52 @@
           }
         }
       },
+      "SubtitleTrack": {
+        "required": [
+          "index",
+          "codec",
+          "language",
+          "title",
+          "default",
+          "forced",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "index": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "codec": {
+            "type": "string"
+          },
+          "language": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "default": {
+            "type": "boolean"
+          },
+          "forced": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": "boolean"
+          }
+        }
+      },
       "SubtitleVideo": {
         "required": [
           "path"
@@ -30516,6 +30647,83 @@
           "guest"
         ]
       },
+      "VideoChapter": {
+        "required": [
+          "start",
+          "end",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "start": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "end": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "VideoDetails": {
+        "required": [
+          "duration",
+          "chapters",
+          "audio",
+          "subtitles",
+          "subtitleFiles"
+        ],
+        "type": "object",
+        "properties": {
+          "duration": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "chapters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VideoChapter"
+            }
+          },
+          "audio": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AudioTrack"
+            }
+          },
+          "subtitles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubtitleTrack"
+            }
+          },
+          "subtitleFiles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "ViewedFile": {
         "required": [
           "path"
@@ -30919,6 +31127,9 @@
     },
     {
       "name": "Streaming"
+    },
+    {
+      "name": "Videos"
     },
     {
       "name": "Tasks"

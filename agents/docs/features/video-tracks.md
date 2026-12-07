@@ -1,0 +1,46 @@
+# Video tracks and chapters
+
+Code: server `src/Sfe.Core/Videos/` (`VideoTracksParser`, `VideoTrackReader`, `VideoTrackModels`,
+`SidecarSubtitles`), routes `src/Sfe.Api/Endpoints/Videos/VideoEndpoints.cs`; client `src/app/player/tracks/`
+(`PlayerTracks`, `SeekMarksComponent`, `track-texts.ts`, `track-names.ts`), `styles/video-player/seek-marks.css`.
+Tests: `VideoTrackTests` (with `VideoTestBase`), `player-tracks.spec.ts`; sample
+`tests/samples/media/tracks-4s-chapters.mkv` (two sound tracks, English subrip subtitles, two chapters; its SRT and
+chapters are `data:` URLs in `media.json`). User docs: `docs/user-guide/video-player.md#chapters`. Epic step C3
+(2026-12), built from ffmpeg's documentation and WebVTT / HTML media only.
+
+## Reading a video's tracks
+
+- **ffmpeg, not ffprobe**: SFE only finds `ffmpeg`; `ffmpeg -i` (`MediaDimensions.ProbeAsync`, ~50 ms) prints
+  `Chapter #0:n: start S, end E` and `Stream #0:n(lang): Audio|Subtitle: codec …` lines, each followed by its
+  `Metadata:` block with a `title`. `VideoTracksParser` reads them line by line: a `title` belongs to the last chapter
+  or sound/subtitle stream seen (video, data and attachment streams reset it, so a font's title is no one's); the
+  container's own title comes before any chapter and is dropped.
+- A track's `index` counts the tracks **of its kind** from 0, as ffmpeg's `0:a:N` / `0:s:N` specifiers do (a cover
+  picture or a data stream doesn't shift them). Transport streams print the stream id (`[0x1100]`) next to the language; the regex takes the id
+  before or after the language. `und` = no language. `default` / `forced` come from `(default)` / `(forced)`.
+- Bounds: 500 chapters, 32 tracks of each kind, 120 characters per title (`VideoTracksParser.Max…`).
+- `text` subtitles: the formats ffmpeg turns into WebVTT (subrip, ass/ssa, webvtt, mov_text, …); pictures
+  (`hdmv_pgs_subtitle`, `dvd_subtitle`, `dvb_subtitle`) are listed but not offered.
+- `VideoTrackReader` keeps the last 256 videos in memory (full path → size, date, tracks); cleared when full, like
+  `VideoStreamer`'s probes. Nothing in the database, nothing per folder. Without ffmpeg: `VideoTracks.None`; a
+  timeout or locked file is not cached.
+
+## Route
+
+- `GET videos/tracks?path=` (`files.view` at the video; 404 for anything but a video file of the library) →
+  `{ duration, chapters, audio, subtitles, subtitleFiles }`. `subtitleFiles`: `Film.vtt` / `Film.srt` beside
+  `Film.mkv`, by `File.Exists` (and, on a disk that ignores case, the name as written on disk: an exact-name
+  enumeration is one lookup on Windows), each kept only when the caller may view it. `Film.en.srt` is not found (it
+  would need a listing of the folder).
+
+## Player
+
+- `PlayerTracks` is made in `VideoPlayerComponent`'s injection context; it asks after the first render, only for a
+  file of the library (`playbackOf` set and `config.place()` null: not connections, archives, shares).
+- Chapters on the seek bar: `sfe-seek-marks` over the track (`pointer-events: none`), each mark at `--at` (0–1)
+  placed like the thumb's centre (`7px` inset, `10px` on coarse pointers). The preview names the chapter
+  (`SeekPreviewElements.caption`). The **Chapters** button is an overflow item whose list opens in the app's
+  `ContextMenu` (`PlayerTracks.toggleMenu`), so it works in full screen like the "⋯".
+- Playback speed already existed (0.5×–2×, `PlayerSpeed`): C3 added nothing there.
+- `video-player.component.ts` was at 399 lines: the speed button (`PlayerSpeed`) and the picture's click handlers
+  (`PlayerGestures.click/doubleClick/contextMenu`) moved out first (refactoring commits).

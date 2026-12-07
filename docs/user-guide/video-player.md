@@ -13,6 +13,7 @@ their own in the viewer ([below](#audio-files)).
 | Seek bar | | Shows [trickplay](../administration/trickplay.md) frames above it while you hover or drag, when the video has them |
 | Back / forward | J / L | Jumps by **Jump back / forward** (10 s by default, [Playback](../administration/playback.md)) |
 | Speed (`1×`) | | Lists the rates, 0.5× to 2× |
+| Chapters (a list) | | Shown when the video has chapters: lists them, and a click goes to one ([below](#chapters)) |
 | Loop | R | Starts the video over when it ends; whether it is on when a video opens is the **Loop videos** setting (off by default) |
 | Camera | S | Saves the frame on screen as a PNG at the video's resolution, named after the video and the position (e.g. `Holiday 1-23.png`); in Firefox with `privacy.resistFingerprinting`, allow the permission it asks for first (see [picture editor](picture-editor.md#good-to-know)) |
 | Mute | M | |
@@ -40,6 +41,13 @@ A right click on the video (in the viewer, or in its own window) opens a menu wi
 **Full screen** and, where the browser has it, **Picture in picture**. In the viewer the file's menu follows (Open in
 a new window, **Copy link at this time**, Open in new tab, Download…); in its own window, Copy link at this time,
 Download and Copy full path. Hold **Shift** for the browser's own video menu.
+
+## Chapters
+
+When a video of the library has chapters, the seek bar shows a small gap where each chapter starts, and the time
+above the bar names the chapter that you point at (`12:40 · 3. The storm`). The **Chapters** button (a list) shows
+the chapters in order: the one that is playing has a check mark, and a click on a chapter goes to its start. SFE reads
+the chapters with ffmpeg when you open the video, so videos have none when the server has no ffmpeg.
 
 ## Resume and watched files
 

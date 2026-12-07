@@ -7,6 +7,12 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Chapters in the video player**: when a video of the library has chapters, the seek bar shows where each chapter
+  starts, and the time above the bar names the chapter that you point at. The new **Chapters** button lists the
+  chapters, and a click on one goes to its start. SFE reads the chapters with ffmpeg when a video is opened and keeps
+  what it read in memory, so nothing is added to the database. For programs that use the API, the route
+  `GET api/v1/videos/tracks` is new: it gives a video's chapters, its sound and subtitle tracks, and the subtitle
+  files beside it.
 - **Activity**: the new **Activity** page shows what is done to the files of a space: files that are uploaded, made,
   extracted or found by a scan, and items that are moved, copied, renamed, deleted, put back from the trash or
   tagged, with who did it and when. Open it from the **⋮** menu: it shows the folder that is listed and the folders

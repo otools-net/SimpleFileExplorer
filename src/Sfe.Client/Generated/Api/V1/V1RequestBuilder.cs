@@ -45,6 +45,7 @@ using Otools.Net.Sfe.Client.Generated.Api.V1.Tenants;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Thumbnails;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Timeline;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Trickplay;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Videos;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Webhooks;
 using System.Collections.Generic;
 using System.IO;
@@ -272,6 +273,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Trickplay.TrickplayRequestBuilder Trickplay
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Trickplay.TrickplayRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The videos property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Videos.VideosRequestBuilder Videos
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Videos.VideosRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The webhooks property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Webhooks.WebhooksRequestBuilder Webhooks

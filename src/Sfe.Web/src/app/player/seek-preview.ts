@@ -8,6 +8,8 @@ export interface SeekPreviewElements {
     preview(): HTMLElement;
     time(): HTMLElement;
     frame(): HTMLElement;
+    /** What to name besides the time (the chapter there), if anything. */
+    caption?(seconds: number): string | null;
 }
 
 /** Where a trickplay frame is: in which sheet, its size on screen, and the sheet's size and offset as CSS values. */
@@ -62,7 +64,8 @@ export class SeekPreview {
         fraction = Math.min(Math.max(fraction, 0), 1);
         const seconds = fraction * duration;
         const preview = this.elements.preview();
-        this.elements.time().textContent = formatTime(seconds);
+        const caption = this.elements.caption?.(seconds);
+        this.elements.time().textContent = caption ? `${formatTime(seconds)} · ${caption}` : formatTime(seconds);
         preview.classList.toggle('has-frame', Boolean(this.trickplay));
         if (this.trickplay) this.showFrame(seconds);
 

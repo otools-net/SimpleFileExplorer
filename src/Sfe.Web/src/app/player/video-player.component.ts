@@ -46,6 +46,8 @@ import { playerTexts as texts } from './player-texts';
 import { SeekBar } from './seek-bar';
 import { SeekPreview } from './seek-preview';
 import { inStreak, nextStreak, SeekStreak } from './seek-streak';
+import { PlayerTracks } from './tracks/player-tracks';
+import { SeekMarksComponent } from './tracks/seek-marks.component';
 
 const CINEMA_KEY = 'sfe.player.cinema';
 
@@ -69,7 +71,14 @@ const CINEMA_KEY = 'sfe.player.cinema';
  */
 @Component({
     selector: 'sfe-video-player',
-    imports: [IconComponent, OverflowRowDirective, OverflowItemDirective, OverflowMoreComponent, ResumeOfferComponent],
+    imports: [
+        IconComponent,
+        OverflowRowDirective,
+        OverflowItemDirective,
+        OverflowMoreComponent,
+        ResumeOfferComponent,
+        SeekMarksComponent,
+    ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         class: 'player',
@@ -159,6 +168,12 @@ export class VideoPlayerComponent {
         playRefused: () => this.updatePlayState(),
     });
     protected readonly kept = new MediaPlayback(this.playbackOf, this.startAt, () => this.video, this.source);
+    /** The video's chapters and tracks, for a file of the library (video-tracks.md). */
+    protected readonly tracks = new PlayerTracks({
+        path: () => this.playbackOf()?.path ?? null,
+        currentTime: () => this.currentTime(),
+        seekTo: (seconds) => this.source.seekTo(seconds),
+    });
     /** What the video element plays: the file, or the conversion from `offset` seconds into the video. */
     protected readonly playback = this.source.playback;
     private readonly timeText = signal('0:00 / 0:00');
@@ -179,6 +194,7 @@ export class VideoPlayerComponent {
         loop: (): MenuEntry => loopEntry(this.looping(), true, () => this.toggleLoop()),
         saveFrame: (): MenuEntry => saveFrameEntry(() => this.saveFrame()),
         cinema: (): MenuEntry => cinemaEntry(this.cinema(), () => this.toggleCinema()),
+        chapters: (): MenuEntry => this.tracks.chaptersEntry(),
     };
 
     /** While a run of seek taps is going on. */
@@ -190,6 +206,7 @@ export class VideoPlayerComponent {
         preview: () => this.previewRef().nativeElement,
         time: () => this.previewTimeRef().nativeElement,
         frame: () => this.frameRef().nativeElement,
+        caption: (seconds) => this.tracks.chapterName(seconds),
     });
     private readonly seekBar = new SeekBar({
         bar: () => this.seekRef().nativeElement,
@@ -238,7 +255,10 @@ export class VideoPlayerComponent {
     protected readonly useStream = (): Promise<void> => this.source.useStream();
     /** The file can't be played: the server's conversion takes over when it offers one. */
     protected readonly failed = (): void => this.source.failed();
-    protected readonly updateTime = (): void => this.seekBar.draw();
+    protected readonly updateTime = (): void => {
+        this.seekBar.draw();
+        this.tracks.length.set(this.source.length());
+    };
     /** Follows the bar while it is dragged; a conversion that didn't get there yet is asked when it is released. */
     protected readonly onSeekInput = (): void => this.seekBar.input();
     /** Hover with a mouse or pen; touch shows the preview while dragging (the input event). */

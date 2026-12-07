@@ -195,6 +195,7 @@ public static class ServiceCollectionExtensions
         // Shared by every library (the application's instance, handed to each one), like FfmpegLimits.
         services.TryAddSingleton<VideoStreams>();
         services.AddSingleton<VideoStreamer>();
+        services.AddSingleton<Videos.VideoTrackReader>();
         services.AddSingleton<KeepAliveService>();
         services.AddSingleton<TagFileCounts>();
         services.AddSingleton<TagService>();

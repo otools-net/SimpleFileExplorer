@@ -1,0 +1,35 @@
+/*
+ * Marks over the seek bar's track (SeekMarksComponent): chapter starts. `--at` (0 to 1) is placed where the thumb's
+ * centre would be at that moment: the thumb stays half its width inside the bar's ends.
+ */
+.seek-marks {
+    --seek-inset: 7px;
+    position: absolute;
+    inset: 0 0 auto;
+    height: 18px;
+    pointer-events: none;
+}
+
+.seek-marks > * {
+    position: absolute;
+    left: calc(var(--seek-inset) + (100% - 2 * var(--seek-inset)) * var(--at));
+}
+
+/* A gap in the track where a chapter starts. */
+.seek-chapter {
+    top: 7px;
+    width: 2px;
+    height: 4px;
+    margin-left: -1px;
+    background: rgb(0 0 0 / 0.75);
+}
+
+@media (pointer: coarse) {
+    .seek-marks {
+        --seek-inset: 10px;
+        height: 32px;
+    }
+    .seek-chapter {
+        top: 14px;
+    }
+}

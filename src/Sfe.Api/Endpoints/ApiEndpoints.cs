@@ -20,6 +20,7 @@ using Otools.Net.Sfe.Api.Endpoints.Sessions;
 using Otools.Net.Sfe.Api.Endpoints.Sharing;
 using Otools.Net.Sfe.Api.Endpoints.SyncJobs;
 using Otools.Net.Sfe.Api.Endpoints.UserAccounts;
+using Otools.Net.Sfe.Api.Endpoints.Videos;
 using Otools.Net.Sfe.Api.Endpoints.Viewers;
 using Otools.Net.Sfe.Api.Endpoints.Webhooks;
 
@@ -45,6 +46,7 @@ public static class ApiEndpoints
         api.MapTagEndpoints();
         api.MapTrickplayEndpoints();
         api.MapStreamingEndpoints();
+        api.MapVideoEndpoints();
         api.MapTaskEndpoints();
         api.MapFileTrackingEndpoints();
         api.MapSimilarPictureEndpoints();
