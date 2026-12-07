@@ -133,13 +133,16 @@ export class VideoPlayerComponent {
         player: this.host,
         showControls: () => this.showControls(),
     });
-    private readonly gestures = new PlayerGestures({
+    /** Taps, holds and clicks on the picture. */
+    protected readonly gestures = new PlayerGestures({
         video: () => this.video,
         speed: () => this.speed.rate(),
         inStreak: (direction, now) => inStreak(this.streak, direction, now),
         stepSeek: (direction, now) => this.stepSeek(direction, now),
         togglePlay: () => this.togglePlay(),
         toggleControls: () => this.controls.toggle(),
+        showControls: () => this.showControls(),
+        toggleFullscreen: () => void this.toggleFullscreen(),
     });
     /** While a held finger plays the video at FAST_RATE. */
     protected readonly fast = this.gestures.fast;
@@ -231,13 +234,6 @@ export class VideoPlayerComponent {
     }
 
     protected readonly showControls = (): void => this.controls.show();
-    /** Touch handles single and double taps itself; the mouse uses click and dblclick. */
-    protected readonly onTap = (event: PointerEvent): void => this.gestures.tap(event);
-    /** A finger held on the right third of a playing video plays it at 2× after a moment. */
-    protected readonly onPointerDown = (event: PointerEvent): void => this.gestures.pointerDown(event);
-    protected readonly onPointerMove = (event: PointerEvent): void => this.gestures.pointerMove(event);
-    /** Stops waiting for a hold, or ends one: back to the rate of the speed button. Returns whether one was on. */
-    protected readonly endHold = (): boolean => this.gestures.endHold();
     /** Plays the server's conversion instead of the file, from where it is (or was to start). */
     protected readonly useStream = (): Promise<void> => this.source.useStream();
     /** The file can't be played: the server's conversion takes over when it offers one. */
@@ -345,23 +341,6 @@ export class VideoPlayerComponent {
 
     protected updateVolume(): void {
         this.muted.set(this.video.muted || this.video.volume === 0);
-    }
-
-    /** Phones open a menu on a long press, which would interrupt the hold. */
-    protected onContextMenu(event: Event): void {
-        if (this.gestures.pointerType !== 'mouse') event.preventDefault();
-    }
-
-    // Taps also produce click/dblclick events, and older Safari doesn't say they came from a touch: the pointer type
-    // is remembered from pointerdown instead.
-    protected onClick(): void {
-        if (this.gestures.pointerType !== 'mouse') return;
-        this.togglePlay();
-        this.showControls();
-    }
-
-    protected onDoubleClick(): void {
-        if (this.gestures.pointerType === 'mouse') void this.toggleFullscreen();
     }
 
     private get video(): HTMLVideoElement {

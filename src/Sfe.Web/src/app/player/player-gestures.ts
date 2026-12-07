@@ -16,12 +16,14 @@ export interface PlayerGesturesHost {
     stepSeek(direction: number, now: number): void;
     togglePlay(): void;
     toggleControls(): void;
+    showControls(): void;
+    toggleFullscreen(): void;
 }
 
 /**
  * Touch on the picture: double-tap the left/right third to jump back/forward (keep tapping to jump further),
  * double-tap the middle to play/pause, single tap to show/hide the controls, hold the right third to play at
- * FAST_RATE until the finger lifts. The mouse uses click and dblclick (the player's).
+ * FAST_RATE until the finger lifts. The mouse: a click plays or pauses, a double click toggles fullscreen.
  */
 export class PlayerGestures {
     /** While a held finger plays the video at FAST_RATE. */
@@ -103,6 +105,23 @@ export class PlayerGestures {
         this.fast.set(false);
         this.host.video().playbackRate = this.host.speed();
         return true;
+    }
+
+    /** Phones open a menu on a long press, which would interrupt the hold. */
+    contextMenu(event: Event): void {
+        if (this.pointerType !== 'mouse') event.preventDefault();
+    }
+
+    // Taps also produce click/dblclick events, and older Safari doesn't say they came from a touch: the pointer type
+    // is remembered from pointerdown instead.
+    click(): void {
+        if (this.pointerType !== 'mouse') return;
+        this.host.togglePlay();
+        this.host.showControls();
+    }
+
+    doubleClick(): void {
+        if (this.pointerType === 'mouse') this.host.toggleFullscreen();
     }
 
     /** The player goes: no tap or hold is waited for. */

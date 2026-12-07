@@ -21,13 +21,13 @@
 ></video>
 <div
     class="player-surface"
-    (pointerdown)="onPointerDown($event)"
-    (pointermove)="onPointerMove($event)"
-    (pointerup)="onTap($event)"
-    (pointercancel)="endHold()"
-    (contextmenu)="onContextMenu($event)"
-    (click)="onClick()"
-    (dblclick)="onDoubleClick()"
+    (pointerdown)="gestures.pointerDown($event)"
+    (pointermove)="gestures.pointerMove($event)"
+    (pointerup)="gestures.tap($event)"
+    (pointercancel)="gestures.endHold()"
+    (contextmenu)="gestures.contextMenu($event)"
+    (click)="gestures.click()"
+    (dblclick)="gestures.doubleClick()"
 ></div>
 @if (kept.offer(); as at) {
     <sfe-resume-offer [at]="at" (startOver)="kept.startOver()" (dismiss)="kept.dismiss()" />
