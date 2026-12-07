@@ -397,6 +397,10 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
   client's page, so the download route didn't match) instead of the zip; the class passed alone (13/13). Check
   whether the link can expire or be taken by the fallback under load.
 
+- [ ] **.NET test `VideoSubtitleTests.ATextTrackComesAsWebVttAndIsKeptUntilTheVideoChanges`** fails wherever Ubuntu's
+  ffmpeg (6.1 and 8.0) is installed: the cues come 23 ms later (`00:00.523`) because the sample starts at −0.023 s
+  (AAC priming); the Windows build gives `.500`. Accept the shift or use a sample without priming (found by H1).
+
 ## Done
 
 (Steps move here as one line each when the feature is finished.)

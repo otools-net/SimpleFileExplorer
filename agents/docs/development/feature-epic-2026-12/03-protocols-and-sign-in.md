@@ -179,16 +179,27 @@ ffmpeg 6.1.1 (2023, from Ubuntu's universe: security fixes not guaranteed), whic
 exposure notice and can't open HEIF (B7.1 works around it). Move the image to a newer base whose packaged ffmpeg is
 current and kept patched by the distro's updates; no pinned static build.
 
-- [ ] **H1.1 Choose the base.** Check which .NET 10 `runtime-deps` tags Microsoft publishes (e.g. Ubuntu 26.04, or
+- [x] **H1.1 Choose the base.** Check which .NET 10 `runtime-deps` tags Microsoft publishes (e.g. Ubuntu 26.04, or
   Debian 13) and the ffmpeg version, support status (main vs universe) and update policy of each; pick one and write
   why in [docker](../../environment/docker.md). Check the arm64 variant too.
-- [ ] **H1.2 Move the image.** Change the runtime stage (and the build stages if they must match), keeping the
+  Done 2026-12-07 (`96d9eda1`): `runtime-deps:10.0-resolute` (Ubuntu 26.04 LTS, to 2031), ffmpeg 8.0.1 (universe,
+  GPL-2.0+ as before: libx264/x265, no nonfree). No stable Debian .NET 10 runtime-deps image; Alpine 3.24 has ffmpeg
+  8.1 but needs a musl build; Azure Linux has no ffmpeg. Universe gets no promised security fixes: the `old-ffmpeg`
+  notice returns in 2027 unless Ubuntu updates it.
+- [x] **H1.2 Move the image.** Change the runtime stage (and the build stages if they must match), keeping the
   entrypoint, user, volumes, `HEALTHCHECK` (F8) and environment; image size compared before/after.
-- [ ] **H1.3 Checks.** The Docker checks in `agents/tools/` (security-check, proxy-check, webdav-check, the e2e on
+  Done (`96d9eda1`): only the runtime stage's `FROM` changed; 1.08 → 1.22 GB unpacked, 338 → 379 MB compressed;
+  arm64 checked under emulation.
+- [x] **H1.3 Checks.** The Docker checks in `agents/tools/` (security-check, proxy-check, webdav-check, the e2e on
   Linux), the ffmpeg-dependent .NET tests inside the image (thumbnails, video, HEIC: compare with B7.1's tile path
   and ffmpeg's own HEIF reader, which may now work), and the exposure page showing no `old-ffmpeg` notice.
-- [ ] **H1.4 Upgrade path and docs.** Existing containers keep their volumes (`/data`, `/database`, `/cache`):
+  Done (`9f2e9fbf`): proxy-check, security-check (143), webdav-check pass; new `agents/tools/image-ffmpeg-tests/`
+  gives the same results on 26.04 as on 24.04; ffmpeg 8.0 reads single HEIF pictures but only a grid's first tile, so
+  B7.1's tile path stays; no `old-ffmpeg` notice. e2e on Linux not run (it doesn't use the image).
+- [x] **H1.4 Upgrade path and docs.** Existing containers keep their volumes (`/data`, `/database`, `/cache`):
   check an upgrade from the current image with a filled install; `docs/` (Docker install, upgrading) and CHANGELOG.
+  Done: new `agents/tools/image-upgrade-check/` from the image before H1 and from ghcr 2.0.0 with a filled install:
+  sessions, search, thumbnails, owners kept, healthy. `docs/docker.md` names ffmpeg's licence; upgrading "To 2.1".
 
 ## ~~H2. Exposure check for server administrators only~~ — not needed
 
