@@ -7,16 +7,16 @@ files.edit | Tenant | False | Administrators,Users | Library | Edit pictures | E
 files.stream | Tenant | True | Administrators,Users | Library | Play videos converted by the server | Play videos the browser can't play as they are: the server converts them with ffmpeg while they play, which keeps its processor busy. | 2 | Read | Read
 activity.view | Tenant | False | Administrators,Users | Library | See the activity | See what was added, moved, renamed, deleted and tagged in the folders you can see, and who did it. | 26 | Read | Read
 files.markers | Tenant | False | Administrators,Users | Library | Mark moments in videos for everyone | Add, rename and remove the markers of a video that everyone who can see the video sees. Your own markers need the right to remember what you watched. | 27 | Write | Read
-files.createFolders | Tenant | False |  | File management | Create folders | Create new folders in the library. | 5 | Write | Write
-files.rename | Tenant | False |  | File management | Rename | Rename files and folders. A folder's tags, folder rules and quick links follow it. | 5 | Write | Write
-files.delete | Tenant | False |  | File management | Move to trash and restore | Move files and folders to the space's trash, and restore what you deleted or what is in folders you may change. | 6 | Write | Write
-files.deletePermanently | Tenant | False |  | File management | Delete permanently | Delete files and folders for good, without the trash, and empty the trash. | 6 | Write | Write
-files.move | Tenant | False |  | File management | Move | Move files and folders to other folders. Their tags, folder rules and quick links follow them. | 7 | Write | Write
-files.copy | Tenant | False |  | File management | Copy | Copy files and folders into folders you may change. Only what you may see is copied. | 7 | Write | Write
-files.upload | Tenant | False |  | File management | Upload | Upload files and folders from your device into folders you may change. | 8 | Write | Write
-files.createFiles | Tenant | False |  | File management | Create files | Create new empty files in the library, and save copies of text files. | 9 | Write | Write
-files.extract | Tenant | False |  | File management | Extract archives | Extract zip, 7z, rar and tar archives, whole or only some entries, into folders you may change. | 13 | Write | Write
-files.compress | Tenant | False |  | File management | Compress | Compress files and folders you may download into a zip, with a password if you want one, saved in a folder you may change. | 14 | Write | Write
+files.createFolders | Tenant | False | Administrators | File management | Create folders | Create new folders in the library. | 28 | Write | Write
+files.rename | Tenant | False | Administrators | File management | Rename | Rename files and folders. A folder's tags, folder rules and quick links follow it. | 28 | Write | Write
+files.delete | Tenant | False | Administrators | File management | Move to trash and restore | Move files and folders to the space's trash, and restore what you deleted or what is in folders you may change. | 28 | Write | Write
+files.deletePermanently | Tenant | False | Administrators | File management | Delete permanently | Delete files and folders for good, without the trash, and empty the trash. | 28 | Write | Write
+files.move | Tenant | False | Administrators | File management | Move | Move files and folders to other folders. Their tags, folder rules and quick links follow them. | 28 | Write | Write
+files.copy | Tenant | False | Administrators | File management | Copy | Copy files and folders into folders you may change. Only what you may see is copied. | 28 | Write | Write
+files.upload | Tenant | False | Administrators | File management | Upload | Upload files and folders from your device into folders you may change. | 28 | Write | Write
+files.createFiles | Tenant | False | Administrators | File management | Create files | Create new empty files in the library, and save copies of text files. | 28 | Write | Write
+files.extract | Tenant | False | Administrators | File management | Extract archives | Extract zip, 7z, rar and tar archives, whole or only some entries, into folders you may change. | 28 | Write | Write
+files.compress | Tenant | False | Administrators | File management | Compress | Compress files and folders you may download into a zip, with a password if you want one, saved in a folder you may change. | 28 | Write | Write
 files.share | Tenant | False | Administrators,Users | Sharing | Share with people without an account | Give links to files and folders that people who have no account can open. This works only after an administrator turns on public shares for the space. | 21 | Write | Read
 shares.manage | Tenant | False | Administrators | Sharing | Manage public shares | Turn public shares on or off for the space, set their limits, and see and end the links that its accounts gave. | 21 | Write | -
 files.webdav | Tenant | False | Administrators | Library | Use the space as a network drive | Open the space's files from Windows Explorer, macOS Finder or an app with WebDAV, signing in with an access token. This works only after an administrator turns on WebDAV for the space. | 22 | Read | -

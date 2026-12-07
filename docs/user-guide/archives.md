@@ -80,7 +80,7 @@ password**, to give it.
 
 ## Extracting
 
-With the right to extract archives (`files.extract`, which no group has until an administrator gives it), an
+With the right to extract archives (`files.extract`, which the Administrators group has), an
 archive's files can be written into the library:
 
 - **Extract to “name”** in the archive's menu (right click, or ⋮), under **Archive ▸**, extracts all of it beside

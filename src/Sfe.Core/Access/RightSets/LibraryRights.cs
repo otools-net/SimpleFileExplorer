@@ -8,6 +8,9 @@ namespace Otools.Net.Sfe.Core.Access.RightSets;
 /// </summary>
 internal static class LibraryRights
 {
+    /// <summary>The revision giving the file management rights to the Administrators group of existing spaces.</summary>
+    private const int AdministratorsChangeFiles = 28;
+
     public static IReadOnlyList<RightDefinition> All { get; } =
     [
         Tenant(
@@ -88,100 +91,101 @@ internal static class LibraryRights
             ),
             since: 27
         ),
-        // File management: nobody gets these by upgrade or by default.
+        // File management: the Administrators group only (owner, 2026-12-07). Added at revisions 5 to 14 for no
+        // group; revision 28 gives them to the Administrators group of the spaces created before.
         Tenant(
             Rights.CreateFolders,
-            new([], W, Writable),
+            new(Administrators, W, Writable),
             new("File management", "Create folders", "Create new folders in the library."),
-            since: 5
+            since: AdministratorsChangeFiles
         ),
         Tenant(
             Rights.RenameFiles,
-            new([], W, Writable),
+            new(Administrators, W, Writable),
             new(
                 "File management",
                 "Rename",
                 "Rename files and folders. A folder's tags, folder rules and quick links follow it."
             ),
-            since: 5
+            since: AdministratorsChangeFiles
         ),
         Tenant(
             Rights.DeleteFiles,
-            new([], W, Writable),
+            new(Administrators, W, Writable),
             new(
                 "File management",
                 "Move to trash and restore",
                 "Move files and folders to the space's trash, and restore what you deleted or what is in folders you "
                     + "may change."
             ),
-            since: 6
+            since: AdministratorsChangeFiles
         ),
         Tenant(
             Rights.DeletePermanently,
-            new([], W, Writable),
+            new(Administrators, W, Writable),
             new(
                 "File management",
                 "Delete permanently",
                 "Delete files and folders for good, without the trash, and empty the trash."
             ),
-            since: 6
+            since: AdministratorsChangeFiles
         ),
         Tenant(
             Rights.MoveFiles,
-            new([], W, Writable),
+            new(Administrators, W, Writable),
             new(
                 "File management",
                 "Move",
                 "Move files and folders to other folders. Their tags, folder rules and quick links follow them."
             ),
-            since: 7
+            since: AdministratorsChangeFiles
         ),
         Tenant(
             Rights.CopyFiles,
-            new([], W, Writable),
+            new(Administrators, W, Writable),
             new(
                 "File management",
                 "Copy",
                 "Copy files and folders into folders you may change. Only what you may see is copied."
             ),
-            since: 7
+            since: AdministratorsChangeFiles
         ),
         Tenant(
             Rights.UploadFiles,
-            new([], W, Writable),
+            new(Administrators, W, Writable),
             new("File management", "Upload", "Upload files and folders from your device into folders you may change."),
-            since: 8
+            since: AdministratorsChangeFiles
         ),
         Tenant(
             Rights.CreateFiles,
-            new([], W, Writable),
+            new(Administrators, W, Writable),
             new(
                 "File management",
                 "Create files",
                 "Create new empty files in the library, and save copies of text files."
             ),
-            since: 9
+            since: AdministratorsChangeFiles
         ),
         Tenant(
             Rights.ExtractFiles,
-            new([], W, Writable),
+            new(Administrators, W, Writable),
             new(
                 "File management",
                 "Extract archives",
                 "Extract zip, 7z, rar and tar archives, whole or only some entries, into folders you may change."
             ),
-            since: 13
+            since: AdministratorsChangeFiles
         ),
         Tenant(
             Rights.CompressFiles,
-            new([], W, Writable),
+            new(Administrators, W, Writable),
             new(
                 "File management",
                 "Compress",
                 "Compress files and folders you may download into a zip, with a password if you want one, saved in a "
                     + "folder you may change."
             ),
-            since: 14
+            since: AdministratorsChangeFiles
         ),
     ];
 }

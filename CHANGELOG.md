@@ -457,6 +457,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Changed
 
+- **The Administrators group may change files**: in every space, the Administrators group now has the file
+  management rights (create folders and files, rename, move, copy, compress, extract, upload, move to the trash and
+  delete permanently). Until now, no group had them unless an administrator gave them. The update gives them once to
+  the Administrators group of the spaces that you have. If its members should not change files, take the rights away
+  from the group after the update: SFE doesn't give them back.
 - The ? key now opens the list of keys instead of the search syntax. The ? button in the search box still opens
   the search syntax, and so does **Search syntax** in the list of keys.
 - **Save a copy is the picture editor's main button, and it asks where the copy goes**: in the folder for edited

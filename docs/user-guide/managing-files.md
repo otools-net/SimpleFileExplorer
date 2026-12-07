@@ -2,7 +2,8 @@
 
 You can create folders and empty files, rename, move, copy and delete files and folders from the listing, if your
 groups have the rights `files.createFolders`, `files.createFiles`, `files.rename`, `files.move`, `files.copy`,
-`files.upload`, `files.delete` (to the trash) and `files.deletePermanently` ([Rights](../reference/rights.md)). No group has them until an administrator gives them.
+`files.upload`, `files.delete` (to the trash) and `files.deletePermanently` ([Rights](../reference/rights.md)). The
+Administrators group of each space has them. An administrator can give them to other groups.
 Folder access rules also apply: in a read-only folder these actions are not offered, and in a folder you can't see
 they don't exist.
 
@@ -237,7 +238,7 @@ people would see or change a folder in its new place, SFE says who, and offers t
 
 ## Compress into a zip
 
-With the right to compress (`files.compress`, which no group has until an administrator gives it), files and folders
+With the right to compress (`files.compress`, which the Administrators group has), files and folders
 can be put in a zip saved in the library: **Compress…** in the selection bar, or in a file's or folder's menu. The zip
 goes into the folder listed (in search results, the folder of the first item); **Another folder…** picks another one
 by clicking through the library. The dialog says how much will be read, from the index (folders never scanned are

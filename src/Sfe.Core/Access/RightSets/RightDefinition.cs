@@ -16,8 +16,9 @@ namespace Otools.Net.Sfe.Core.Access.RightSets;
 /// <param name="Title">Its name on the groups page.</param>
 /// <param name="Description">What it allows, a sentence or two on the groups page.</param>
 /// <param name="Since">
-/// The catalog revision that added it (<see cref="RightCatalog.Revision"/>): the spaces created before get it once, in
-/// their built-in groups by <paramref name="DefaultGroups"/> (<see cref="AccessService.GrantNewRightsAsync"/>).
+/// The catalog revision that added it, or that last gave it to more built-in groups
+/// (<see cref="RightCatalog.Revision"/>): the spaces created before get it once, in their built-in groups by
+/// <paramref name="DefaultGroups"/> (<see cref="AccessService.GrantNewRightsAsync"/>).
 /// </param>
 /// <param name="Kind">Write when any route it opens changes something (files, index, tags, settings, accounts).</param>
 /// <param name="AtFolder">

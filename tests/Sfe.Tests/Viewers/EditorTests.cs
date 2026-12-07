@@ -616,8 +616,9 @@ public sealed class EditorTests
                 .ToList(),
             administrators.Rights.ToList()
         );
-        // File management's rights go to nobody: an administrator ticks them by hand.
-        foreach (var group in new[] { administrators, users, guests })
+        // File management's rights go to the Administrators group only (revision 28): other groups get them by hand.
+        CollectionAssert.Contains(administrators.Rights.ToList(), Rights.UploadFiles);
+        foreach (var group in new[] { users, guests })
         {
             CollectionAssert.DoesNotContain(group.Rights.ToList(), Rights.CreateFolders);
             CollectionAssert.DoesNotContain(group.Rights.ToList(), Rights.RenameFiles);

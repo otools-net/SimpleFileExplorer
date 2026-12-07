@@ -9,7 +9,8 @@ The rules every change to the library's files keeps: new folders and files, rena
 
 - Rights (`files.createFolders`, `files.rename`, `files.move`, `files.delete`, `files.createFiles`… one per operation),
   each added in the phase that used it: `Kind = Write`, `AtFolder = Write`,
-  `GuestAllowed = false`, `DefaultGroups = []`, `since` (nobody gets them by upgrade). `folder:write` in
+  `GuestAllowed = false`, `DefaultGroups` = Administrators, `since` 28 (the revision giving them to existing
+  Administrators groups; before it no group had them). `folder:write` in
   `Sfe:Rights:Disabled` or the space's **Files read-only** switches them off with the others.
 - Move: Write at the source and at the destination parent. Copy: Read at the source, Write at the destination.
   Overwrite: Write at the target. A clash with a hidden file answers "exists" and tells nothing else.

@@ -16,6 +16,14 @@ Code: `src/Sfe.Core/Access/RightSets/RightCatalog.cs` (+ `Rights` ids), `RightsE
   `AccessService.GrantNewRightsAsync` (Program.cs, each start) gives it once to the built-in groups of existing spaces
   by `DefaultGroups`, tracked by `Tenants.RightsRevision` (null = 0); new spaces get `Revision`. Without it, existing
   installs never get the right.
+- Giving an existing right to more built-in groups: add them to its defaults and raise its `since` to the new
+  revision (the file management rights went to Administrators at 28, `LibraryRights.AdministratorsChangeFiles`).
+  The grant can't tell "never had it" from "taken away", so each existing space gets it once in **every** default
+  group: fine for groups new to it, but a group that had it before and lost it by hand gets it back.
+- A right taken away after its revision stays away (`RightsRevision` is past it); a space- or server-wide switch-off
+  (`TenantDisabledRights`, **Files read-only**, `Sfe:Rights:Disabled`) wins over any grant.
+- File management rights (`files.createFolders` … `files.compress`, `Area` "File management"): Administrators only by
+  default (owner, 2026-12-07); before 28 no group had them.
 
 ## How rights are evaluated
 
@@ -37,3 +45,5 @@ Code: `src/Sfe.Core/Access/RightSets/RightCatalog.cs` (+ `Rights` ids), `RightsE
 
 - A right added for existing installs: its update test sets `RightsRevision` to the one before and the installed
   version **below** the current one (with the same version: "No update is due").
+- Provider-neutral upgrade test (SQLite and PostgreSQL): downgrade through EF from the factory's
+  `IDbContextFactory<AccessDbContext>` instead of SQLite SQL (`AdministratorFileRightTests`).

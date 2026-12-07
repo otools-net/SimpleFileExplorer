@@ -24,16 +24,16 @@ Each right is of one of two kinds (column **Kind**):
 | `files.edit` | edit pictures (crop) and save the result as a new file | Write (files) | no | Administrators, Users |
 | `files.stream` | play videos converted by the server (ffmpeg) when the browser can't play them | Read | yes | Administrators, Users |
 | `files.markers` | add, rename and remove the [markers](../user-guide/video-player.md#markers-and-a-b-loop) of a video that everyone who sees it sees (one's own markers need `account.playback`) | Write | no | Administrators, Users |
-| `files.createFolders` | [create folders](../user-guide/managing-files.md#new-folder) | Write (files) | no | none |
-| `files.rename` | [rename files and folders](../user-guide/managing-files.md#rename) | Write (files) | no | none |
-| `files.move` | [move files and folders](../user-guide/managing-files.md#move-and-copy) (at the place they leave, the folder they go to, and everywhere inside a folder) | Write (files) | no | none |
-| `files.copy` | [copy files and folders](../user-guide/managing-files.md#move-and-copy) into folders one may change (from folders one may only look at, too) | Write (files) | no | none |
-| `files.compress` | [compress files and folders into a zip](../user-guide/managing-files.md#compress-into-a-zip) saved in folders one may change (what one may download) | Write (files) | no | none |
-| `files.extract` | [extract archives](../user-guide/archives.md#extracting) into folders one may change (needs `files.view` and `files.download` at the archive) | Write (files) | no | none |
-| `files.createFiles` | [create empty files](../user-guide/managing-files.md#new-file), [save a copy of a text file](../user-guide/editing-text.md) | Write (files) | no | none |
-| `files.upload` | [upload files and folders](../user-guide/managing-files.md#upload) from one's computer into folders one may change | Write (files) | no | none |
-| `files.delete` | [move to the trash](../user-guide/managing-files.md#delete), restore from it; with `files.createFiles`, [save over a text file](../user-guide/editing-text.md#who-may-save) | Write (files) | no | none |
-| `files.deletePermanently` | delete for good (Shift+Delete), empty the [trash](../administration/file-management.md#trash) | Write (files) | no | none |
+| `files.createFolders` | [create folders](../user-guide/managing-files.md#new-folder) | Write (files) | no | Administrators |
+| `files.rename` | [rename files and folders](../user-guide/managing-files.md#rename) | Write (files) | no | Administrators |
+| `files.move` | [move files and folders](../user-guide/managing-files.md#move-and-copy) (at the place they leave, the folder they go to, and everywhere inside a folder) | Write (files) | no | Administrators |
+| `files.copy` | [copy files and folders](../user-guide/managing-files.md#move-and-copy) into folders one may change (from folders one may only look at, too) | Write (files) | no | Administrators |
+| `files.compress` | [compress files and folders into a zip](../user-guide/managing-files.md#compress-into-a-zip) saved in folders one may change (what one may download) | Write (files) | no | Administrators |
+| `files.extract` | [extract archives](../user-guide/archives.md#extracting) into folders one may change (needs `files.view` and `files.download` at the archive) | Write (files) | no | Administrators |
+| `files.createFiles` | [create empty files](../user-guide/managing-files.md#new-file), [save a copy of a text file](../user-guide/editing-text.md) | Write (files) | no | Administrators |
+| `files.upload` | [upload files and folders](../user-guide/managing-files.md#upload) from one's computer into folders one may change | Write (files) | no | Administrators |
+| `files.delete` | [move to the trash](../user-guide/managing-files.md#delete), restore from it; with `files.createFiles`, [save over a text file](../user-guide/editing-text.md#who-may-save) | Write (files) | no | Administrators |
+| `files.deletePermanently` | delete for good (Shift+Delete), empty the [trash](../administration/file-management.md#trash) | Write (files) | no | Administrators |
 | `tags.view` | see tags, the tag sidebar | Read | yes | all |
 | `tags.assign` | tag files, folders and searches | Write | no | Administrators, Users |
 | `files.rate` | give files a [rating](../user-guide/browsing.md#favourites-and-ratings), the same for everyone in the space (seeing a rating needs no right) | Write | no | Administrators, Users |
@@ -73,8 +73,9 @@ Each right is of one of two kinds (column **Kind**):
 | `server.backup`, `server.streams` | backups, the list of video streams | Read | no | server administrators only |
 
 **Server administrators** have every right in every space, plus the server's own. The file management rights
-(`files.createFolders`, `files.createFiles`, `files.rename`, `files.move`, `files.copy`, `files.compress`, `files.extract`, `files.upload`, `files.delete`, `files.deletePermanently`) are in no group by default, even after an upgrade: tick them for the groups
-that may change the library's files.
+(`files.createFolders`, `files.createFiles`, `files.rename`, `files.move`, `files.copy`, `files.compress`,
+`files.extract`, `files.upload`, `files.delete`, `files.deletePermanently`) are given to the Administrators group of
+each space, and to no other group. Tick them for the other groups whose members may change the library's files.
 
 Renaming a folder also needs the right everywhere below it: someone kept out of a sub-folder, or with it read-only,
 can't rename or delete (nor later move) the folder holding it.
