@@ -35,6 +35,9 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 - **Tile size**: a slider next to the layout buttons makes the tiles of the **Grid** and **Timeline** layouts, and the
   folder cards, smaller or larger. Your browser keeps the size that you choose. On a phone, the slider is in the
   **⋮** menu.
+- **Square tiles**: the **Grid** layout shows each picture whole, in rows of the same height. A new button next to
+  the tile size slider shows every tile as a square instead, with the picture cropped to fill it. Your browser keeps
+  this choice.
 - **Activity**: the new **Activity** page shows what is done to the files of a space: files that are uploaded, made,
   extracted or found by a scan, and items that are moved, copied, renamed, deleted, put back from the trash or
   tagged, with who did it and when. Open it from the **⋮** menu: it shows the folder that is listed and the folders

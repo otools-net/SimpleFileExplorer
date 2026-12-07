@@ -92,7 +92,12 @@
                     @if (store.folders().length) {
                         <h2 class="section-title" i18n>Files</h2>
                     }
-                    <div class="files" [class]="store.view()" [style.--ratio-guess]="previews.ratioGuess()">
+                    <div
+                        class="files"
+                        [class]="store.view()"
+                        [class.squares]="squares()"
+                        [style.--ratio-guess]="previews.ratioGuess()"
+                    >
                         @if (store.view() === 'list') {
                             @for (file of store.stacks.files(); track file.path) {
                                 <div sfeFileRow [item]="file" [pattern]="pattern()"></div>

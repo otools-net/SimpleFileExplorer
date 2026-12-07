@@ -1,12 +1,23 @@
 import { TestBed } from '@angular/core/testing';
-import { ApiMock, fakeConfig, limitedConfig, loadConfig, mockApi, settle, testProviders } from '../../../testing/fakes';
+import {
+    ApiMock,
+    fakeConfig,
+    item,
+    limitedConfig,
+    loadConfig,
+    mockApi,
+    settle,
+    testProviders,
+} from '../../../testing/fakes';
 import { ApiError } from '../../core/api/api.service';
+import { DirectoryListing } from '../../core/models/models';
 import { ClientConfig, ConnectionLevelName } from '../../core/models/config.models';
 import { UsableConnection } from '../../core/models/connection.models';
 import { Rights } from '../../core/rights';
 import { ListingStore } from '../listing.store';
 import { SidebarService } from '../sidebar/sidebar.service';
 import { ListingComponent } from './listing.component';
+import { TileSize } from './tile-size';
 
 describe('ListingComponent', () => {
     let api: ApiMock;
@@ -136,5 +147,56 @@ describe('ListingComponent on a connection that cannot be used', () => {
 
         expect(element.textContent).toContain("This connection isn't available");
         expect(element.textContent).toContain('The connection is switched off.');
+    });
+});
+
+describe('ListingComponent grid shapes', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+        localStorage.removeItem('sfe.tileShape');
+    });
+
+    async function grid(): Promise<HTMLElement> {
+        const api = mockApi();
+        TestBed.configureTestingModule({ providers: testProviders(api) });
+        await loadConfig(api, fakeConfig());
+        vi.spyOn(TestBed.inject(SidebarService), 'refresh').mockImplementation(() => {});
+        const items = [item('a.jpg', { kind: 'image', width: 4000, height: 3000 }), item('b.mp4', { kind: 'video' })];
+        api.browse.mockResolvedValue({
+            path: '',
+            name: '',
+            parentPath: null,
+            breadcrumbs: [],
+            items,
+            offset: 0,
+            limit: 100,
+            total: 2,
+            directoryCount: 0,
+            fileCount: 2,
+        } as unknown as DirectoryListing);
+        const store = TestBed.inject(ListingStore);
+        store.view.set('grid');
+        await store.load();
+        const fixture = TestBed.createComponent(ListingComponent);
+        await settle();
+        fixture.detectChanges();
+        return fixture.nativeElement;
+    }
+
+    it('lays justified rows out from the indexed shapes, or square tiles when this browser keeps them', async () => {
+        const element = await grid();
+        const files = element.querySelector('.files')!;
+
+        expect(files.classList).toContain('grid');
+        expect(files.classList).not.toContain('squares');
+        const photo = element.querySelector<HTMLElement>('[data-path="a.jpg"]')!;
+        expect(photo.style.getPropertyValue('--ratio')).toBe('1.3333');
+
+        TestBed.inject(TileSize).setShape('squares');
+        await settle();
+        TestBed.tick();
+
+        expect(element.querySelector('.files')!.classList).toContain('squares');
+        expect(localStorage.getItem('sfe.tileShape')).toBe('squares');
     });
 });

@@ -23,6 +23,7 @@ import { FileRowComponent, FileTileComponent } from './file-tile.component';
 import { FolderItemComponent } from './folder-item.component';
 import { PreviewsService } from './previews.service';
 import { ScrollProgressComponent } from './scroll-progress.component';
+import { TileSize } from './tile-size';
 
 /**
  * The listed folders and files: tiles (grid and one-per-row views) or rows (list view), more pages loading as the
@@ -48,6 +49,7 @@ export class ListingComponent {
     private readonly config = inject(ConfigService);
     private readonly connections = inject(UsableConnections);
     private readonly injector = inject(Injector);
+    private readonly tiles = inject(TileSize);
 
     private readonly sentinel = viewChild.required<ElementRef<HTMLElement>>('sentinel');
 
@@ -68,6 +70,8 @@ export class ListingComponent {
     );
     /** Server administrators can pick another library folder (System › Installation). */
     protected readonly canInstall = computed(() => this.config.can(Rights.serverSettings));
+    /** The grid as square tiles rather than justified rows (`TileSize.shape`). */
+    protected readonly squares = computed(() => this.store.view() === 'grid' && this.tiles.shape() === 'squares');
     protected readonly folderLayout = computed(() =>
         this.store.view() === 'list' ? 'list' : this.folderCards() ? 'grid covers' : 'grid',
     );

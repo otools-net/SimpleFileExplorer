@@ -32,6 +32,24 @@
 }
 
 /*
+ * Square tiles (TileSize.shape): a grid of equal columns of about `--tile-side`, each picture cropped to a square.
+ * Its rows don't depend on the pictures' shapes, so nothing moves as previews load.
+ */
+.files.grid.squares {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--tile-side), 100%), 1fr));
+}
+.files.grid.squares::after {
+    content: none;
+}
+.files.grid.squares > .tile {
+    min-width: 0;
+}
+.files.grid.squares .tile .preview {
+    aspect-ratio: 1;
+}
+
+/*
  * Nothing to look at (documents, audio, failed previews): the placeholder takes the place of a preview of the
  * typical shape (no `--ratio`), so these tiles are as large as their neighbours, not a smaller card among them.
  */
