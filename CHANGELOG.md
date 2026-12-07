@@ -500,6 +500,10 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Fixed
 
+- **A lowered storage limit could let an upload continue.** If SFE finished counting a home folder at the same
+  moment as it read the accounts again, it could forget that count. Until the next count, the files that were
+  written since then looked like free room, so the next part of an upload could be accepted when it should have
+  been refused. SFE now keeps the count.
 - When two requests needed the same new file in the index at the same moment, one of them could fail with a server
   error. This happened, for example, when the video player reported where a video was paused while a marker was
   added to the same video. SFE now tries again.

@@ -28,6 +28,9 @@ internal sealed class QuotaAccount
 
     public DateTime? CountedAt { get; set; }
 
+    /// <summary>The ledger's number of the count above (<see cref="QuotaLedger.CountsDone"/>); 0 when read.</summary>
+    public long CountNumber { get; set; }
+
     /// <summary>What SFE wrote into the home folder since the count began (less when negative).</summary>
     public long Added { get; set; }
 

@@ -80,6 +80,10 @@ own code and the behaviour described in the epic.
 ## Gotchas
 
 - A test of usage needs files indexed: files made on the disk count only after a scan (`QuotaUsageTests`).
+- A reload of the ledger (`Load`) takes the counts from the database, but `Added` from memory: a count stored in
+  memory between the reload's read and its `Load` was lost (used = old count + the writes less what the count
+  took), and a lowered limit let a chunk through (`QuotaLimitTests` flake, 2026-12-07). `Load` keeps a count whose
+  number (`QuotaAccount.CountNumber`) is above `CountsDone` taken before the read (`QuotaLedgerTests`).
 - The SQLite upgrade test keeps the first server alive while it drops the table: its worker logs failures meanwhile.
 - `QuotaRefusal.Message` sizes are invariant-culture ("768 KB is left"); the tests read them.
 - e2e (`quotas.spec.ts`): each test makes its own account (a home folder is per account, the projects run at once),

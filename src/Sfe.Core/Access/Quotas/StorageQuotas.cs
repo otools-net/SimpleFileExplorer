@@ -147,8 +147,10 @@ public sealed class StorageQuotas(
             if (IsCurrent(ledger))
                 return ledger;
             var version = changes.Version;
+            var countsBefore = ledger.CountsDone;
             await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-            ledger.Load(await QuotaHomes.LoadAsync(db, tenantId, cancellationToken), version, clock.GetUtcNow());
+            var accounts = await QuotaHomes.LoadAsync(db, tenantId, cancellationToken);
+            ledger.Load(accounts, version, countsBefore, clock.GetUtcNow());
             return ledger;
         }
         finally

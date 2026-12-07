@@ -11,6 +11,7 @@ internal sealed class QuotaLedger
 {
     private readonly Lock _lock = new();
     private Dictionary<int, QuotaAccount> _accounts = [];
+    private long _counts;
 
     /// <summary>The <see cref="AccessChanges.Version"/> it was read at; -1 before the first read.</summary>
     public long Version { get; private set; } = -1;
@@ -19,9 +20,25 @@ internal sealed class QuotaLedger
     public DateTimeOffset ReadAt { get; private set; }
 
     /// <summary>
-    /// Takes what was read, keeping what was written and waits to be counted for the accounts still there.
+    /// How many counts came in so far: taken before the accounts are read, so that <see cref="Load"/> knows which
+    /// counts the database may not have had yet.
     /// </summary>
-    public void Load(IEnumerable<QuotaAccount> accounts, long version, DateTimeOffset now)
+    public long CountsDone
+    {
+        get
+        {
+            lock (_lock)
+                return _counts;
+        }
+    }
+
+    /// <summary>
+    /// Takes what was read, keeping what was written and waits to be counted for the accounts still there. A count that
+    /// came in after <paramref name="countsBefore"/> (<see cref="CountsDone"/> when the reading began) is kept: the
+    /// database may have been read before it was stored there, and its writes are already taken off
+    /// <see cref="QuotaAccount.Added"/>.
+    /// </summary>
+    public void Load(IEnumerable<QuotaAccount> accounts, long version, long countsBefore, DateTimeOffset now)
     {
         lock (_lock)
         {
@@ -34,6 +51,8 @@ internal sealed class QuotaLedger
                 account.DirtySince = before.DirtySince;
                 account.LastChange = before.LastChange;
                 account.OnlyIfGone = before.OnlyIfGone;
+                if (before.CountNumber > countsBefore)
+                    KeepCount(account, before);
             }
             _accounts = next;
             Version = version;
@@ -154,7 +173,16 @@ internal sealed class QuotaLedger
             account.CountedPath = count.Home;
             account.CountedAt = at;
             account.Added -= count.Added;
+            account.CountNumber = ++_counts;
         }
+    }
+
+    private static void KeepCount(QuotaAccount account, QuotaAccount before)
+    {
+        account.CountedBytes = before.CountedBytes;
+        account.CountedPath = before.CountedPath;
+        account.CountedAt = before.CountedAt;
+        account.CountNumber = before.CountNumber;
     }
 
     /// <summary>The accounts as they are now.</summary>
