@@ -7,12 +7,23 @@ Research items D1, D5, D7, D6, D3 ([research](../feature-research-2026-12.md)). 
 
 ## D1. Filter panel and autocomplete — M
 
-- [ ] **D1.1 Suggest endpoint.** `GET api/search/suggest?q=` : tags by prefix, term names, folders by prefix
+- [x] **D1.1 Suggest endpoint.** `GET api/search/suggest?q=` : tags by prefix, term names, folders by prefix
   (capped, indexed prefix queries only).
-- [ ] **D1.2 Autocomplete** in the search box (keys, phones).
-- [ ] **D1.3 Filter panel** writing the existing query language (type, date, size, resolution, duration, tags; later
+- [x] **D1.2 Autocomplete** in the search box (keys, phones).
+- [x] **D1.3 Filter panel** writing the existing query language (type, date, size, resolution, duration, tags; later
   rating, camera, place); the server does not change.
-- [ ] **D1.4 Facet counts** on demand for the current query, capped and with a timeout, skipped above a threshold.
+- [x] **D1.4 Facet counts** on demand for the current query, capped and with a timeout, skipped above a threshold.
+
+D1 done 2026-12-07 ([search-filters](../../features/search-filters.md); `5f741b58`…`3565e213`, no migration, search
+SQL unchanged): `GET search/suggest` (term names and fixed values, tags with `tags.view`, artists and extensions by
+one index seek per value, folders by name; 10 per kind, 2 s; own `suggest` limit 300/min; **cameras, albums and
+genres not suggested: no index**) — prefix `LIKE 'x%'` on SQLite/SQL Server, a range to `x` + U+FFFF plus `ILIKE`
+on PostgreSQL; folder suggestions open the folder; `GET search/facets` (kinds from the extension groups, top 10
+extensions, years taken, top 10 tags; nothing counted above 10 000 matches or after 5 s); autocomplete loaded on the
+first keystroke; the filter panel writes and reads back only its own forms (other terms kept in place; top-level
+commas not read), docked right above 760 px, a bottom sheet on phones; **no "date modified"** (the query language
+has no term for it); **Filters…** in the folder's ⋯ menu. +6.6 kB first download (959.2 kB; 2.4 kB of it CSS that
+could move to a later style bundle). Seen: the docs-screenshot `searchBox` scene opens `/dashboard` (no search box).
 
 ## D5. Storage analyser (treemap) — M
 

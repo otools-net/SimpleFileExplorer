@@ -7059,6 +7059,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/admin/admin-sections-account-viewing.ts:92</note>
         <note category="location">src/app/library/quick-links/search-link-menu.ts:31</note>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:266,267</note>
         <note category="location">src/app/library/topbar/search-box.component.html:11</note>
         <note category="location">src/app/library/topbar/search-history-menu.ts:22</note>
         <note category="location">src/app/settings/tabs/browsing-settings.ts:133</note>
@@ -7319,8 +7320,10 @@ Space “Holiday photos”
         <note category="location">src/app/files/properties/properties.dialog.html:79,80</note>
         <note category="location">src/app/library/details/details-panel.component.html:107</note>
         <note category="location">src/app/library/details/details-panel.component.html:108,109</note>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:130,131</note>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.ts:58</note>
         <note category="location">src/app/library/selection-bar.component.html:194,195</note>
-        <note category="location">src/app/library/topbar/search-box.component.ts:73</note>
+        <note category="location">src/app/library/topbar/search-box.component.ts:80</note>
         <note category="location">src/app/library/viewer/viewer.component.html:51</note>
         <note category="location">src/app/settings/tabs/library-settings.ts:120</note>
         <note category="location">src/app/tags/file-tags.dialog.html:1</note>
@@ -10715,6 +10718,7 @@ Space “Holiday photos”
         <note category="location">src/app/dashboard/dashboard-widgets.ts:67</note>
         <note category="location">src/app/library/marks/favourites-link.component.ts:30,31</note>
         <note category="location">src/app/library/marks/favourites-link.component.ts:40</note>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:169,170</note>
         <note category="location">src/app/library/selection-bar.component.html:61,62</note>
       </notes>
       <segment>
@@ -11136,7 +11140,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/dashboard/widgets/saved-searches-widget.component.ts:65</note>
         <note category="location">src/app/health/health-page.component.ts:70</note>
-        <note category="location">src/app/library/topbar/search-box.component.ts:97</note>
+        <note category="location">src/app/library/topbar/search-box.component.ts:104</note>
       </notes>
       <segment>
         <source>{count, plural, one {# file or more found} other {# files or more found}}.</source>
@@ -11146,7 +11150,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/dashboard/widgets/saved-searches-widget.component.ts:68</note>
         <note category="location">src/app/health/health-page.component.ts:73</note>
-        <note category="location">src/app/library/topbar/search-box.component.ts:98</note>
+        <note category="location">src/app/library/topbar/search-box.component.ts:105</note>
       </notes>
       <segment>
         <source>{count, plural, one {# file found} other {# files found}}.</source>
@@ -12859,6 +12863,7 @@ Space “Holiday photos”
     <unit id="5203279511751768967">
       <notes>
         <note category="location">src/app/files/batch-rename.dialog.html:57,58</note>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:35,36</note>
         <note category="location">src/app/logs/logs-section.component.html:49,51</note>
       </notes>
       <segment>
@@ -13443,7 +13448,7 @@ Space “Holiday photos”
     <unit id="8834275305700439126">
       <notes>
         <note category="location">src/app/files/commands/organising-commands.ts:146</note>
-        <note category="location">src/app/library/folder-menu.ts:301</note>
+        <note category="location">src/app/library/folder-menu.ts:311</note>
         <note category="location">src/app/library/topbar/main-menu-list.component.html:118</note>
       </notes>
       <segment>
@@ -13453,7 +13458,7 @@ Space “Holiday photos”
     <unit id="672346442080462723">
       <notes>
         <note category="location">src/app/files/commands/organising-commands.ts:148,149</note>
-        <note category="location">src/app/library/folder-menu.ts:303,304</note>
+        <note category="location">src/app/library/folder-menu.ts:313,314</note>
         <note category="location">src/app/library/topbar/main-menu-list.component.html:114,115</note>
       </notes>
       <segment>
@@ -14983,6 +14988,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/files/properties/music-details.component.html:9</note>
         <note category="location">src/app/library/location/location.component.ts:43</note>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:195,196</note>
       </notes>
       <segment>
         <source>Artist</source>
@@ -14999,6 +15005,7 @@ Space “Holiday photos”
     <unit id="1393837337557373364">
       <notes>
         <note category="location">src/app/files/properties/music-details.component.html:15</note>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:200,201</note>
       </notes>
       <segment>
         <source>Album</source>
@@ -15015,6 +15022,7 @@ Space “Holiday photos”
     <unit id="1464072562214937907">
       <notes>
         <note category="location">src/app/files/properties/music-details.component.html:21</note>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:212,213</note>
       </notes>
       <segment>
         <source>Year</source>
@@ -15023,6 +15031,7 @@ Space “Holiday photos”
     <unit id="7599424290971072767">
       <notes>
         <note category="location">src/app/files/properties/music-details.component.html:24</note>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:207,208</note>
       </notes>
       <segment>
         <source>Genre</source>
@@ -15089,6 +15098,7 @@ Space “Holiday photos”
     <unit id="5087678602655068553">
       <notes>
         <note category="location">src/app/files/properties/photo-details.component.html:20</note>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:189,190</note>
       </notes>
       <segment>
         <source>Camera</source>
@@ -15425,6 +15435,7 @@ Space “Holiday photos”
         <note category="location">src/app/library/details/details-panel.component.html:44</note>
         <note category="location">src/app/library/details/details-panel.component.html:58</note>
         <note category="location">src/app/library/location/location.component.ts:37</note>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:56,57</note>
       </notes>
       <segment>
         <source>Size</source>
@@ -21743,7 +21754,7 @@ Space “Holiday photos”
     <unit id="4029649057038200865">
       <notes>
         <note category="location">src/app/keys/sheet/key-sheet.component.html:29,30</note>
-        <note category="location">src/app/library/topbar/search-box.component.html:63</note>
+        <note category="location">src/app/library/topbar/search-box.component.html:68</note>
         <note category="location">src/app/library/topbar/search-help.dialog.html:3,4</note>
       </notes>
       <segment>
@@ -22300,9 +22311,25 @@ Space “Holiday photos”
         <source>Add or remove tags on all the results of this search (asks first).</source>
       </segment>
     </unit>
+    <unit id="3353377063517497685">
+      <notes>
+        <note category="location">src/app/library/folder-menu.ts:263</note>
+      </notes>
+      <segment>
+        <source>Filters…</source>
+      </segment>
+    </unit>
+    <unit id="767162674650964963">
+      <notes>
+        <note category="location">src/app/library/folder-menu.ts:265</note>
+      </notes>
+      <segment>
+        <source>Filter this search by type, date, size, tags and more, and count what it finds.</source>
+      </segment>
+    </unit>
     <unit id="2618101617221155143">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:264</note>
+        <note category="location">src/app/library/folder-menu.ts:274</note>
         <note category="location">src/app/sharing/share-list.component.html:59,60</note>
       </notes>
       <segment>
@@ -22311,7 +22338,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6724454157373577964">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:266</note>
+        <note category="location">src/app/library/folder-menu.ts:276</note>
       </notes>
       <segment>
         <source>Copy the address of this search.</source>
@@ -22319,7 +22346,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8890504809170904482">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:280</note>
+        <note category="location">src/app/library/folder-menu.ts:290</note>
       </notes>
       <segment>
         <source>Paste</source>
@@ -22327,7 +22354,7 @@ Space “Holiday photos”
     </unit>
     <unit id="138465436799678551">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:291</note>
+        <note category="location">src/app/library/folder-menu.ts:301</note>
       </notes>
       <segment>
         <source>Tags of this folder…</source>
@@ -22335,7 +22362,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7357914119283669284">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:293,294</note>
+        <note category="location">src/app/library/folder-menu.ts:303,304</note>
       </notes>
       <segment>
         <source>Add or remove tags on all the files of this folder, or set the tags new files get (asks first).</source>
@@ -22343,7 +22370,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4036965784318891593">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:328</note>
+        <note category="location">src/app/library/folder-menu.ts:338</note>
       </notes>
       <segment>
         <source>New folder…</source>
@@ -22351,7 +22378,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4434941750967738192">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:331</note>
+        <note category="location">src/app/library/folder-menu.ts:341</note>
         <note category="location">src/app/library/location/location.component.html:92,93</note>
       </notes>
       <segment>
@@ -22360,7 +22387,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1281261867866819667">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:338</note>
+        <note category="location">src/app/library/folder-menu.ts:348</note>
       </notes>
       <segment>
         <source>New file…</source>
@@ -22368,7 +22395,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2946216077309757238">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:340</note>
+        <note category="location">src/app/library/folder-menu.ts:350</note>
         <note category="location">src/app/library/location/location.component.html:79,80</note>
       </notes>
       <segment>
@@ -22377,7 +22404,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8603245661498689638">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:348</note>
+        <note category="location">src/app/library/folder-menu.ts:358</note>
       </notes>
       <segment>
         <source>Upload files…</source>
@@ -22385,7 +22412,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4336506568523813036">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:350</note>
+        <note category="location">src/app/library/folder-menu.ts:360</note>
       </notes>
       <segment>
         <source>Upload files into this folder (or drop them on the page).</source>
@@ -22393,7 +22420,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8073633114296124789">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:356</note>
+        <note category="location">src/app/library/folder-menu.ts:366</note>
       </notes>
       <segment>
         <source>Upload a folder…</source>
@@ -22401,7 +22428,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7961767932124790903">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:358</note>
+        <note category="location">src/app/library/folder-menu.ts:368</note>
       </notes>
       <segment>
         <source>Upload a folder and everything in it into this folder.</source>
@@ -22409,7 +22436,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7574993740889368937">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:369</note>
+        <note category="location">src/app/library/folder-menu.ts:379</note>
         <note category="location">src/app/library/viewer/viewer-menu.ts:97</note>
         <note category="location">src/app/menus/context-menu.service.ts:141</note>
         <note category="location">src/app/player/player-page.component.ts:179</note>
@@ -22422,7 +22449,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6318906429616077378">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:371</note>
+        <note category="location">src/app/library/folder-menu.ts:381</note>
         <note category="location">src/app/library/viewer/viewer-menu.ts:99</note>
         <note category="location">src/app/menus/context-menu.service.ts:143</note>
         <note category="location">src/app/player/player-page.component.ts:181</note>
@@ -23154,6 +23181,7 @@ Space “Holiday photos”
     <unit id="8650499415827640724">
       <notes>
         <note category="location">src/app/library/location/location.component.ts:38</note>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:19,20</note>
         <note category="description">sort by</note>
       </notes>
       <segment>
@@ -23163,6 +23191,7 @@ Space “Holiday photos”
     <unit id="7410432243549869948">
       <notes>
         <note category="location">src/app/library/location/location.component.ts:39</note>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:107,108</note>
         <note category="description">sort by</note>
       </notes>
       <segment>
@@ -23172,6 +23201,7 @@ Space “Holiday photos”
     <unit id="1963136290621768454">
       <notes>
         <note category="location">src/app/library/location/location.component.ts:40</note>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:77,78</note>
         <note category="description">sort by</note>
       </notes>
       <segment>
@@ -23183,6 +23213,7 @@ Space “Holiday photos”
         <note category="location">src/app/library/location/location.component.ts:41</note>
         <note category="location">src/app/library/marks/mark-commands.ts:102</note>
         <note category="location">src/app/library/marks/viewer-marks.component.ts:61</note>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:158,159</note>
         <note category="description">sort by</note>
       </notes>
       <segment>
@@ -23192,6 +23223,7 @@ Space “Holiday photos”
     <unit id="6051929944138964829">
       <notes>
         <note category="location">src/app/library/location/location.component.ts:42</note>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:32,33</note>
         <note category="description">sort by</note>
       </notes>
       <segment>
@@ -24317,6 +24349,7 @@ Space “Holiday photos”
     <unit id="3249513483374643425">
       <notes>
         <note category="location">src/app/library/scan/exclusions-section.component.html:61,62</note>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:150,151</note>
       </notes>
       <segment>
         <source>Add</source>
@@ -26006,6 +26039,672 @@ The search index is updated in the background. This can take a while on large fo
         <source>without</source>
       </segment>
     </unit>
+    <unit id="4163272119298020373">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:3,4</note>
+        <note category="location">src/app/library/topbar/search-box.component.html:63</note>
+      </notes>
+      <segment>
+        <source>Filters</source>
+      </segment>
+    </unit>
+    <unit id="2088188255142474495">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:5,6</note>
+      </notes>
+      <segment>
+        <source>You can also change the filters in the search box.</source>
+      </segment>
+    </unit>
+    <unit id="6721804150890626482">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:10,11</note>
+      </notes>
+      <segment>
+        <source>This search has alternatives that are separated by commas. The filters can&apos;t be added to a search like that, so remove the commas first.</source>
+      </segment>
+    </unit>
+    <unit id="2835003033697354037">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:14</note>
+      </notes>
+      <segment>
+        <source>Show the search syntax and its examples.</source>
+      </segment>
+    </unit>
+    <unit id="4933804092063860509">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:15,16</note>
+      </notes>
+      <segment>
+        <source>Search syntax…</source>
+      </segment>
+    </unit>
+    <unit id="8091773517005279867">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:39,40</note>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:48,49</note>
+      </notes>
+      <segment>
+        <source>SFE can&apos;t read this date, so the search leaves it out.</source>
+      </segment>
+    </unit>
+    <unit id="1640609344969975994">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:43,44</note>
+        <note category="location">src/app/logs/logs-section.component.html:59,61</note>
+      </notes>
+      <segment>
+        <source>To</source>
+      </segment>
+    </unit>
+    <unit id="2287398292659312724">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:52,53</note>
+      </notes>
+      <segment>
+        <source>Type a year, a month or a day, for example 2024, 2024-07 or 2024-07-14.</source>
+      </segment>
+    </unit>
+    <unit id="7229485689580280303">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:59,60</note>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:110,111</note>
+      </notes>
+      <segment>
+        <source>At least</source>
+      </segment>
+    </unit>
+    <unit id="2479659160653494444">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:64,65</note>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:116,117</note>
+      </notes>
+      <segment>
+        <source>At most</source>
+      </segment>
+    </unit>
+    <unit id="700393337647100975">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:70,71</note>
+      </notes>
+      <segment>
+        <source>SFE can&apos;t read this size, so the search leaves it out.</source>
+      </segment>
+    </unit>
+    <unit id="4271764124339612608">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:72,73</note>
+      </notes>
+      <segment>
+        <source>Type a number with a unit, for example 500kb, 10mb or 2gb. A number without a unit is in megabytes.</source>
+      </segment>
+    </unit>
+    <unit id="3907704526982096868">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:79,80</note>
+      </notes>
+      <segment>
+        <source>Photos and videos</source>
+      </segment>
+    </unit>
+    <unit id="8628987301775142124">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:81,82</note>
+      </notes>
+      <segment>
+        <source>Any resolution</source>
+      </segment>
+    </unit>
+    <unit id="3927553576621173810">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:82,83</note>
+      </notes>
+      <segment>
+        <source>High resolution</source>
+      </segment>
+    </unit>
+    <unit id="4779608891526337748">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:83,84</note>
+      </notes>
+      <segment>
+        <source>Low resolution</source>
+      </segment>
+    </unit>
+    <unit id="42289111359898056">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:88,89</note>
+      </notes>
+      <segment>
+        <source>Width at least</source>
+      </segment>
+    </unit>
+    <unit id="2912906613125287748">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:94,95</note>
+      </notes>
+      <segment>
+        <source>Height at least</source>
+      </segment>
+    </unit>
+    <unit id="7713614969342860478">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:102,103</note>
+      </notes>
+      <segment>
+        <source>Type a number of pixels. The search leaves this value out.</source>
+      </segment>
+    </unit>
+    <unit id="7919793795927242413">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:123,124</note>
+      </notes>
+      <segment>
+        <source>SFE can&apos;t read this duration, so the search leaves it out.</source>
+      </segment>
+    </unit>
+    <unit id="6995293341699553344">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:125,126</note>
+      </notes>
+      <segment>
+        <source>Type minutes, or a number with a unit, for example 90s, 10m or 1h. A time such as 1:30:00 also works.</source>
+      </segment>
+    </unit>
+    <unit id="3320454720382447423">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:136,137</note>
+      </notes>
+      <segment>
+        <source>Remove this tag</source>
+      </segment>
+    </unit>
+    <unit id="3913853199527454244">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:137</note>
+      </notes>
+      <segment>
+        <source>Remove this tag from the filters.</source>
+      </segment>
+    </unit>
+    <unit id="7493841394095456706">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:146</note>
+      </notes>
+      <segment>
+        <source>Tag to add</source>
+      </segment>
+    </unit>
+    <unit id="4767390997683770016">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:147</note>
+      </notes>
+      <segment>
+        <source>Tag name</source>
+      </segment>
+    </unit>
+    <unit id="375062367665055129">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:149</note>
+      </notes>
+      <segment>
+        <source>Add this tag to the filters.</source>
+      </segment>
+    </unit>
+    <unit id="1874930624233358765">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:152,153</note>
+      </notes>
+      <segment>
+        <source>The search finds the files that have every tag in the list.</source>
+      </segment>
+    </unit>
+    <unit id="6965013387995372325">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:156,157</note>
+      </notes>
+      <segment>
+        <source>Marks</source>
+      </segment>
+    </unit>
+    <unit id="8050463220560403966">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:160,161</note>
+      </notes>
+      <segment>
+        <source>Any rating</source>
+      </segment>
+    </unit>
+    <unit id="4383696414300799948">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:171,172</note>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:179,180</note>
+      </notes>
+      <segment>
+        <source>Any file</source>
+      </segment>
+    </unit>
+    <unit id="5368857815040412777">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:172,173</note>
+      </notes>
+      <segment>
+        <source>Only my favourites</source>
+      </segment>
+    </unit>
+    <unit id="8575886809941096711">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:173,174</note>
+      </notes>
+      <segment>
+        <source>Not my favourites</source>
+      </segment>
+    </unit>
+    <unit id="9096439292159952694">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:177,178</note>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:180,181</note>
+      </notes>
+      <segment>
+        <source>Watched or read</source>
+      </segment>
+    </unit>
+    <unit id="7184905431890670638">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:181,182</note>
+      </notes>
+      <segment>
+        <source>Not watched or read yet</source>
+      </segment>
+    </unit>
+    <unit id="5191991187491582349">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:187,188</note>
+      </notes>
+      <segment>
+        <source>Camera and music</source>
+      </segment>
+    </unit>
+    <unit id="3215290573365894999">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:218,219</note>
+      </notes>
+      <segment>
+        <source>SFE can&apos;t read this year, so the search leaves it out.</source>
+      </segment>
+    </unit>
+    <unit id="2896604764418129623">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:220,221</note>
+      </notes>
+      <segment>
+        <source>The camera, the artist, the album and the genre are found by a part of their name. Type a year, or a range of years such as &gt;=2000 or 1990..1999.</source>
+      </segment>
+    </unit>
+    <unit id="2567868871918748923">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:227,228</note>
+      </notes>
+      <segment>
+        <source>Counts</source>
+      </segment>
+    </unit>
+    <unit id="4593156047270516185">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:229,230</note>
+      </notes>
+      <segment>
+        <source>Count the files that this search finds, by type, extension, year taken and tag.</source>
+      </segment>
+    </unit>
+    <unit id="2209230386863124307">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:230,231</note>
+      </notes>
+      <segment>
+        <source>Show counts</source>
+      </segment>
+    </unit>
+    <unit id="4276307365457842161">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:263</note>
+      </notes>
+      <segment>
+        <source>Clear the fields of this panel. The words and the other terms of the search stay.</source>
+      </segment>
+    </unit>
+    <unit id="2987729224093705055">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:264,265</note>
+      </notes>
+      <segment>
+        <source>Clear the filters</source>
+      </segment>
+    </unit>
+    <unit id="1527385262156844845">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:266</note>
+      </notes>
+      <segment>
+        <source>Search with these filters.</source>
+      </segment>
+    </unit>
+    <unit id="8374469771597239476">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.ts:55</note>
+        <note category="description">counts of a search</note>
+      </notes>
+      <segment>
+        <source>Types</source>
+      </segment>
+    </unit>
+    <unit id="3139147897029202869">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.ts:56</note>
+        <note category="description">counts of a search</note>
+      </notes>
+      <segment>
+        <source>Extensions</source>
+      </segment>
+    </unit>
+    <unit id="1131998136394953028">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.ts:57</note>
+        <note category="description">counts of a search</note>
+      </notes>
+      <segment>
+        <source>Years taken</source>
+      </segment>
+    </unit>
+    <unit id="3177809954506382405">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.ts:59</note>
+      </notes>
+      <segment>
+        <source>Keep only these files in the search.</source>
+      </segment>
+    </unit>
+    <unit id="6396441101148990515">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.ts:90</note>
+      </notes>
+      <segment>
+        <source>Not rated</source>
+      </segment>
+    </unit>
+    <unit id="3032072783054088227">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.ts:91</note>
+      </notes>
+      <segment>
+        <source>{count, plural, one {At least # star} other {At least # stars}}</source>
+      </segment>
+    </unit>
+    <unit id="8188049991272395738">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.ts:159</note>
+      </notes>
+      <segment>
+        <source>Could not count the files: <ph id="0" equiv="reason" disp="reason"/></source>
+      </segment>
+    </unit>
+    <unit id="8405309693308875139">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.ts:187</note>
+        <note category="location">src/app/settings/tabs/scanning-settings.ts:70</note>
+        <note category="description">type of files</note>
+      </notes>
+      <segment>
+        <source>Photos</source>
+      </segment>
+    </unit>
+    <unit id="8936704404804793618">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.ts:188</note>
+        <note category="location">src/app/library/viewer/slideshow/slideshow.component.html:69</note>
+        <note category="location">src/app/settings/tabs/scanning-settings.ts:77</note>
+        <note category="description">type of files</note>
+      </notes>
+      <segment>
+        <source>Videos</source>
+      </segment>
+    </unit>
+    <unit id="253926325379303932">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.ts:189</note>
+        <note category="description">type of files</note>
+      </notes>
+      <segment>
+        <source>Audio files</source>
+      </segment>
+    </unit>
+    <unit id="4794705676019660099">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.ts:190</note>
+        <note category="description">type of files</note>
+      </notes>
+      <segment>
+        <source>Other files</source>
+      </segment>
+    </unit>
+    <unit id="6108946651227666699">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.ts:197,198</note>
+      </notes>
+      <segment>
+        <source>The search finds more than <ph id="0" equiv="limit" disp="FACET_LIMIT.toLocaleString()"/> files, so SFE doesn&apos;t count them. Add a filter to find fewer files.</source>
+      </segment>
+    </unit>
+    <unit id="1769906332266764166">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.ts:200</note>
+      </notes>
+      <segment>
+        <source>Counting the files took too long, so SFE stopped. Add a filter to find fewer files.</source>
+      </segment>
+    </unit>
+    <unit id="5692414930473141956">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.ts:201</note>
+      </notes>
+      <segment>
+        <source>{count, plural, one {The search finds # file.} other {The search finds # files.}}</source>
+      </segment>
+    </unit>
+    <unit id="5372660507868546214">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-suggest.ts:24</note>
+      </notes>
+      <segment>
+        <source>Files with a tag, or with a tag that inherits from it</source>
+      </segment>
+    </unit>
+    <unit id="8478912615378210771">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-suggest.ts:25</note>
+      </notes>
+      <segment>
+        <source>Photos, videos, audio files or other files</source>
+      </segment>
+    </unit>
+    <unit id="14017606057830818">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-suggest.ts:26</note>
+      </notes>
+      <segment>
+        <source>Files with an extension</source>
+      </segment>
+    </unit>
+    <unit id="8024959616870265240">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-suggest.ts:27</note>
+      </notes>
+      <segment>
+        <source>Files by their size</source>
+      </segment>
+    </unit>
+    <unit id="5689595499139643349">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-suggest.ts:28</note>
+      </notes>
+      <segment>
+        <source>Videos and audio files by their duration</source>
+      </segment>
+    </unit>
+    <unit id="4835503910056509448">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-suggest.ts:29</note>
+      </notes>
+      <segment>
+        <source>Photos and videos by their width in pixels</source>
+      </segment>
+    </unit>
+    <unit id="8264203842777406812">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-suggest.ts:30</note>
+      </notes>
+      <segment>
+        <source>Photos and videos by their height in pixels</source>
+      </segment>
+    </unit>
+    <unit id="7380645070256833679">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-suggest.ts:31</note>
+      </notes>
+      <segment>
+        <source>Photos and videos by their resolution</source>
+      </segment>
+    </unit>
+    <unit id="1638155734811646591">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-suggest.ts:32</note>
+      </notes>
+      <segment>
+        <source>Your favourites</source>
+      </segment>
+    </unit>
+    <unit id="7842723307688371466">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-suggest.ts:33</note>
+      </notes>
+      <segment>
+        <source>Files by their rating</source>
+      </segment>
+    </unit>
+    <unit id="3964138557806093126">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-suggest.ts:34</note>
+      </notes>
+      <segment>
+        <source>Videos that you have watched</source>
+      </segment>
+    </unit>
+    <unit id="4215546878459042285">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-suggest.ts:35</note>
+      </notes>
+      <segment>
+        <source>Books and comics that you have read</source>
+      </segment>
+    </unit>
+    <unit id="2324124008030899419">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-suggest.ts:36</note>
+      </notes>
+      <segment>
+        <source>Photos and videos by the date that they were taken</source>
+      </segment>
+    </unit>
+    <unit id="9183362225132286234">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-suggest.ts:37</note>
+      </notes>
+      <segment>
+        <source>Photos and videos by the camera that took them</source>
+      </segment>
+    </unit>
+    <unit id="9097886179020822433">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-suggest.ts:38</note>
+      </notes>
+      <segment>
+        <source>Photos by their ISO</source>
+      </segment>
+    </unit>
+    <unit id="2522970805670640136">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-suggest.ts:39</note>
+      </notes>
+      <segment>
+        <source>Photos and videos that say where they were taken</source>
+      </segment>
+    </unit>
+    <unit id="807055971799486749">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-suggest.ts:40</note>
+      </notes>
+      <segment>
+        <source>Audio files by their artist</source>
+      </segment>
+    </unit>
+    <unit id="3199824217497726395">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-suggest.ts:41</note>
+      </notes>
+      <segment>
+        <source>Audio files by their album</source>
+      </segment>
+    </unit>
+    <unit id="5480919221921065793">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-suggest.ts:42</note>
+      </notes>
+      <segment>
+        <source>Audio files by their genre</source>
+      </segment>
+    </unit>
+    <unit id="1033957010199545107">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-suggest.ts:43</note>
+      </notes>
+      <segment>
+        <source>Audio files by the year of their release</source>
+      </segment>
+    </unit>
+    <unit id="7333327358985972417">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-suggest.ts:44</note>
+      </notes>
+      <segment>
+        <source>Files that the library health check found a problem with</source>
+      </segment>
+    </unit>
+    <unit id="2864710475853594285">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-suggest.ts:45</note>
+      </notes>
+      <segment>
+        <source>Files without tags</source>
+      </segment>
+    </unit>
+    <unit id="1825829511397926879">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-suggest.ts:89</note>
+        <note category="description">a suggestion of the search box</note>
+      </notes>
+      <segment>
+        <source>Tag</source>
+      </segment>
+    </unit>
+    <unit id="4537637243771966032">
+      <notes>
+        <note category="location">src/app/library/search-filters/search-suggest.ts:91</note>
+      </notes>
+      <segment>
+        <source>Opens this folder</source>
+      </segment>
+    </unit>
     <unit id="8627133593113147800">
       <notes>
         <note category="location">src/app/library/selection-bar.component.html:1</note>
@@ -26762,9 +27461,17 @@ The search index is updated in the background. This can take a while on large fo
         <source>Explain this search</source>
       </segment>
     </unit>
-    <unit id="1906875439065705004">
+    <unit id="8101319092275317765">
       <notes>
         <note category="location">src/app/library/topbar/search-box.component.html:64</note>
+      </notes>
+      <segment>
+        <source>Filter the search by type, date, size, tags and more, and count what it finds.</source>
+      </segment>
+    </unit>
+    <unit id="1906875439065705004">
+      <notes>
+        <note category="location">src/app/library/topbar/search-box.component.html:69</note>
       </notes>
       <segment>
         <source>Show the search syntax and tips (?).</source>
@@ -26772,7 +27479,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7033543874915157281">
       <notes>
-        <note category="location">src/app/library/topbar/search-box.component.html:84,85</note>
+        <note category="location">src/app/library/topbar/search-box.component.html:101,102</note>
         <note category="location">src/app/library/topbar/search-history-menu.ts:24</note>
       </notes>
       <segment>
@@ -26781,7 +27488,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="9010587734461769631">
       <notes>
-        <note category="location">src/app/library/topbar/search-box.component.html:93,94</note>
+        <note category="location">src/app/library/topbar/search-box.component.html:110,111</note>
       </notes>
       <segment>
         <source>Remove from the search history</source>
@@ -26789,7 +27496,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8142321421267963696">
       <notes>
-        <note category="location">src/app/library/topbar/search-box.component.html:94</note>
+        <note category="location">src/app/library/topbar/search-box.component.html:111</note>
       </notes>
       <segment>
         <source>Remove this search from the search history.</source>
@@ -26797,7 +27504,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2475393767190828169">
       <notes>
-        <note category="location">src/app/library/topbar/search-box.component.ts:70</note>
+        <note category="location">src/app/library/topbar/search-box.component.ts:77</note>
       </notes>
       <segment>
         <source>Hide the explanation of this search.</source>
@@ -26805,23 +27512,23 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6602799025767462067">
       <notes>
-        <note category="location">src/app/library/topbar/search-box.component.ts:71</note>
+        <note category="location">src/app/library/topbar/search-box.component.ts:78</note>
       </notes>
       <segment>
         <source>Explain this search in plain words.</source>
       </segment>
     </unit>
-    <unit id="5196049555446921530">
+    <unit id="2388894145934297188">
       <notes>
-        <note category="location">src/app/library/topbar/search-box.component.ts:72</note>
+        <note category="location">src/app/library/topbar/search-box.component.ts:79</note>
       </notes>
       <segment>
-        <source>Recent searches</source>
+        <source>Suggestions and recent searches</source>
       </segment>
     </unit>
     <unit id="8643994316468643307">
       <notes>
-        <note category="location">src/app/library/topbar/search-box.component.ts:202</note>
+        <note category="location">src/app/library/topbar/search-box.component.ts:215</note>
       </notes>
       <segment>
         <source>No tag matches “<ph id="0" equiv="text" disp="term.text"/>”.</source>
@@ -26829,7 +27536,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="669379202478188871">
       <notes>
-        <note category="location">src/app/library/topbar/search-box.component.ts:202</note>
+        <note category="location">src/app/library/topbar/search-box.component.ts:215</note>
       </notes>
       <segment>
         <source>No tags yet.</source>
@@ -27507,15 +28214,6 @@ The search index is updated in the background. This can take a while on large fo
         <source>Show the pictures in a random order, picked from those that the listing has loaded so far.</source>
       </segment>
     </unit>
-    <unit id="8936704404804793618">
-      <notes>
-        <note category="location">src/app/library/viewer/slideshow/slideshow.component.html:69</note>
-        <note category="location">src/app/settings/tabs/scanning-settings.ts:77</note>
-      </notes>
-      <segment>
-        <source>Videos</source>
-      </segment>
-    </unit>
     <unit id="8116449141625511279">
       <notes>
         <note category="location">src/app/library/viewer/slideshow/slideshow.component.html:70,71</note>
@@ -27750,15 +28448,6 @@ The search index is updated in the background. This can take a while on large fo
       </notes>
       <segment>
         <source>Show the entries from this day on</source>
-      </segment>
-    </unit>
-    <unit id="1640609344969975994">
-      <notes>
-        <note category="location">src/app/logs/logs-section.component.html:59,61</note>
-        <note category="description">last day of the log shown</note>
-      </notes>
-      <segment>
-        <source>To</source>
       </segment>
     </unit>
     <unit id="1956197412338063063">
@@ -32308,14 +32997,6 @@ The search index is updated in the background. This can take a while on large fo
       </notes>
       <segment>
         <source>The extension of a file decides whether it is a photo, a video, audio or text.</source>
-      </segment>
-    </unit>
-    <unit id="8405309693308875139">
-      <notes>
-        <note category="location">src/app/settings/tabs/scanning-settings.ts:70</note>
-      </notes>
-      <segment>
-        <source>Photos</source>
       </segment>
     </unit>
     <unit id="6973238029213147065">

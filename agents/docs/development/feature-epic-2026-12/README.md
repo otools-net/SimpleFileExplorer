@@ -114,7 +114,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | 5 | ~~B5 similar pictures~~ done | 06 | index | |
 | 5 | ~~C2 music (C2.1–C2.3)~~ done | 07 | index | |
 | 5 | C4 comics, C5 OPDS, C6.1 casting | 07 | – | C1 for C4's progress |
-| 5 | D1 filter panel and autocomplete | 08 | – | |
+| 5 | ~~D1 filter panel and autocomplete~~ done | 08 | – | |
 | 6 | A3 collections (A3.1–A3.2 done; A3.3 share link next) | 02 | accounts (A3.3) | A1 |
 | 6 | ~~F5 quotas, F7 webhooks~~ done | 03 | accounts | |
 | 6 | E5 justified grid, E6 rubber band, E10 branding | 05 | – | |
@@ -145,7 +145,8 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | 05-browsing | E1, E2, E7 | E4, E5, E6, E10, E11, E12 |
 | 06-pictures | B7.1–B7.4 (no spreadsheet viewer), B5 | SheetJS for B7.4, B7.5–B7.7 |
 | 07-video-music | C1, C2 | C3, C4, C5, C6.1 |
-| 08 to 10 | 0 | everything (B6 not built; E9 waits for the owner) |
+| 08-search | D1 | D3, D5, D6, D7 |
+| 09 to 10 | 0 | everything (B6 not built; E9 waits for the owner) |
 
 ## Decisions
 
