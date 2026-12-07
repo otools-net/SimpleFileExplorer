@@ -1,6 +1,6 @@
-using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Access.Quotas;
 using Otools.Net.Sfe.Core.Files.Quotas;
+using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Tasks;
 
 namespace Otools.Net.Sfe.Api;
@@ -14,8 +14,7 @@ public sealed class QuotaCountWorker(
     StorageQuotas quotas,
     SpaceQuotas space,
     TaskEndings endings,
-    TenantBinding tenant,
-    QuotaTimings timings,
+    LibraryBrowser browser,
     ILogger<QuotaCountWorker> logger
 ) : BackgroundService
 {
@@ -23,6 +22,7 @@ public sealed class QuotaCountWorker(
     public override Task StartAsync(CancellationToken cancellationToken)
     {
         endings.Ended += OnEnded;
+        browser.FolderChanged += OnFolderChanged;
         return base.StartAsync(cancellationToken);
     }
 
@@ -30,16 +30,17 @@ public sealed class QuotaCountWorker(
     public override Task StopAsync(CancellationToken cancellationToken)
     {
         endings.Ended -= OnEnded;
+        browser.FolderChanged -= OnFolderChanged;
         return base.StopAsync(cancellationToken);
     }
 
     /// <inheritdoc/>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        if (tenant.TenantId is not { } tenantId)
+        if (space.TenantId is not { } tenantId)
             return;
         var every = TimeSpan.FromTicks(
-            Math.Clamp(timings.Quiet.Ticks / 2, TimeSpan.TicksPerMillisecond * 50, TimeSpan.TicksPerSecond)
+            Math.Clamp(quotas.Timings.Quiet.Ticks / 2, TimeSpan.TicksPerMillisecond * 50, TimeSpan.TicksPerSecond)
         );
         using var timer = new PeriodicTimer(every);
         try
@@ -74,7 +75,14 @@ public sealed class QuotaCountWorker(
     /// <summary>A scan ended: the home folders it went over are counted again (changes made outside SFE).</summary>
     private void OnEnded(TaskEnding ending)
     {
-        if (ending.Run.Task == BackgroundTaskKind.Scan && tenant.TenantId is { } tenantId)
+        if (ending.Run.Task == BackgroundTaskKind.Scan && space.TenantId is { } tenantId)
             quotas.Scanned(tenantId, ending.Run.Path ?? "");
+    }
+
+    /// <summary>SFE changed a folder (root-relative): the home folders it touches are counted again soon.</summary>
+    private void OnFolderChanged(string folder)
+    {
+        if (space.TenantId is { } tenantId)
+            quotas.Changed(tenantId, folder);
     }
 }

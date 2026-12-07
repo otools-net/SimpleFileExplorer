@@ -100,6 +100,16 @@ export interface StorageUsage {
     free: number | null;
 }
 
+/** The signed-in account's home folder and its storage limit in the space (agents/docs/features/quotas.md). */
+export interface OwnQuota {
+    /** Root-relative; null when the account has no home folder. */
+    home: string | null;
+    /** What the home folder holds; null before it is counted. */
+    usedBytes: number | null;
+    /** Null when no limit holds. */
+    limitBytes: number | null;
+}
+
 /** How many files and folders of the trash the session sees, counted up to 99 (`more` above). */
 export interface TrashCount {
     count: number;

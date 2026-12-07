@@ -50,6 +50,9 @@
         >
     }
 </div>
+@if (quotas(); as list) {
+    <sfe-space-quotas [list]="list" (changed)="quotas.set($event)" />
+}
 @if (error(); as error) {
     <p class="form-error" i18n>Could not load the accounts: {{ error }}</p>
 } @else if (!loaded()) {
@@ -125,6 +128,9 @@
                                 other {and {{ others }} other spaces}}</li>
                         }
                     </ul>
+                    @if (quotaFor(user); as quota) {
+                        <span class="access-quota muted" [class.full]="isFull(quota)">{{ usageLine(quota) }}</span>
+                    }
                     <span class="muted">
                         @if (user.lastSignIn) {
                             <ng-container i18n>Last signed in {{ formatDate(user.lastSignIn) }}</ng-container>

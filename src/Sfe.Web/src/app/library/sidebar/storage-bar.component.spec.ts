@@ -138,4 +138,25 @@ describe('StorageBarComponent', () => {
         document.dispatchEvent(new Event('visibilitychange'));
         expect(api.storage).toHaveBeenCalledTimes(2);
     });
+
+    it("shows the account's storage limit inside its home folder, and the disk elsewhere", async () => {
+        api.ownQuota.mockResolvedValue({ home: 'Homes/anna', usedBytes: 30, limitBytes: 40 });
+        await create();
+        const store = TestBed.inject(ListingStore);
+        expect(host.title).toBe('The disk holding the library is 50% full.');
+
+        store.route.set({ path: 'Homes/anna/Trip', q: '', sort: '', desc: false });
+        fixture.detectChanges();
+        await settle();
+        fixture.detectChanges();
+
+        expect(host.querySelector('.storage-line')!.textContent).toBe('30 B used of 40 B, 10 B free');
+        expect(host.title).toBe('Your home folder holds 75% of its storage limit.');
+
+        store.route.set({ path: 'Homes/annabel', q: '', sort: '', desc: false });
+        fixture.detectChanges();
+        await settle();
+        fixture.detectChanges();
+        expect(host.title).toBe('The disk holding the library is 50% full.');
+    });
 });

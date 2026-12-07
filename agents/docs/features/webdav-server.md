@@ -105,7 +105,7 @@ for writes; `.sfe` and names ending `.sfe-partial` / `.sfe-tmp` are 404 to read 
 - Properties: `resourcetype`, `getcontentlength`, `getlastmodified`, `creationdate`, `getetag`, `getcontenttype`
   (by extension), `displayname`, `supportedlock` and `lockdiscovery` (F1.3), `quota-available-bytes` and
   `quota-used-bytes` (asked by name only, on folders: the volume from `StorageUsageCache`, free minus
-  `Files:MinimumFreeSpaceMegabytes`; F5 replaces them by the account's quota), `Win32FileAttributes` (hidden and
+  `Files:MinimumFreeSpaceMegabytes`; in a home folder with a storage limit, its use and room: [quotas](quotas.md)), `Win32FileAttributes` (hidden and
   read-only bits from the disk). Unknown names: a 404 `propstat`. Short prefixes (`d:`) and only what was asked: the
   WebClient refuses answers over `FileAttributesLimitInBytes` (1 MB by default).
 - **Listed:** hidden items always (sync tools must see what they wrote; .NET marks every dot-file hidden on Linux;

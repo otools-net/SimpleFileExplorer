@@ -1,0 +1,21 @@
+/* Storage limits in Spaces & accounts (app/access/quotas/): linked with their components, not in the first download. */
+.account-quota-row,
+.space-quotas-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.account-quota-size,
+.space-quotas-size {
+    width: 7em;
+}
+.space-quotas {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 16px;
+}
+.access-quota.full {
+    color: var(--danger);
+}

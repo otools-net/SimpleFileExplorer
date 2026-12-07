@@ -1,0 +1,36 @@
+@if (view(); as view) {
+    <div class="field">
+        <label class="field-label" [for]="'quota-' + space()" i18n>Storage limit</label>
+        <div class="account-quota-row">
+            <select
+                [id]="'quota-' + space()"
+                title="How much this account's home folder may hold in this space"
+                i18n-title
+                [value]="mode()"
+                (change)="choose(valueOf($event))"
+            >
+                <option value="default">{{ defaultLabel() }}</option>
+                <option value="none" i18n>No limit</option>
+                <option value="own" i18n>Its own limit</option>
+            </select>
+            @if (mode() === 'own') {
+                <input
+                    type="number"
+                    min="0.01"
+                    step="any"
+                    inputmode="decimal"
+                    class="account-quota-size"
+                    aria-label="Limit in gigabytes"
+                    i18n-aria-label
+                    [value]="gigabytes()"
+                    (input)="gigabytes.set(valueOf($event))"
+                >
+                <span i18n>GB</span>
+            }
+        </div>
+        <span class="field-hint">{{ holds() }}</span>
+        @if (error(); as error) {
+            <span class="field-error">{{ error }}</span>
+        }
+    </div>
+}

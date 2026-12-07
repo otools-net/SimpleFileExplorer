@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    inject,
+    input,
+    output,
+    signal,
+    viewChild,
+    viewChildren,
+} from '@angular/core';
 import { Api, ApiError } from '../core/api/api.service';
 import { UserKind } from '../core/models/access.models';
 import { GroupInfo, UserInfo } from './access.models';
@@ -10,6 +20,7 @@ import { SheetComponent } from '../shared/sheet.component';
 import { SignOutEverywhereComponent } from '../account/sign-out-everywhere.component';
 import { SessionsComponent } from '../account/sessions.component';
 import { AccountResetComponent } from './account-reset.component';
+import { AccountQuotaComponent } from './quotas/account-quota.component';
 import { fieldErrors, SpaceRef, toggled } from './access-parts';
 import { icu } from '../core/i18n/icu';
 
@@ -51,7 +62,14 @@ interface AccountDraft {
  */
 @Component({
     selector: 'sfe-account-editor',
-    imports: [SheetComponent, HelpComponent, SignOutEverywhereComponent, SessionsComponent, AccountResetComponent],
+    imports: [
+        SheetComponent,
+        HelpComponent,
+        SignOutEverywhereComponent,
+        SessionsComponent,
+        AccountResetComponent,
+        AccountQuotaComponent,
+    ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './account-editor.component.html',
 })
@@ -61,6 +79,8 @@ export class AccountEditorComponent {
     private readonly config = inject(ConfigService);
 
     protected readonly sheet = viewChild.required<SheetComponent>('sheet');
+    /** The account's storage limit in each space shown, saved with it. */
+    private readonly quotas = viewChildren(AccountQuotaComponent);
 
     /** The spaces this editor manages: every one for server administrators, else the session's. */
     readonly spaces = input.required<SpaceRef[]>();
@@ -230,6 +250,7 @@ export class AccountEditorComponent {
         try {
             const user =
                 draft.id === null ? await this.api.createUser(input) : await this.api.updateUser(draft.id, input);
+            if (!(await this.saveQuotas())) return;
             this.sheet().close();
             this.toasts.show(
                 draft.id === null
@@ -244,6 +265,13 @@ export class AccountEditorComponent {
         } finally {
             this.saving.set(false);
         }
+    }
+
+    /** Saves the storage limits changed; false when one isn't valid (the sheet stays open on its message). */
+    private async saveQuotas(): Promise<boolean> {
+        let valid = true;
+        for (const quota of this.quotas()) valid = (await quota.save()) && valid;
+        return valid;
     }
 
     private userDraft(user: UserInfo): AccountDraft {

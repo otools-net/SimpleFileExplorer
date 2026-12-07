@@ -163,7 +163,6 @@ public sealed class TenantHost : IAsyncDisposable
         var quotas = application.GetRequiredService<Core.Access.Quotas.StorageQuotas>();
         services.AddSingleton(quotas);
         services.AddSingleton<Core.Files.Quotas.IQuotaBook>(quotas);
-        services.AddSingleton(application.GetRequiredService<Core.Access.Quotas.QuotaTimings>());
     }
 
     /// <summary>

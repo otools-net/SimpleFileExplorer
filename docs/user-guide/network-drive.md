@@ -48,7 +48,8 @@ The network drive is off in every space until an administrator turns it on.
 
 Folder rules apply on the network drive as they do in the browser: a hidden folder stays hidden, and a read-only
 folder can't be changed. The space's other settings apply too. For example, the largest file to upload is the same
-for both.
+for both. If your home folder has a [storage limit](browsing.md#storage-limit), a file that doesn't fit is refused,
+and the free space that the device shows for your home folder is the room that the limit leaves.
 
 The same group of settings has two more settings:
 

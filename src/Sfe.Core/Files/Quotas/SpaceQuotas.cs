@@ -3,7 +3,6 @@ using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Access.FolderPolicies;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Files.ChunkedUploads;
-using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Search;
 
@@ -23,20 +22,17 @@ public sealed class SpaceQuotas
     private readonly IQuotaBook? _book;
     private readonly SemaphoreSlim _gate = new(1, 1);
 
-    /// <summary>Tells the book of every folder SFE changes, so that the home folders there are counted again.</summary>
+    /// <summary>The space's limits, asked of <paramref name="book"/> (none without it).</summary>
     public SpaceQuotas(
         TenantBinding tenant,
         LibraryPaths paths,
         UploadRecords uploads,
         IDbContextFactory<SfeDbContext> dbFactory,
-        LibraryBrowser browser,
         IQuotaBook? book = null
-    )
-    {
-        (_tenant, _paths, _uploads, _dbFactory, _book) = (tenant, paths, uploads, dbFactory, book);
-        if (On is { } on)
-            browser.FolderChanged += folder => on.Book.Changed(on.Tenant, folder);
-    }
+    ) => (_tenant, _paths, _uploads, _dbFactory, _book) = (tenant, paths, uploads, dbFactory, book);
+
+    /// <summary>The space; null for Core's own tests (the configuration's library, no accounts).</summary>
+    public int? TenantId => _tenant.TenantId;
 
     private (IQuotaBook Book, int Tenant)? On =>
         _book is not null && _tenant.TenantId is { } tenant ? (_book, tenant) : null;

@@ -29,3 +29,6 @@ the group editor's **Home folder** field. User docs: `docs/user-guide/browsing.m
   in the item menu and the current folder's menu (`FolderMenu.shared`) — **Set as home folder**, or **Stop using as
   home folder** on the chosen one, hidden on the one a group gives; `clearHomeFolder` in Home's own menu.
 - The [dashboard](dashboard.md)'s `places` card shows it too, and the start page `home` opens it.
+- Storage limits count what a home folder holds ([quotas](quotas.md)); an account with a limit can't change its home
+  (409 `quota-home`). `HomeFolderService` counts its changes in `AccessChanges` (optional parameter) so that the
+  limits read the homes again.

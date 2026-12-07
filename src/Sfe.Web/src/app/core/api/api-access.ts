@@ -4,6 +4,8 @@ import {
     FolderAccessReport,
     FolderRuleView,
     GroupInfo,
+    QuotaList,
+    QuotaView,
     RightsCatalog,
     TenantDetails,
     UserInfo,
@@ -40,6 +42,16 @@ export abstract class AccessRoutes extends FileContentRoutes {
     readonly rights = (tenant?: number | null) => this.get<RightsCatalog>('access/rights', { tenant });
     /** `all`: every account of the server (server administrators), else those of the space. */
     readonly users = (all = false, tenant?: number | null) => this.get<UserInfo[]>('access/users', { all, tenant });
+    /* Storage limits of the home folders (agents/docs/features/quotas.md). */
+    readonly quotas = (tenant?: number | null) => this.get<QuotaList>('access/quotas', { tenant });
+    /** The space's default limit, in megabytes (null: none). */
+    readonly setDefaultQuota = (megabytes: number | null, tenant?: number | null) =>
+        this.put<QuotaList>(withQuery('access/quotas/default', { tenant }), { megabytes });
+    /** An account's own limit: null follows the default, 0 is none. */
+    readonly setQuota = (userId: number, limitMegabytes: number | null, tenant?: number | null) =>
+        this.put<QuotaView>(withQuery(`access/quotas/${userId}`, { tenant }), { limitMegabytes });
+    readonly countQuotas = (tenant?: number | null) =>
+        this.post<void>(withQuery('access/quotas/count', { tenant }), {});
     readonly createUser = (user: UserInput) => this.post<UserInfo>('access/users', user);
     readonly updateUser = (id: number, user: UserInput) => this.put<UserInfo>(`access/users/${id}`, user);
     readonly deleteUser = (id: number) => this.delete<void>(`access/users/${id}`);

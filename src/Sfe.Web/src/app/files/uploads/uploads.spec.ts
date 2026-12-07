@@ -343,6 +343,23 @@ describe('UploadQueue behind a proxy', () => {
         expect(queue.batches()[0].items[0].state).toBe('done');
     });
 
+    it('stops at once with the reason when a home folder has no room left', async () => {
+        await setUp();
+        const queue = TestBed.inject(UploadQueue);
+        const full = "“new.txt” doesn't fit in the home folder “Homes/anna”.";
+        api.checkUploads.mockResolvedValue({ existing: [], canReplace: false });
+        api.startUpload.mockResolvedValue(upload());
+        api.sendUploadChunk.mockRejectedValue(new ApiError(507, full));
+
+        await queue.add([{ file: file('new.txt'), name: 'new.txt' }], 'Media');
+        await settle();
+
+        const sent = queue.batches()[0].items[0];
+        expect(api.sendUploadChunk).toHaveBeenCalledTimes(1);
+        expect(sent.state).toBe('failed');
+        expect(sent.message).toBe(full);
+    });
+
     it('sends smaller chunks when a chunk is refused as too large', async () => {
         await setUp();
         const queue = TestBed.inject(UploadQueue);

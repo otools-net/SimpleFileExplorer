@@ -75,4 +75,5 @@ Code: `Core/Files/DiskAccess/DiskSpace.cs`, `StorageUsage.cs`, `TrashSize.cs`, `
 
 ## Not done
 
-- No per-user quota (owner's choice). `Sfe.Client` leaves the routes to `Raw` (6.1's parity matrix decides).
+- Per-account limits are counted per home folder: [quotas](quotas.md). The bar shows the home folder's limit inside
+  a limited home folder. `Sfe.Client` leaves the routes to `Raw` (6.1's parity matrix decides).

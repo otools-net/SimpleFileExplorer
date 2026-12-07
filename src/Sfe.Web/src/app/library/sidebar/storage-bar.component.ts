@@ -11,10 +11,15 @@ import {
 import { Api } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
 import { Rights } from '../../core/rights';
-import { StorageUsage } from '../library.models';
+import { OwnQuota, StorageUsage } from '../library.models';
 import { ChangeFeed } from '../change-feed.service';
 import { ListingStore } from '../listing.store';
-import { storageHint, storageLevel, storageLine, usedShare } from './storage-texts';
+import { homeUsage, StoragePlace, storageHint, storageLevel, storageLine, usedShare } from './storage-texts';
+
+/** `folder` is `home` or inside it (root-relative paths, '' for the root). */
+function isInside(folder: string, home: string): boolean {
+    return home === '' || folder === home || folder.startsWith(`${home}/`);
+}
 
 /** How often the space is read again while the page is shown (the server keeps it two minutes). */
 export const STORAGE_REFRESH_MS = 5 * 60_000;
@@ -65,7 +70,17 @@ export class StorageBarComponent {
     private sequence = 0;
     private changeTimer: ReturnType<typeof setTimeout> | undefined;
 
-    protected readonly usage = signal<StorageUsage | null>(null);
+    /** What the disk or the connection's account told. */
+    private readonly measured = signal<StorageUsage | null>(null);
+    /** The account's home folder and its limit (agents/docs/features/quotas.md); null until read, or for none. */
+    private readonly quota = signal<OwnQuota | null>(null);
+    /** Inside the account's home folder with a limit, the bar shows the limit instead of the disk. */
+    private readonly inHome = computed(() => {
+        const home = this.quota()?.home;
+        const folder = this.folder();
+        return this.connection() === null && home != null && homeUsage(this.quota()) !== null && isInside(folder, home);
+    });
+    protected readonly usage = computed(() => (this.inHome() ? homeUsage(this.quota()) : this.measured()));
 
     /** The connection shown; null in the library. */
     private readonly connection = computed(() => this.config.place()?.id ?? null);
@@ -90,7 +105,12 @@ export class StorageBarComponent {
     });
     protected readonly hint = computed(() => {
         const usage = this.usage();
-        return usage ? storageHint(usage, this.connection() === null ? null : (this.config.place()?.name ?? '')) : '';
+        return usage ? storageHint(usage, this.place()) : '';
+    });
+
+    private readonly place = computed<StoragePlace>(() => {
+        if (this.connection() !== null) return { kind: 'connection', name: this.config.place()?.name ?? '' };
+        return this.inHome() ? { kind: 'home' } : { kind: 'disk' };
     });
 
     constructor() {
@@ -128,14 +148,25 @@ export class StorageBarComponent {
         const request = ++this.sequence;
         this.readAt = Date.now();
         if (connection === null && !this.config.can(Rights.browse)) {
-            this.usage.set(null);
+            this.measured.set(null);
             return;
         }
+        if (connection === null) void this.readQuota();
         try {
             const usage = await this.api.storage(connection, folder);
-            if (request === this.sequence) this.usage.set(usage);
+            if (request === this.sequence) this.measured.set(usage);
         } catch {
-            if (request === this.sequence) this.usage.set(null);
+            if (request === this.sequence) this.measured.set(null);
+        }
+    }
+
+    /** The account's home folder and its limit, read beside the disk; kept as it was when the read fails. */
+    private async readQuota(): Promise<void> {
+        if (!this.config.user()) return;
+        try {
+            this.quota.set(await this.api.ownQuota());
+        } catch {
+            // The disk is shown meanwhile.
         }
     }
 }

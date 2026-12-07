@@ -98,3 +98,26 @@ export interface TenantDetails {
     /** Its groups, the built-in ones included. */
     groups: number;
 }
+
+/** An account's storage in a space: its home folder, what it holds and its limit (agents/docs/features/quotas.md). */
+export interface QuotaView {
+    userId: number;
+    userName: string;
+    displayName: string | null;
+    /** Root-relative; null when the account has no home folder (nothing is counted then). */
+    home: string | null;
+    /** Null before the home folder is counted. */
+    usedBytes: number | null;
+    /** The limit that holds; null when none does. */
+    limitBytes: number | null;
+    /** Its own limit: null follows the space's default, 0 is none. */
+    ownLimitMegabytes: number | null;
+    countedAt: string | null;
+}
+
+/** The storage of a space's accounts. */
+export interface QuotaList {
+    /** The limit of each home folder unless an account has its own; null or 0 = none. */
+    defaultMegabytes: number | null;
+    accounts: QuotaView[];
+}

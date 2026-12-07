@@ -33,6 +33,10 @@ to the earlier version by installing it again.
 
 ## To 2.1
 
+- **Storage limits get a table and a column** (`StorageQuotas`, and `DefaultQuotaMegabytes` in `Tenants`, added by
+  the update's migration; on SQLite at start). No account has a limit until an administrator sets one. After the
+  update, SFE counts what each account's home folder holds from the index, one folder at a time, in the background.
+  See [Storage limits](administration/spaces-and-accounts.md#storage-limits).
 - **Music tags.** The update's migration adds nine empty columns to the `Files` table of each space's database
   (`TrackTitle`, `Artist`, `AlbumArtist`, `Album`, `TrackNumber`, `DiscNumber`, `ReleaseYear`, `Genre` and
   `MusicTagsVersion`), with two indexes. On SQLite, SFE adds them at start. About three minutes after each space

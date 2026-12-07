@@ -1,5 +1,5 @@
 import { formatSize } from '../../core/format';
-import { StorageUsage } from '../library.models';
+import { OwnQuota, StorageUsage } from '../library.models';
 
 /**
  * The sentences of the sidebar's storage bar, as whole messages marked for translation
@@ -37,13 +37,25 @@ export function storageLine(usage: StorageUsage): string {
     return $localize`${used}:used: used of ${total}:total:, ${free}:free: free`;
 }
 
-/**
- * The bar's hint: what is measured and how full it is. `connection`: the connection's name, null for the disk
- * holding the library.
- */
-export function storageHint(usage: StorageUsage, connection: string | null): string {
+/** Where the bar measures: the disk holding the library, the account's home folder, or a connection's account. */
+export type StoragePlace = { kind: 'disk' } | { kind: 'home' } | { kind: 'connection'; name: string };
+
+/** The account's home folder against its storage limit, as the bar shows it; null without a limit. */
+export function homeUsage(quota: OwnQuota | null): StorageUsage | null {
+    if (!quota?.limitBytes) return null;
+    const used = quota.usedBytes ?? 0;
+    return { reported: true, used, total: quota.limitBytes, free: Math.max(0, quota.limitBytes - used) };
+}
+
+/** The bar's hint: what is measured and how full it is. */
+export function storageHint(usage: StorageUsage, place: StoragePlace): string {
     const share = usedShare(usage);
-    const where = connection === null ? diskSentence(usage, share) : accountSentence(usage, share, connection);
+    const where =
+        place.kind === 'disk'
+            ? diskSentence(usage, share)
+            : place.kind === 'home'
+              ? homeSentence(share)
+              : accountSentence(usage, share, place.name);
     switch (storageLevel(share)) {
         case 'full':
             return `${where} ${$localize`It is almost full.`}`;
@@ -62,6 +74,11 @@ function diskSentence(usage: StorageUsage, share: number | null): string {
     return usage.reported
         ? $localize`The space used on the disk holding the library.`
         : $localize`The disk holding the library doesn't report its free space.`;
+}
+
+function homeSentence(share: number | null): string {
+    const percent = percentFormat.format(share ?? 0);
+    return $localize`Your home folder holds ${percent}:percent: of its storage limit.`;
 }
 
 function accountSentence(usage: StorageUsage, share: number | null, connection: string): string {

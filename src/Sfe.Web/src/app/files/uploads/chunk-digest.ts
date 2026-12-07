@@ -30,6 +30,13 @@ export async function readChunk(file: Blob, start: number, size: number): Promis
     return { bytes: new Blob([bytes]), digest: await chunkDigest(bytes) };
 }
 
-/** A chunk refused for good (400), not one found damaged on the way (`chunk-digest`: sent again, as a try). */
+/** No room left: a home folder's storage limit, or the disk (agents/docs/features/quotas.md); never tried again. */
+const INSUFFICIENT_STORAGE = 507;
+
+/**
+ * A chunk refused for good (400, or 507 when there is no room), not one found damaged on the way (`chunk-digest`:
+ * sent again, as a try).
+ */
 export const isRefusedChunk = (error: unknown): boolean =>
-    error instanceof ApiError && error.status === 400 && error.type !== 'chunk-digest';
+    error instanceof ApiError &&
+    ((error.status === 400 && error.type !== 'chunk-digest') || error.status === INSUFFICIENT_STORAGE);

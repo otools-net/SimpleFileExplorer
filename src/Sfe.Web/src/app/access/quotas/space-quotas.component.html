@@ -1,0 +1,42 @@
+<form class="space-quotas-row" novalidate (submit)="saveDefault($event)">
+    <label for="space-quota-default" i18n>Storage limit of each home folder</label>
+    <input
+        id="space-quota-default"
+        type="number"
+        min="0.01"
+        step="any"
+        inputmode="decimal"
+        class="space-quotas-size"
+        placeholder="No limit"
+        i18n-placeholder
+        [value]="gigabytes()"
+        (input)="typed.set(valueOf($event))"
+    >
+    <span i18n>GB</span>
+    <button
+        type="submit"
+        class="button small"
+        title="Save the limit for every home folder of this space"
+        i18n-title
+        [disabled]="saving()"
+        i18n
+    >Save</button>
+    <button
+        type="button"
+        class="button small"
+        title="Count again what each home folder holds, from the index"
+        i18n-title
+        (click)="countAgain()"
+        i18n
+    >Count again</button>
+    <sfe-help about="Storage limits" i18n-about>
+        <p i18n>A storage limit sets how much an account's <strong>home folder</strong> may hold. SFE counts the
+            files in the home folder from the index, and refuses an upload, a copy, a move or a save that doesn't
+            fit. Only the home folder counts: folders that the account shares with others don't count, and neither
+            does the trash.</p>
+        <p i18n>The limit here applies to every account of the space that has a home folder. To give one account
+            another limit, or no limit, edit the account.</p>
+        <p i18n>SFE counts a home folder again after changes made through SFE and after each scan. If files were
+            added outside SFE and no scan has run since, click <strong>Count again</strong>.</p>
+    </sfe-help>
+</form>

@@ -22,6 +22,9 @@ public sealed class StorageQuotas(
     private readonly ConcurrentDictionary<int, QuotaLedger> _ledgers = new();
     private readonly SemaphoreSlim _reading = new(1, 1);
 
+    /// <summary>When home folders that changed are counted again.</summary>
+    public QuotaTimings Timings => timings;
+
     /// <inheritdoc/>
     public async ValueTask<IReadOnlyList<QuotaRoom>> LimitsAtAsync(
         int tenantId,

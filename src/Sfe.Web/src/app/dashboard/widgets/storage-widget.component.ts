@@ -50,7 +50,7 @@ export class StorageWidgetComponent implements OnInit {
     });
     protected readonly hint = computed(() => {
         const usage = this.usage();
-        return usage ? storageHint(usage, null) : '';
+        return usage ? storageHint(usage, { kind: 'disk' }) : '';
     });
 
     async ngOnInit(): Promise<void> {

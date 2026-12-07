@@ -25,7 +25,10 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   `api/v1/access/quotas`, and an account sees its own with `api/v1/me/quota`. The update adds a table and a column to
   the accounts database.
 - **Storage limits**: administrators can now limit how much each account's home folder may hold. A space has a
-  default limit for every home folder, and an account can have its own limit, or no limit at all. SFE counts what
+  default limit for every home folder, and an account can have its own limit, or no limit at all. Administrators set
+  them on **Administration › Spaces & accounts › Accounts**, where each account shows what its home folder holds, and
+  in the account editor. Inside a home folder with a limit, the sidebar's storage bar shows the limit instead of the
+  disk. SFE counts what
   each home folder holds from the sizes in the index, and the count follows what SFE does: uploads, copies, moves,
   deletes, restores from the trash, the network drive and the editors. A scan counts again the home folders that it
   went over, so files that were added outside SFE count too. The trash doesn't count. When something doesn't fit,

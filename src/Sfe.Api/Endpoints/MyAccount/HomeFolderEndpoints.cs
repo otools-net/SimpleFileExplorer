@@ -53,14 +53,12 @@ public static class HomeFolderEndpoints
     }
 
     private static async Task<Results<Ok<HomeFolderView>, NotFound, ForbidHttpResult, ProblemHttpResult>> SetAsync(
-        HomeFolderService service,
-        StorageQuotas quotas,
-        CurrentAccess current,
-        LibraryPaths paths,
+        [AsParameters] HomeFolderServices services,
         HomeFolderInput input,
         CancellationToken cancellationToken
     )
     {
+        var (service, quotas, current, paths) = services;
         if (await current.GetAsync() is not { User: { } user } state)
             return TypedResults.Forbid();
         if (LibraryPaths.NormalizeRelative(input.Path) is not { } path || !IsSeenFolder(path, paths, state))
@@ -127,3 +125,11 @@ public static class HomeFolderEndpoints
         );
     }
 }
+
+/// <summary>What choosing a home folder takes from the container (bound with <c>[AsParameters]</c>).</summary>
+internal sealed record HomeFolderServices(
+    HomeFolderService Service,
+    StorageQuotas Quotas,
+    CurrentAccess Current,
+    LibraryPaths Paths
+);

@@ -309,6 +309,48 @@ const scenes = {
         await b.shot(OUT + 'group-home-folder.png', { x: field.x - 16, y: field.y - 48, width: field.width + 32, height: 124 });
         await b.close();
     },
+    /**
+     * Storage limits (agents/docs/features/quotas.md): the sidebar's bar inside the administrator's own home folder,
+     * limited so that it is about 80 % full; the Accounts page with a default limit and sam's home folder (the Users
+     * group's default made `Documents` for the shot); the limit field of sam's editor. Everything put back after: the
+     * other scenes show no limit and no home folder.
+     */
+    async quotas() {
+        const b = await session({ height: 900 });
+        await b.goto(BASE, 1500);
+        const me = await b.eval(`fetch('api/v1/session').then(r => r.json()).then(s => s.user.id)`);
+        const users = await b.eval(`fetch('api/v1/access/groups').then(r => r.json()).then(g => JSON.stringify(g.find(x => x.builtIn === 'users')))`).then(JSON.parse);
+        const usersWith = (homeFolder) => ({ name: users.name, externalName: users.externalName, rights: users.rights, memberIds: users.memberIds, homeFolder });
+        await b.eval(api('PUT', 'api/v1/me/home-folder', { path: 'Photos/2025 Mountains' }));
+        await b.eval(api('PUT', `api/v1/access/groups/${users.id}`, usersWith('Documents')));
+        await b.eval(api('POST', 'api/v1/access/quotas/count'));
+        // The worker counts within a few seconds of the change.
+        let used = null;
+        for (let i = 0; i < 40 && !used; i++) {
+            await sleep(500);
+            used = await b.eval(`fetch('api/v1/me/quota').then(r => r.json()).then(q => q.usedBytes)`);
+        }
+        const megabytes = Math.max(1, Math.ceil(used / 0.8 / 1048576));
+        await b.eval(api('PUT', `api/v1/access/quotas/${me}`, { limitMegabytes: megabytes }));
+        await b.eval(api('PUT', 'api/v1/access/quotas/default', { megabytes: 51200 }));
+        await b.open('?path=Photos%2F2025%20Mountains', 2500);
+        const bar = await b.rect('.storage-bar');
+        await b.shot(OUT + 'storage-limit.png', { x: 0, y: bar.y - 40, width: 260, height: bar.height + 80 });
+        await b.open(admin('access', 'accounts'), 2500);
+        await b.shot(OUT + 'storage-limits.png');
+        await b.clickTitle('Change sam');
+        await sleep(1200);
+        await b.eval(`document.querySelector('.account-quota').scrollIntoView({ block: 'center' }); 1`);
+        await sleep(400);
+        const field = await b.rect('.access-space');
+        await b.shot(OUT + 'account-quota.png', { x: field.x - 8, y: field.y - 8, width: field.width + 16, height: field.height + 16 });
+        // Put back: no limit, no default, no home folder.
+        await b.eval(api('PUT', `api/v1/access/quotas/${me}`, { limitMegabytes: null }));
+        await b.eval(api('PUT', 'api/v1/access/quotas/default', { megabytes: null }));
+        await b.eval(api('DELETE', 'api/v1/me/home-folder'));
+        await b.eval(api('PUT', `api/v1/access/groups/${users.id}`, usersWith('')));
+        await b.close();
+    },
     async menu() {
         const b = await session();
         await b.open('?path=Photos');

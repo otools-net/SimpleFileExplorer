@@ -62,6 +62,9 @@ both folders), `Access/Sharing/` `DropNews` (+ `DropNewsItem`), `DropArrivals`, 
   per address (32 queued); 8 chunks at once per link (`ShareGates`, 30 s wait).
 - Logged as uploads are, by "A guest of share #id".
 
+- **Storage limits:** a guest's file counts against the home folder it lands in ([quotas](quotas.md)); the refusal
+  (507) says only that the folder is full.
+
 ## Gotchas
 
 - `Uploads.MaxPerOwner` (200) counts guests' uploads of the whole space together (owner null): one busy link can

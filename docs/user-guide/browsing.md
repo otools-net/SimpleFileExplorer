@@ -283,6 +283,10 @@ reported", and one telling only what is used shows no bar. The numbers are read 
 moment after files are copied, moved, uploaded or deleted there through SFE (by you or anyone else), and every few
 minutes while the page is open.
 
+**Storage limit.** If an administrator gave your home folder a storage limit, the bar shows your home folder instead
+of the disk while you are in your home folder or in one of its folders ("9 GB used of 10 GB, 1 GB free"). Its hint
+says how much of the limit the folder holds. See [Storage limit](#storage-limit).
+
 ## Home folder
 
 ![Home above the quick links](../images/home-folder.png)
@@ -299,6 +303,24 @@ the sidebar shows no Home. Each account has its own, in each space; visitors wit
 - SFE never makes a home folder: one not made yet, or moved or deleted since, shows faded, and clicking it says so.
   A folder renamed or moved in SFE stays your home folder under its new name.
 - Home folders are folders of the space, not of a [connection](../administration/connections.md).
+
+### Storage limit
+
+![The storage bar inside a home folder with a limit](../images/storage-limit.png)
+
+An administrator can limit how much your home folder may hold. Everything in your home folder counts, including its
+folders, but the trash doesn't count, and neither do folders outside your home folder that you can write in. The bar
+at the bottom of the sidebar shows how full your home folder is while you are in it.
+
+When something doesn't fit, SFE refuses it and says how much room is left. This happens when you upload a file, copy
+or move something into your home folder, extract an archive, make a zip, save a file in an editor, or send a file
+through the [network drive](network-drive.md). An upload that has already started stops if the folder becomes full
+meanwhile. To make room, delete files: they go to the trash, and the trash doesn't count. Files that other people send
+you through a [link that receives files](sharing.md#receiving-files) count too, if the link's folder is in your home
+folder.
+
+While your home folder has a limit, you can't choose another home folder. Ask an administrator to move it or to remove
+the limit.
 
 ## Favourites and ratings
 

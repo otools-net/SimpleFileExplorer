@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal, v
 import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
 import { formatDate } from '../core/format';
-import { GroupInfo, UserInfo } from './access.models';
+import { GroupInfo, QuotaList, QuotaView, UserInfo } from './access.models';
 import { Rights } from '../core/rights';
 import { ToastService } from '../core/feedback/toast.service';
 import { valueOf } from '../shared/events';
@@ -10,6 +10,8 @@ import { HelpComponent } from '../shared/help.component';
 import { IconComponent } from '../shared/icon.component';
 import { AccountEditorComponent } from './account-editor.component';
 import { groupNamesIn, SpaceRef } from './access-parts';
+import { SpaceQuotasComponent } from './quotas/space-quotas.component';
+import { isFull, usageLine } from './quotas/quota-parts';
 
 /** The spaces of `groups`, in the order of `known` (the first space, then by name), by their names there. */
 function spacesOf(groups: GroupInfo[], known: SpaceRef[]): SpaceRef[] {
@@ -34,7 +36,7 @@ interface SpaceLine {
  */
 @Component({
     selector: 'sfe-accounts-page',
-    imports: [IconComponent, HelpComponent, AccountEditorComponent],
+    imports: [IconComponent, HelpComponent, AccountEditorComponent, SpaceQuotasComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'access-page' },
     templateUrl: './accounts-page.component.html',
@@ -52,6 +54,13 @@ export class AccountsPageComponent implements OnInit {
     protected readonly loaded = signal(false);
     protected readonly error = signal<string | null>(null);
     protected readonly filter = signal('');
+    /** The storage of the session's space (agents/docs/features/quotas.md); null when it can't be read. */
+    protected readonly quotas = signal<QuotaList | null>(null);
+    private readonly quotaOf = computed(
+        () => new Map((this.quotas()?.accounts ?? []).map((view) => [view.userId, view] as const)),
+    );
+    protected readonly usageLine = usageLine;
+    protected readonly isFull = isFull;
 
     protected readonly newServerWideTitle = $localize`Create an account, and choose its spaces and groups`;
     protected readonly newInSpaceTitle = $localize`Create an account in this space`;
@@ -85,6 +94,7 @@ export class AccountsPageComponent implements OnInit {
             ]);
             this.users.set(users);
             this.groups.set(groups);
+            void this.loadQuotas();
             const tenant = this.config.tenant();
             this.spaces.set(
                 serverWide
@@ -99,6 +109,20 @@ export class AccountsPageComponent implements OnInit {
         } finally {
             this.loaded.set(true);
         }
+    }
+
+    /** The storage of the session's space; the page works without it. */
+    async loadQuotas(): Promise<void> {
+        try {
+            this.quotas.set(await this.api.quotas());
+        } catch {
+            this.quotas.set(null);
+        }
+    }
+
+    /** The account's storage in the session's space, if it is in it. */
+    protected quotaFor(user: UserInfo): QuotaView | undefined {
+        return this.quotaOf().get(user.id);
     }
 
     /** The account's spaces among those listed, with its groups in each. */

@@ -71,6 +71,7 @@ gives *tom* the folder `Homes/tom` (a `/` or `\` in a name is written `_`). Leav
   A rename of one account's folder below a default (`Homes/tom` → `Homes/thomas`) doesn't change the default: rename
   the account too, or let it choose the folder as its own.
 - The Guests group has none: visitors and guest accounts have no home folder.
+- A home folder can have a [storage limit](#storage-limits).
 
 ### Visitors
 
@@ -208,6 +209,39 @@ removed.
 
 A space's administrators only change, in accounts other spaces share, their groups in their own space; an account that
 is only in their space is fully theirs.
+
+### Storage limits
+
+![Storage limits on the Accounts page](../images/storage-limits.png)
+
+A storage limit sets how much an account's [home folder](#home-folders) may hold. SFE counts what each home folder
+holds from the sizes in the index, and refuses what doesn't fit, with how much room is left: an upload (when it starts
+and at each part), a copy or a move into the home folder, an extraction, a zip, a transfer from a connection, a save in
+an editor, and a file sent through the network drive (which answers with the status 507). Only the home folder counts:
+folders that the account can write in outside its home folder don't count, and neither does the trash. No account has
+a limit until you set one.
+
+- **Storage limit of each home folder**, above the list of accounts, applies to every account of the space that has a
+  home folder. Leave it empty for no limit. Each row of the list shows what the account's home folder holds, and its
+  limit.
+- In the account editor, **Storage limit** in each space chooses **The space's default**, **No limit**, or **Its own
+  limit** in gigabytes. Under it, the editor says what the home folder holds. The limit is saved with the account.
+
+  ![The storage limit in the account editor](../images/account-quota.png)
+- **Count again** counts every home folder of the space again from the index, in the background. SFE counts a home
+  folder again by itself a few seconds after changes made through SFE, and after each scan that goes over it. Click
+  **Count again** if files were added outside SFE and no scan has run since. Files that SFE hasn't indexed yet don't
+  count.
+- The files that guests send through a [link that receives files](../user-guide/sharing.md#receiving-files) count
+  against the home folder that they land in. Guests are only told that the folder is full, never which folder it is
+  or its limit.
+- An account with a limit can't choose another home folder, because the limit counts what that folder holds. To move
+  it, change the group's home folder, or remove the limit first.
+- If one account's home folder is inside another's (for example `Homes` and `Homes/tom`), a file in `Homes/tom`
+  counts for both, and both limits apply.
+
+Space administrators set limits with the right `tenant.members`. For programs that use the API, the routes are
+`api/v1/access/quotas` and, for one's own home folder, `api/v1/me/quota`.
 
 ## Public links
 

@@ -15,7 +15,7 @@ import {
     FileVersions,
     VersionRestore,
 } from '../../files/file.models';
-import { TrashCount, StorageUsage } from '../../library/library.models';
+import { OwnQuota, TrashCount, StorageUsage } from '../../library/library.models';
 import { ArchiveLink, DeleteResults, UploadCheck, FileOperationResult, FileLink } from '../models/models';
 import { uploadsRoute } from '../connection-place';
 
@@ -47,6 +47,8 @@ export abstract class FileRoutes extends SessionRoutes {
     readonly watchFolder = (path: string | null, connection: number | null = null) =>
         this.put<{ watching: boolean }>('files/changes/watch', { path, connection });
     /** The space used and free on the disk holding a library folder (`path`), or in a connection's account (`id`). */
+    /** The signed-in account's home folder and its storage limit in the space. */
+    readonly ownQuota = () => this.get<OwnQuota>('me/quota');
     readonly storage = (id: number | null, path = '') =>
         id === null
             ? this.get<StorageUsage>('storage', path ? { path } : {})

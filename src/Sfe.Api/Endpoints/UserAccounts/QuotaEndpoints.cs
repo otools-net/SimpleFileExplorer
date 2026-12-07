@@ -89,15 +89,15 @@ public static class QuotaEndpoints
     }
 
     private static async Task<Results<Ok<QuotaView>, NotFound, ValidationProblem>> SetLimitAsync(
-        CurrentAccess current,
-        StorageQuotas quotas,
+        [AsParameters] QuotaServices services,
         int userId,
         QuotaLimitInput input,
         CancellationToken cancellationToken,
         int? tenant = null
     )
     {
-        if (AccessEndpoints.SpaceOf(await current.GetAsync(), tenant) is not { } space)
+        var quotas = services.Quotas;
+        if (AccessEndpoints.SpaceOf(await services.Current.GetAsync(), tenant) is not { } space)
             return TypedResults.NotFound();
         if (Invalid(input.LimitMegabytes, "limitMegabytes") is { } invalid)
             return invalid;
@@ -152,3 +152,6 @@ public static class QuotaEndpoints
             )
             : null;
 }
+
+/// <summary>What the storage limits' routes take from the container (bound with <c>[AsParameters]</c>).</summary>
+internal sealed record QuotaServices(CurrentAccess Current, StorageQuotas Quotas);

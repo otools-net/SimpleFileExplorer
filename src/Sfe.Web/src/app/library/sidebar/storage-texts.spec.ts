@@ -1,5 +1,5 @@
 import { StorageUsage } from '../library.models';
-import { storageHint, storageLevel, storageLine, usedShare } from './storage-texts';
+import { homeUsage, storageHint, storageLevel, storageLine, usedShare } from './storage-texts';
 
 const GB = 1024 ** 3;
 const usage = (used: number, total: number | null): StorageUsage => ({
@@ -26,12 +26,28 @@ describe('storage texts', () => {
     });
 
     it('names what is measured and how full it is', () => {
-        expect(storageHint(usage(50, 100), null)).toBe('The disk holding the library is 50% full.');
-        expect(storageHint(usage(96, 100), 'Box')).toBe(
+        expect(storageHint(usage(50, 100), { kind: 'disk' })).toBe('The disk holding the library is 50% full.');
+        expect(storageHint(usage(96, 100), { kind: 'connection', name: 'Box' })).toBe(
             'The account of the connection “Box” is 96% full. It is almost full.',
         );
-        expect(storageHint(usage(90, 100), null)).toContain('It is getting full.');
-        expect(storageHint(usage(5, null), 'Box')).toBe('The space the connection “Box” uses. It reports no limit.');
-        expect(storageHint(notReported, null)).toBe("The disk holding the library doesn't report its free space.");
+        expect(storageHint(usage(90, 100), { kind: 'disk' })).toContain('It is getting full.');
+        expect(storageHint(usage(5, null), { kind: 'connection', name: 'Box' })).toBe(
+            'The space the connection “Box” uses. It reports no limit.',
+        );
+        expect(storageHint(notReported, { kind: 'disk' })).toBe(
+            "The disk holding the library doesn't report its free space.",
+        );
+    });
+
+    it("measures the account's home folder against its storage limit", () => {
+        const home = homeUsage({ home: 'Homes/anna', usedBytes: 9 * GB, limitBytes: 10 * GB })!;
+
+        expect(storageLine(home)).toBe('9 GB used of 10 GB, 1 GB free');
+        expect(storageHint(home, { kind: 'home' })).toBe(
+            'Your home folder holds 90% of its storage limit. It is getting full.',
+        );
+        expect(homeUsage({ home: 'Homes/anna', usedBytes: null, limitBytes: 10 * GB })!.used).toBe(0);
+        expect(homeUsage({ home: 'Homes/anna', usedBytes: 5, limitBytes: null })).toBeNull();
+        expect(homeUsage({ home: 'Homes/anna', usedBytes: 12 * GB, limitBytes: 10 * GB })!.free).toBe(0);
     });
 });
