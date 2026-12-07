@@ -98,6 +98,10 @@ test.describe('@desktop-only rectangle selection in a long folder', () => {
         const gesture = await drag(page, start, { x: start.x + 300, y: 690 });
         await expect.poll(() => page.evaluate(() => scrollY), { timeout: 10_000 }).toBeGreaterThan(600);
         await gesture.release();
-        expect(await selected(page).count()).toBeGreaterThan(12);
+        // Tiles that were below the window when the drag started are selected too.
+        const lowest = await selected(page).evaluateAll((tiles) =>
+            Math.max(...tiles.map((tile) => tile.getBoundingClientRect().top + scrollY)),
+        );
+        expect(lowest).toBeGreaterThan(700);
     });
 });
