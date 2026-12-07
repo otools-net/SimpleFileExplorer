@@ -18,6 +18,12 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   Administrators and Users groups get. For programs that use the API, the routes `GET` and `PUT api/v1/file-notes` are
   new, listings and searches mark the files with a description with `described`, and the properties and details give
   it as `note`.
+- **Storage used per home folder**: SFE now counts how much each account's home folder holds, from the sizes in the
+  index. The count follows what SFE does: uploads, copies, moves, deletes, restores from the trash, the network drive
+  and the editors. A scan counts again the home folders that it went over, so files that were added outside SFE count
+  too. The trash doesn't count. Administrators see what each home folder holds with the new route
+  `api/v1/access/quotas`, and an account sees its own with `api/v1/me/quota`. The update adds a table and a column to
+  the accounts database.
 - **Webhooks**: SFE can now tell other programs, such as Home Assistant, ntfy, Gotify or n8n, what happens in a
   space. A webhook is an address that SFE calls with a short JSON message when files are added, when a scan or a sync
   of a connection ends, or when a background task fails. Files that arrive together make one message, with how many

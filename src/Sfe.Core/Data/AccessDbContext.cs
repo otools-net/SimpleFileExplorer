@@ -60,6 +60,9 @@ public partial class AccessDbContext(DbContextOptions<AccessDbContext> options) 
     /// <summary>The home folder of an account in a library.</summary>
     public DbSet<HomeFolder> HomeFolders => Set<HomeFolder>();
 
+    /// <summary>Each account's storage limit and use, by library.</summary>
+    public DbSet<StorageQuota> StorageQuotas => Set<StorageQuota>();
+
     /// <summary>The order each account keeps for some folders, by library.</summary>
     public DbSet<FolderOrder> FolderOrders => Set<FolderOrder>();
 

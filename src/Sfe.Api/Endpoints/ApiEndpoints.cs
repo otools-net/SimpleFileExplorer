@@ -61,6 +61,7 @@ public static class ApiEndpoints
         api.MapSettingsEndpoints();
         api.MapQuickLinkEndpoints();
         api.MapHomeFolderEndpoints();
+        api.MapQuotaEndpoints();
         api.MapFolderOrderEndpoints();
         api.MapRecentFileEndpoints();
         MapMarkEndpoints(api);

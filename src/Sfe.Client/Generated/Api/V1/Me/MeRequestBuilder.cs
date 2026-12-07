@@ -10,6 +10,7 @@ using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Passkeys;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Playback;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Preferences;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.QuickLinks;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Quota;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.RecentFiles;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.SecondStep;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Sessions;
@@ -67,6 +68,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.QuickLinks.QuickLinksRequestBuilder QuickLinks
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.QuickLinks.QuickLinksRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The quota property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Quota.QuotaRequestBuilder Quota
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Quota.QuotaRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The recentFiles property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.RecentFiles.RecentFilesRequestBuilder RecentFiles

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Api.Security.RightChecks;
 using Otools.Net.Sfe.Core.Access.PersonalPlaces;
+using Otools.Net.Sfe.Core.Access.Quotas;
 using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Paths;
 
@@ -51,8 +52,9 @@ public static class HomeFolderEndpoints
         return TypedResults.Ok(View(await service.GetAsync(user.Id, state.TenantId, cancellationToken), paths, state));
     }
 
-    private static async Task<Results<Ok<HomeFolderView>, NotFound, ForbidHttpResult>> SetAsync(
+    private static async Task<Results<Ok<HomeFolderView>, NotFound, ForbidHttpResult, ProblemHttpResult>> SetAsync(
         HomeFolderService service,
+        StorageQuotas quotas,
         CurrentAccess current,
         LibraryPaths paths,
         HomeFolderInput input,
@@ -63,12 +65,15 @@ public static class HomeFolderEndpoints
             return TypedResults.Forbid();
         if (LibraryPaths.NormalizeRelative(input.Path) is not { } path || !IsSeenFolder(path, paths, state))
             return TypedResults.NotFound();
+        if (await LimitedAsync(quotas, state, user.Id, cancellationToken) is { } limited)
+            return limited;
         var choice = await service.SetAsync(user.Id, state.TenantId, path, cancellationToken);
         return TypedResults.Ok(View(choice, paths, state));
     }
 
-    private static async Task<Results<Ok<HomeFolderView>, ForbidHttpResult>> ClearAsync(
+    private static async Task<Results<Ok<HomeFolderView>, ForbidHttpResult, ProblemHttpResult>> ClearAsync(
         HomeFolderService service,
+        StorageQuotas quotas,
         CurrentAccess current,
         LibraryPaths paths,
         CancellationToken cancellationToken
@@ -76,10 +81,31 @@ public static class HomeFolderEndpoints
     {
         if (await current.GetAsync() is not { User: { } user } state)
             return TypedResults.Forbid();
+        if (await LimitedAsync(quotas, state, user.Id, cancellationToken) is { } limited)
+            return limited;
         return TypedResults.Ok(
             View(await service.ClearAsync(user.Id, state.TenantId, cancellationToken), paths, state)
         );
     }
+
+    /// <summary>
+    /// An account with a storage limit keeps its home folder: the limit counts what that folder holds, so choosing
+    /// another one would leave the limit behind (agents/docs/features/quotas.md).
+    /// </summary>
+    private static async Task<ProblemHttpResult?> LimitedAsync(
+        StorageQuotas quotas,
+        AccessState state,
+        int userId,
+        CancellationToken cancellationToken
+    ) =>
+        await quotas.OfAsync(state.TenantId, userId, cancellationToken) is { LimitBytes: not null }
+            ? TypedResults.Problem(
+                "Your home folder can't change because it has a storage limit. An administrator can change the home "
+                    + "folder or remove the limit.",
+                statusCode: StatusCodes.Status409Conflict,
+                type: "quota-home"
+            )
+            : null;
 
     private static bool IsSeenFolder(string path, LibraryPaths paths, AccessState state) =>
         paths.TryResolve(path, out var full) && Directory.Exists(full) && state.At(paths, path) is { IsVisible: true };

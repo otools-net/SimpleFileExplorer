@@ -10,7 +10,11 @@ namespace Otools.Net.Sfe.Core.Access.PersonalPlaces;
 /// its groups (<see cref="UserGroup.HomeFolder"/>). Never created: whether it exists is the caller's business, which
 /// knows the library (agents/docs/features/home-folder.md).
 /// </summary>
-public sealed class HomeFolderService(IDbContextFactory<AccessDbContext> dbFactory)
+/// <remarks>
+/// A change is counted in <see cref="AccessChanges"/>, so that what reads every home folder (the storage limits,
+/// agents/docs/features/quotas.md) reads them again.
+/// </remarks>
+public sealed class HomeFolderService(IDbContextFactory<AccessDbContext> dbFactory, AccessChanges? changes = null)
 {
     /// <summary>Stands for the account's name in a group's default (e.g. <c>Homes/{user}</c>).</summary>
     public const string UserPlaceholder = "{user}";
@@ -56,6 +60,7 @@ public sealed class HomeFolderService(IDbContextFactory<AccessDbContext> dbFacto
             row.Path = path;
         }
         await db.SaveChangesAsync(cancellationToken);
+        changes?.Changed();
         return new HomeFolderChoice(path, await GroupDefaultAsync(db, userId, tenantId, cancellationToken));
     }
 
@@ -70,6 +75,7 @@ public sealed class HomeFolderService(IDbContextFactory<AccessDbContext> dbFacto
         await db
             .HomeFolders.Where(h => h.UserId == userId && h.TenantId == tenantId)
             .ExecuteDeleteAsync(cancellationToken);
+        changes?.Changed();
         return new HomeFolderChoice(null, await GroupDefaultAsync(db, userId, tenantId, cancellationToken));
     }
 
@@ -103,6 +109,8 @@ public sealed class HomeFolderService(IDbContextFactory<AccessDbContext> dbFacto
         foreach (var group in defaults)
             group.HomeFolder = to + group.HomeFolder![from.Length..];
         await db.SaveChangesAsync(cancellationToken);
+        if (chosen.Count + defaults.Count > 0)
+            changes?.Changed();
         return chosen.Count + defaults.Count;
     }
 
@@ -149,13 +157,20 @@ public sealed class HomeFolderService(IDbContextFactory<AccessDbContext> dbFacto
                 m.User!.UserName,
             })
             .ToListAsync(cancellationToken);
-        var first = groups
-            .OrderBy(g => g.BuiltIn is not null)
-            .ThenBy(g => g.BuiltIn)
-            .ThenBy(g => g.Name, StringComparer.OrdinalIgnoreCase)
-            .FirstOrDefault();
+        var first = First(groups, g => g.BuiltIn, g => g.Name);
         return first is null
             ? null
             : new GroupHomeFolder(first.Name, first.Template, Expand(first.Template, first.UserName));
     }
+
+    /// <summary>
+    /// The group whose default wins among <paramref name="groups"/> (all with one): groups made by hand before the
+    /// built-in ones, then by name.
+    /// </summary>
+    public static T? First<T>(IEnumerable<T> groups, Func<T, BuiltInGroup?> builtIn, Func<T, string> name) =>
+        groups
+            .OrderBy(g => builtIn(g) is not null)
+            .ThenBy(builtIn)
+            .ThenBy(name, StringComparer.OrdinalIgnoreCase)
+            .FirstOrDefault();
 }

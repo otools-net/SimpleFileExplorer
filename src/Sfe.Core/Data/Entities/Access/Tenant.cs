@@ -44,6 +44,12 @@ public sealed class Tenant
     /// </summary>
     public int? RightsRevision { get; set; }
 
+    /// <summary>
+    /// The storage limit of each account's home folder in megabytes, unless the account has its own
+    /// (<see cref="StorageQuota.LimitMegabytes"/>); null or 0 = none (agents/docs/features/quotas.md).
+    /// </summary>
+    public long? DefaultQuotaMegabytes { get; set; }
+
     /// <summary>Its groups of users.</summary>
     public List<UserGroup> Groups { get; set; } = [];
 

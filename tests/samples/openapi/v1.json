@@ -3871,6 +3871,32 @@
         ]
       }
     },
+    "/api/v1/me/quota": {
+      "get": {
+        "tags": [
+          "Home folder"
+        ],
+        "summary": "The signed-in account's home folder in the space, what it holds and its storage limit.",
+        "operationId": "GetOwnQuota",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnQuota"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "library.browse"
+          ]
+        ]
+      }
+    },
     "/api/v1/me/playback/continue": {
       "get": {
         "tags": [
@@ -9382,6 +9408,225 @@
         "x-sfe-rights": [
           [
             "account.homeFolder"
+          ]
+        ]
+      }
+    },
+    "/api/v1/access/quotas": {
+      "get": {
+        "tags": [
+          "Access"
+        ],
+        "summary": "The storage of the space's accounts: home folders, use and limits.",
+        "description": "Each account of the space with its home folder, what the folder holds (counted from the index, so files that SFE hasn't indexed yet don't count; the trash doesn't count) and the limit that applies to it. `tenant`: the id of another space than the request's one (server administrators only).",
+        "operationId": "GetQuotas",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotaList"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "tenant.members"
+          ]
+        ]
+      }
+    },
+    "/api/v1/access/quotas/default": {
+      "put": {
+        "tags": [
+          "Access"
+        ],
+        "summary": "Sets the storage limit of each home folder of the space, unless an account has its own.",
+        "description": "`tenant`: the id of another space than the request's one (server administrators only).",
+        "operationId": "SetDefaultQuota",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuotaDefaultInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotaList"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "tenant.members"
+          ]
+        ]
+      }
+    },
+    "/api/v1/access/quotas/{userId}": {
+      "put": {
+        "tags": [
+          "Access"
+        ],
+        "summary": "Sets an account's own storage limit in the space (null: the space's default; 0: none).",
+        "description": "`tenant`: the id of another space than the request's one (server administrators only).",
+        "operationId": "SetQuota",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "tenant",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuotaLimitInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotaView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "tenant.members"
+          ]
+        ]
+      }
+    },
+    "/api/v1/access/quotas/count": {
+      "post": {
+        "tags": [
+          "Access"
+        ],
+        "summary": "Counts every home folder of the space again from the index, in the background.",
+        "description": "`tenant`: the id of another space than the request's one (server administrators only).",
+        "operationId": "CountQuotas",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "tenant.members"
           ]
         ]
       }
@@ -21753,6 +21998,40 @@
           }
         }
       },
+      "OwnQuota": {
+        "required": [
+          "home",
+          "usedBytes",
+          "limitBytes"
+        ],
+        "type": "object",
+        "properties": {
+          "home": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "usedBytes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "limitBytes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
       "PasskeyAddition": {
         "required": [
           "name",
@@ -23536,6 +23815,136 @@
                 "$ref": "#/components/schemas/ListingOrder"
               }
             ]
+          }
+        }
+      },
+      "QuotaDefaultInput": {
+        "required": [
+          "megabytes"
+        ],
+        "type": "object",
+        "properties": {
+          "megabytes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "QuotaLimitInput": {
+        "required": [
+          "limitMegabytes"
+        ],
+        "type": "object",
+        "properties": {
+          "limitMegabytes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "QuotaList": {
+        "required": [
+          "defaultMegabytes",
+          "accounts"
+        ],
+        "type": "object",
+        "properties": {
+          "defaultMegabytes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuotaView"
+            }
+          }
+        }
+      },
+      "QuotaView": {
+        "required": [
+          "userId",
+          "userName",
+          "displayName",
+          "home",
+          "usedBytes",
+          "limitBytes",
+          "ownLimitMegabytes",
+          "countedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "userName": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "home": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "usedBytes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "limitBytes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "ownLimitMegabytes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "countedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -30029,6 +30438,9 @@
       "name": "Connections"
     },
     {
+      "name": "Home folder"
+    },
+    {
       "name": "Playback"
     },
     {
@@ -30057,9 +30469,6 @@
     },
     {
       "name": "Quick links"
-    },
-    {
-      "name": "Home folder"
     },
     {
       "name": "Folder order"

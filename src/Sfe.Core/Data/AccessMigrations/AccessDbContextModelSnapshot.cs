@@ -859,6 +859,34 @@ namespace Otools.Net.Sfe.Core.Data.AccessMigrations
                     b.ToTable("ShareLinks", "SFE");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.StorageQuota", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("CountedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CountedPath")
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
+                    b.Property<long?>("LimitMegabytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("UsedBytes")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("UserId", "TenantId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("StorageQuotas", "SFE");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.Tenant", b =>
                 {
                     b.Property<int>("Id")
@@ -872,6 +900,9 @@ namespace Otools.Net.Sfe.Core.Data.AccessMigrations
 
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
+
+                    b.Property<long?>("DefaultQuotaMegabytes")
+                        .HasColumnType("bigint");
 
                     b.Property<bool>("Disabled")
                         .HasColumnType("bit");
@@ -1516,6 +1547,21 @@ namespace Otools.Net.Sfe.Core.Data.AccessMigrations
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.StorageQuota", b =>
+                {
+                    b.HasOne("Otools.Net.Sfe.Core.Data.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Otools.Net.Sfe.Core.Data.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TenantDisabledRight", b =>

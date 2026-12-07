@@ -293,6 +293,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Files.Writing.ContentSwaps>();
         services.AddSingleton<FileContent>();
         services.AddSingleton<Files.StreamedWrites.StreamedFiles>();
+        services.AddSingleton<Files.Quotas.SpaceQuotas>();
         services.AddSingleton<Files.StreamedWrites.StreamedPlacing>();
         services.AddSingleton<Files.StreamedWrites.RenameSaves>();
     }

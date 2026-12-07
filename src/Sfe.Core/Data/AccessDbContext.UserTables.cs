@@ -15,6 +15,7 @@ public partial class AccessDbContext
     {
         ConfigureQuickLinks(modelBuilder);
         ConfigureHomeFolders(modelBuilder);
+        ConfigureStorageQuotas(modelBuilder);
         ConfigureFolderOrders(modelBuilder);
         ConfigureSecondSteps(modelBuilder);
         ConfigureSessions(modelBuilder);
@@ -54,6 +55,20 @@ public partial class AccessDbContext
             entity.HasIndex(h => h.TenantId);
             entity.HasOne<UserAccount>().WithMany().HasForeignKey(h => h.UserId).OnDelete(DeleteBehavior.Cascade);
             entity.HasOne<Tenant>().WithMany().HasForeignKey(h => h.TenantId).OnDelete(DeleteBehavior.Cascade);
+        });
+    }
+
+    /// <summary>Each user's storage limit and use, by library.</summary>
+    private static void ConfigureStorageQuotas(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<StorageQuota>(entity =>
+        {
+            entity.ToTable("StorageQuotas");
+            entity.HasKey(q => new { q.UserId, q.TenantId });
+            entity.Property(q => q.CountedPath).HasMaxLength(SfeDbContext.MaxPathLength);
+            entity.HasIndex(q => q.TenantId);
+            entity.HasOne<UserAccount>().WithMany().HasForeignKey(q => q.UserId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<Tenant>().WithMany().HasForeignKey(q => q.TenantId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 

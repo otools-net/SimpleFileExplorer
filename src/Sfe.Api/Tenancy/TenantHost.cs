@@ -81,6 +81,7 @@ public sealed class TenantHost : IAsyncDisposable
         services.AddSingleton<IHostedService, MusicTagsWorker>();
         services.AddSingleton<IHostedService, PictureHashWorker>();
         services.AddSingleton<IHostedService, WebhookEventsWorker>();
+        services.AddSingleton<IHostedService, QuotaCountWorker>();
         var provider = services.BuildServiceProvider();
 
         await TryInitializeIndexAsync(provider, tenant, configuration, cancellationToken);
@@ -158,6 +159,11 @@ public sealed class TenantHost : IAsyncDisposable
         services.AddSingleton(application.GetRequiredService<Core.Connections.Previews.RemoteThumbnailBatches>());
         // What happens in the library, told to the server's webhooks.
         services.AddSingleton(application.GetRequiredService<Core.Webhooks.WebhookTriggers>());
+        // The storage limits of the home folders: each library counts its own, the server keeps them.
+        var quotas = application.GetRequiredService<Core.Access.Quotas.StorageQuotas>();
+        services.AddSingleton(quotas);
+        services.AddSingleton<Core.Files.Quotas.IQuotaBook>(quotas);
+        services.AddSingleton(application.GetRequiredService<Core.Access.Quotas.QuotaTimings>());
     }
 
     /// <summary>

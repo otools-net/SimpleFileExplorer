@@ -80,6 +80,9 @@ public static class AccessServiceCollectionExtensions
         AddMail(services, codePath, root);
         AddSingleSignOn(services, codePath);
         AddWebhooks(services);
+        // Storage limits of the home folders (agents/docs/features/quotas.md), handed to each space.
+        services.TryAddSingleton(Access.Quotas.QuotaTimings.Default);
+        services.AddSingleton<Access.Quotas.StorageQuotas>();
         // The version the install belongs to (read before anything else at start-up), and its backups.
         services.AddSingleton<InstalledVersion>();
         services.AddSingleton<BackupWriter>();

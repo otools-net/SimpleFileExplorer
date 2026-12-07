@@ -7,6 +7,7 @@ using Otools.Net.Sfe.Client.Generated.Api.V1.Access.FolderRules;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Folders;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Access.GettingStarted;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Groups;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Quotas;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Rights;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Shares;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Tenant;
@@ -48,6 +49,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Access
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Groups.GroupsRequestBuilder Groups
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Groups.GroupsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The quotas property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Quotas.QuotasRequestBuilder Quotas
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Quotas.QuotasRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The rights property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Rights.RightsRequestBuilder Rights
