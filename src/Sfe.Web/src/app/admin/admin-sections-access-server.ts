@@ -1,6 +1,7 @@
 import { Rights } from '../core/rights';
 import { ALL_TOKENS_PAGE, TOKEN_SETTINGS_PAGE } from '../tokens/token-pages';
 import { SYNC_JOBS_PAGE } from '../sync/sync-page';
+import { WEBHOOKS_PAGE } from '../webhooks/webhook-page';
 import { AdminSection, page, settingsPage } from './admin-section.models';
 
 /** The sections of the groups Access (spaces and accounts) and Server. */
@@ -108,6 +109,7 @@ their logs.`,
             ),
             page('history', $localize`History`, $localize`The tasks' past runs, with their logs.`, Rights.viewTasks),
             SYNC_JOBS_PAGE,
+            WEBHOOKS_PAGE,
             settingsPage('tasks', $localize`How long runs and their logs are kept.`),
         ],
     },

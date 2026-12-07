@@ -33,6 +33,7 @@ import { TagEditorDialog } from '../tags/tag-editor.dialog';
 import { TagListComponent } from '../tags/tag-list.component';
 import { TasksSectionComponent } from '../tasks/tasks-section.component';
 import { SyncJobsComponent } from '../sync/sync-jobs.component';
+import { WebhooksComponent } from '../webhooks/webhooks.component';
 import { GettingStartedComponent } from './getting-started/getting-started.component';
 import { PhoneCardComponent } from './phone-card/phone-card.component';
 import { TrackingSectionComponent } from '../tracking/tracking-section.component';
@@ -109,6 +110,7 @@ export { showChip } from './chip-in-view.directive';
         TrackingSectionComponent,
         TasksSectionComponent,
         SyncJobsComponent,
+        WebhooksComponent,
         TrickplayActivityComponent,
         KeepAliveStatusComponent,
         GettingStartedComponent,

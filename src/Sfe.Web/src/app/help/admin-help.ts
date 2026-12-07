@@ -89,6 +89,7 @@ export const ADMIN_HELP: Readonly<Record<string, SectionHelp>> = {
             schedules: 'schedules',
             history: 'history',
             sync: 'sync-jobs',
+            webhooks: 'webhooks',
             settings: 'settings',
         },
     },

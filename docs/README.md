@@ -58,7 +58,7 @@ Everything about installing, using and administering **SFE — Simple File Explo
 | [Picture editor](administration/picture-editor.md) | Where edited pictures go, their quality |
 | [Spaces & accounts](administration/spaces-and-accounts.md) | Spaces (libraries), groups, accounts, visitors |
 | [Connections](administration/connections.md) | Dropbox, Google Drive, WebDAV, Nextcloud, SFTP and FTP: setting them up, adding one, browsing, searching and tagging their files, copies with the library |
-| [Background tasks](administration/background-tasks.md) | Tasks, schedules, history and logs, sync jobs |
+| [Background tasks](administration/background-tasks.md) | Tasks, schedules, history and logs, sync jobs, [webhooks](administration/webhooks.md) |
 | [Logs](administration/logs.md) | The server's messages, warnings and errors, searched by text, date and severity |
 | [System](administration/system.md) | Version, API reference, installation, backups |
 | [Putting SFE on the internet](administration/internet.md) | The checklist, a reverse proxy (nginx, Caddy, Traefik, Apache, IIS, Docker) and the network drive behind it, a CDN, fail2ban, the firewall |

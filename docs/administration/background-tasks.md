@@ -120,6 +120,15 @@ A sync job copies a folder's new and changed files to another folder: in the lib
 
 ![A sync job's sheet](../images/sync-job-editor.png)
 
+## Webhooks
+
+A webhook is an address that SFE calls with a short, signed JSON message when files are added to the space, when a
+scan or a sync of a connection ends, or when a background task fails. Other programs, such as Home Assistant, ntfy or
+n8n, can then act on it. This page lists the space's webhooks. You can make a new one, send it a test message, see
+its last messages, change it, give it a new secret or delete it. It needs the right `webhooks.manage`
+(Administrators). How the messages look, how to check their signature, and examples for some receivers are on the
+page [Webhooks](webhooks.md).
+
 ## Settings
 
 ![Background tasks › Settings](../images/admin-tasks-settings.png)

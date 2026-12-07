@@ -1,0 +1,139 @@
+<p class="access-intro" i18n>
+    A webhook lets another program, such as Home Assistant, ntfy or n8n, know what happens in this space. When one of
+    its events happens, SFE sends a short message to the webhook's address. The message is signed with the webhook's
+    secret, so the program can check that it comes from this server.
+</p>
+<div class="access-actions">
+    <button
+        type="button"
+        class="button primary"
+        title="Add an address that SFE calls when things happen in this space"
+        i18n-title
+        (click)="editor().open()"
+    >
+        <svg sfeIcon="plus"></svg><ng-container i18n>New webhook</ng-container>
+    </button>
+</div>
+@if (secret(); as shown) {
+    <div class="token-secret webhook-secret" role="status">
+        <p class="access-note token-once" i18n>
+            <strong>Copy the secret of “{{ shown.name }}” now. SFE won't show it again.</strong>
+            Give it to the program that receives the messages, so that it can check their signature.
+        </p>
+        <div class="token-secret-row">
+            <input
+                id="webhook-secret"
+                class="token-secret-value"
+                type="text"
+                readonly
+                spellcheck="false"
+                aria-label="The webhook's secret"
+                i18n-aria-label
+                [value]="shown.secret"
+                (focus)="selectAll($event)"
+            >
+            <button
+                type="button"
+                class="button primary"
+                title="Copy the secret to the clipboard"
+                i18n-title
+                (click)="copySecret()"
+                i18n
+            >Copy</button>
+            <button
+                type="button"
+                class="button"
+                title="Hide the secret. SFE won't show it again."
+                i18n-title
+                (click)="secret.set(null)"
+                i18n
+            >Done</button>
+        </div>
+    </div>
+}
+@if (error(); as error) {
+    <p class="form-error">{{ error }}</p>
+} @else if (!loaded()) {
+    <div class="tag-loading"><span class="spinner"></span></div>
+} @else {
+    <ul class="access-list">
+        @for (hook of hooks(); track hook.id) {
+            <li class="access-row webhook-row" [attr.data-webhook]="hook.id">
+                <div class="access-row-main">
+                    <strong>{{ hook.name }}</strong>
+                    <span class="access-badge" [class.accent]="hook.enabled" [class.warning]="!!hook.turnedOffByFailures">{{
+                        stateText(hook)
+                    }}</span>
+                </div>
+                <div class="access-row-detail"><code class="webhook-url">{{ hook.url }}</code></div>
+                <div class="access-row-detail muted">{{ eventList(hook) }}</div>
+                @if (lastText(hook); as last) {
+                    <div class="access-row-detail webhook-last" [class.form-error]="!!hook.lastError">{{ last }}</div>
+                }
+                <div class="access-row-actions">
+                    <button
+                        type="button"
+                        class="button small primary"
+                        title="Send a test message to the address now"
+                        i18n-title
+                        (click)="test(hook)"
+                        i18n
+                    >Send test</button>
+                    <button
+                        type="button"
+                        class="button small"
+                        [attr.aria-expanded]="opened() === hook.id"
+                        title="Show the last messages, with whether they arrived"
+                        i18n-title
+                        (click)="toggleDeliveries(hook)"
+                        i18n
+                    >Last messages</button>
+                    <button
+                        type="button"
+                        class="button small"
+                        title="Change the address, the events or whether it is on"
+                        i18n-title
+                        (click)="editor().open(hook)"
+                        i18n
+                    >Change</button>
+                    <button
+                        type="button"
+                        class="button small"
+                        title="Make a new secret. The old one stops working at once (asks first)."
+                        i18n-title
+                        (click)="renew(hook)"
+                        i18n
+                    >Make a new secret</button>
+                    <button
+                        type="button"
+                        class="button small"
+                        title="Delete the webhook (asks first)"
+                        i18n-title
+                        (click)="remove(hook)"
+                        i18n
+                    >Delete</button>
+                </div>
+                @if (opened() === hook.id) {
+                    <ul class="webhook-deliveries">
+                        @for (delivery of deliveries(); track delivery.id) {
+                            <li class="webhook-delivery" [attr.data-state]="delivery.state">
+                                <span class="webhook-delivery-event">{{ eventNames[delivery.event] }}</span>
+                                <span class="muted">{{ formatDate(delivery.created) }}</span>
+                                <span class="webhook-delivery-state">{{ deliveryState(delivery) }}</span>
+                                <span class="muted">{{ answerText(delivery) }}</span>
+                                @if (delivery.error && delivery.state !== 'delivered') {
+                                    <span class="webhook-delivery-error">{{ delivery.error }}</span>
+                                }
+                            </li>
+                        } @empty {
+                            <li class="muted" i18n>No messages yet.</li>
+                        }
+                    </ul>
+                }
+            </li>
+        } @empty {
+            <li class="access-empty muted" i18n>No webhooks yet. Click New webhook to add one.</li>
+        }
+    </ul>
+}
+<sfe-webhook-editor [events]="events()" [plainHttp]="plainHttp()" (created)="created($event)" (changed)="load()" />

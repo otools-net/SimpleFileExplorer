@@ -39,6 +39,9 @@ to the earlier version by installing it again.
   starts, the **Read music tags** background task reads the tags of the audio files that are already indexed. It
   reads only the tags at the start and at the end of each file. Until it ends, `artist:` and the other music terms
   don't find every song.
+- **Webhooks get two tables** (`Webhooks` and `WebhookDeliveries`, added by the update's migration; on SQLite at
+  start). They stay empty until someone makes a webhook. The Administrators group of each space gets the new right
+  `webhooks.manage` once; the other groups don't. See [Webhooks](administration/webhooks.md).
 - **Single sign-on gets a table** (`ExternalLogins`, added by the update's migration; on SQLite at start). It stays
   empty, and single sign-on stays off, until an administrator turns it on under System › Single sign-on.
 - **HEIC photos and camera RAW files** (`.heic`, `.heif`, `.hif`, `.cr2`, `.cr3`, `.nef`, `.arw`, `.dng`, `.raf`)

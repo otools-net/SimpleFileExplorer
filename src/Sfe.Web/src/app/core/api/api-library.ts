@@ -25,6 +25,13 @@ import { TaskActionResult, TaskInfo, TaskKind, TaskRunPage } from '../models/tas
 import { helpFile } from '../../help/help-files';
 import { HelpIndex } from '../../help/help.models';
 import { SyncDryRunPage, SyncJobInput, SyncJobView } from '../models/sync.models';
+import {
+    WebhookCreated,
+    WebhookDelivery,
+    WebhookInput,
+    WebhookList,
+    WebhookView,
+} from '../models/webhook.models';
 
 /**
  * The routes of the library (the base of `Api`): the client's configuration, the help, browsing and searching, the
@@ -108,6 +115,18 @@ export abstract class LibraryRoutes extends ApiRequests {
     readonly cancelSyncJob = (id: number) => this.changeOrRefused<void>('POST', `sync-jobs/${id}/cancel`);
     readonly syncDryRun = (id: number, after: number | null) =>
         this.get<SyncDryRunPage>(`sync-jobs/${id}/dry-run`, { after, limit: 200 });
+
+    /** The space's webhooks (agents/docs/features/webhooks.md); a refused address rejects with the server's reason. */
+    readonly webhooks = () => this.get<WebhookList>('webhooks');
+    readonly createWebhook = (input: WebhookInput) => this.changeOrRefused<WebhookCreated>('POST', 'webhooks', input);
+    readonly updateWebhook = (id: number, input: WebhookInput) =>
+        this.changeOrRefused<WebhookView>('PUT', `webhooks/${id}`, input);
+    readonly deleteWebhook = (id: number) => this.changeOrRefused<void>('DELETE', `webhooks/${id}`);
+    readonly renewWebhookSecret = (id: number) =>
+        this.changeOrRefused<{ secret: string }>('POST', `webhooks/${id}/secret`);
+    readonly testWebhook = (id: number) =>
+        this.changeOrRefused<{ deliveryId: number }>('POST', `webhooks/${id}/test`);
+    readonly webhookDeliveries = (id: number) => this.get<WebhookDelivery[]>(`webhooks/${id}/deliveries`);
 
     readonly logs = (query: LogQuery, signal?: AbortSignal) => this.get<LogSearchResult>('logs', { ...query }, signal);
 }

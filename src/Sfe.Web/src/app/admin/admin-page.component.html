@@ -323,6 +323,8 @@
                             @case ('tasks') {
                                 @if (subpage().id === 'sync') {
                                     <sfe-sync-jobs />
+                                } @else if (subpage().id === 'webhooks') {
+                                    <sfe-webhooks />
                                 } @else {
                                     <sfe-tasks-section
                                         [tab]="subpage().id"

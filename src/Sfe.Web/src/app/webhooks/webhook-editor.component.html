@@ -1,0 +1,79 @@
+<sfe-sheet #sheet [heading]="heading()" [wide]="true">
+    <form class="access-form webhook-form" novalidate (submit)="save($event)">
+        <div class="field">
+            <label class="field-label" for="webhook-name" i18n>Name</label>
+            <input
+                id="webhook-name"
+                type="text"
+                autocomplete="off"
+                maxlength="100"
+                placeholder="For example Home Assistant"
+                i18n-placeholder
+                [value]="name()"
+                (input)="name.set(valueOf($event))"
+            >
+        </div>
+        <div class="field">
+            <label class="field-label" for="webhook-url" i18n>Address</label>
+            <input
+                id="webhook-url"
+                type="text"
+                inputmode="url"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="https://example.com/webhook"
+                i18n-placeholder
+                [value]="url()"
+                (input)="url.set(valueOf($event))"
+            >
+            @if (plainHttp()) {
+                <span class="field-hint" i18n>The address of the program that receives the messages. It can start with
+                https:// or, on your own network, with http://.</span>
+            } @else {
+                <span class="field-hint" i18n>The address of the program that receives the messages. It must start with
+                https://.</span>
+            }
+        </div>
+        <fieldset class="field">
+            <legend class="field-label" i18n>Events</legend>
+            @for (event of events(); track event) {
+                <label class="check" [attr.data-event]="event">
+                    <input
+                        type="checkbox"
+                        [checked]="chosen().has(event)"
+                        (change)="toggle(event, checkedOf($event))"
+                    >
+                    <span>{{ eventNames[event] }}<span class="field-hint">{{ eventHints[event] }}</span></span>
+                </label>
+            }
+        </fieldset>
+        <label class="check">
+            <input type="checkbox" [checked]="enabled()" (change)="enabled.set(checkedOf($event))">
+            <span><ng-container i18n>Send messages</ng-container><span class="field-hint" i18n>When this is off,
+            SFE sends nothing to this address, except the test message.</span></span>
+        </label>
+        @if (problem(); as problem) {
+            <p class="form-error">{{ problem }}</p>
+        }
+    </form>
+    <button
+        sheetFooter
+        type="button"
+        class="button"
+        title="Close without saving (Esc)"
+        i18n-title
+        (click)="sheet.close()"
+        i18n
+    >Cancel</button>
+    <span sheetFooter class="spacer"></span>
+    <button
+        sheetFooter
+        type="button"
+        class="button primary"
+        title="Save the webhook"
+        i18n-title
+        [disabled]="saving() || !ready()"
+        (click)="save()"
+        i18n
+    >Save</button>
+</sfe-sheet>

@@ -30,7 +30,7 @@ title opens the part of the [help](../user-guide/help.md) about that page, in a 
 | | [Trickplay](trickplay.md) | Activity, Settings |
 | | [Picture editor](picture-editor.md) | where edited pictures go |
 | Access | [Spaces & accounts](spaces-and-accounts.md) | Spaces, Accounts, [Access tokens](spaces-and-accounts.md#access-tokens), Token settings |
-| Server | [Background tasks](background-tasks.md) | Tasks, Schedules, History, Settings |
+| Server | [Background tasks](background-tasks.md) | Tasks, Schedules, History, Sync jobs, [Webhooks](webhooks.md), Settings |
 | | [Logs](logs.md) | Log, Settings |
 | | [System](system.md) | About, Installation, Start-up, E-mail, [Single sign-on](single-sign-on.md) ([with your provider](single-sign-on-providers.md)), [Proxy sign-in](proxy-sign-in.md), Maintenance |
 | | [Connections](connections.md) | Connections, Providers, Settings; [Google Drive step by step](google-drive.md) |

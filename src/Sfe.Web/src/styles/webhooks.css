@@ -1,0 +1,46 @@
+/* Background tasks › Webhooks (app/webhooks/): linked with its component, not in the first download. */
+.webhook-url {
+    overflow-wrap: anywhere;
+}
+.access-badge.warning {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+.webhook-secret {
+    margin-bottom: 16px;
+}
+.webhook-deliveries {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+}
+.webhook-delivery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: 6px 8px;
+    border-left: 3px solid var(--border);
+    background: var(--surface-2);
+}
+.webhook-delivery[data-state='delivered'] {
+    border-left-color: var(--accent);
+}
+.webhook-delivery[data-state='failed'] {
+    border-left-color: var(--danger);
+}
+.webhook-delivery-event {
+    font-weight: 600;
+}
+.webhook-delivery-error {
+    flex-basis: 100%;
+    color: var(--danger);
+}
+.webhook-form fieldset.field {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}

@@ -41,6 +41,7 @@ export const Rights = {
     runTasks: 'tasks.run',
     scheduleTasks: 'tasks.schedule',
     manageSync: 'sync.manage',
+    manageWebhooks: 'webhooks.manage',
     viewLogs: 'logs.view',
     interfaceSettings: 'settings.interface',
     playbackSettings: 'settings.playback',

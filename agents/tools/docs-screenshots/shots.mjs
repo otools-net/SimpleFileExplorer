@@ -1976,6 +1976,38 @@ const scenes = {
         await b.close();
     },
     /**
+     * Background tasks › Webhooks: two webhooks made through the API (one turned off), a third made in the sheet so
+     * that its secret shows once, and the sheet itself. The server's calls out go nowhere useful here (Local mode, no
+     * receiver): the shots show no messages.
+     */
+    async webhooks() {
+        const hook = (name, url, events, enabled) => ({ name, url, events, enabled });
+        const b = await session({ height: 900 });
+        await b.goto(BASE, 1500);
+        // Those of an earlier run (--shots-only) removed first.
+        await b.eval(`fetch('api/v1/webhooks').then(r => r.json()).then(list => Promise.all(list.webhooks.map(w => fetch('api/v1/webhooks/' + w.id, { method: 'DELETE', headers: { 'X-SFE-Request': '1' } })))).then(() => 1)`);
+        await b.eval(api('POST', 'api/v1/webhooks', hook('Home Assistant', 'https://example.com/api/webhook/sfe-files', ['files.added', 'scan.ended'], true)));
+        await b.eval(api('POST', 'api/v1/webhooks', hook('n8n', 'https://example.com/webhook/sfe', ['task.failed', 'sync.ended'], false)));
+        await b.open(admin('tasks', 'webhooks'), 2500);
+        await b.clickTitle('Add an address that SFE calls when things happen in this space');
+        await sleep(800);
+        await b.eval(`(() => {
+            const set = (id, value) => { const input = document.querySelector(id); input.value = value; input.dispatchEvent(new Event('input')); };
+            set('#webhook-name', 'ntfy');
+            set('#webhook-url', 'https://example.com/sfe?tpl=yes');
+            document.querySelector('[data-event="scan.ended"] input').click();
+            document.querySelector('[data-event="sync.ended"] input').click();
+            return 1;
+        })()`);
+        await sleep(500);
+        await b.shot(OUT + 'webhook-editor.png');
+        await b.clickTitle('Save the webhook');
+        await b.waitFor('#webhook-secret');
+        await sleep(800);
+        await b.shot(OUT + 'admin-webhooks.png');
+        await b.close();
+    },
+    /**
      * "Open on your phone" on the overview. The app runs in Local mode on localhost, where the card shows no code: the
      * browser's answers say External mode and two addresses on a home network instead (CDP's Fetch domain).
      */

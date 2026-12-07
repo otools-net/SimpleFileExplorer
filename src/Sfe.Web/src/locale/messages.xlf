@@ -570,6 +570,7 @@
         <note category="location">src/app/access/group-editor.component.html:195,196</note>
         <note category="location">src/app/access/space-editor.component.html:188,189</note>
         <note category="location">src/app/sync/sync-job-editor.component.html:140,141</note>
+        <note category="location">src/app/webhooks/webhook-editor.component.html:63,64</note>
       </notes>
       <segment>
         <source>Close without saving (Esc)</source>
@@ -616,6 +617,7 @@
         <note category="location">src/app/tokens/token-create.component.html:161,162</note>
         <note category="location">src/app/tracking/duplicate-group.component.html:59,60</note>
         <note category="location">src/app/tracking/similar-picture-group.component.html:77,78</note>
+        <note category="location">src/app/webhooks/webhook-editor.component.html:67,68</note>
         <note category="location">src/app/wizards/wizard.component.html:118,119</note>
       </notes>
       <segment>
@@ -655,6 +657,7 @@
         <note category="location">src/app/sync/sync-job-editor.component.html:155,156</note>
         <note category="location">src/app/tags/tag-editor.dialog.html:164,165</note>
         <note category="location">src/app/tasks/schedule-form.component.html:148,149</note>
+        <note category="location">src/app/webhooks/webhook-editor.component.html:78,79</note>
       </notes>
       <segment>
         <source>Save</source>
@@ -918,7 +921,7 @@
         <note category="location">src/app/access/space-detail.component.ts:31</note>
         <note category="location">src/app/access/space-members.component.html:5</note>
         <note category="location">src/app/access/spaces-page.component.ts:51,52</note>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:25</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:26</note>
         <note category="location">src/app/settings/tabs/proxy-sign-in-settings.ts:57</note>
         <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:65</note>
       </notes>
@@ -1124,6 +1127,7 @@
         <note category="location">src/app/sync/sync-texts.ts:22</note>
         <note category="location">src/app/tags/tag-editor.dialog.html:133,134</note>
         <note category="location">src/app/tasks/tasks-section.component.html:208</note>
+        <note category="location">src/app/webhooks/webhooks.component.html:114,115</note>
       </notes>
       <segment>
         <source>Delete</source>
@@ -1242,7 +1246,7 @@
         <note category="location">src/app/access/folder-access.component.html:5</note>
         <note category="location">src/app/access/folder-access.component.html:7</note>
         <note category="location">src/app/access/space-detail.component.ts:38</note>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:38</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:39</note>
         <note category="location">src/app/admin/getting-started/getting-started-items.ts:42</note>
       </notes>
       <segment>
@@ -1414,7 +1418,7 @@
         <note category="location">src/app/access/space-groups.component.html:4</note>
         <note category="location">src/app/access/space-groups.component.html:5</note>
         <note category="location">src/app/access/spaces-page.component.ts:49,50</note>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:32</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:33</note>
         <note category="location">src/app/wizards/add-connection/add-connection-draft.ts:160</note>
       </notes>
       <segment>
@@ -1792,6 +1796,7 @@
         <note category="location">src/app/sync/sync-job-editor.component.html:4,5</note>
         <note category="location">src/app/tags/tag-editor.dialog.html:5,6</note>
         <note category="location">src/app/tokens/token-create.component.html:52,53</note>
+        <note category="location">src/app/webhooks/webhook-editor.component.html:4,5</note>
         <note category="location">src/app/wizards/add-connection/add-connection-name.step.ts:13</note>
         <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:127</note>
         <note category="location">src/app/wizards/new-space/new-space-name.step.ts:12,13</note>
@@ -2266,7 +2271,7 @@
       <notes>
         <note category="location">src/app/access/space-detail.component.ts:45</note>
         <note category="location">src/app/access/spaces-page.component.ts:53,54</note>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:44</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:45</note>
         <note category="location">src/app/wizards/new-space/new-space.wizard.ts:54</note>
         <note category="location">src/app/wizards/new-space/new-space.wizard.ts:63</note>
       </notes>
@@ -3246,7 +3251,7 @@ Space “Holiday photos”
     <unit id="2039726378961587668">
       <notes>
         <note category="location">src/app/account/account-section.component.html:7,8</note>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:50</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:51</note>
         <note category="location">src/app/library/details/details-panel.component.html:86,87</note>
         <note category="location">src/app/settings/tabs/sharing-settings.ts:10</note>
         <note category="location">src/app/settings/tabs/sharing-settings.ts:15</note>
@@ -5717,7 +5722,7 @@ Space “Holiday photos”
         <note category="location">src/app/admin/admin-page.component.html:121,122</note>
         <note category="location">src/app/admin/admin-page.component.html:188,189</note>
         <note category="location">src/app/admin/admin-page.component.html:198,199</note>
-        <note category="location">src/app/admin/admin-page.component.ts:221</note>
+        <note category="location">src/app/admin/admin-page.component.ts:223</note>
         <note category="location">src/app/dashboard/dashboard-page.component.html:39,40</note>
         <note category="location">src/app/help/help-search.ts:59</note>
         <note category="location">src/app/library/topbar/main-menu-list.component.html:150</note>
@@ -5801,7 +5806,7 @@ Space “Holiday photos”
     <unit id="2567928900463420486">
       <notes>
         <note category="location">src/app/admin/admin-page.component.html:276</note>
-        <note category="location">src/app/admin/admin-page.component.html:389</note>
+        <note category="location">src/app/admin/admin-page.component.html:391</note>
       </notes>
       <segment>
         <source> (needs fixing)</source>
@@ -5817,7 +5822,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6454231238185442756">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:388</note>
+        <note category="location">src/app/admin/admin-page.component.html:390</note>
       </notes>
       <segment>
         <source>Some settings here need fixing</source>
@@ -5825,7 +5830,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5261447906628082484">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:392</note>
+        <note category="location">src/app/admin/admin-page.component.html:394</note>
         <note category="location">src/app/admin/setting-levels.component.html:45,46</note>
       </notes>
       <segment>
@@ -5834,7 +5839,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8472403611476670392">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:393</note>
+        <note category="location">src/app/admin/admin-page.component.html:395</note>
         <note category="location">src/app/admin/setting-levels.component.html:47</note>
       </notes>
       <segment>
@@ -5843,7 +5848,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4576117176436794057">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:202</note>
+        <note category="location">src/app/admin/admin-page.component.ts:204</note>
       </notes>
       <segment>
         <source>Back to the sections</source>
@@ -5851,7 +5856,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7236929489494486140">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:202</note>
+        <note category="location">src/app/admin/admin-page.component.ts:204</note>
       </notes>
       <segment>
         <source>Back to the library</source>
@@ -5859,7 +5864,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2123805987941487613">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:224</note>
+        <note category="location">src/app/admin/admin-page.component.ts:226</note>
       </notes>
       <segment>
         <source>Administration – SFE</source>
@@ -5867,7 +5872,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4721602624937320440">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:228</note>
+        <note category="location">src/app/admin/admin-page.component.ts:230</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="page" disp="this.subpage().title"/> – <ph id="1" equiv="section" disp="section.title"/> – Administration – SFE</source>
@@ -5875,7 +5880,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7714903196521167137">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:229</note>
+        <note category="location">src/app/admin/admin-page.component.ts:231</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="section" disp="section.title"/> – Administration – SFE</source>
@@ -5883,7 +5888,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6647749126777119100">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:369</note>
+        <note category="location">src/app/admin/admin-page.component.ts:371</note>
       </notes>
       <segment>
         <source>Leave without saving? The settings you changed are lost.</source>
@@ -6194,7 +6199,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5039837485095030727">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:11</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:12</note>
       </notes>
       <segment>
         <source>Spaces &amp; accounts</source>
@@ -6202,7 +6207,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7169552009858531231">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:13</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:14</note>
       </notes>
       <segment>
         <source>Who can sign in, which spaces they see, and what they may do in each. A space is one library with its own groups and accounts.</source>
@@ -6210,7 +6215,7 @@ Space “Holiday photos”
     </unit>
     <unit id="660809762116764762">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:18</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:19</note>
       </notes>
       <segment>
         <source>Spaces</source>
@@ -6218,7 +6223,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8707013908014975896">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:19</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:20</note>
       </notes>
       <segment>
         <source>Each space&apos;s library, and the way to its groups, accounts, folder rules and visitors.</source>
@@ -6226,7 +6231,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7384320684082850891">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:26</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:27</note>
       </notes>
       <segment>
         <source>Everyone who can sign in, with the spaces each one sees and their groups there.</source>
@@ -6234,7 +6239,7 @@ Space “Holiday photos”
     </unit>
     <unit id="338321956468987154">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:33</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:34</note>
       </notes>
       <segment>
         <source>The groups of a space, each a set of rights: what its members may do there.</source>
@@ -6242,7 +6247,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4451069484559663506">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:39</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:40</note>
       </notes>
       <segment>
         <source>What a group or one account may do in a folder: hidden, read only, or read and write.</source>
@@ -6250,7 +6255,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1190635544647595167">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:45</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:46</note>
       </notes>
       <segment>
         <source>Whether people without an account may browse a space, with the rights of its Guests group.</source>
@@ -6258,7 +6263,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4301988306016900736">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:51</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:52</note>
       </notes>
       <segment>
         <source>The links that the space&apos;s accounts made for people without an account, to end.</source>
@@ -6266,7 +6271,7 @@ Space “Holiday photos”
     </unit>
     <unit id="907383996924240725">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:56</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:57</note>
       </notes>
       <segment>
         <source>Whether the space&apos;s accounts may make public links, how long a link may last, and whether it needs a password.</source>
@@ -6274,7 +6279,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7659338047434272731">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:58</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:59</note>
       </notes>
       <segment>
         <source>Public link settings</source>
@@ -6282,8 +6287,8 @@ Space “Holiday photos”
     </unit>
     <unit id="2557623954339695776">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:68</note>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:75</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:69</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:76</note>
         <note category="location">src/app/admin/admin-sections-account-viewing.ts:54</note>
         <note category="location">src/app/connections/connection-settings.ts:10</note>
         <note category="location">src/app/dashboard/dashboard-widgets.ts:95</note>
@@ -6295,7 +6300,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2992767064236665036">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:70</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:71</note>
       </notes>
       <segment>
         <source>Storage outside the libraries (Dropbox, Google Drive, Nextcloud…): whether the server may connect to it, and how each kind is set up.</source>
@@ -6303,7 +6308,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4509181762723196018">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:76</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:77</note>
       </notes>
       <segment>
         <source>The space&apos;s and the server&apos;s connections, and who uses them.</source>
@@ -6311,7 +6316,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3362033469957869127">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:82</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:83</note>
       </notes>
       <segment>
         <source>Providers</source>
@@ -6319,7 +6324,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3074484501675462311">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:83</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:84</note>
       </notes>
       <segment>
         <source>Each kind of storage this server knows: the app it signs in through, its secret, a test.</source>
@@ -6327,7 +6332,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3426490015982424811">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:86</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:87</note>
       </notes>
       <segment>
         <source>Which kinds and levels of connections this server allows.</source>
@@ -6335,7 +6340,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3015544348988736098">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:92</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:93</note>
         <note category="location">src/app/dashboard/dashboard-widgets.ts:116</note>
       </notes>
       <segment>
@@ -6344,7 +6349,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5089793497105466619">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:94</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:95</note>
       </notes>
       <segment>
         <source>What is running now, when each task runs next, the schedules that start them, and their logs.</source>
@@ -6352,7 +6357,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6904866445262015585">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:99</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:100</note>
         <note category="location">src/app/settings/tabs/system-settings.ts:9</note>
       </notes>
       <segment>
@@ -6361,7 +6366,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1667315428606567828">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:100</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:101</note>
       </notes>
       <segment>
         <source>What is running now and when each task runs next; start or cancel them.</source>
@@ -6369,7 +6374,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7988633056301568717">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:105</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:106</note>
         <note category="location">src/app/sync/sync-jobs.component.html:54,55</note>
       </notes>
       <segment>
@@ -6378,7 +6383,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2627367526746377728">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:106</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:107</note>
       </notes>
       <segment>
         <source>When the tasks start by themselves.</source>
@@ -6386,7 +6391,7 @@ Space “Holiday photos”
     </unit>
     <unit id="186236568870281953">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:109</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:110</note>
         <note category="location">src/app/settings/tabs/library-settings.ts:154</note>
         <note category="location">src/app/settings/tabs/system-settings.ts:14</note>
       </notes>
@@ -6396,7 +6401,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2076847359280339117">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:109</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:110</note>
       </notes>
       <segment>
         <source>The tasks&apos; past runs, with their logs.</source>
@@ -6404,7 +6409,7 @@ Space “Holiday photos”
     </unit>
     <unit id="659847165899982536">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:111</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:113</note>
       </notes>
       <segment>
         <source>How long runs and their logs are kept.</source>
@@ -6412,7 +6417,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4804785061014590286">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:117</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:119</note>
         <note category="location">src/app/settings/tabs/system-settings.ts:32</note>
       </notes>
       <segment>
@@ -6421,7 +6426,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6374694221782748275">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:119</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:121</note>
       </notes>
       <segment>
         <source>The messages, warnings and errors the server logged, searchable by text, date and severity, and how long they are kept.</source>
@@ -6429,7 +6434,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1980504865097627824">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:124</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:126</note>
       </notes>
       <segment>
         <source>Log</source>
@@ -6437,7 +6442,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7996783602753923716">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:125</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:127</note>
       </notes>
       <segment>
         <source>The messages, warnings and errors the server logged, searchable by text, date and severity.</source>
@@ -6445,7 +6450,7 @@ Space “Holiday photos”
     </unit>
     <unit id="667099567228161735">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:128</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:130</note>
       </notes>
       <segment>
         <source>How long the log is kept, and whether it&apos;s also saved to files.</source>
@@ -6453,7 +6458,7 @@ Space “Holiday photos”
     </unit>
     <unit id="29832309535656200">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:134</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:136</note>
       </notes>
       <segment>
         <source>System</source>
@@ -6461,7 +6466,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1819333846823535530">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:136</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:138</note>
       </notes>
       <segment>
         <source>The server&apos;s version, library folder and ffmpeg, what it does when it starts, how it sends e-mail, single sign-on, proxy sign-in, its API and backups.</source>
@@ -6469,7 +6474,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1726363342938046830">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:141</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:143</note>
       </notes>
       <segment>
         <source>About</source>
@@ -6477,7 +6482,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3939383637667321112">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:142</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:144</note>
       </notes>
       <segment>
         <source>The server&apos;s version and mode, its library folder, the ffmpeg it found, and its API reference.</source>
@@ -6485,7 +6490,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7419787782755641631">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:149</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:151</note>
         <note category="location">src/app/admin/installation-section.component.html:3,4</note>
       </notes>
       <segment>
@@ -6494,7 +6499,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3148007398244530942">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:150</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:152</note>
       </notes>
       <segment>
         <source>The first space&apos;s library folder, who can open SFE, and ffmpeg, behind the setup code.</source>
@@ -6502,7 +6507,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7906550301772724948">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:155</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:157</note>
       </notes>
       <segment>
         <source>What SFE does when it starts on this computer.</source>
@@ -6510,7 +6515,7 @@ Space “Holiday photos”
     </unit>
     <unit id="744533273062091875">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:156</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:158</note>
         <note category="location">src/app/settings/tabs/system-settings.ts:64</note>
       </notes>
       <segment>
@@ -6519,7 +6524,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7765443295373041222">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:162</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:164</note>
       </notes>
       <segment>
         <source>How SFE sends e-mail: password resets and notices to accounts.</source>
@@ -6527,7 +6532,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1890300073702152532">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:163</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:165</note>
         <note category="location">src/app/admin/admin-sections-account-viewing.ts:25</note>
         <note category="location">src/app/settings/tabs/mail-settings.ts:10</note>
       </notes>
@@ -6537,7 +6542,7 @@ Space “Holiday photos”
     </unit>
     <unit id="9042664642683434728">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:166</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:168</note>
         <note category="description">search words of the e-mail settings</note>
       </notes>
       <segment>
@@ -6546,7 +6551,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6257303327231723058">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:172</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:174</note>
       </notes>
       <segment>
         <source>Sign in with an OpenID Connect provider, such as Authentik, Keycloak or Google.</source>
@@ -6554,7 +6559,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8547434482108418130">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:173</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:175</note>
         <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:11</note>
       </notes>
       <segment>
@@ -6563,7 +6568,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3950686569072169952">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:176,177</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:178,179</note>
         <note category="description">search words of the single sign-on settings</note>
       </notes>
       <segment>
@@ -6572,7 +6577,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4736388118120105185">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:182</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:184</note>
       </notes>
       <segment>
         <source>Sign in people whom a trusted reverse proxy names in a header, such as Authelia.</source>
@@ -6580,7 +6585,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8305652956975555746">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:183</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:185</note>
         <note category="location">src/app/settings/tabs/proxy-sign-in-settings.ts:11</note>
       </notes>
       <segment>
@@ -6589,7 +6594,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6262657086589889772">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:186</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:188</note>
         <note category="description">search words of the proxy sign-in settings</note>
       </notes>
       <segment>
@@ -6598,7 +6603,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3465942650835858981">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:191</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:193</note>
       </notes>
       <segment>
         <source>Maintenance</source>
@@ -6606,7 +6611,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8705453912255442572">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:192</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:194</note>
       </notes>
       <segment>
         <source>A backup of the databases and configuration files.</source>
@@ -7635,6 +7640,7 @@ Space “Holiday photos”
         <note category="location">src/app/tags/scope-tags.dialog.html:195,196</note>
         <note category="location">src/app/tasks/tasks.ts:235</note>
         <note category="location">src/app/tokens/token-create.component.html:151,152</note>
+        <note category="location">src/app/webhooks/webhooks.component.html:50,51</note>
         <note category="location">src/app/wizards/wizard.component.html:63,64</note>
         <note category="location">src/app/wizards/wizard.component.html:109,110</note>
       </notes>
@@ -8213,6 +8219,7 @@ Space “Holiday photos”
         <note category="location">src/app/sharing/share-link.component.ts:46,47</note>
         <note category="location">src/app/sync/sync-texts.ts:17</note>
         <note category="location">src/app/tokens/token-create.component.html:27,28</note>
+        <note category="location">src/app/webhooks/webhooks.component.html:42,43</note>
       </notes>
       <segment>
         <source>Copy</source>
@@ -8304,6 +8311,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.html:114,115</note>
         <note category="location">src/app/connections/provider-setup.component.html:145,146</note>
+        <note category="location">src/app/webhooks/webhook-texts.ts:10</note>
       </notes>
       <segment>
         <source>Test</source>
@@ -9042,6 +9050,7 @@ Space “Holiday photos”
         <note category="location">src/app/settings/tabs/system-settings.ts:109</note>
         <note category="location">src/app/tasks/tasks-section.component.ts:51</note>
         <note category="location">src/app/tasks/tasks.ts:233</note>
+        <note category="location">src/app/webhooks/webhook-texts.ts:27</note>
         <note category="description">the connection is turned off</note>
       </notes>
       <segment>
@@ -31725,6 +31734,7 @@ The search index is updated in the background. This can take a while on large fo
       <notes>
         <note category="location">src/app/share/share-drop-texts.ts:23</note>
         <note category="location">src/app/trickplay/trickplay-activity.component.ts:126</note>
+        <note category="location">src/app/webhooks/webhook-texts.ts:49</note>
         <note category="description">a file waiting to be sent</note>
       </notes>
       <segment>
@@ -32140,6 +32150,7 @@ The search index is updated in the background. This can take a while on large fo
       <notes>
         <note category="location">src/app/shared/qr/phone-link.component.html:36,37</note>
         <note category="location">src/app/tokens/token-create.component.html:31,32</note>
+        <note category="location">src/app/webhooks/webhook-editor.component.html:17,18</note>
       </notes>
       <segment>
         <source>Address</source>
@@ -33257,6 +33268,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="1230154438678955604">
       <notes>
         <note category="location">src/app/sync/sync-jobs.component.html:118,119</note>
+        <note category="location">src/app/webhooks/webhooks.component.html:98,99</note>
         <note category="location">src/app/wizards/wizard.component.html:50,51</note>
       </notes>
       <segment>
@@ -34770,6 +34782,7 @@ The search index is updated in the background. This can take a while on large fo
         <note category="location">src/app/tasks/schedule-form.component.html:92,93</note>
         <note category="location">src/app/tasks/schedule-form.component.html:110,111</note>
         <note category="location">src/app/tasks/tasks-section.component.html:164,165</note>
+        <note category="location">src/app/webhooks/webhook-texts.ts:24</note>
         <note category="description">the date a schedule runs once</note>
       </notes>
       <segment>
@@ -35622,6 +35635,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="7256395947475975935">
       <notes>
         <note category="location">src/app/tasks/tasks.ts:79</note>
+        <note category="location">src/app/webhooks/webhook-texts.ts:45</note>
         <note category="description">outcome of a task&apos;s run</note>
       </notes>
       <segment>
@@ -37694,6 +37708,449 @@ The search index is updated in the background. This can take a while on large fo
       </notes>
       <segment>
         <source>{more, select, yes {{count, number}+ to do} other {{count, number} to do}}</source>
+      </segment>
+    </unit>
+    <unit id="1780937708288279688">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-editor.component.html:10,11</note>
+      </notes>
+      <segment>
+        <source>For example Home Assistant</source>
+      </segment>
+    </unit>
+    <unit id="1155515918336268284">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-editor.component.html:24,25</note>
+      </notes>
+      <segment>
+        <source>https://example.com/webhook</source>
+      </segment>
+    </unit>
+    <unit id="1217146406729297743">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-editor.component.html:30,31</note>
+      </notes>
+      <segment>
+        <source>The address of the program that receives the messages. It can start with https:// or, on your own network, with http://.</source>
+      </segment>
+    </unit>
+    <unit id="4883435607428710096">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-editor.component.html:33,34</note>
+      </notes>
+      <segment>
+        <source>The address of the program that receives the messages. It must start with https://.</source>
+      </segment>
+    </unit>
+    <unit id="5729418620241283277">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-editor.component.html:38,39</note>
+      </notes>
+      <segment>
+        <source>Events</source>
+      </segment>
+    </unit>
+    <unit id="5428042764107614210">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-editor.component.html:52</note>
+      </notes>
+      <segment>
+        <source>Send messages</source>
+      </segment>
+    </unit>
+    <unit id="681717664498285326">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-editor.component.html:52,53</note>
+      </notes>
+      <segment>
+        <source>When this is off, SFE sends nothing to this address, except the test message.</source>
+      </segment>
+    </unit>
+    <unit id="9128182146483477991">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-editor.component.html:73,74</note>
+      </notes>
+      <segment>
+        <source>Save the webhook</source>
+      </segment>
+    </unit>
+    <unit id="2198115926272230571">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-editor.component.ts:48</note>
+        <note category="location">src/app/webhooks/webhooks.component.html:14</note>
+      </notes>
+      <segment>
+        <source>New webhook</source>
+      </segment>
+    </unit>
+    <unit id="1008178939303308719">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-editor.component.ts:48</note>
+      </notes>
+      <segment>
+        <source>Change the webhook</source>
+      </segment>
+    </unit>
+    <unit id="3888993997380000721">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-page.ts:7</note>
+      </notes>
+      <segment>
+        <source>Webhooks</source>
+      </segment>
+    </unit>
+    <unit id="1912841211308500970">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-page.ts:8</note>
+      </notes>
+      <segment>
+        <source>Addresses that SFE calls when files are added, a scan ends or a task fails, so that other programs can act on it.</source>
+      </segment>
+    </unit>
+    <unit id="1486794162228834304">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-page.ts:11</note>
+        <note category="description">search words of the webhooks page</note>
+      </notes>
+      <segment>
+        <source>webhook notify notification Home Assistant ntfy Gotify n8n automation HTTP POST callback signature secret</source>
+      </segment>
+    </unit>
+    <unit id="2273851999203138166">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-texts.ts:6</note>
+        <note category="description">webhook event</note>
+      </notes>
+      <segment>
+        <source>Files added</source>
+      </segment>
+    </unit>
+    <unit id="2383108524224708317">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-texts.ts:7</note>
+        <note category="description">webhook event</note>
+      </notes>
+      <segment>
+        <source>Scan ended</source>
+      </segment>
+    </unit>
+    <unit id="1721280964214449839">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-texts.ts:8</note>
+        <note category="description">webhook event</note>
+      </notes>
+      <segment>
+        <source>Sync of a connection ended</source>
+      </segment>
+    </unit>
+    <unit id="1982023930406513519">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-texts.ts:9</note>
+        <note category="description">webhook event</note>
+      </notes>
+      <segment>
+        <source>Task failed</source>
+      </segment>
+    </unit>
+    <unit id="2045073498429692107">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-texts.ts:15</note>
+      </notes>
+      <segment>
+        <source>Files were uploaded, copied or found by a scan. Files that arrive together make one message, with their number and the paths of the first few.</source>
+      </segment>
+    </unit>
+    <unit id="3405153910787903560">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-texts.ts:17</note>
+      </notes>
+      <segment>
+        <source>A scan of the space ended, whether it finished, was cancelled or failed.</source>
+      </segment>
+    </unit>
+    <unit id="7432209081125206272">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-texts.ts:18</note>
+      </notes>
+      <segment>
+        <source>The index of a connection&apos;s files was brought up to date.</source>
+      </segment>
+    </unit>
+    <unit id="5838582131095256352">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-texts.ts:19</note>
+      </notes>
+      <segment>
+        <source>A background task of the space failed.</source>
+      </segment>
+    </unit>
+    <unit id="2921781246280901950">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-texts.ts:26</note>
+        <note category="description">webhook state</note>
+      </notes>
+      <segment>
+        <source>Turned off after failures</source>
+      </segment>
+    </unit>
+    <unit id="4505361438056877445">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-texts.ts:35</note>
+      </notes>
+      <segment>
+        <source>The last attempt, on <ph id="0" equiv="date" disp="date"/>, failed. <ph id="1" equiv="reason" disp="hook.lastError"/></source>
+      </segment>
+    </unit>
+    <unit id="2052335504879584243">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-texts.ts:36</note>
+      </notes>
+      <segment>
+        <source>The last message was delivered on <ph id="0" equiv="date" disp="date"/>.</source>
+      </segment>
+    </unit>
+    <unit id="3537129702016731979">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-texts.ts:43</note>
+        <note category="description">webhook message state</note>
+      </notes>
+      <segment>
+        <source>Delivered</source>
+      </segment>
+    </unit>
+    <unit id="7643898939720228113">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-texts.ts:48</note>
+        <note category="description">webhook message state</note>
+      </notes>
+      <segment>
+        <source>Waiting, next attempt <ph id="0" equiv="date" disp="formatDate(delivery.nextAttempt)"/></source>
+      </segment>
+    </unit>
+    <unit id="6752580726386301873">
+      <notes>
+        <note category="location">src/app/webhooks/webhook-texts.ts:56</note>
+        <note category="description">no HTTP answer</note>
+      </notes>
+      <segment>
+        <source>no answer</source>
+      </segment>
+    </unit>
+    <unit id="6535671077585377445">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.html:2,4</note>
+      </notes>
+      <segment>
+        <source> A webhook lets another program, such as Home Assistant, ntfy or n8n, know what happens in this space. When one of its events happens, SFE sends a short message to the webhook&apos;s address. The message is signed with the webhook&apos;s secret, so the program can check that it comes from this server.
+</source>
+      </segment>
+    </unit>
+    <unit id="1678005418199838832">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.html:10,11</note>
+      </notes>
+      <segment>
+        <source>Add an address that SFE calls when things happen in this space</source>
+      </segment>
+    </unit>
+    <unit id="499864278372986442">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.html:20,22</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Copy the secret of “<ph id="1" equiv="INTERPOLATION" disp="{{ shown.name }}"/>” now. SFE won&apos;t show it again.</pc> Give it to the program that receives the messages, so that it can check their signature. </source>
+      </segment>
+    </unit>
+    <unit id="47867689568526211">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.html:30,31</note>
+      </notes>
+      <segment>
+        <source>The webhook&apos;s secret</source>
+      </segment>
+    </unit>
+    <unit id="7612775379550852758">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.html:38,39</note>
+      </notes>
+      <segment>
+        <source>Copy the secret to the clipboard</source>
+      </segment>
+    </unit>
+    <unit id="3766799686816439974">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.html:46,47</note>
+      </notes>
+      <segment>
+        <source>Hide the secret. SFE won&apos;t show it again.</source>
+      </segment>
+    </unit>
+    <unit id="7530769102134872736">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.html:77,78</note>
+      </notes>
+      <segment>
+        <source>Send a test message to the address now</source>
+      </segment>
+    </unit>
+    <unit id="4359766079914976371">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.html:81,82</note>
+      </notes>
+      <segment>
+        <source>Send test</source>
+      </segment>
+    </unit>
+    <unit id="5089326860088668210">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.html:86,87</note>
+      </notes>
+      <segment>
+        <source>Show the last messages, with whether they arrived</source>
+      </segment>
+    </unit>
+    <unit id="1586843859825423789">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.html:90,91</note>
+      </notes>
+      <segment>
+        <source>Last messages</source>
+      </segment>
+    </unit>
+    <unit id="5138538468279723431">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.html:94,95</note>
+      </notes>
+      <segment>
+        <source>Change the address, the events or whether it is on</source>
+      </segment>
+    </unit>
+    <unit id="1347626232055728742">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.html:102,103</note>
+      </notes>
+      <segment>
+        <source>Make a new secret. The old one stops working at once (asks first).</source>
+      </segment>
+    </unit>
+    <unit id="4196153165843677478">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.html:106,107</note>
+      </notes>
+      <segment>
+        <source>Make a new secret</source>
+      </segment>
+    </unit>
+    <unit id="713979501279595268">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.html:110,111</note>
+      </notes>
+      <segment>
+        <source>Delete the webhook (asks first)</source>
+      </segment>
+    </unit>
+    <unit id="5918276109199088794">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.html:129,130</note>
+      </notes>
+      <segment>
+        <source>No messages yet.</source>
+      </segment>
+    </unit>
+    <unit id="676837243719222188">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.html:135,136</note>
+      </notes>
+      <segment>
+        <source>No webhooks yet. Click New webhook to add one.</source>
+      </segment>
+    </unit>
+    <unit id="6698753330570956566">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.ts:85</note>
+      </notes>
+      <segment>
+        <source>Could not load the webhooks: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
+      </segment>
+    </unit>
+    <unit id="3033871829897960023">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.ts:103</note>
+      </notes>
+      <segment>
+        <source>Test message to “<ph id="0" equiv="webhook" disp="hook.name"/>” queued.</source>
+      </segment>
+    </unit>
+    <unit id="9086825654019215828">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.ts:106</note>
+      </notes>
+      <segment>
+        <source>Could not send the test message: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
+      </segment>
+    </unit>
+    <unit id="7087107602256994879">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.ts:120,121</note>
+      </notes>
+      <segment>
+        <source>Make a new secret for “<ph id="0" equiv="webhook" disp="hook.name"/>”? The old secret stops working at once, so the receiver must get the new one.</source>
+      </segment>
+    </unit>
+    <unit id="8284254329217953842">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.ts:127</note>
+      </notes>
+      <segment>
+        <source>Could not make a new secret: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
+      </segment>
+    </unit>
+    <unit id="5761250425729273475">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.ts:132</note>
+      </notes>
+      <segment>
+        <source>Delete the webhook “<ph id="0" equiv="webhook" disp="hook.name"/>”? SFE stops calling its address.</source>
+      </segment>
+    </unit>
+    <unit id="6822503459227950965">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.ts:136</note>
+      </notes>
+      <segment>
+        <source>Webhook “<ph id="0" equiv="webhook" disp="hook.name"/>” deleted.</source>
+      </segment>
+    </unit>
+    <unit id="4804437424879596978">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.ts:138</note>
+      </notes>
+      <segment>
+        <source>Could not delete “<ph id="0" equiv="webhook" disp="hook.name"/>”: <ph id="1" equiv="reason" disp="error as Error).message"/></source>
+      </segment>
+    </unit>
+    <unit id="6342075126719449223">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.ts:148</note>
+      </notes>
+      <segment>
+        <source>Secret copied.</source>
+      </segment>
+    </unit>
+    <unit id="5996065647657004883">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.ts:150</note>
+      </notes>
+      <segment>
+        <source>Could not copy the secret. Select it and copy it by hand.</source>
+      </segment>
+    </unit>
+    <unit id="8235860347956154889">
+      <notes>
+        <note category="location">src/app/webhooks/webhooks.component.ts:171</note>
+      </notes>
+      <segment>
+        <source>Could not load the messages: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
       </segment>
     </unit>
     <unit id="3819995545367052025">

@@ -13,11 +13,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   they are and the paths of the first few. Each message is signed with the webhook's secret, as the Standard Webhooks
   specification describes, so the receiver can check that it comes from your server. If the receiver doesn't answer,
   SFE tries again later, up to 6 times over about 5 hours, and turns the webhook off after 15 failed attempts in a
-  row. Space administrators manage webhooks on the new page **Administration › Webhooks**, where **Send test** sends a
-  test message and the last messages show whether they arrived. SFE calls only the addresses that connections may
-  reach: by default, not the server's own computer or its network. The update adds two tables to the accounts
-  database, and gives the new right `webhooks.manage` to the Administrators group of each space. For programs that
-  use the API, the routes are under `api/v1/webhooks`.
+  row. Space administrators manage webhooks on the new page **Administration › Background tasks › Webhooks**,
+  where **Send test** sends a test message and the last messages show whether they arrived. SFE calls only the
+  addresses that connections may reach: by default, not the server's own computer or its network. The update adds
+  two tables to the accounts database, and gives the new right `webhooks.manage` to the Administrators group of each
+  space. For programs that use the API, the routes are under `api/v1/webhooks`.
 - **Music tags**: scans now read the tags of audio files: the title, the artist, the album and its artist, the track
   and disc numbers, the year and the genre. SFE reads them in MP3, FLAC, Ogg Vorbis, Opus, M4A, WAV and WMA files, with
   its own reader, and never changes them. The audio player shows the title, with the artist and the album under it,
