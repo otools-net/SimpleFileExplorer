@@ -50,11 +50,23 @@ and past the middle, or ended; `PUT me/playback` and `me/playback/batch` (≤ 10
   a four-column Artist/Album/Track keyset wasn't cheap); `item.music` in listings, search, properties, details
   panel, player title and Media Session; task "Read music tags" (worker at 3 min). +2 kB first download (932.5 kB).
   Left: the task/backfill/worker repeat photo details' code (a shared base later, as a refactoring).
-- [ ] **C2.2 Mini player.** A persistent player outside the router outlet that keeps playing while browsing, a queue
+- [x] **C2.2 Mini player.** A persistent player outside the router outlet that keeps playing while browsing, a queue
   ("Play folder", "Add to queue", shuffle, repeat), reusing `sfe-audio-player` and its Media Session link; gapless
   with two audio elements if it holds.
-- [ ] **C2.3 Playlists.** Read `.m3u8`/`.m3u` files (relative paths resolved, missing entries shown), save the queue
+- [x] **C2.3 Playlists.** Read `.m3u8`/`.m3u` files (relative paths resolved, missing entries shown), save the queue
   as one in a folder the user picks: no new storage.
+  C2.2–C2.3 done 2026-12-07 ([mini-player](../../features/mini-player.md), [playlists](../../features/playlists.md);
+  `ebb0a67f`, no migration, no right, no dependency): the bar sits in `App` outside the outlet (`@defer`), plays
+  across pages but not a reload (queue paths kept per browser, `sfe.player.queue` ≤ 500, back paused); one
+  `sfe-audio-player` per track (reports, resume and Media Session unchanged); Play folder pages 200 at a time, a
+  rolling window of 1 000; shuffle of loaded tracks, repeat off/all/one; the viewer's "Keep playing while you
+  browse"; keys Shift+P, `<`, `>`, Shift+Q; `--mini-player-h` lifts the selection bar, toasts and scrubber; **no
+  gapless** (a second player would have to hand over reports and Media Session; MP3/AAC padding anyway). Playlists:
+  `GET files/playlist` (`files.view`, ≤ 2 MB, ≤ 5 000 entries; relative paths with `/` or `\`, absolute/`file:`
+  only inside the library on this server, web addresses never followed, not-allowed shown as missing); a playlist
+  opens as its track list; "Save as a playlist…" is an upload (`files.upload`, relative paths, `#EXTINF`). Left:
+  next track on a locked phone screen untested (iOS may stop it); the save's name-clash question needs a listing.
+  +4.2 kB first download.
 - [ ] ~~**C2.4 Subsonic-compatible API**~~ not built (owner, 2026-12-05). For Symfonium, DSub and similar apps; token auth.
 
 ## C3. Video tracks, chapters, speed, markers — M

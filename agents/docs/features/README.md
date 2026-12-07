@@ -102,6 +102,8 @@ Index, search, tags:
 | [resolution](resolution.md) | width/height, HR/LR marks, `w:`/`h:`/`r:` | `MediaDimensions`, `Core/Search/` |
 | [duration](duration.md) | durations, badges, `d:` | `MediaDimensions`, `DirectoryIndexer` |
 | [photo-details](photo-details.md) | EXIF/XMP/IPTC read at scan time, its columns, the Read photo details task | `PhotoDetailsReader`, `PhotoDetailsTask`, `PhotoDetailsModel` |
+| [mini-player](mini-player.md) | the music player at the bottom of every page: its queue, Play folder, keys, kept per browser | `PlayQueue`, `MiniPlayerComponent`, `queue-tracks.ts` |
+| [playlists](playlists.md) | M3U/M3U8 playlists read, shown, played and saved | `PlaylistEndpoints`, `PlaylistLocations`, `formats/playlist/` |
 | [music-tags](music-tags.md) | tags of audio files read at scan time, their columns, the Read music tags task, `artist:`/`album:`/`genre:`/`year:`, Artist sort | `MusicTagsReader`, `MusicTagsTask`, `SearchMusicTerms` |
 | [picture-stacks](picture-stacks.md) | a RAW file and its JPEG, Live Photos and bursts shown as one tile, acting on all their files | `stack-rules.ts`, `ListingStacks`, `StackPartsComponent` |
 | [office-previews](office-previews.md) | thumbnails from the picture office documents hold, Word documents in the viewer | `OfficeThumbnails`, `WordViewComponent`, `rendered-document.ts` |
