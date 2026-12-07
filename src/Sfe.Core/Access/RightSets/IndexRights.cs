@@ -30,6 +30,18 @@ internal static class IndexRights
             ),
             since: 20
         ),
+        // Not for guests: a collection belongs to an account, and a guest account is often shared by several people.
+        Tenant(
+            Rights.EditCollections,
+            new(Members, W, Readable),
+            new(
+                "Tags",
+                "Make collections",
+                "Put files into collections of your own, in the order you choose, and share a collection with "
+                    + "everyone in the space. Each person sees only the files that they may see."
+            ),
+            since: 24
+        ),
         Tenant(
             Rights.ManageTags,
             new(Administrators, W),

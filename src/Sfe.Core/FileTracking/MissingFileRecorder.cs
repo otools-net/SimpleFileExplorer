@@ -4,7 +4,7 @@ using Otools.Net.Sfe.Core.Data;
 namespace Otools.Net.Sfe.Core.FileTracking;
 
 /// <summary>
-/// Removes files from the index, keeping those with tags, a rating or favourites as <see cref="MissingFile"/>s first so
+/// Removes files from the index, keeping those with tags, a rating, favourites or collections as <see cref="MissingFile"/>s first so
 /// that these can follow them to where they turn up (<see cref="RelinkService"/>). Static, for the indexer: the relink
 /// service depends on the tag service, which depends on the indexer.
 /// </summary>
@@ -56,7 +56,7 @@ internal static class MissingFileRecorder
     )
     {
         var tagged = await files
-            .Where(f => f.TagLinks.Any() || f.Rating != null || f.Marks.Any())
+            .Where(f => f.TagLinks.Any() || f.Rating != null || f.Marks.Any() || f.CollectionItems.Any())
             .Select(f => new
             {
                 f.FullName,
@@ -69,6 +69,7 @@ internal static class MissingFileRecorder
                 f.Rating,
                 TagIds = f.TagLinks.Select(l => l.TagId).ToList(),
                 UserIds = f.Marks.Select(m => m.UserId).ToList(),
+                Places = f.CollectionItems.Select(i => new { i.CollectionId, i.Position }).ToList(),
             })
             .ToListAsync(cancellationToken);
         if (tagged.Count == 0)
@@ -91,6 +92,13 @@ internal static class MissingFileRecorder
                     Rating = file.Rating,
                     TagLinks = file.TagIds.Select(id => new MissingFileTag { TagId = id }).ToList(),
                     Favourites = file.UserIds.Select(id => new MissingFileFavourite { UserId = id }).ToList(),
+                    CollectionItems = file
+                        .Places.Select(p => new MissingFileCollectionItem
+                        {
+                            CollectionId = p.CollectionId,
+                            Position = p.Position,
+                        })
+                        .ToList(),
                 }
             );
         }

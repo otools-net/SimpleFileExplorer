@@ -3,6 +3,7 @@ using Otools.Net.Sfe.Api.Endpoints.AppSettings;
 using Otools.Net.Sfe.Api.Endpoints.ArchiveFiles;
 using Otools.Net.Sfe.Api.Endpoints.Browsing;
 using Otools.Net.Sfe.Api.Endpoints.ChangeFeed;
+using Otools.Net.Sfe.Api.Endpoints.Collections;
 using Otools.Net.Sfe.Api.Endpoints.ConnectionFiles;
 using Otools.Net.Sfe.Api.Endpoints.ConnectionSetup;
 using Otools.Net.Sfe.Api.Endpoints.ConnectionWrites;
@@ -69,6 +70,7 @@ public static class ApiEndpoints
         api.MapPlaybackEndpoints();
         api.MapContinueEndpoints();
         api.MapRatingEndpoints();
+        api.MapCollectionEndpoints();
         api.MapShareLinkEndpoints();
         api.MapPublicShareEndpoints();
         api.MapPublicShareAdminEndpoints();

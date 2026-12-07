@@ -43,6 +43,9 @@ public sealed class MissingFile
     /// <summary>The accounts that had it among their favourites.</summary>
     public List<MissingFileFavourite> Favourites { get; set; } = [];
 
+    /// <summary>The collections it was in, and where.</summary>
+    public List<MissingFileCollectionItem> CollectionItems { get; set; } = [];
+
     /// <inheritdoc/>
     public override string ToString() => FullName;
 }

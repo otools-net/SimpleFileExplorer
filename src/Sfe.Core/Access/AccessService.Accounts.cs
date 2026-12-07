@@ -206,6 +206,24 @@ public sealed partial class AccessService
         return AccessResult<UserInfo>.Ok(info);
     }
 
+    /// <summary>
+    /// The name shown of each account of <paramref name="ids"/> that still exists: its display name, else its user
+    /// name.
+    /// </summary>
+    public async Task<IReadOnlyDictionary<int, string>> ShownNamesAsync(
+        IReadOnlyCollection<int> ids,
+        CancellationToken cancellationToken = default
+    )
+    {
+        if (ids.Count == 0)
+            return new Dictionary<int, string>();
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var list = ids.Distinct().ToList();
+        return await db
+            .Users.Where(u => list.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id, u => u.DisplayName ?? u.UserName, cancellationToken);
+    }
+
     /// <summary>Those of <paramref name="ids"/> that are accounts still.</summary>
     public async Task<IReadOnlySet<int>> ExistingUserIdsAsync(
         IReadOnlyCollection<int> ids,

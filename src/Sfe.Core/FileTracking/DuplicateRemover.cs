@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Otools.Net.Sfe.Core.Collections;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Files.TrashBin;
@@ -166,7 +167,8 @@ public sealed class DuplicateRemover(
     }
 
     /// <summary>
-    /// Gives the copy kept the tags and favourites of the one removed that it lacks (each account's favourites joined),
+    /// Gives the copy kept the tags, favourites and collections of the one removed that it lacks (each account's
+    /// favourites joined; in a collection, the place of the copy removed),
     /// and its rating when the copy kept has none (a rating someone gave the copy kept stays).
     /// </summary>
     private async Task GiveTagsAsync(int removeId, int keepId, CancellationToken cancellationToken)
@@ -188,6 +190,16 @@ public sealed class DuplicateRemover(
             .Select(m => m.UserId)
             .ToListAsync(cancellationToken);
         await FavouriteRows.GiveAsync(db, keepId, userIds, cancellationToken);
+        var places = await db
+            .CollectionItems.Where(i => i.FileId == removeId)
+            .Select(i => new { i.CollectionId, i.Position })
+            .ToListAsync(cancellationToken);
+        await CollectionRows.GiveAsync(
+            db,
+            keepId,
+            [.. places.Select(p => (p.CollectionId, p.Position))],
+            cancellationToken
+        );
 
         var rating = await db
             .Files.Where(f => f.Id == removeId)

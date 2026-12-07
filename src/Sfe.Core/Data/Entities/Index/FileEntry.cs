@@ -152,6 +152,9 @@ public sealed class FileEntry : IndexEntry, ISearchableFile<FileEntry>
     /// <summary>How far each account played it (agents/docs/features/watched-and-resume.md).</summary>
     public List<PlaybackState> PlaybackStates { get; set; } = [];
 
+    /// <summary>The collections it is in (agents/docs/features/collections.md).</summary>
+    public List<CollectionItem> CollectionItems { get; set; } = [];
+
     /// <inheritdoc/>
     public static Expression<Func<FileEntry, int?>> SortRating { get; } = f => f.Rating;
 

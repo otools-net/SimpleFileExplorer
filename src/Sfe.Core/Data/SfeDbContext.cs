@@ -85,6 +85,15 @@ public class SfeDbContext(DbContextOptions<SfeDbContext> options) : DbContext(op
     /// <summary>How far each account played each file.</summary>
     public DbSet<PlaybackState> PlaybackStates => Set<PlaybackState>();
 
+    /// <summary>The collections (albums) of the space's accounts.</summary>
+    public DbSet<Collection> Collections => Set<Collection>();
+
+    /// <summary>The files of each collection, in order.</summary>
+    public DbSet<CollectionItem> CollectionItems => Set<CollectionItem>();
+
+    /// <summary>The collections that held missing files.</summary>
+    public DbSet<MissingFileCollectionItem> MissingFileCollectionItems => Set<MissingFileCollectionItem>();
+
     /// <summary>The saved sync jobs.</summary>
     public DbSet<SyncJob> SyncJobs => Set<SyncJob>();
 
@@ -147,6 +156,7 @@ public class SfeDbContext(DbContextOptions<SfeDbContext> options) : DbContext(op
         RemoteIndexModel.Configure(modelBuilder, dialect);
         SyncModel.Configure(modelBuilder);
         FileMarkModel.Configure(modelBuilder);
+        CollectionModel.Configure(modelBuilder);
         if (dialect.IsPostgres)
             PostgresDates.Configure(modelBuilder);
     }

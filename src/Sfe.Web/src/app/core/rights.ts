@@ -27,6 +27,7 @@ export const Rights = {
     viewTags: 'tags.view',
     assignTags: 'tags.assign',
     rateFiles: 'files.rate',
+    editCollections: 'collections.edit',
     manageTags: 'tags.manage',
     folderDefaultTags: 'tags.folderDefaults',
     scan: 'index.scan',

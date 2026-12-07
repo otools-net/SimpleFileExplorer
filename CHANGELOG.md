@@ -18,6 +18,10 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   addresses that connections may reach: by default, not the server's own computer or its network. The update adds
   two tables to the accounts database, and gives the new right `webhooks.manage` to the Administrators group of each
   space. For programs that use the API, the routes are under `api/v1/webhooks`.
+- **Collections (API)**: the index database can now keep collections, which are albums of files from anywhere in
+  the library, in an order of their own. The update adds three tables to the index database and the right
+  `collections.edit` (Make collections), which the Administrators and Users groups get. For programs that use the
+  API, the routes under `api/v1/collections` are new.
 - **Music tags**: scans now read the tags of audio files: the title, the artist, the album and its artist, the track
   and disc numbers, the year and the genre. SFE reads them in MP3, FLAC, Ogg Vorbis, Opus, M4A, WAV and WMA files, with
   its own reader, and never changes them. The audio player shows the title, with the artist and the album under it,

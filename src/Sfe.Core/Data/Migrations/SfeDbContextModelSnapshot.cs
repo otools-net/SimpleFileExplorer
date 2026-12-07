@@ -23,6 +23,63 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.Collection", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CoverFileId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("OwnerId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Shared")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId");
+
+                    b.HasIndex("Shared");
+
+                    b.ToTable("Collections", "SFE");
+                });
+
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.CollectionItem", b =>
+                {
+                    b.Property<int>("CollectionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("FileId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("Position")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("CollectionId", "FileId");
+
+                    b.HasIndex("FileId");
+
+                    b.HasIndex("CollectionId", "Position");
+
+                    b.ToTable("CollectionItems", "SFE");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.DirectoryEntry", b =>
                 {
                     b.Property<int>("Id")
@@ -355,6 +412,24 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.HasIndex("MissingSince");
 
                     b.ToTable("MissingFiles", "SFE");
+                });
+
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.MissingFileCollectionItem", b =>
+                {
+                    b.Property<int>("MissingFileId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CollectionId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("Position")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("MissingFileId", "CollectionId");
+
+                    b.HasIndex("CollectionId");
+
+                    b.ToTable("MissingFileCollectionItems", "SFE");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.MissingFileFavourite", b =>
@@ -1204,6 +1279,25 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.ToTable("TrashTags", "SFE");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.CollectionItem", b =>
+                {
+                    b.HasOne("Otools.Net.Sfe.Core.Data.Collection", "Collection")
+                        .WithMany("Items")
+                        .HasForeignKey("CollectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Otools.Net.Sfe.Core.Data.FileEntry", "File")
+                        .WithMany("CollectionItems")
+                        .HasForeignKey("FileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Collection");
+
+                    b.Navigation("File");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.DirectoryEntry", b =>
                 {
                     b.HasOne("Otools.Net.Sfe.Core.Data.DirectoryEntry", "Parent")
@@ -1264,6 +1358,25 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Tag");
+                });
+
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.MissingFileCollectionItem", b =>
+                {
+                    b.HasOne("Otools.Net.Sfe.Core.Data.Collection", "Collection")
+                        .WithMany()
+                        .HasForeignKey("CollectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Otools.Net.Sfe.Core.Data.MissingFile", "MissingFile")
+                        .WithMany("CollectionItems")
+                        .HasForeignKey("MissingFileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Collection");
+
+                    b.Navigation("MissingFile");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.MissingFileFavourite", b =>
@@ -1439,6 +1552,11 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.Navigation("Tag");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.Collection", b =>
+                {
+                    b.Navigation("Items");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.DirectoryEntry", b =>
                 {
                     b.Navigation("Directories");
@@ -1448,6 +1566,8 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.FileEntry", b =>
                 {
+                    b.Navigation("CollectionItems");
+
                     b.Navigation("Marks");
 
                     b.Navigation("PlaybackStates");
@@ -1457,6 +1577,8 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.MissingFile", b =>
                 {
+                    b.Navigation("CollectionItems");
+
                     b.Navigation("Favourites");
 
                     b.Navigation("TagLinks");

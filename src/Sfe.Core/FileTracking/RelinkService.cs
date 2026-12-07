@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Core.Access.FolderPolicies;
+using Otools.Net.Sfe.Core.Collections;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Library;
@@ -305,7 +306,7 @@ public sealed class RelinkService(
     }
 
     /// <summary>
-    /// Moves the tags and favourites of the missing file to <paramref name="target"/>, with its rating (unless the
+    /// Moves the tags, favourites and collections of the missing file to <paramref name="target"/>, with its rating (unless the
     /// target has one) and its cached previews, and forgets it.
     /// </summary>
     private async Task RelinkAsync(
@@ -338,6 +339,16 @@ public sealed class RelinkService(
                     .Select(f => f.UserId)
                     .ToListAsync(cancellationToken);
                 await FavouriteRows.GiveAsync(db, target.Id, userIds, cancellationToken);
+                var places = await db
+                    .MissingFileCollectionItems.Where(i => i.MissingFileId == missingId)
+                    .Select(i => new { i.CollectionId, i.Position })
+                    .ToListAsync(cancellationToken);
+                await CollectionRows.GiveAsync(
+                    db,
+                    target.Id,
+                    [.. places.Select(p => (p.CollectionId, p.Position))],
+                    cancellationToken
+                );
                 if (missing.Rating is { } rating)
                 {
                     await db

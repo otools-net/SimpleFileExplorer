@@ -104,6 +104,12 @@ public static class Rights
     /// </summary>
     public const string RateFiles = "files.rate";
 
+    /// <summary>
+    /// Make collections (albums) of the space's files, change one's own and share them with the space
+    /// (agents/docs/features/collections.md).
+    /// </summary>
+    public const string EditCollections = "collections.edit";
+
     /// <summary>Create, rename, colour and delete tags, and clear the tag history.</summary>
     public const string ManageTags = "tags.manage";
 

@@ -5,8 +5,9 @@ namespace Otools.Net.Sfe.Core.Marking;
 
 /// <summary>
 /// Removes the favourites of deleted accounts from a library's index: those of its files (<see cref="FileMark"/>), of
-/// its missing files and of its trash, and how far they played its files (<see cref="PlaybackState"/>). By batches, so
-/// that an account with many rows never holds the tables in one long statement.
+/// its missing files and of its trash, how far they played its files (<see cref="PlaybackState"/>), and their
+/// collections (<see cref="Collection"/>). By batches, so that an account with many rows never holds the tables in one
+/// long statement.
 /// </summary>
 public sealed class FavouriteCleanup(IDbContextFactory<SfeDbContext> dbFactory)
 {
@@ -27,6 +28,7 @@ public sealed class FavouriteCleanup(IDbContextFactory<SfeDbContext> dbFactory)
         );
         accounts.UnionWith(await db.TrashFavourites.Select(f => f.UserId).Distinct().ToListAsync(cancellationToken));
         accounts.UnionWith(await db.PlaybackStates.Select(p => p.UserId).Distinct().ToListAsync(cancellationToken));
+        accounts.UnionWith(await db.Collections.Select(c => c.OwnerId).Distinct().ToListAsync(cancellationToken));
         return accounts;
     }
 
@@ -51,6 +53,7 @@ public sealed class FavouriteCleanup(IDbContextFactory<SfeDbContext> dbFactory)
                 .ExecuteDeleteAsync(cancellationToken);
         }
         removed += await RemovePlaybackAsync(db, userId, cancellationToken);
+        removed += await RemoveCollectionsAsync(db, userId, cancellationToken);
         return removed + await RemoveKeptAsync(db, userId, cancellationToken);
     }
 
@@ -72,6 +75,22 @@ public sealed class FavouriteCleanup(IDbContextFactory<SfeDbContext> dbFactory)
                 .PlaybackStates.Where(p => p.UserId == userId && fileIds.Contains(p.FileId))
                 .ExecuteDeleteAsync(cancellationToken);
         }
+    }
+
+    /// <summary>
+    /// The account's collections, deleted one at a time (each takes its items with it): nobody else can change them.
+    /// </summary>
+    private static async Task<int> RemoveCollectionsAsync(
+        SfeDbContext db,
+        int userId,
+        CancellationToken cancellationToken
+    )
+    {
+        var ids = await db.Collections.Where(c => c.OwnerId == userId).Select(c => c.Id).ToListAsync(cancellationToken);
+        var removed = 0;
+        foreach (var id in ids)
+            removed += await db.Collections.Where(c => c.Id == id).ExecuteDeleteAsync(cancellationToken);
+        return removed;
     }
 
     /// <summary>The account's favourites kept for missing files and in the trash, removed.</summary>
