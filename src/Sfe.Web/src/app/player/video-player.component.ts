@@ -32,10 +32,10 @@ import {
     playerMenuEntries,
     saveFrameEntry,
     seekEntry,
-    SPEEDS,
     speedEntry,
 } from './player-menus';
 import { PlayerFullscreen } from './player-fullscreen';
+import { PlayerSpeed } from './player-speed';
 import { replayShow, PlayerHints } from './player-hints';
 import { PlayerKeyActions, runPlayerKey } from './player-keys';
 import { PlayerSource } from './player-source';
@@ -83,7 +83,7 @@ const CINEMA_KEY = 'sfe.player.cinema';
         '[style.--player-min-width]': "minWidth() + 'px'",
         '(pointermove)': '$event.pointerType === "mouse" && showControls()',
         '(document:fullscreenchange)': 'onFullscreenChange()',
-        '(document:pointerdown)': 'closeSpeedMenu($event)',
+        '(document:pointerdown)': 'speed.closeOutside($event)',
     },
     templateUrl: './video-player.component.html',
 })
@@ -121,18 +121,21 @@ export class VideoPlayerComponent {
     protected readonly paused = signal(true);
     private readonly controls = new ControlsVisibility({
         paused: () => this.video.paused,
-        menuOpen: () => this.speedMenu(),
+        menuOpen: () => this.speed.menuOpen(),
     });
     protected readonly controlsVisible = this.controls.visible;
     protected readonly waiting = signal(false);
     protected readonly fullscreen = signal(false);
     private readonly screen = new PlayerFullscreen(this.host, () => this.video);
     protected readonly muted = signal(false);
-    protected readonly speed = signal(1);
-    protected readonly speedMenu = signal(false);
+    protected readonly speed = new PlayerSpeed({
+        video: () => this.video,
+        player: this.host,
+        showControls: () => this.showControls(),
+    });
     private readonly gestures = new PlayerGestures({
         video: () => this.video,
-        speed: () => this.speed(),
+        speed: () => this.speed.rate(),
         inStreak: (direction, now) => inStreak(this.streak, direction, now),
         stepSeek: (direction, now) => this.stepSeek(direction, now),
         togglePlay: () => this.togglePlay(),
@@ -141,9 +144,6 @@ export class VideoPlayerComponent {
     /** While a held finger plays the video at FAST_RATE. */
     protected readonly fast = this.gestures.fast;
     protected readonly fastRate = FAST_RATE;
-    protected readonly speeds = SPEEDS;
-    /** Room above the button, which the player clips: short players get the rates in two rows, then a scroll bar. */
-    protected speedMenuHeight = 0;
     protected readonly looping = linkedSignal(() => this.loop());
     private readonly source: PlayerSource = new PlayerSource({
         video: () => this.video,
@@ -169,8 +169,8 @@ export class VideoPlayerComponent {
         forward: (): MenuEntry => seekEntry(1, this.seekStep(), () => this.stepSeek(1)),
         speed: (): MenuEntry =>
             speedEntry(
-                () => this.speed(),
-                (rate) => this.setSpeed(rate),
+                () => this.speed.rate(),
+                (rate) => this.speed.set(rate),
             ),
         convert: (): MenuEntry => convertEntry(() => void this.source.useStream()),
         loop: (): MenuEntry => loopEntry(this.looping(), true, () => this.toggleLoop()),
@@ -198,11 +198,11 @@ export class VideoPlayerComponent {
     });
     /** What the player's keys and its part of a context menu run. */
     private readonly actions: PlayerKeyActions & PlayerMenuActions = {
-        speedMenuOpen: () => this.speedMenu(),
-        closeSpeedMenu: () => this.speedMenu.set(false),
+        speedMenuOpen: () => this.speed.menuOpen(),
+        closeSpeedMenu: () => this.speed.menuOpen.set(false),
         togglePlay: () => this.togglePlay(),
         stepSeek: (direction) => this.stepSeek(direction),
-        setSpeed: (rate) => this.setSpeed(rate),
+        setSpeed: (rate) => this.speed.set(rate),
         toggleFullscreen: () => void this.toggleFullscreen(),
         togglePictureInPicture: () => void this.screen.togglePictureInPicture(),
         toggleMute: () => this.toggleMute(),
@@ -260,7 +260,7 @@ export class VideoPlayerComponent {
 
     /** The player's part of a context menu (a right click on the video): its controls, as entries, with their keys. */
     menuEntries(): MenuEntry[] {
-        const state = { paused: this.paused(), speed: () => this.speed(), looping: this.looping() };
+        const state = { paused: this.paused(), speed: () => this.speed.rate(), looping: this.looping() };
         const shown = { ...state, muted: this.muted(), fullscreen: this.fullscreen() };
         return [...playerMenuEntries(shown, this.actions), ...this.kept.menuEntries()];
     }
@@ -294,24 +294,6 @@ export class VideoPlayerComponent {
 
     protected toggleMute(): void {
         this.video.muted = !this.video.muted;
-    }
-
-    protected toggleSpeedMenu(): void {
-        this.speedMenuHeight = Math.max(80, this.host.clientHeight - 64);
-        this.speedMenu.update((open) => !open);
-        this.showControls();
-    }
-
-    protected setSpeed(rate: number): void {
-        this.video.playbackRate = rate;
-        this.speed.set(rate);
-        this.speedMenu.set(false);
-        this.showControls();
-    }
-
-    /** A press anywhere but on the list or its button closes it. */
-    protected closeSpeedMenu(event: Event): void {
-        if (this.speedMenu() && !(event.target as Element).closest?.('.player-speed-wrap')) this.speedMenu.set(false);
     }
 
     /** Jumps one step; repeated taps on the same side within 700 ms add up ("−30 s"). */

@@ -118,30 +118,30 @@
                 type="button"
                 class="player-button player-speed"
                 [title]="texts.speedHint()"
-                [attr.aria-label]="texts.speed(speed())"
+                [attr.aria-label]="texts.speed(speed.rate())"
                 aria-haspopup="true"
-                [attr.aria-expanded]="speedMenu()"
-                (click)="toggleSpeedMenu()"
-            >{{ texts.rate(speed()) }}</button>
-            @if (speedMenu()) {
+                [attr.aria-expanded]="speed.menuOpen()"
+                (click)="speed.toggleMenu()"
+            >{{ texts.rate(speed.rate()) }}</button>
+            @if (speed.menuOpen()) {
                 <!-- On phones a sheet at the bottom of the screen (phone-sheets.css). -->
-                <div class="sheet-backdrop" aria-hidden="true" (click)="speedMenu.set(false)"></div>
+                <div class="sheet-backdrop" aria-hidden="true" (click)="speed.menuOpen.set(false)"></div>
                 <div
                     class="player-speed-menu phone-sheet"
                     role="menu"
                     aria-label="Playback speed"
                     i18n-aria-label
-                    [class.wide]="speedMenuHeight < 200"
-                    [style.max-height.px]="speedMenuHeight"
+                    [class.wide]="speed.menuHeight < 200"
+                    [style.max-height.px]="speed.menuHeight"
                 >
-                    @for (rate of speeds; track rate) {
+                    @for (rate of speed.rates; track rate) {
                         <button
                             type="button"
                             role="menuitemradio"
-                            [class.on]="rate === speed()"
-                            [attr.aria-checked]="rate === speed()"
+                            [class.on]="rate === speed.rate()"
+                            [attr.aria-checked]="rate === speed.rate()"
                             [title]="texts.rateHint(rate)"
-                            (click)="setSpeed(rate)"
+                            (click)="speed.set(rate)"
                         >{{ texts.rate(rate) }}</button>
                     }
                 </div>
