@@ -11,6 +11,26 @@ To use the network drive, you need three things:
 2. You make an access token for the device. The token is the password of the network drive.
 3. You connect the device to the address of the space, with your user name and the token.
 
+## Which apps have been tried with SFE
+
+Only some of the apps on this page have been tried against SFE. The steps for the other apps follow what their makers
+publish, so the names of menus and buttons can be different in your version of the app.
+
+| App | Tried with SFE? |
+|---|---|
+| rclone | Yes. SFE's own checks list, copy, change, rename and delete files with it. |
+| davfs2 (Linux) | Yes, version 1.7.3. SFE's own checks mount it and use it, including its locks. |
+| Windows Explorer and `net use` | Not yet. SFE follows how Windows behaves, as Microsoft describes it. |
+| Microsoft Office | Not yet. SFE follows the locks that Office asks for, as Microsoft describes them. |
+| macOS Finder | Not yet. |
+| GNOME Files and Dolphin (Linux) | Not yet. |
+| Infuse, VLC and nPlayer | Not yet. |
+| KOReader | Not yet. |
+| FolderSync and PhotoSync | Not yet. |
+
+If an app on this page doesn't work as described, tell the people who run your SFE server, or report it to
+the SFE project.
+
 ## Turn on the network drive (administrators)
 
 The network drive is off in every space until an administrator turns it on.

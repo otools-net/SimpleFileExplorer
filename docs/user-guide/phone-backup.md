@@ -5,6 +5,10 @@ A phone app can copy the photos and videos of the camera to SFE by itself, throu
 expect afterwards. To send a few files by hand instead, you can
 [share them to SFE](phones.md#share-files-to-sfe-from-an-android-phone) or upload them in the browser.
 
+PhotoSync, FolderSync and Möbius Sync have not been tried with SFE yet. The steps below follow what the makers of
+these apps publish, so the names of menus and buttons can be different in your version of the app. The
+[network drive page](network-drive.md#which-apps-have-been-tried-with-sfe) lists the apps that have been tried.
+
 ## Before you start
 
 - An administrator must turn on the network drive in the space, and give you the right to use it. See
