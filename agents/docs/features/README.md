@@ -113,6 +113,7 @@ Index, search, tags:
 | [search-history](search-history.md) | last searches per browser | `search-history.service.ts` |
 | [tags](tags.md) | tag model, tag dialogs, picker | `Core/Tagging/`, `app/tags/` |
 | [favourites-and-ratings](favourites-and-ratings.md) | each account's favourites, one shared rating per file, `fav:` / `rating:`, Rating sort | `FavouriteService`, `RatingService`, `library/marks/` |
+| [collections](collections.md) | albums of files in an order of their own, shared with the space or private | `CollectionStore`, `CollectionEndpoints`, `app/collections/` |
 | [watched-and-resume](watched-and-resume.md) | what each account played or read: resume, watched/read state, the Continue card | `PlaybackService`, `ContinueList`, `MediaPlayback` |
 | [scope-tagging](scope-tagging.md) | tagging a whole folder or search | `ScopeTagger`, `ScopeTagsDialog` |
 | [default-tags](default-tags.md) | default tags of folders | `FolderDefaultTags`, `DirectoryIndexer.NewEntry` |

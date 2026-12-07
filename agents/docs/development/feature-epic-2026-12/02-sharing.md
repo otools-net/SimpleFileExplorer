@@ -96,12 +96,22 @@ A1 opens SFE to people with no account: read [security](../security.md) and the
 
 - [x] **A3.0 Decide**: own tables (recommended) vs a tag with order and cover. Write it under Decisions.
   Decided 2026-12-07 (coordinator): **own tables** (README, Decisions). A3.3 waits for the accounts database.
-- [ ] **A3.1 Data and API.** `Collections` (space, owner, name, cover file id, shared with the space or not) and
+- [x] **A3.1 Data and API.** `Collections` (space, owner, name, cover file id, shared with the space or not) and
   `CollectionItems` (collection, file id, position) keyed by the index's file identity so moves keep them
   ([missing-files](../../features/missing-files.md) relinking). Keyset paging; reorder by moving a block. Right
   `collections.edit` (and read through the files' own rights: an item the reader can't see is not shown).
-- [ ] **A3.2 Client.** "Add to collection…" in item menu and selection bar; a collection page reusing the listing
+- [x] **A3.2 Client.** "Add to collection…" in item menu and selection bar; a collection page reusing the listing
   and viewer; drag to reorder (phones: Move up/down); set cover; sidebar section. Docs, e2e.
+  A3.1–A3.2 done 2026-12-07 ([collections](../../features/collections.md); `e5e49d27`…`4e5e8487`, index migration
+  `Collections`: `Collections`, `CollectionItems`, `MissingFileCollectionItems`): positions spaced 2^24 apart (a
+  block takes numbers in between; renumbered only when a gap runs out; no collation needed), keyset on (Position,
+  FileId); caps 10 000 files, 500 collections per account and space, 1 000 per change; right `collections.edit`
+  (since 24, Administrators and Users, not guests); only the owner changes, shared ones read by anyone with
+  `library.browse` (403 on changes), private ones 404 to others; items filtered by each reader's folder rules (SQL
+  then `Seen`); a cover shown only to readers who see it; missing files kept like favourites and put back when
+  relinked; deleted files leave (cascade), the trash keeps no membership; duplicate removal moves places to the kept
+  copy; the page is the listing's `?col=` mode (counted as a search: paste and the background menu are off there),
+  drag on desktop, Move up/down on phones; no `in:` search term. +6.2 kB first download (948.1 kB).
 - [ ] **A3.3 Share a collection** as one A1 link (target kind collection).
 
 ## A5. Descriptions and comments — M
