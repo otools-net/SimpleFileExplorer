@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Core.Files.DiskAccess;
 using Otools.Net.Sfe.Core.Files.FileChanges;
+using Otools.Net.Sfe.Core.Files.Quotas;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Options;
 
@@ -16,6 +17,7 @@ public sealed class JobCopies(
     LibraryCopies copies,
     ScanCoordinator scans,
     PartialItems partials,
+    SpaceQuotas quotas,
     IOptionsMonitor<SfeOptions> options,
     ILogger<FileJobs> logger
 )
@@ -25,6 +27,8 @@ public sealed class JobCopies(
         var needed = JobPaths.SizeOf(item.Source);
         if (NoRoom(item, needed) is { } noRoom)
             return noRoom;
+        if (await quotas.RefusalAsync(item.Destination, needed, null, cancellationToken) is { } full)
+            return OverQuota(item, full);
         // Written as name.sfe-partial, listed at once with its progress, renamed when whole.
         var folder = Path.GetDirectoryName(item.Destination)!;
         var partial = PartialItems.FreeName(folder, Path.GetFileName(item.Destination));
@@ -35,6 +39,7 @@ public sealed class JobCopies(
         job.Partials.Add(partial);
         var destination = await WriteAsync(job, item, copy, needed, cancellationToken);
 
+        quotas.Wrote(destination, needed);
         var destinationPath = LibraryClashes.Join(JobPaths.Parent(item.DestinationPath), Path.GetFileName(destination));
         await IndexCopyAsync(
             job,
@@ -110,6 +115,10 @@ public sealed class JobCopies(
                 + $"{margin / 1024 / 1024:N0} MB free."
         );
     }
+
+    /// <summary>The item refused by the storage limit of the home folder it would go to.</summary>
+    internal static FileJobItem OverQuota(JobItem item, QuotaRefusal refusal) =>
+        new(item.Path, null, FileOperationStatus.Failed, refusal.Message($"“{JobPaths.Base(item.Path)}”"));
 
     /// <summary>
     /// The copy indexed (a file now, a folder by a scan), with previews and, when asked, the originals' tags; a failure

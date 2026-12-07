@@ -126,6 +126,10 @@ public static partial class TextEndpoints
             OverwriteStatus.IsLink => Conflict(result.Message, IsLinkType),
             OverwriteStatus.ReadOnly => Conflict(result.Message, ReadOnlyType),
             OverwriteStatus.ScanRunning => Conflict(result.Message, FileEndpoints.ScanRunningType),
+            OverwriteStatus.OverQuota => TypedResults.Problem(
+                result.Message,
+                statusCode: StatusCodes.Status507InsufficientStorage
+            ),
             _ => TypedResults.Problem(result.Message, statusCode: StatusCodes.Status500InternalServerError),
         };
     }

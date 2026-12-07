@@ -231,6 +231,10 @@ public static class UploadEndpoints
             FileOperationStatus.Conflict => TypedResults.Conflict(result.Upload!),
             FileOperationStatus.NotFound => TypedResults.NotFound(),
             _ when result.Damaged => Damaged(),
+            FileOperationStatus.Failed => TypedResults.Problem(
+                result.Message,
+                statusCode: StatusCodes.Status507InsufficientStorage
+            ),
             _ => TypedResults.Problem(result.Message, statusCode: StatusCodes.Status400BadRequest),
         };
     }

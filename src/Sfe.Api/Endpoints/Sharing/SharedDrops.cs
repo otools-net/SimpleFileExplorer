@@ -73,10 +73,17 @@ public sealed partial class SharedDrops(PublicShareGuests guests, ShareGates gat
             FileOperationStatus.Done => DropAnswer.Done(result.Upload),
             FileOperationStatus.Invalid => DropAnswer.Invalid(result.Message!),
             FileOperationStatus.Conflict => DropAnswer.Busy,
-            FileOperationStatus.Failed => DropAnswer.NoRoom(result.Message!),
+            FileOperationStatus.Failed => DropAnswer.NoRoom(GuestMessage(result)),
             _ => DropAnswer.Gone,
         };
     }
+
+    /// <summary>
+    /// Why there is no room, as a guest may read it: a home folder's limit is the owner's business (the folder's name
+    /// and its room stay unsaid, as the link's own total does).
+    /// </summary>
+    private static string GuestMessage(UploadChunkResult result) =>
+        result.OverQuota ? "There is no room left in this folder for more files." : result.Message!;
 
     /// <summary>A chunk of a guest's file, at the offset the server has.</summary>
     internal async Task<DropAnswer> AppendAsync(SharedScope scope, DropChunk chunk, CancellationToken token)
@@ -95,6 +102,7 @@ public sealed partial class SharedDrops(PublicShareGuests guests, ShareGates gat
             FileOperationStatus.Conflict => DropAnswer.Elsewhere(result.Upload!),
             FileOperationStatus.NotFound => DropAnswer.Gone,
             _ when result.Damaged => DropAnswer.Damaged,
+            FileOperationStatus.Failed => DropAnswer.NoRoom(GuestMessage(result)),
             _ => DropAnswer.Invalid(result.Message!),
         };
     }

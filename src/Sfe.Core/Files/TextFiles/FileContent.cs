@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
+using Otools.Net.Sfe.Core.Files.Quotas;
 using Otools.Net.Sfe.Core.Files.Writing;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Paths;
@@ -15,6 +16,7 @@ public sealed partial class FileContent(
     LibraryPaths paths,
     ScanCoordinator scans,
     ContentSwaps swaps,
+    SpaceQuotas quotas,
     ILogger<FileContent> logger
 )
 {

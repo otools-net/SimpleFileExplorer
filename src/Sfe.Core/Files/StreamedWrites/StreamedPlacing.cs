@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Otools.Net.Sfe.Core.Files.Quotas;
 using Otools.Net.Sfe.Core.Files.Writing;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Library;
@@ -16,6 +17,7 @@ public sealed class StreamedPlacing(
     ContentSwaps swaps,
     DirectoryIndexer indexer,
     LibraryBrowser browser,
+    SpaceQuotas quotas,
     ILogger<StreamedPlacing> logger
 )
 {
@@ -45,6 +47,7 @@ public sealed class StreamedPlacing(
                 return (StreamedStatus.Unwritable, null);
             // An empty file has nothing to keep (Windows makes one before sending the content).
             var keep = request.KeepVersion && there.Length > 0;
+            quotas.Wrote(file.Target, file.Written - there.Length);
             var trashId = await swaps.PutInPlaceAsync(file.Partial, file.Target, file.Canonical, keep, request.Actor);
             file.Placed = true;
             SetModified(file, request);
@@ -67,6 +70,7 @@ public sealed class StreamedPlacing(
     {
         File.Move(file.Partial, file.Target, overwrite: false);
         file.Placed = true;
+        quotas.Wrote(file.Target, file.Written);
         SetModified(file, request);
         try
         {

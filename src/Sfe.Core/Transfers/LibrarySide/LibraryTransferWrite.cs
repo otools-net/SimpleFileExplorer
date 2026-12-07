@@ -44,6 +44,7 @@ internal sealed class LibraryTransferWrite(
 
     public async Task<TransferEntry> CommitAsync(CancellationToken cancellationToken)
     {
+        var written = partial.Length;
         await partial.DisposeAsync();
         var name = Path.GetFileName(destination);
         if (File.Exists(destination) || Directory.Exists(destination))
@@ -51,6 +52,7 @@ internal sealed class LibraryTransferWrite(
         try
         {
             Place();
+            side.Quotas.Wrote(destination, written);
         }
         catch (IOException) when (File.Exists(destination) || Directory.Exists(destination))
         {

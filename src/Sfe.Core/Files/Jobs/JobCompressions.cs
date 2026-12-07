@@ -5,6 +5,7 @@ using Otools.Net.Sfe.Core.Files.Compression.Catalogs;
 using Otools.Net.Sfe.Core.Files.Compression.Writing;
 using Otools.Net.Sfe.Core.Files.DiskAccess;
 using Otools.Net.Sfe.Core.Files.FileChanges;
+using Otools.Net.Sfe.Core.Files.Quotas;
 using Otools.Net.Sfe.Core.Files.ZipArchives;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Options;
@@ -26,7 +27,8 @@ public sealed class JobCompressions(
     IOptionsMonitor<SfeOptions> options,
     ILogger<FileJobs> logger,
     Archives archives,
-    ArchiveBuildGate gates
+    ArchiveBuildGate gates,
+    SpaceQuotas quotas
 )
 {
     private const int CopyBuffer = 1 << 20;
@@ -111,6 +113,8 @@ public sealed class JobCompressions(
             var noRoom = $"“{name}” was not made: the drive would keep less than {margin / 1024 / 1024:N0} MB free.";
             return (null, new FileJobItem(label, null, FileOperationStatus.Failed, noRoom));
         }
+        if (await quotas.RefusalAsync(Path.Join(target.Full, name), bound, null, cancellationToken) is { } full)
+            return (null, new FileJobItem(label, null, FileOperationStatus.Failed, full.Message($"“{name}”")));
 
         return (
             new CompressionRun(job, label, chosen, access, name, level, target.Path, target.Full, margin, settings),

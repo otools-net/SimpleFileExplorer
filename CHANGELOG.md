@@ -24,6 +24,18 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   too. The trash doesn't count. Administrators see what each home folder holds with the new route
   `api/v1/access/quotas`, and an account sees its own with `api/v1/me/quota`. The update adds a table and a column to
   the accounts database.
+- **Storage limits**: administrators can now limit how much each account's home folder may hold. A space has a
+  default limit for every home folder, and an account can have its own limit, or no limit at all. SFE counts what
+  each home folder holds from the sizes in the index, and the count follows what SFE does: uploads, copies, moves,
+  deletes, restores from the trash, the network drive and the editors. A scan counts again the home folders that it
+  went over, so files that were added outside SFE count too. The trash doesn't count. When something doesn't fit,
+  SFE refuses it and says how much room is left: an upload when it starts and at each part, a copy or a move into the
+  home folder, an extraction, a zip, a transfer from a connection, a save in an editor, and a file sent through the
+  network drive (with the status 507). Files that guests send through a drop link count against the home folder that
+  they land in, and guests are only told that the folder is full. An account with a limit can't choose another home
+  folder. The network drive's quota properties now tell the room that the limit leaves. The update adds a table and a
+  column to the accounts database, and no account has a limit until an administrator sets one. For programs that use
+  the API, the routes are `api/v1/access/quotas` and `api/v1/me/quota`.
 - **Webhooks**: SFE can now tell other programs, such as Home Assistant, ntfy, Gotify or n8n, what happens in a
   space. A webhook is an address that SFE calls with a short JSON message when files are added, when a scan or a sync
   of a connection ends, or when a background task fails. Files that arrive together make one message, with how many

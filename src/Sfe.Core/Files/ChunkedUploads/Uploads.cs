@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Core.Files.DiskAccess;
 using Otools.Net.Sfe.Core.Files.FileChanges;
+using Otools.Net.Sfe.Core.Files.Quotas;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Options.FileHandling;
 using Otools.Net.Sfe.Core.Paths;
@@ -19,6 +20,7 @@ public sealed class Uploads(
     LibraryPaths paths,
     UploadRecords records,
     UploadPlaces places,
+    SpaceQuotas quotas,
     IOptionsMonitor<SfeOptions> options,
     ILogger<Uploads> logger
 )
@@ -65,6 +67,20 @@ public sealed class Uploads(
         if (RoomOrCountRefusal(start, targetFull, actor) is { } refused)
             return refused;
 
+        // Checked and recorded under one hold: two uploads at once can't both take the last room of a home folder.
+        using var hold = await quotas.HoldAsync(cancellationToken);
+        if (
+            await quotas.RefusalAsync(TargetFolder(targetFull, start.Name!), start.Size, null, cancellationToken) is
+            { } full
+        )
+        {
+            return new UploadChunkResult(
+                FileOperationStatus.Failed,
+                null,
+                full.Message($"“{Base(start.Name!)}”"),
+                OverQuota: true
+            );
+        }
         var now = DateTimeOffset.UtcNow;
         var upload = new UploadInfo(
             Guid.NewGuid().ToString("N"),
@@ -217,6 +233,13 @@ public sealed class Uploads(
             return;
         _lastSweep = now;
         RemoveAbandoned();
+    }
+
+    /// <summary>The folder the file lands in: the target, or a folder of a folder upload below it.</summary>
+    private static string TargetFolder(string targetFull, string name)
+    {
+        var folders = Clean(name).Split('/')[..^1];
+        return folders.Length == 0 ? targetFull : Path.Join([targetFull, .. folders]);
     }
 
     private long Margin => Math.Max(0, Settings.MinimumFreeSpaceMegabytes) * 1024L * 1024;

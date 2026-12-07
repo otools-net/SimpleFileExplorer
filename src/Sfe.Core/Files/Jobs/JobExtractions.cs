@@ -5,6 +5,7 @@ using Otools.Net.Sfe.Core.Files.Compression;
 using Otools.Net.Sfe.Core.Files.Compression.Extraction;
 using Otools.Net.Sfe.Core.Files.DiskAccess;
 using Otools.Net.Sfe.Core.Files.FileChanges;
+using Otools.Net.Sfe.Core.Files.Quotas;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Paths;
@@ -23,6 +24,7 @@ public sealed class JobExtractions(
     ScanCoordinator scans,
     PartialItems partials,
     ExtractedPlacing placing,
+    SpaceQuotas quotas,
     IOptionsMonitor<SfeOptions> options,
     ILogger<FileJobs> logger
 )
@@ -134,6 +136,7 @@ public sealed class JobExtractions(
             Directory.CreateDirectory(run.Partial);
             partials.Writes(job, run.Partial, run.Stem, JobPaths.SizeOf(archive.Source));
             var maxFullPath = await pathLength.LimitAsync(cancellationToken);
+            var room = await quotas.RoomAtAsync(run.Partial, cancellationToken);
             var request = new ExtractRequest(
                 archive.Source,
                 archive.Format,
@@ -143,7 +146,10 @@ public sealed class JobExtractions(
                 LimitsOf(settings, maxFullPath)
             )
             {
-                Reserve = FreeSpaceCheck(run.Partial, archive.Name, JobPaths.Margin(settings)),
+                Reserve = Both(
+                    FreeSpaceCheck(run.Partial, archive.Name, JobPaths.Margin(settings)),
+                    QuotaCheck(room, archive.Name)
+                ),
                 Read = job.SetBytes,
             };
             return (ArchiveExtractor.Extract(request, cancellationToken), null);
@@ -195,6 +201,34 @@ public sealed class JobExtractions(
             }
         };
     }
+
+    /// <summary>
+    /// Told each file's size before it is written: what is extracted together must fit in the room that the home
+    /// folder's storage limit leaves (<paramref name="room"/>, read at the start; null where no limit holds).
+    /// </summary>
+    private static Action<long>? QuotaCheck((long Left, QuotaRoom Room)? room, string name)
+    {
+        if (room is not { } limit)
+            return null;
+        var extracted = 0L;
+        return size =>
+        {
+            extracted += size;
+            if (extracted <= limit.Left)
+                return;
+            var refusal = new QuotaRefusal(limit.Room.Home, limit.Room.LimitBytes, limit.Left);
+            throw new NoRoomException(refusal.Message($"What “{name}” holds"));
+        };
+    }
+
+    private static Action<long> Both(Action<long> first, Action<long>? second) =>
+        second is null
+            ? first
+            : size =>
+            {
+                first(size);
+                second(size);
+            };
 
     /// <summary>What a refusal of the archive says: a password needed or wrong, or the archive's failure.</summary>
     private static FileJobItem ExtractFailure(ExtractionRun run, ArchiveException error)

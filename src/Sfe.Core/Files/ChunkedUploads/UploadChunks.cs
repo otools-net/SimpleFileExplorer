@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Files.FileChanges;
+using Otools.Net.Sfe.Core.Files.Quotas;
+using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Core.Files.ChunkedUploads;
 
@@ -8,7 +10,11 @@ namespace Otools.Net.Sfe.Core.Files.ChunkedUploads;
 /// The chunks of an upload (agents/docs/features/uploads.md), appended at the offset the server has: a chunk at another
 /// offset is refused with the current one, so a browser that lost a reply resends from there.
 /// </summary>
-public sealed class UploadChunks(UploadRecords records, ILogger<Uploads> logger)
+/// <remarks>
+/// Each chunk is checked against the storage limit of the home folder it goes to (agents/docs/features/quotas.md):
+/// the limit may have been lowered, or the folder filled by other writes, since the upload started.
+/// </remarks>
+public sealed class UploadChunks(UploadRecords records, LibraryPaths paths, SpaceQuotas quotas, ILogger<Uploads> logger)
 {
     /// <summary>
     /// Appends <paramref name="body"/> at <paramref name="offset"/>: refused
@@ -46,6 +52,8 @@ public sealed class UploadChunks(UploadRecords records, ILogger<Uploads> logger)
                 );
             }
 
+            if (await QuotaRefusalAsync(upload, cancellationToken) is { } full)
+                return full;
             var (received, refused) = await WriteAsync(upload, body, sha256, cancellationToken);
             if (refused is not null)
                 return refused;
@@ -118,6 +126,23 @@ public sealed class UploadChunks(UploadRecords records, ILogger<Uploads> logger)
             part.SetLength(upload.Received);
             throw;
         }
+    }
+
+    /// <summary>The chunk refused when the upload no longer fits in the home folder it goes to.</summary>
+    private async Task<UploadChunkResult?> QuotaRefusalAsync(UploadInfo upload, CancellationToken cancellationToken)
+    {
+        var name = upload.Name.Split('/');
+        var folder = Uploads.Join(upload.Target, string.Join('/', name[..^1]).TrimEnd('/'));
+        if (!paths.TryResolve(folder.TrimEnd('/'), out var full))
+            return null;
+        return await quotas.RefusalAsync(full, upload.Size, upload.Id, cancellationToken) is { } refusal
+            ? new UploadChunkResult(
+                FileOperationStatus.Failed,
+                upload,
+                refusal.Message($"“{name[^1]}”"),
+                OverQuota: true
+            )
+            : null;
     }
 
     private static UploadChunkResult TooMuch(UploadInfo upload, bool chunkTooLarge) =>

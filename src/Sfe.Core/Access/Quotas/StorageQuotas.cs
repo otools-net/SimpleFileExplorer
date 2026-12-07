@@ -61,14 +61,17 @@ public sealed class StorageQuotas(
     {
         var at = clock.GetUtcNow().UtcDateTime;
         (await LedgerAsync(tenantId, cancellationToken)).Counted(count, bytes, at);
-        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var row = await RowAsync(db, tenantId, count.UserId, cancellationToken);
-        if (row is null)
-            return;
-        row.UsedBytes = bytes;
-        row.CountedPath = count.Home;
-        row.CountedAt = at;
-        await db.SaveChangesAsync(cancellationToken);
+        await ChangeRowAsync(
+            tenantId,
+            count.UserId,
+            row =>
+            {
+                row.UsedBytes = bytes;
+                row.CountedPath = count.Home;
+                row.CountedAt = at;
+            },
+            cancellationToken
+        );
     }
 
     /// <summary>The space's accounts with their home folders, use and limits.</summary>
@@ -103,12 +106,7 @@ public sealed class StorageQuotas(
     /// <summary>Sets an account's own limit in the space (null follows the default, 0 is none).</summary>
     public async Task SetLimitAsync(int tenantId, int userId, long? megabytes, CancellationToken cancellationToken)
     {
-        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var row = await RowAsync(db, tenantId, userId, cancellationToken);
-        if (row is null)
-            return;
-        row.LimitMegabytes = megabytes;
-        await db.SaveChangesAsync(cancellationToken);
+        await ChangeRowAsync(tenantId, userId, row => row.LimitMegabytes = megabytes, cancellationToken);
         HomesChanged(tenantId);
     }
 
@@ -158,6 +156,32 @@ public sealed class StorageQuotas(
 
     private bool IsCurrent(QuotaLedger ledger) =>
         ledger.Version == changes.Version && clock.GetUtcNow() - ledger.ReadAt < timings.Reload;
+
+    /// <summary>
+    /// The account's row in the space changed, made when missing (nothing when the account or space is gone). A row
+    /// that a count made at the same moment is changed in a second try.
+    /// </summary>
+    private async Task ChangeRowAsync(
+        int tenantId,
+        int userId,
+        Action<StorageQuota> change,
+        CancellationToken cancellationToken
+    )
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+            if (await RowAsync(db, tenantId, userId, cancellationToken) is not { } row)
+                return;
+            change(row);
+            try
+            {
+                await db.SaveChangesAsync(cancellationToken);
+                return;
+            }
+            catch (DbUpdateException) when (attempt == 1) { }
+        }
+    }
 
     /// <summary>The account's row in the space, made when missing; null when the account or space is gone.</summary>
     private static async Task<StorageQuota?> RowAsync(

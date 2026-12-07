@@ -1,20 +1,40 @@
 using Otools.Net.Sfe.Api.Endpoints.Browsing;
 using Otools.Net.Sfe.Core.Files.DiskAccess;
+using Otools.Net.Sfe.Core.Files.Quotas;
 using Otools.Net.Sfe.Core.Files.TrashBin;
 
 namespace Otools.Net.Sfe.Api.Endpoints.WebDav;
 
 /// <summary>
 /// The quota properties of a folder (RFC 4331): its volume's space, read as the storage bar reads it and shared with
-/// it (<see cref="StorageUsageCache"/>), minus the free space copies and uploads keep. Read once per PROPFIND, for
-/// the folder asked and its sub-folders alike (F5 will give each account its own quota).
+/// it (<see cref="StorageUsageCache"/>), minus the free space copies and uploads keep; inside a home folder with a
+/// storage limit (agents/docs/features/quotas.md), what the folder holds and the room its limit leaves, when that is
+/// less. Read once per PROPFIND, for the folder asked and its sub-folders alike.
 /// </summary>
 public static class DavQuotas
 {
     private static readonly TimeSpan DiskWait = TimeSpan.FromSeconds(5);
 
-    /// <summary>The quota of <paramref name="folder"/>'s volume; null when the volume doesn't tell, or is slow.</summary>
+    /// <summary>The quota of <paramref name="folder"/>: its volume's, or its home folder's limit.</summary>
     public static async Task<DavQuota?> OfAsync(
+        DavSpace space,
+        DavPlace folder,
+        StorageUsageCache cache,
+        CancellationToken cancellationToken
+    )
+    {
+        var disk = await OfVolumeAsync(space, folder, cache, cancellationToken);
+        var quotas = space.Services.GetRequiredService<SpaceQuotas>();
+        if (await quotas.RoomAtAsync(folder.Info.FullName, cancellationToken) is not { } room)
+            return disk;
+        var available = disk is null ? room.Left : Math.Min(room.Left, disk.Available);
+        return new DavQuota(room.Room.UsedBytes, available);
+    }
+
+    /// <summary>
+    /// The quota of <paramref name="folder"/>'s volume; null when the volume doesn't tell, or is slow.
+    /// </summary>
+    private static async Task<DavQuota?> OfVolumeAsync(
         DavSpace space,
         DavPlace folder,
         StorageUsageCache cache,

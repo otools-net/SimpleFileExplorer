@@ -4,6 +4,7 @@ using Otools.Net.Sfe.Core.Access.FolderPolicies;
 using Otools.Net.Sfe.Core.Files.DiskAccess;
 using Otools.Net.Sfe.Core.Files.FileChanges;
 using Otools.Net.Sfe.Core.Files.MovedPaths;
+using Otools.Net.Sfe.Core.Files.Quotas;
 using Otools.Net.Sfe.Core.Indexing;
 
 namespace Otools.Net.Sfe.Core.Files.Jobs;
@@ -17,7 +18,8 @@ public sealed class JobMoves(
     PathMoves moves,
     TenantBinding tenant,
     ILogger<FileJobs> logger,
-    FolderRuleService rules
+    FolderRuleService rules,
+    SpaceQuotas quotas
 )
 {
     internal async Task<FileJobItem> MoveAsync(JobRun job, JobItem item, CancellationToken cancellationToken)
@@ -26,6 +28,9 @@ public sealed class JobMoves(
         if (hold is null)
             return LibraryClashes.ScanRunning(item.Path);
 
+        var (arriving, full) = await QuotaCheckAsync(item, cancellationToken);
+        if (full is not null)
+            return JobCopies.OverQuota(item, full);
         var (ruleMove, refusal) = await BeginRuleMoveAsync(job, item, cancellationToken);
         if (refusal is not null)
             return refusal;
@@ -42,6 +47,7 @@ public sealed class JobMoves(
                     await ruleMove.AbortAsync(CancellationToken.None);
                 throw;
             }
+            quotas.Wrote(item.Destination, arriving);
             // The disk has changed: what follows is not stopped by a cancel.
             await moves.MoveAsync(item.Source, item.Destination, item.IsFolder, CancellationToken.None);
             if (ruleMove is not null)
@@ -54,6 +60,23 @@ public sealed class JobMoves(
             item.DestinationPath
         );
         return new FileJobItem(item.Path, item.DestinationPath, FileOperationStatus.Done);
+    }
+
+    /// <summary>
+    /// What the move brings into a home folder with a storage limit (agents/docs/features/quotas.md), and whether it
+    /// is refused: measured only when it enters a limited home folder that doesn't already hold it.
+    /// </summary>
+    private async Task<(long Arriving, QuotaRefusal? Refusal)> QuotaCheckAsync(
+        JobItem item,
+        CancellationToken cancellationToken
+    )
+    {
+        if (await quotas.RoomAtAsync(item.Destination, cancellationToken) is not { } room)
+            return (0, null);
+        if (FolderPolicy.IsSameOrBelow(item.SourcePath, room.Room.Home))
+            return (0, null);
+        var size = JobPaths.SizeOf(item.Source);
+        return (size, await quotas.RefusalAsync(item.Destination, size, null, cancellationToken));
     }
 
     /// <summary>

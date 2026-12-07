@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Files.Jobs;
+using Otools.Net.Sfe.Core.Files.Quotas;
 using Otools.Net.Sfe.Core.Files.TrashBin;
 using Otools.Net.Sfe.Core.Files.Writing;
 using Otools.Net.Sfe.Core.Indexing;
@@ -24,6 +25,7 @@ public sealed class LibraryTransfers(
     LibraryBrowser browser,
     ScanCoordinator scans,
     Trash trash,
+    SpaceQuotas quotas,
     IOptionsMonitor<SfeOptions> options,
     ILogger<LibraryTransferEndpoint> logger
 )
@@ -34,6 +36,7 @@ public sealed class LibraryTransfers(
     internal LibraryBrowser Browser => browser;
     internal ScanCoordinator Scans => scans;
     internal Trash Trash => trash;
+    internal SpaceQuotas Quotas => quotas;
     internal ItemsBeingWritten Writing => browser.Writing;
     internal FileManagementOptions Files => options.CurrentValue.Files;
     internal ILogger Logger => logger;

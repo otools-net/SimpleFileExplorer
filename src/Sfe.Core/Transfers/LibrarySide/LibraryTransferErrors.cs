@@ -26,6 +26,11 @@ internal static class LibraryTransferErrors
             $"The drive would keep less than {marginBytes / 1024 / 1024:N0} MB free (the library's minimum)."
         );
 
+    /// <summary>
+    /// Refused by the storage limit of the home folder it would go to (agents/docs/features/quotas.md).
+    /// </summary>
+    public static RemoteStorageException OverQuota(string message) => new(RemoteErrorKind.TooLarge, message);
+
     /// <summary>What the disk refused, with the words the library's own operations use.</summary>
     public static RemoteStorageException FromDisk(Exception ex, string what)
     {

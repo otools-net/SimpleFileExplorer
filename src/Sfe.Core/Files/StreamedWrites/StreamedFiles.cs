@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Core.Files.DiskAccess;
 using Otools.Net.Sfe.Core.Files.FileChanges;
 using Otools.Net.Sfe.Core.Files.Jobs;
+using Otools.Net.Sfe.Core.Files.Quotas;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Paths;
@@ -22,6 +23,7 @@ public sealed class StreamedFiles(
     NewNameChecks names,
     IndexPathLength pathLength,
     LibraryBrowser browser,
+    SpaceQuotas quotas,
     IOptionsMonitor<SfeOptions> options,
     ILogger<StreamedFiles> logger
 )
@@ -56,6 +58,8 @@ public sealed class StreamedFiles(
             return (StreamedStatus.Invalid, null);
         if (Refusal(folder, length ?? 0) is { } refused)
             return (refused, null);
+        if (await OverQuotaAsync(target, length ?? 0, cancellationToken))
+            return (StreamedStatus.NoRoom, null);
         return Open(folder, target, paths.ToRelative(target)!, name);
     }
 
@@ -81,9 +85,14 @@ public sealed class StreamedFiles(
                 nextCheck = file.Written + JobPaths.FreeSpaceStep;
                 if (Refusal(Path.GetDirectoryName(file.Target)!, 0) is { } refused)
                     return refused;
+                if (await OverQuotaAsync(file.Target, file.Written, cancellationToken))
+                    return StreamedStatus.NoRoom;
                 if (OverMaximum(file.Written))
                     return StreamedStatus.TooLarge;
             }
+            // A body of unknown length shorter than a step is checked once, whole.
+            if (await OverQuotaAsync(file.Target, file.Written, cancellationToken))
+                return StreamedStatus.NoRoom;
             await file.CloseAsync(cancellationToken);
             return StreamedStatus.Done;
         }
@@ -118,6 +127,17 @@ public sealed class StreamedFiles(
             return StreamedStatus.TooLarge;
         var margin = JobPaths.Margin(options.CurrentValue);
         return DiskSpace.FreeBytes(folder) is { } free && free - length < margin ? StreamedStatus.NoRoom : null;
+    }
+
+    /// <summary>
+    /// Whether <paramref name="length"/> bytes at <paramref name="target"/> would pass the storage limit of a home
+    /// folder holding it (agents/docs/features/quotas.md); a file written over counts only for what it adds.
+    /// </summary>
+    private async Task<bool> OverQuotaAsync(string target, long length, CancellationToken cancellationToken)
+    {
+        var there = new FileInfo(target);
+        var adds = length - (there.Exists ? there.Length : 0);
+        return await quotas.RefusalAsync(target, adds, null, cancellationToken) is not null;
     }
 
     private bool OverMaximum(long length) =>

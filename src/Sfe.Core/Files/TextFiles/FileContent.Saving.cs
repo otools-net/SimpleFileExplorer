@@ -54,6 +54,8 @@ public sealed partial class FileContent
 
             if (await ChangedSinceAsync(file.Full, ifMatch, cancellationToken) is { } changed)
                 return changed;
+            if (await OverQuotaAsync(file, content, cancellationToken) is { } full)
+                return full;
             ForgetOldSessions();
             var key = (actor.AccountId, session, file.Canonical.ToLowerInvariant());
             int? trashId = null;
@@ -76,6 +78,24 @@ public sealed partial class FileContent
         {
             _writing.Release();
         }
+    }
+
+    /// <summary>The save refused when what it adds doesn't fit in the home folder holding the file.</summary>
+    private async Task<OverwriteResult?> OverQuotaAsync(
+        SavedFile file,
+        Stream content,
+        CancellationToken cancellationToken
+    )
+    {
+        if (!content.CanSeek)
+            return null;
+        var adds = content.Length - content.Position - new FileInfo(file.Full).Length;
+        if (adds <= 0 || await quotas.RefusalAsync(file.Full, adds, null, cancellationToken) is not { } refusal)
+            return null;
+        return new OverwriteResult(
+            OverwriteStatus.OverQuota,
+            Message: refusal.Message($"The new content of “{Path.GetFileName(file.Full)}”")
+        );
     }
 
     private void ForgetOldSessions()

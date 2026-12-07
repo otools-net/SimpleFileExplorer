@@ -23,4 +23,10 @@ public enum OverwriteStatus
 
     /// <summary>The disk refused (in use, no write access, the previous version couldn't be kept).</summary>
     Failed,
+
+    /// <summary>
+    /// What the new content adds would pass the storage limit of the home folder holding the file
+    /// (agents/docs/features/quotas.md).
+    /// </summary>
+    OverQuota,
 }

@@ -44,6 +44,9 @@ public sealed class LibraryTransferEndpoint : ITransferEndpoint
 
     private LibraryPaths Paths => _library.Paths;
 
+    /// <summary>The storage limits of the home folders it writes into.</summary>
+    internal Files.Quotas.SpaceQuotas Quotas => _library.Quotas;
+
     /// <summary>The tags carried with the files (none without it).</summary>
     internal LibraryTransferTags? Tags { get; init; }
 
@@ -112,6 +115,8 @@ public sealed class LibraryTransferEndpoint : ITransferEndpoint
         if (LibraryClashes.Taken(folderFull)(name))
             throw Exists(name);
         CheckRoom(folderFull, size);
+        if (await _library.Quotas.RefusalAsync(destination, size, null, cancellationToken) is { } full)
+            throw OverQuota(full.Message($"“{name}”"));
 
         var hold = _library.Scans.TryBeginOperation(destination) ?? throw ScanRunning();
         try

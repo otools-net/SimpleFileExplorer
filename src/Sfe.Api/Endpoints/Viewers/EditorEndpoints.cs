@@ -290,6 +290,10 @@ public static class EditorEndpoints
             (_, OverwriteStatus.IsLink) => Conflict(result.Message, TextEndpoints.IsLinkType),
             (_, OverwriteStatus.ReadOnly) => Conflict(result.Message, TextEndpoints.ReadOnlyType),
             (_, OverwriteStatus.ScanRunning) => Conflict(result.Message, FileEndpoints.ScanRunningType),
+            (_, OverwriteStatus.OverQuota) => TypedResults.Problem(
+                result.Message,
+                statusCode: StatusCodes.Status507InsufficientStorage
+            ),
             _ => TypedResults.Problem(result.Message, statusCode: StatusCodes.Status500InternalServerError),
         };
 
