@@ -337,6 +337,8 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
   `sfe-security-check`.
 - [ ] **Web unit flake: `phone-card.component.spec.ts`** "offers the server's addresses…" got `…:5000/reset` once
   (another spec's page address leaks in).
+- [ ] **e2e: `viewer-menu.spec.ts` "rename the picture shown"** fails on android under load (2 of 3; 5/5 alone); suspected
+  `ViewerFollow` race: the change feed's refresh arriving before the rename answer looks like the file leaving.
 - [ ] **WebKit taps never "stable" under load** (`accounts.spec.ts:156` on iPhone once).
 - [ ] **Remove from index counts tagged files only** (`taggedFiles`): files with a rating or favourites are kept as
   missing too since QW3.5–3.6; the dialog's count and wording should say so.

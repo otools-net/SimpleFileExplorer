@@ -116,8 +116,18 @@ A1 opens SFE to people with no account: read [security](../security.md) and the
 
 ## A5. Descriptions and comments — M
 
-- [ ] **A5.1 Descriptions.** `FileNotes` (file id, text ≤ 10 000, author, updated) per space; Markdown through the
+- [x] **A5.1 Descriptions.** `FileNotes` (file id, text ≤ 10 000, author, updated) per space; Markdown through the
   existing safe renderer; shown under the viewer and in properties; search term `desc:word`. Right `files.describe`.
+  Done 2026-12-07 ([descriptions](../../features/descriptions.md); `10e24594`…`a3182e2d`, index migration
+  `FileNotes`: `FileNotes`, `MissingFileNotes`, `TrashNotes`): one description per file for the space, no history;
+  **the trash keeps descriptions** and a restore gives them back (only a delete for good removes them); relinks and
+  duplicate removal give one only to a file without; right `files.describe` (since **25**; Administrators and
+  Users, not guests; "at folder: Read" like tags and ratings); `GET`/`PUT file-notes` (empty text deletes), `note` in
+  properties and details, `described` on listings (one query per page); `desc:word`, `desc:"phrase"`,
+  `desc:yes|no`, negatable (bounded LIKE; full text is D3); links open in a new tab with `noopener`, remote pictures
+  never load; edited in place in the details panel and properties, a folding strip under the viewer
+  (`sfe.viewer.note`), no viewer-menu entry (`viewer.component.ts` at 400 lines). +0.8 kB first download (948.9 kB).
+  Seen: `viewer-menu.spec.ts` rename on android fails under load (suspected `ViewerFollow` race; in the note).
 - [ ] ~~**A5.2 Comments**~~ not built (owner, 2026-12-05). A thread per file with author and date; notifications to
   the people in the thread.
 - [ ] **A5.3 Text with the files** (after D7): read/write XMP `dc:description` or `descript.ion`, opt-in.
