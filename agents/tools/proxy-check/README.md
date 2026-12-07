@@ -12,7 +12,7 @@ bash agents/tools/proxy-check/run.sh --keep     # leaves it up (then: docker com
 ```
 
 - SFE is the Docker image built from this checkout (`sfe:proxy-check`, built when missing: about 10 minutes the
-  first time), in **Local** mode, listening on `localhost:8080` only, set up with a fixed code and the account
+  first time; `SFE_CHECK_IMAGE=sfe:wt-x` uses another tag, as in the security check), in **Local** mode, listening on `localhost:8080` only, set up with a fixed code and the account
   `owner`.
 - Each proxy runs in a container sharing SFE's network (`network_mode: service:sfe`): it reaches SFE on localhost, as
   a proxy on the same computer does. TLS on each with a self-signed certificate for `sfe.test`

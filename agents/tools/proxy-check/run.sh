@@ -21,9 +21,12 @@ if [ ! -f "$certs/cert.pem" ]; then
 fi
 export SFE_PROXY_CERTS="$certs" COMPOSE_BAKE=false MSYS_NO_PATHCONV=1
 
-if $build || ! docker image inspect sfe:proxy-check >/dev/null 2>&1; then
-    echo "== building sfe:proxy-check (several minutes the first time)"
-    docker build -q -t sfe:proxy-check "$repo" >/dev/null
+# SFE_CHECK_IMAGE: another tag, so that a worktree's build doesn't replace the image others use.
+image="${SFE_CHECK_IMAGE:-sfe:proxy-check}"
+export SFE_CHECK_IMAGE="$image"
+if $build || ! docker image inspect "$image" >/dev/null 2>&1; then
+    echo "== building $image (several minutes the first time)"
+    docker build -q -t "$image" "$repo" >/dev/null
 fi
 
 compose=(docker compose -f "$here/docker-compose.yml")

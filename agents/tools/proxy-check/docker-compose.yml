@@ -11,7 +11,7 @@ networks:
 
 services:
   sfe:
-    image: sfe:proxy-check
+    image: ${SFE_CHECK_IMAGE:-sfe:proxy-check}
     networks:
       net:
         ipv4_address: 172.31.250.2
