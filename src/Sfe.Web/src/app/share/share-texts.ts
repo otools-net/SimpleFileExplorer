@@ -31,6 +31,8 @@ downloads.}}`,
         ),
     expires: (date: string): string => $localize`This link works until ${date}:date:.`,
     emptyFolder: (): string => $localize`This folder is empty`,
+    /** A link to a collection that gives no file now. */
+    emptyCollection: (): string => $localize`This collection has no files to show`,
     /** The files of a page, beside its folders. */
     files: (): string => $localize`:heading of the files of a shared folder:Files`,
     folders: (): string => $localize`:heading of the folders of a shared folder:Folders`,

@@ -193,9 +193,10 @@ export class ShareDialog {
     private hasFolders(): boolean {
         const ask = this.ask();
         const editing = this.editing();
-        if (editing) return editing.kind !== 'file';
+        if (editing) return editing.kind !== 'file' && editing.kind !== 'collection';
         if (!ask) return false;
         if (ask.kind === 'path') return ask.folder;
+        if (ask.kind === 'collection') return false;
         return ask.kind === 'query' || ask.items.some((item) => item.folder);
     }
 
@@ -214,6 +215,8 @@ export function targetOf(ask: ShareAsk): ShareTargetInput {
             return { paths: ask.items.map((item) => item.path) };
         case 'query':
             return { query: ask.query, folder: ask.folder };
+        case 'collection':
+            return { collection: ask.id };
     }
 }
 

@@ -3,9 +3,13 @@ import { icu } from '../core/i18n/icu';
 import { baseName } from '../core/paths';
 import { PublicShareInfo } from './share.models';
 
-/** What a link gives, as its lists name it: its title, else its file or folder's name, else its count of items. */
+/**
+ * What a link gives, as its lists name it: its title, else its file, folder or collection's name, else its count of
+ * items.
+ */
 export function shareName(share: PublicShareInfo): string {
     if (share.label) return share.label;
+    if (share.kind === 'collection') return share.collectionName ?? $localize`A collection`;
     if (share.path) return baseName(share.path) || share.path;
     return icu($localize`{count, plural, one {# item} other {# items}}`, { count: share.itemCount });
 }
@@ -13,6 +17,10 @@ export function shareName(share: PublicShareInfo): string {
 /** Where the shared file or folder is, or how many items a link of chosen items gives. */
 export function shareWhere(share: PublicShareInfo): string {
     if (share.path !== null) return share.path;
+    if (share.kind === 'collection')
+        return share.collectionName
+            ? $localize`The collection “${share.collectionName}:name:”`
+            : $localize`A collection that is no longer there`;
     return icu($localize`{count, plural, one {# chosen item} other {# chosen items}}`, { count: share.itemCount });
 }
 

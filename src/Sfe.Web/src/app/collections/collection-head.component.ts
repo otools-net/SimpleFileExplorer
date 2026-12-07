@@ -6,6 +6,7 @@ import { joinParts } from '../core/format';
 import { ToastService } from '../core/feedback/toast.service';
 import { Dialogs } from '../library/dialogs.service';
 import { ListingStore } from '../library/listing.store';
+import { ShareCommands } from '../sharing/share-commands';
 import { IconComponent } from '../shared/icon.component';
 import { CollectionDrags } from './collection-drags';
 import { CollectionEditor } from './collection-editor';
@@ -13,8 +14,9 @@ import { CollectionState } from './collection-state';
 
 /**
  * The heading of a collection listed (`?col=`, collections.md), in place of the folder's location: its cover, name,
- * count and who sees it; for its owner, Rename…, Share or Stop sharing, and Delete…. It reads the collection when the
- * listing changes, and takes the drags that reorder its files (`CollectionDrags`). A chunk of its own.
+ * count and who sees it; for its owner, Rename…, Share or Stop sharing, Share… (a public link, when the space allows
+ * them) and Delete…. It reads the collection when the listing changes, and takes the drags that reorder its files
+ * (`CollectionDrags`). A chunk of its own.
  */
 @Component({
     selector: 'section[sfeCollectionHead]',
@@ -36,6 +38,7 @@ export class CollectionHeadComponent {
     private readonly dialogs = inject(Dialogs);
     protected readonly store = inject(ListingStore);
     protected readonly state = inject(CollectionState);
+    protected readonly shares = inject(ShareCommands);
     protected readonly drags = new CollectionDrags();
 
     protected readonly collection = this.state.current;
@@ -69,6 +72,12 @@ they may see.`,
     protected rename(): void {
         const collection = this.collection();
         if (collection) this.dialogs.collection()?.rename(collection);
+    }
+
+    /** Opens the share dialog on the collection: a public link that gives its files. */
+    protected shareLink(): void {
+        const collection = this.collection();
+        if (collection) this.shares.open({ kind: 'collection', id: collection.id, name: collection.name });
     }
 
     protected remove(): void {

@@ -3,8 +3,11 @@
  * agents/docs/features/public-shares.md).
  */
 
-/** `drop`: a folder that guests only send files into (agents/docs/features/file-drop.md). */
-export type ShareKind = 'file' | 'folder' | 'items' | 'drop';
+/**
+ * `drop`: a folder that guests only send files into (agents/docs/features/file-drop.md); `collection`: one of the
+ * owner's collections, read at each visit (collections.md).
+ */
+export type ShareKind = 'file' | 'folder' | 'items' | 'drop' | 'collection';
 export type ShareStatus = 'working' | 'expired' | 'ended';
 export type ShareEndReason = 'revoked' | 'deleted' | 'missing';
 
@@ -16,8 +19,12 @@ export interface PublicShareInfo {
     /** The owner's account name. */
     owner: string;
     kind: ShareKind;
-    /** The file or folder, from the library's top; null for items. */
+    /** The file or folder, from the library's top; null for items and collections. */
     path: string | null;
+    /** A link to a collection: its id. */
+    collectionId?: number | null;
+    /** A link to a collection: its name now; null once it is gone (or its space can't be read). */
+    collectionName?: string | null;
     itemCount: number;
     label: string | null;
     hasPassword: boolean;
@@ -72,12 +79,13 @@ export interface ShareOptionsInput {
     dropFileLimit: number | null;
 }
 
-/** What a new share gives: exactly one of `path`, `paths` or `query` (with the folder it searches). */
+/** What a new share gives: exactly one of `path`, `paths`, `query` (with the folder it searches) or `collection`. */
 export interface ShareTargetInput {
     path?: string;
     paths?: string[];
     query?: string;
     folder?: string;
+    collection?: number;
 }
 
 /** What `PATCH me/shares/{id}` changes; a value left out stays as it is. */
@@ -113,4 +121,5 @@ export interface SharesConfig {
 export type ShareAsk =
     | { kind: 'path'; path: string; name: string; folder: boolean }
     | { kind: 'items'; items: { path: string; name: string; folder: boolean }[] }
-    | { kind: 'query'; query: string; folder: string; name: string };
+    | { kind: 'query'; query: string; folder: string; name: string }
+    | { kind: 'collection'; id: number; name: string };

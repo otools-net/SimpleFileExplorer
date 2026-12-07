@@ -158,4 +158,34 @@ describe('SharePageComponent', () => {
         await settle();
         expect(element.querySelector('.share-crumbs')).toBeNull();
     });
+
+    it("lists a collection's files page by page with its cursor, and says when it shows none", async () => {
+        fixture.detectChanges();
+        const collection = summary({ kind: 'collection', name: 'Holidays', itemCount: 2 });
+        answer(http.expectOne('api/v1/shared/open'), { needsPassword: false, share: collection });
+        await settle();
+        const first = http.expectOne((r) => r.url === 'api/v1/shared/7/items');
+        expect(first.request.params.get('after')).toBeNull();
+        answer(first, { items: [{ ...item('Sea.jpg', 'image'), path: '12' }], total: 2, next: null, after: '5:12' });
+        await settle();
+        expect(element.querySelector('h1')?.textContent).toContain('Holidays');
+        expect(element.querySelector('[data-share-path="12"]')?.textContent).toContain('Sea.jpg');
+
+        fixture.componentInstance['loadMore']();
+        const second = http.expectOne((r) => r.url === 'api/v1/shared/7/items');
+        expect(second.request.params.get('after')).toBe('5:12');
+        answer(second, { items: [{ ...item('Hill.jpg', 'image'), path: '3' }], total: 2, next: null, after: null });
+        await settle();
+        expect(element.querySelectorAll('article[data-share-path]').length).toBe(2);
+        expect(element.querySelector<HTMLAnchorElement>('[data-share-zip]')?.getAttribute('href')).toBe(
+            'api/v1/shared/7/zip',
+        );
+    });
+
+    it('says that a collection has nothing to show', async () => {
+        fixture.detectChanges();
+        await openWith(summary({ kind: 'collection', name: 'Holidays' }), []);
+
+        expect(element.textContent).toContain('This collection has no files to show');
+    });
 });

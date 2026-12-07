@@ -30,9 +30,13 @@ export class SharedApi {
         return this.send(this.http.get<SharedSummary>(`${SHARED_BASE}${id}`));
     }
 
-    /** A page of the folder at `path` ('' = the shared folder, or the items of a share of items). */
-    items(id: number, path: string, from: number): Promise<SharedItemPage> {
-        const params = new HttpParams().set('path', path).set('from', String(from));
+    /**
+     * A page of the folder at `path` ('' = the shared folder, or the items of a share of items); a collection's page
+     * comes after the cursor `after`.
+     */
+    items(id: number, path: string, from: number, after?: string): Promise<SharedItemPage> {
+        let params = new HttpParams().set('path', path).set('from', String(from));
+        if (after) params = params.set('after', after);
         return this.send(this.http.get<SharedItemPage>(`${SHARED_BASE}${id}/items`, { params }));
     }
 

@@ -123,4 +123,22 @@ describe('ShareDialog', () => {
         expect(update).not.toHaveProperty('expires');
         expect(TestBed.inject(ToastService).toasts().at(-1)!.message).toBe('Link “Trip” changed.');
     });
+
+    it('makes a link to a collection, which says that it follows the collection and has no folders', async () => {
+        const { fixture, dialog, element } = await setUp();
+        shares.create.mockResolvedValue(
+            share({ kind: 'collection', path: null, collectionId: 4, collectionName: 'Holidays', link: 'share#t' }),
+        );
+
+        await dialog.open({ kind: 'collection', id: 4, name: 'Holidays' });
+        await render(fixture);
+        expect(element.querySelector('h2')!.textContent).toBe('Share “Holidays”');
+        expect(field(element, 'share-collection').textContent).toContain('Files that you add later appear');
+        expect(field(element, 'share-subfolders')).toBeNull();
+        field<HTMLButtonElement>(element, 'share-save').click();
+        await render(fixture);
+
+        expect(shares.create).toHaveBeenCalledWith({ collection: 4 }, expect.anything());
+        expect(element.querySelector('h2')!.textContent).toBe('Link ready');
+    });
 });

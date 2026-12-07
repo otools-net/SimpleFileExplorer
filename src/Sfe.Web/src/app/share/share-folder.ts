@@ -11,7 +11,8 @@ export interface ShareCrumb {
 
 /**
  * The folder of a share that the page lists, loaded a page (≤ 200) at a time as the guest scrolls: the shared
- * folder, a sub-folder (when the share shows them), or the items of a share of items. The way back up is the folders
+ * folder, a sub-folder (when the share shows them), the items of a share of items, or a collection's files (paged by
+ * its cursor). The way back up is the folders
  * opened on the way down (`trail`): a path doesn't tell the names of an items share's folders.
  */
 export class ShareFolder {
@@ -21,6 +22,8 @@ export class ShareFolder {
     readonly loading = signal(false);
     readonly failed = signal(false);
     private next: number | null = null;
+    /** A collection's next page: its cursor. */
+    private after: string | null = null;
     /** Each listing started counts: an answer for an earlier one is dropped. */
     private generation = 0;
 
@@ -51,8 +54,8 @@ export class ShareFolder {
 
     /** The next page of the folder shown, if it has one and none is loading. */
     async loadMore(): Promise<void> {
-        if (this.next === null || this.loading()) return;
-        await this.load(this.generation, this.next);
+        if ((this.next === null && this.after === null) || this.loading()) return;
+        await this.load(this.generation, this.next ?? 0, this.after ?? undefined);
     }
 
     private async list(trail: ShareCrumb[]): Promise<void> {
@@ -61,20 +64,22 @@ export class ShareFolder {
         this.items.set([]);
         this.total.set(0);
         this.next = null;
+        this.after = null;
         this.hasMore.set(false);
         await this.load(generation, 0);
     }
 
-    private async load(generation: number, from: number): Promise<void> {
+    private async load(generation: number, from: number, after?: string): Promise<void> {
         this.loading.set(true);
         this.failed.set(false);
         try {
-            const page = await this.session.call((id) => this.api.items(id, this.path(), from));
+            const page = await this.session.call((id) => this.api.items(id, this.path(), from, after));
             if (generation !== this.generation) return;
             this.items.update((items) => [...items, ...page.items]);
             this.total.set(page.total);
             this.next = page.next;
-            this.hasMore.set(page.next !== null);
+            this.after = page.after ?? null;
+            this.hasMore.set(page.next !== null || this.after !== null);
         } catch {
             if (generation === this.generation) this.failed.set(true);
         } finally {

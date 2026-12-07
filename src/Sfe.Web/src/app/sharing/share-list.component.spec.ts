@@ -146,4 +146,14 @@ describe('ShareListComponent', () => {
         expect(element.querySelector('[data-all-spaces]')).toBeNull();
         expect(element.textContent).toContain('Nobody in this space has made a link yet.');
     });
+
+    it("names a link to a collection by the collection's name, or says that the collection is gone", async () => {
+        const album = share({ id: 5, kind: 'collection', path: null, collectionId: 3, collectionName: 'Holidays' });
+        const gone = share({ id: 4, kind: 'collection', path: null, collectionId: 2, collectionName: null });
+        const { element } = await create('mine', [{ shares: [album, gone], next: null }]);
+
+        expect(rows(element)[0]).toContain('Holidays');
+        expect(rows(element)[0]).toContain('The collection “Holidays”');
+        expect(rows(element)[1]).toContain('A collection that is no longer there');
+    });
 });

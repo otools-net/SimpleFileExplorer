@@ -34,6 +34,20 @@
             >
                 <svg sfeIcon="group"></svg>
             </button>
+            @if (shares.available()) {
+                <button
+                    type="button"
+                    class="icon-button small ghost"
+                    data-collection-link
+                    aria-label="Share…"
+                    i18n-aria-label
+                    title="Make a link that lets people without an account see this collection."
+                    i18n-title
+                    (click)="shareLink()"
+                >
+                    <svg sfeIcon="share"></svg>
+                </button>
+            }
             <button
                 type="button"
                 class="icon-button small ghost"

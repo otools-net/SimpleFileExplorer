@@ -128,7 +128,10 @@
                         (downloaded)="countDownload()"
                     />
                     @if (share.kind !== 'file' && empty()) {
-                        <sfe-empty-state icon="folder" [heading]="texts.emptyFolder()" />
+                        <sfe-empty-state
+                            [icon]="share.kind === 'collection' ? 'album' : 'folder'"
+                            [heading]="share.kind === 'collection' ? texts.emptyCollection() : texts.emptyFolder()"
+                        />
                     }
                     @if (folder.failed()) {
                         <sfe-empty-state icon="close" [heading]="texts.errorHeading()" [text]="texts.errorText()">
