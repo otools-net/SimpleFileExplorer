@@ -362,10 +362,16 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
   Fixed 2026-12-07 (`3e5d627b`): `tags` (`.select-box input`), `searchBox` (`?path=Photos`) and `wizards` (the picker
   starts in the library; path masked); the affected shots regenerated.
 
-- [ ] **Administrators get the write rights by default** (owner, 2026-12-07): `files.upload` and the other write
+- [x] **Administrators get the write rights by default** (owner, 2026-12-07): `files.upload` and the other write
   rights of `LibraryRights.cs` (now `new([], W, Writable)`) go to the built-in Administrators group; existing installs
   get them through a `since:` revision (28: C3 took 27); user docs (`managing-files.md`,
   `file-management.md`) and the e2e specs that give the right by hand updated; CHANGELOG.
+  Done 2026-12-07 (`cc857003`): the ten file management rights (`files.createFolders`, `createFiles`, `rename`,
+  `move`, `copy`, `compress`, `extract`, `upload`, `delete`, `deletePermanently`) default to Administrators, `since`
+  raised to 28 (`LibraryRights.AdministratorsChangeFiles`); existing spaces get them once, a right taken away after
+  the update is not given back; read-only spaces and server-disabled rights still win. Side effects: Administrators
+  members can write through WebDAV (when on) and make drop links (when shares are on). Raising `since` gives a right
+  to every default group again (written in the rights note). Next new right: 29.
 - [ ] **Line endings**: `* text=auto eol=lf` at the top of `.gitattributes` (the rules below it still win), then
   `git add --renormalize .` and fresh working copies; check that nothing but line endings changes.
 
