@@ -1,0 +1,77 @@
+/* Administration › Interface › Branding (app/admin/branding/branding-setup.component): linked with its component, not
+   in the first download. The colour's preview on each theme's surface, the pictures given. */
+
+.branding-picker {
+    width: 48px;
+    height: 32px;
+    padding: 0 2px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+    background: var(--surface);
+    cursor: pointer;
+}
+
+.branding-previews {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.branding-preview {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+/* The surfaces of styles/base/colors.css, whatever the page's own theme. */
+.branding-preview.dark {
+    background: #171a21;
+    color: #e6e8ec;
+}
+
+.branding-preview.light {
+    background: #ffffff;
+    color: #1d2129;
+}
+
+.branding-preview p {
+    margin: 0;
+    font-size: 13px;
+}
+
+.branding-swatch {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+}
+
+.branding-picture {
+    display: block;
+    max-width: min(100%, 360px);
+    max-height: 200px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    object-fit: contain;
+}
+
+.branding-picture.logo {
+    max-height: 64px;
+    padding: 8px;
+    background: var(--surface-2);
+}
+
+.branding-file {
+    cursor: pointer;
+}
+
+.branding-file.disabled {
+    opacity: 0.6;
+    pointer-events: none;
+}

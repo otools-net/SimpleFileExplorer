@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { Api, ApiError } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
 import { ToastService } from '../core/feedback/toast.service';
-import { IconComponent } from '../shared/icon.component';
+import { BrandMarkComponent } from '../core/branding/brand-mark.component';
 import { valueOf } from '../shared/events';
 
 /**
@@ -14,7 +14,7 @@ import { valueOf } from '../shared/events';
  */
 @Component({
     selector: 'sfe-password-change-page',
-    imports: [IconComponent],
+    imports: [BrandMarkComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'account-page' },
     templateUrl: './password-change-page.component.html',

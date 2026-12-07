@@ -1,8 +1,8 @@
 # Interface
 
-**Administration › Interface**: colours, listings and the search box, as defaults of the space or of the server. Most
-of these settings can also be changed by each user for themselves in [My account](my-account.md). Right:
-`settings.interface`.
+**Administration › Interface**: colours, listings and the search box, as defaults of the space or of the server,
+and the server's [branding](#branding). Most of these settings can also be changed by each user for themselves in
+[My account](my-account.md). Right: `settings.interface`.
 
 ## Appearance
 
@@ -59,3 +59,38 @@ being searched. The thresholds also decide what `r:hr` and `r:lr` find, marks on
 | **Searches remembered** | 10 | The [search history](../user-guide/search.md#search-history) each browser keeps; 0 keeps none |
 
 **Clear search history** forgets the searches kept by this browser; other browsers keep theirs.
+
+## Branding
+
+![Interface › Branding](../images/admin-interface-branding.png)
+
+**Administration › Interface › Branding** changes how SFE presents itself to everyone who opens it, on the sign-in
+page too. These are settings of the whole server, so only server administrators can change them (right
+`server.settings`).
+
+| Setting | |
+|---|---|
+| **Server name** | The name that the top bar, the sign-in page and the browser's tab show instead of SFE. It can have up to 40 characters, on one line. Leave it empty to show SFE (`Sfe:Branding:Name`). |
+| **Accent colour** | The colour of buttons, links and selected items, written as # and six hexadecimal digits, such as `#2f6fe0`. Leave it empty to use SFE's amber (`Sfe:Branding:Accent`). |
+
+Under the settings, you can also pick the colour with a colour picker, and **Use SFE's colour** empties the field.
+The preview shows the shade of the colour that each theme uses. An accent colour must stand out from the background
+of the page, with a contrast of at least 3 to 1. If the colour that you chose is too dark for the dark theme, SFE uses
+a lighter shade of it on that theme. If it is too light for the light theme, SFE uses a darker shade there. The
+preview tells you when this happens. Every page shows the colour from the moment it appears, so SFE's own amber never
+flashes first.
+
+### Logo and sign-in picture
+
+- The **logo** replaces SFE's folder in the top bar and on the sign-in page. Use a PNG, JPEG or WebP picture of up to
+  1 MB and 2048 × 2048 pixels. A square or wide picture with a transparent background looks best.
+- The **sign-in picture** fills the page behind the sign-in form. Use a PNG, JPEG or WebP picture of up to 10 MB and
+  40 million pixels.
+
+Click **Choose a picture…** to send a picture, **Replace…** to send another one, or **Remove** to show SFE's own
+again. SVG pictures aren't accepted, because they can hold scripts. SFE keeps the pictures in a `branding` folder next
+to its settings file, and a [backup](system.md#maintenance) includes them.
+
+![The sign-in page with a logo, a name and a picture](../images/login-branding.png)
+
+The app installed on a phone or computer keeps the name SFE under its icon.

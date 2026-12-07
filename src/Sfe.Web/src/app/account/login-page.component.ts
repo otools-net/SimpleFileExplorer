@@ -11,6 +11,8 @@ import { tellWeakPassword } from './weak-password';
 import { PasswordResetComponent, PasswordResetDone } from './password-reset.component';
 import { passkeySecondStepSession, passkeySession, passkeySignInError } from './passkeys/passkey-sign-in';
 import { passkeysSupported } from './passkeys/webauthn';
+import { BrandMarkComponent } from '../core/branding/brand-mark.component';
+import { Branding } from '../core/branding/branding.service';
 
 /**
  * The sign-in page (`login?return=`): a name and password, and the libraries open to visitors without an account.
@@ -21,9 +23,13 @@ import { passkeysSupported } from './passkeys/webauthn';
  */
 @Component({
     selector: 'sfe-login-page',
-    imports: [IconComponent, RouterLink, PasswordResetComponent],
+    imports: [IconComponent, RouterLink, PasswordResetComponent, BrandMarkComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { class: 'account-page' },
+    host: {
+        class: 'account-page',
+        '[class.with-background]': 'background()',
+        '[style.background-image]': 'background()',
+    },
     templateUrl: './login-page.component.html',
 })
 export class LoginPageComponent implements OnInit {
@@ -31,6 +37,7 @@ export class LoginPageComponent implements OnInit {
     private readonly config = inject(ConfigService);
     private readonly router = inject(Router);
     private readonly toasts = inject(ToastService);
+    private readonly branding = inject(Branding);
 
     private readonly query = inject(ActivatedRoute).snapshot.queryParamMap;
     private readonly returnUrl = this.query.get('return');
@@ -70,6 +77,11 @@ where it runs`;
     protected readonly valueOf = valueOf;
     protected readonly checkedOf = checkedOf;
 
+    /** The picture behind the page, when an administrator set one (its link is the server's, checked). */
+    protected readonly background = computed(() => {
+        const link = this.branding.background();
+        return link ? `url("${link}")` : null;
+    });
     protected readonly mismatch = computed(() => this.confirm() !== '' && this.confirm() !== this.password());
     /** The recovery's form is complete: a name, a code and the new password typed twice the same. */
     protected readonly canSetPassword = computed(

@@ -43,6 +43,7 @@ public static class ApiRoutes
     private static readonly PathString DocsPath = Docs;
     private static readonly PathString Migration = Base + "/migration";
     private static readonly PathString HelpPath = Base + "/help";
+    private static readonly PathString BrandingPath = Base + "/" + Branding;
     private static readonly PathString SharedPath = SharedRoutes;
     private static readonly PathString SharePagePath = SharePage;
 
@@ -120,6 +121,18 @@ public static class ApiRoutes
 
     /// <summary>The page that opens a public share, or one of the routes of public shares.</summary>
     public static bool IsSharePageOrRoute(PathString path) => IsShared(path) || path.Equals(SharePagePath);
+
+    /// <summary>The group of the server's name, colour and pictures (agents/docs/features/branding.md).</summary>
+    public const string Branding = "branding";
+
+    /// <summary>
+    /// A read of the branding (<see cref="Branding"/>): the name and pictures of the sign-in page and of the top bars.
+    /// They answer whatever the server's state: before the setup, while an update waits, to other computers in Local
+    /// mode; they need no library.
+    /// </summary>
+    public static bool IsBrandingRead(HttpRequest request) =>
+        request.Path.StartsWithSegments(BrandingPath)
+        && (HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method));
 
     /// <summary>The help's routes: they also answer before the setup (its page links to them).</summary>
     public static bool IsHelp(PathString path) => path.StartsWithSegments(HelpPath);

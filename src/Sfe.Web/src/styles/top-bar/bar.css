@@ -29,6 +29,24 @@
     stroke: none;
 }
 
+/* The server's logo and name (agents/docs/features/branding.md): the folder and "SFE" until set. */
+.brand-mark {
+    display: contents;
+}
+
+.brand-logo {
+    height: 28px;
+    max-width: 120px;
+    object-fit: contain;
+}
+
+.brand-name {
+    max-width: 24ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .search {
     position: relative;
     flex: 1;

@@ -41,6 +41,7 @@ public static class ApiEndpoints
         api.MapFolderRuleEndpoints();
         api.MapTenantEndpoints();
         api.MapConfigEndpoints();
+        api.MapBrandingEndpoints();
         api.MapLibraryEndpoints();
         api.MapScanEndpoints();
         api.MapTagEndpoints();

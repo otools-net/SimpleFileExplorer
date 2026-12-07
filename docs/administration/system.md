@@ -37,7 +37,8 @@ Shown to those with the right to download backups or to run a server command.
 
 - `databases/`: the accounts, spaces and the first space's index (the database of `ConnectionStrings:Sfe`), and the
   index of every other space (`databases/tenants/`): tags, schedules, task history;
-- `config/`: `settings.json` (what the administration pages saved) and the `appsettings*.json` files of the server;
+- `config/`: `settings.json` (what the administration pages saved), the `appsettings*.json` files of the server,
+  and the [branding](interface.md#branding)'s logo and sign-in picture in `config/branding/` when they are set;
 - `manifest.json` (where each file came from, and the version the databases belong to) and a `README.txt`.
 
 Thumbnails and trickplay are left out: they are made again when needed. The file holds password hashes and connection

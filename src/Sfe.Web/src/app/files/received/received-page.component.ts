@@ -15,6 +15,7 @@ import { IconComponent } from '../../shared/icon.component';
 import { folderBrowser, FolderBrowserComponent } from '../folder-browser.component';
 import { PickedFile } from '../uploads/upload.models';
 import { UploadQueue } from '../uploads/uploads';
+import { BrandMarkComponent } from '../../core/branding/brand-mark.component';
 
 /** What the page shows: the files and the folder picker, or why it can't. */
 type ReceivedState = 'loading' | 'unreachable' | 'failed' | 'empty' | 'signIn' | 'noRight' | 'ready';
@@ -27,7 +28,7 @@ type ReceivedState = 'loading' | 'unreachable' | 'failed' | 'empty' | 'signIn' |
  */
 @Component({
     selector: 'sfe-received-page',
-    imports: [RouterLink, IconComponent, EmptyStateComponent, FolderBrowserComponent],
+    imports: [RouterLink, IconComponent, EmptyStateComponent, FolderBrowserComponent, BrandMarkComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'dashboard-page received-page' },
     templateUrl: './received-page.component.html',

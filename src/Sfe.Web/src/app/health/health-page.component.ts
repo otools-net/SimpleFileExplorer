@@ -10,6 +10,7 @@ import { SearchCount, SearchCounts } from '../library/quick-links/search-counts'
 import { EmptyStateComponent } from '../shared/empty-state.component';
 import { IconComponent } from '../shared/icon.component';
 import { HealthCheck, healthCheckParams, healthChecks } from './health-checks';
+import { BrandMarkComponent } from '../core/branding/brand-mark.component';
 
 /** A search of the page, and its count once read (`failed` when it couldn't be). */
 interface HealthRow {
@@ -26,7 +27,7 @@ interface HealthRow {
  */
 @Component({
     selector: 'sfe-health-page',
-    imports: [RouterLink, IconComponent, EmptyStateComponent],
+    imports: [RouterLink, IconComponent, EmptyStateComponent, BrandMarkComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'dashboard-page health-page' },
     templateUrl: './health-page.component.html',

@@ -11,6 +11,7 @@ import { EmptyStateComponent } from '../shared/empty-state.component';
 import { IconComponent } from '../shared/icon.component';
 import { ActivityLineComponent } from './activity-line.component';
 import { kindChoices } from './activity-texts';
+import { BrandMarkComponent } from '../core/branding/brand-mark.component';
 
 /** Lines read at a time. */
 export const ACTIVITY_PAGE_SIZE = 50;
@@ -22,7 +23,7 @@ export const ACTIVITY_PAGE_SIZE = 50;
  */
 @Component({
     selector: 'sfe-activity-page',
-    imports: [RouterLink, IconComponent, EmptyStateComponent, ActivityLineComponent],
+    imports: [RouterLink, IconComponent, EmptyStateComponent, ActivityLineComponent, BrandMarkComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'dashboard-page activity-page' },
     templateUrl: './activity-page.component.html',

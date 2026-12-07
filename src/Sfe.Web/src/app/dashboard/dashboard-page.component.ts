@@ -26,6 +26,7 @@ import { arrangeLayout, DashboardLayout, formatLayout, keepUnseen, layoutIds, pa
 import { DashboardLayoutSaves } from './dashboard-layout-saves';
 import { addCard, moveInColumn, moveToNextColumn, removeCard } from './dashboard-moves';
 import { DASHBOARD_WIDGETS, DashboardWidget } from './dashboard-widgets';
+import { BrandMarkComponent } from '../core/branding/brand-mark.component';
 
 /** A card of the page: its widget and, once its code has loaded, its content. */
 interface Card {
@@ -44,7 +45,15 @@ interface Card {
  */
 @Component({
     selector: 'sfe-dashboard-page',
-    imports: [NgComponentOutlet, RouterLink, IconComponent, NotificationsComponent, EmptyStateComponent, BusyDirective],
+    imports: [
+        NgComponentOutlet,
+        RouterLink,
+        IconComponent,
+        NotificationsComponent,
+        EmptyStateComponent,
+        BusyDirective,
+        BrandMarkComponent,
+    ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'dashboard-page', '(document:pointerdown)': 'closePopovers($event)' },
     templateUrl: './dashboard-page.component.html',

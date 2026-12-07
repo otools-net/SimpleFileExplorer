@@ -27,7 +27,9 @@ namespace Otools.Net.Sfe.Api.Security;
 /// only 403 (<see cref="SessionOnlyRoutes"/>);</item>
 /// <item>the network drive (<c>/dav</c>, agents/docs/features/webdav-server.md) gets the update, setup and Local
 /// checks above, and checks its access token itself;</item>
-/// <item>the API's documentation pages (served by Swagger UI, not routes) need <see cref="Rights.ApiDocs"/>.</item>
+/// <item>the API's documentation pages (served by Swagger UI, not routes) need <see cref="Rights.ApiDocs"/>;</item>
+/// <item>reads of the branding (<see cref="ApiRoutes.IsBrandingRead"/>) are never refused: every page shows the
+/// server's name and logo, the update page and the sign-in page of a Local server included.</item>
 /// </list>
 /// </summary>
 public sealed class RequestGuard(RequestDelegate next)
@@ -52,7 +54,7 @@ public sealed class RequestGuard(RequestDelegate next)
     {
         var path = context.Request.Path;
         var dav = DavPaths.IsDav(path);
-        if (!ApiRoutes.IsApiOrDocument(path) && !dav)
+        if ((!ApiRoutes.IsApiOrDocument(path) && !dav) || ApiRoutes.IsBrandingRead(context.Request))
         {
             await next(context);
             return;

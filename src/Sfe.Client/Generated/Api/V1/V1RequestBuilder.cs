@@ -4,6 +4,7 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Access;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Activity;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Branding;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Browse;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Collections;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Config;
@@ -68,6 +69,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Activity.ActivityRequestBuilder Activity
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Activity.ActivityRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The branding property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Branding.BrandingRequestBuilder Branding
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Branding.BrandingRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The browse property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Browse.BrowseRequestBuilder Browse

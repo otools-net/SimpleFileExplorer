@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { trackScrollbarWidth } from './core/browser/scrollbar-width';
+import { Branding } from './core/branding/branding.service';
 import { UndoHistory } from './core/feedback/undo-history';
 import { NewSignInNotices } from './account/new-sign-ins';
 import { GLOBAL_KEYS } from './keys/global-keys';
@@ -74,6 +75,9 @@ export class App {
 
     constructor() {
         inject(DestroyRef).onDestroy(trackScrollbarWidth());
+        // The server's name and logo (agents/docs/features/branding.md). Not on the page of a share link, which calls
+        // only the guests' routes (its colour still comes with index.html's style sheet).
+        if (!this.guestPage) void inject(Branding).load();
         if (!this.guestPage) inject(NewSignInNotices).start();
     }
 

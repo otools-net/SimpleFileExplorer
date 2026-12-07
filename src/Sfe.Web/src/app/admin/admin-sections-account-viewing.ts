@@ -92,6 +92,16 @@ are remembered.`,
                 $localize`Search`,
                 'search',
             ),
+            {
+                ...settingsPage(
+                    'branding',
+                    $localize`The server's name, logo and accent colour, and the picture behind the sign-in page.`,
+                    $localize`Branding`,
+                    'branding',
+                ),
+                words: $localize`:search words of the branding settings:brand logo name title colour color accent \
+background sign-in login picture image custom`,
+            },
         ],
     },
     {

@@ -9,6 +9,7 @@ import { DetailsPanel } from '../details/details-panel.service';
 import { MainMenuComponent } from './main-menu.component';
 import { Popovers } from './popovers.service';
 import { SearchBoxComponent } from './search-box.component';
+import { BrandMarkComponent } from '../../core/branding/brand-mark.component';
 
 const VIEW_BUTTONS: { view: View; icon: string; label: string; title: string }[] = [
     { view: 'grid', icon: 'grid', label: $localize`Grid`, title: $localize`Show the items as a grid of tiles.` },
@@ -39,6 +40,7 @@ const VIEW_BUTTONS: { view: View; icon: string; label: string; title: string }[]
         NotificationsComponent,
         MainMenuComponent,
         TileSizeComponent,
+        BrandMarkComponent,
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     // A press, not a click: iOS sends no click for a tap on what isn't clickable (the page's text, an empty area).

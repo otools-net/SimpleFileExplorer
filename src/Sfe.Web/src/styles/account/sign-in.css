@@ -8,6 +8,17 @@
     padding: max(48px, 8vh) 16px 32px;
 }
 
+/* The picture an administrator set behind the sign-in page (agents/docs/features/branding.md). */
+.account-page.with-background {
+    background-position: center;
+    background-size: cover;
+}
+
+/* No empty gutter beside the picture (page.css keeps one for the listings); a long form still gets its scrollbar. */
+html:has(.account-page.with-background) {
+    scrollbar-gutter: auto;
+}
+
 .account-card {
     display: flex;
     flex-direction: column;

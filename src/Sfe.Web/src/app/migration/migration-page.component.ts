@@ -9,6 +9,7 @@ import { BackupLink, MigrationInfo } from './migration.models';
 import { valueOf } from '../shared/events';
 import { IconComponent } from '../shared/icon.component';
 import { changelogParts } from './changelog';
+import { BrandMarkComponent } from '../core/branding/brand-mark.component';
 
 /** How often the page asks how the update is going. */
 export const MIGRATION_POLL_MS = 1000;
@@ -20,7 +21,7 @@ export const MIGRATION_POLL_MS = 1000;
  */
 @Component({
     selector: 'sfe-migration-page',
-    imports: [IconComponent, SetupCodeStepsComponent],
+    imports: [IconComponent, SetupCodeStepsComponent, BrandMarkComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'account-page' },
     templateUrl: './migration-page.component.html',

@@ -91,6 +91,8 @@ public static class AccessServiceCollectionExtensions
         ServiceCollectionExtensions.AddSettingsStore(services, section.Get<SfeOptions>() ?? new SfeOptions(), root);
         services.AddSingleton<SettingRows>();
         services.AddSingleton<SettingLayers>();
+        // The logo and sign-in picture, beside the settings file (agents/docs/features/branding.md).
+        services.AddSingleton<Branding.BrandingImages>();
 
         AddServerLog(services, section, root);
         return services;

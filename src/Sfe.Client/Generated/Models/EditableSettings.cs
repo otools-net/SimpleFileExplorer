@@ -22,6 +22,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public global::Otools.Net.Sfe.Client.Generated.Models.AppearanceSettings Appearance { get; set; }
 #endif
+        /// <summary>The branding property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Otools.Net.Sfe.Client.Generated.Models.BrandingSettings? Branding { get; set; }
+#nullable restore
+#else
+        public global::Otools.Net.Sfe.Client.Generated.Models.BrandingSettings Branding { get; set; }
+#endif
         /// <summary>The browse property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -254,6 +262,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "appearance", n => { Appearance = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.AppearanceSettings>(global::Otools.Net.Sfe.Client.Generated.Models.AppearanceSettings.CreateFromDiscriminatorValue); } },
+                { "branding", n => { Branding = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.BrandingSettings>(global::Otools.Net.Sfe.Client.Generated.Models.BrandingSettings.CreateFromDiscriminatorValue); } },
                 { "browse", n => { Browse = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.BrowseSettings>(global::Otools.Net.Sfe.Client.Generated.Models.BrowseSettings.CreateFromDiscriminatorValue); } },
                 { "connections", n => { Connections = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ConnectionSettings>(global::Otools.Net.Sfe.Client.Generated.Models.ConnectionSettings.CreateFromDiscriminatorValue); } },
                 { "dataServer", n => { DataServer = n.GetStringValue(); } },
@@ -292,6 +301,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.AppearanceSettings>("appearance", Appearance);
+            writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.BrandingSettings>("branding", Branding);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.BrowseSettings>("browse", Browse);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ConnectionSettings>("connections", Connections);
             writer.WriteStringValue("dataServer", DataServer);

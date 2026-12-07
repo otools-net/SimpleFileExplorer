@@ -115,4 +115,6 @@ export const SETTINGS_RIGHTS: Record<string, Right> = {
     // Who may sign in through another server: its administrators only.
     singleSignOn: Rights.serverSettings,
     proxySignIn: Rights.serverSettings,
+    // How the server presents itself to everyone: its administrators only.
+    branding: Rights.serverSettings,
 };

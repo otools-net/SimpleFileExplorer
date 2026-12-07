@@ -7,6 +7,13 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Branding**: on the new page **Administration › Interface › Branding**, a server administrator can give the
+  server a name, a logo, an accent colour and a picture behind the sign-in page. The name replaces SFE in the top bar,
+  on the sign-in page and in the browser's tab, and the logo replaces SFE's folder. If the accent colour doesn't stand
+  out enough on the dark or the light theme, SFE uses a lighter or darker shade of it there, and the page's preview
+  says so. Every page shows the colour from its first moment. Logos and pictures can be PNG, JPEG or WebP pictures;
+  SVG pictures aren't accepted. See [Branding](docs/administration/interface.md#branding). For programs that use the
+  API, the settings `branding.name` and `branding.accent` and the routes under `api/v1/branding` are new.
 - **Filter a folder by name**: the new funnel button next to the sort list, or the key <kbd>F</kbd>, opens a box that
   shows only the items of the folder whose name contains the text that you type. Case and accents don't matter, and
   the box tells how many items match, for example "12 of 340 items". The filter acts on the whole folder, even a

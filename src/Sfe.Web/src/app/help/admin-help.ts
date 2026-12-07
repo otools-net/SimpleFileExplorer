@@ -26,7 +26,7 @@ export const ADMIN_HELP: Readonly<Record<string, SectionHelp>> = {
     },
     interface: {
         page: 'administration/interface.md',
-        subpages: { appearance: 'appearance', browsing: 'browsing', search: 'search' },
+        subpages: { appearance: 'appearance', browsing: 'browsing', search: 'search', branding: 'branding' },
     },
     playback: {
         page: 'administration/playback.md',

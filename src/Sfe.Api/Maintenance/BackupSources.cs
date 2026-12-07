@@ -5,6 +5,7 @@ using Npgsql;
 using Otools.Net.Sfe.Api.Tenancy;
 using Otools.Net.Sfe.Core;
 using Otools.Net.Sfe.Core.Backup;
+using Otools.Net.Sfe.Core.Branding;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Options.Server;
@@ -15,14 +16,16 @@ namespace Otools.Net.Sfe.Api.Maintenance;
 
 /// <summary>
 /// What a backup holds: the database of <c>ConnectionStrings:Sfe</c> (accounts, spaces, the first library's index), the
-/// index of every other library, the settings file, the installation file and the configuration files of the content
-/// root. Read without the libraries' services, so that it works while the install waits for its update too.
+/// index of every other library, the settings file and the branding's pictures, the installation file and the
+/// configuration files of the content root. Read without the libraries' services, so that it works while the install
+/// waits for its update too.
 /// </summary>
 public sealed class BackupSources(
     IConfiguration configuration,
     IWebHostEnvironment environment,
     IDbContextFactory<AccessDbContext> dbFactory,
     SettingsStore settings,
+    BrandingImages branding,
     BackupWriter writer,
     InstallationSettings installation,
     ILogger<BackupSources> logger
@@ -92,6 +95,13 @@ public sealed class BackupSources(
             new("config/settings.json", settings.FilePath),
             new("config/installation.json", installation.FilePath),
         };
+        // The logo and the sign-in page's picture (agents/docs/features/branding.md), when given.
+        foreach (var kind in Enum.GetValues<BrandingImageKind>())
+        {
+            if (branding.Find(kind) is { } image)
+                files.Add(new BackupFile("config/branding/" + Path.GetFileName(image.Path), image.Path));
+        }
+
         foreach (
             var name in new[]
             {

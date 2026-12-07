@@ -29,6 +29,7 @@ public sealed class TenantMiddleware(RequestDelegate next)
             || ApiRoutes.IsServerEntry(path)
             || ApiRoutes.IsDocs(path)
             || ApiRoutes.IsShared(path)
+            || ApiRoutes.IsBrandingRead(context.Request)
         )
         {
             await next(context);

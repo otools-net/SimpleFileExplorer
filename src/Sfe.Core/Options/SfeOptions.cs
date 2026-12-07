@@ -98,6 +98,9 @@ public sealed class SfeOptions
     /// <inheritdoc cref="AppearanceOptions"/>
     public AppearanceOptions Appearance { get; set; } = new();
 
+    /// <inheritdoc cref="BrandingOptions"/>
+    public BrandingOptions Branding { get; set; } = new();
+
     /// <inheritdoc cref="ReadingOptions"/>
     public ReadingOptions Reading { get; set; } = new();
 

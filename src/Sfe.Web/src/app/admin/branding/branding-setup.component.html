@@ -1,0 +1,120 @@
+<section class="settings-group">
+    <header class="settings-group-head">
+        <h3 i18n>Colour preview</h3>
+        <p class="field-hint" i18n>
+            Pick a colour here or type it in the Accent colour field. The preview shows the shade that each theme uses.
+        </p>
+    </header>
+    <div class="settings-action">
+        <input
+            type="color"
+            class="branding-picker"
+            data-accent-picker
+            aria-label="Accent colour"
+            i18n-aria-label
+            [value]="pickerValue()"
+            (input)="pick($event)"
+        />
+        <button
+            type="button"
+            class="button small"
+            data-own-colour
+            title="Empty the Accent colour field, so that SFE uses its own amber"
+            i18n-title
+            [disabled]="!chosen()"
+            (click)="useOwnColour()"
+            i18n
+            >Use SFE's colour</button
+        >
+    </div>
+    @if (shades(); as shades) {
+        <div class="branding-previews">
+            <div class="branding-preview dark" data-preview="dark">
+                <span
+                    class="branding-swatch"
+                    translate="no"
+                    [style.background]="shades.dark.color"
+                    [style.color]="shades.dark.textColor"
+                    >Aa</span
+                >
+                <p>
+                    @if (shades.dark.adjusted) {
+                        <ng-container i18n
+                            >This colour is too dark to stand out on the dark theme, so SFE uses the lighter shade
+                            {{ shades.dark.color }}.</ng-container
+                        >
+                    } @else {
+                        <ng-container i18n>This colour stands out on the dark theme.</ng-container>
+                    }
+                </p>
+            </div>
+            <div class="branding-preview light" data-preview="light">
+                <span
+                    class="branding-swatch"
+                    translate="no"
+                    [style.background]="shades.light.color"
+                    [style.color]="shades.light.textColor"
+                    >Aa</span
+                >
+                <p>
+                    @if (shades.light.adjusted) {
+                        <ng-container i18n
+                            >This colour is too light to stand out on the light theme, so SFE uses the darker shade
+                            {{ shades.light.color }}.</ng-container
+                        >
+                    } @else {
+                        <ng-container i18n>This colour stands out on the light theme.</ng-container>
+                    }
+                </p>
+            </div>
+        </div>
+    } @else if (chosen()) {
+        <p class="form-error" data-colour-error i18n>
+            Type the colour as # followed by six hexadecimal digits, such as #2f6fe0.
+        </p>
+    }
+</section>
+
+@for (picture of pictures; track picture.kind) {
+    <section class="settings-group" [attr.data-picture]="picture.kind">
+        <header class="settings-group-head">
+            <h3>{{ picture.title }}</h3>
+            <p class="field-hint">{{ picture.hint }}</p>
+        </header>
+        @if (picture.link(); as link) {
+            <img class="branding-picture" [class.logo]="picture.kind === 'logo'" [src]="link" alt="" />
+        } @else {
+            <p class="field-hint" i18n>None yet: SFE shows its own.</p>
+        }
+        <div class="settings-action">
+            <label class="button small branding-file" [class.disabled]="busy()">
+                <input
+                    type="file"
+                    class="visually-hidden"
+                    [accept]="pictureTypes"
+                    [disabled]="busy()"
+                    (change)="send(picture.kind, $event)"
+                />
+                @if (picture.link()) {
+                    <ng-container i18n>Replace…</ng-container>
+                } @else {
+                    <ng-container i18n>Choose a picture…</ng-container>
+                }
+            </label>
+            @if (picture.link()) {
+                <button
+                    type="button"
+                    class="button small"
+                    data-remove-picture
+                    [disabled]="busy()"
+                    (click)="remove(picture.kind)"
+                    i18n
+                    >Remove</button
+                >
+            }
+        </div>
+        @if (errors()[picture.kind]; as error) {
+            <p class="form-error" role="alert">{{ error }}</p>
+        }
+    </section>
+}

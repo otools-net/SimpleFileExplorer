@@ -5,6 +5,7 @@ import { InstallationInput, InstallationSaved, SetupInfo } from '../../account/a
 import { BackupLink, MigrationInfo } from '../../migration/migration.models';
 import { InstallationGrant, InstallationView, SessionInfo, SetupInput } from '../models/access.models';
 import { FolderPicker } from '../models/models';
+import { BrandingPicture, BrandingView } from '../branding/branding.models';
 
 /**
  * The routes of the session (a base of `Api`): signing in and out, recovery, the setup, the installation and the
@@ -35,6 +36,12 @@ export abstract class SessionRoutes extends MaintenanceRoutes {
         this.put<SessionInfo>('session/password', { current, password });
     /** Ends every other session of the signed-in account; this one is renewed. */
     readonly signOutEverywhere = () => this.post<SessionInfo>('session/sign-out-everywhere', {});
+    /** The server's name, colour and pictures; works before signing in and before the setup (never redirects). */
+    readonly branding = () => this.get<BrandingView>('branding', {}, undefined, false);
+    /** Replaces the logo or the sign-in page's picture with `picture` (PNG, JPEG or WebP). */
+    readonly setBrandingPicture = (kind: BrandingPicture, picture: Blob) =>
+        this.put<BrandingView>(`branding/${kind}`, picture);
+    readonly removeBrandingPicture = (kind: BrandingPicture) => this.delete<BrandingView>(`branding/${kind}`);
     readonly setupInfo = () => this.get<SetupInfo>('setup', {}, undefined, false);
     readonly completeSetup = (input: SetupInput) => this.post<SessionInfo>('setup', input, undefined, false);
     /** Checks the setup code; the token answered opens the other installation routes for an hour. */

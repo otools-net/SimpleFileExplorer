@@ -59,6 +59,9 @@ public sealed class EditableSettings
     /// <summary>The app's look: its theme.</summary>
     public AppearanceSettings Appearance { get; set; } = new();
 
+    /// <summary>How the server presents itself: its name and accent colour.</summary>
+    public BrandingSettings Branding { get; set; } = new();
+
     /// <inheritdoc cref="ReadingOptions"/>
     public ReadingOptions Reading { get; set; } = new();
 
@@ -158,7 +161,8 @@ public sealed class EditableSettings
     }
 
     /// <summary>
-    /// The parts that reach outside the library (connections, access tokens, mail, public shares, single sign-on)
+    /// The parts that reach outside the library (connections, access tokens, mail, public shares, single sign-on,
+    /// the server's name and colour)
     /// read from <paramref name="options"/>; apart from <see cref="From"/>, which would otherwise depend on too many
     /// types.
     /// </summary>
@@ -171,6 +175,7 @@ public sealed class EditableSettings
         settings.WebDav = WebDavSettings.From(options.WebDav);
         settings.SingleSignOn = SingleSignOnSettings.From(options.SingleSignOn);
         settings.ProxySignIn = ProxySignInSettings.From(options.ProxySignIn);
+        settings.Branding = BrandingSettings.From(options.Branding);
         return settings;
     }
 
@@ -184,5 +189,6 @@ public sealed class EditableSettings
         WebDav.ApplyTo(options.WebDav);
         SingleSignOn.ApplyTo(options.SingleSignOn);
         ProxySignIn.ApplyTo(options.ProxySignIn);
+        Branding.ApplyTo(options.Branding);
     }
 }

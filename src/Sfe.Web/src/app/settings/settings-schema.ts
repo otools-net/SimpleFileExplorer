@@ -10,6 +10,7 @@ import { CONNECTION_SETTINGS } from '../connections/connection-settings';
 import type { ServerMode } from '../core/models/access.models';
 import { TOKEN_SETTINGS } from '../tokens/token-settings';
 import { APPEARANCE_SETTINGS } from './tabs/appearance-settings';
+import { BRANDING_SETTINGS } from './tabs/branding-settings';
 import { BROWSING_SETTINGS, SEARCH_SETTINGS } from './tabs/browsing-settings';
 import { EDITOR_SETTINGS, FILE_SETTINGS } from './tabs/files-settings';
 import { TAG_SETTINGS, TRACKING_SETTINGS } from './tabs/library-settings';
@@ -91,6 +92,8 @@ export const SIMPLE_SETTINGS: ReadonlySet<string> = new Set([
     'browse.videoHighResolutionPixels',
     'search.defaultPageSize',
     'search.historySize',
+    'branding.name',
+    'branding.accent',
     'showHiddenItems',
     'player.seekSeconds',
     'player.loop',
@@ -165,6 +168,7 @@ export const TABS: SettingTab[] = [
     APPEARANCE_SETTINGS,
     BROWSING_SETTINGS,
     SEARCH_SETTINGS,
+    BRANDING_SETTINGS,
     PLAYER_SETTINGS,
     STREAMING_SETTINGS,
     SKIPPED_SETTINGS,

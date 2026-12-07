@@ -41,6 +41,7 @@ import { TrickplayActivityComponent } from '../trickplay/trickplay-activity.comp
 import { ConnectionsSectionComponent } from '../connections/connections-section.component';
 import { KeepAliveStatusComponent } from './keep-alive-status.component';
 import { MailSetupComponent } from './mail/mail-setup.component';
+import { BrandingSetupComponent } from './branding/branding-setup.component';
 import { SingleSignOnSetupComponent } from './single-sign-on/single-sign-on-setup.component';
 import { ProxySignInSetupComponent } from './proxy-sign-in/proxy-sign-in-setup.component';
 import { AccountSectionComponent } from '../account/account-section.component';
@@ -79,6 +80,7 @@ import { adminHelpLink } from '../help/admin-help';
 import { canOpenWizard, WIZARDS } from '../wizards/wizard-registry';
 import { ChipInViewDirective } from './chip-in-view.directive';
 import { AdminNavigation } from './admin-navigation';
+import { BrandMarkComponent } from '../core/branding/brand-mark.component';
 
 /** Phones: the sections are a list of their own instead of a sidebar (the breakpoint of styles/admin/phones.css). */
 const PHONE = '(max-width: 760px)';
@@ -129,6 +131,7 @@ export { showChip } from './chip-in-view.directive';
         AdminSavebarComponent,
         AdminSearchResultsComponent,
         AdminSearchBoxComponent,
+        BrandMarkComponent,
     ],
     providers: [SettingsForm],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -149,6 +152,7 @@ export class AdminPageComponent implements OnInit {
         mail: MailSetupComponent,
         singleSignOn: SingleSignOnSetupComponent,
         proxySignIn: ProxySignInSetupComponent,
+        branding: BrandingSetupComponent,
     };
 
     private readonly tracking = viewChild(TrackingSectionComponent);

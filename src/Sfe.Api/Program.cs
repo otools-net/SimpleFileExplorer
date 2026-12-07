@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration.Json;
 using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Api;
 using Otools.Net.Sfe.Api.Endpoints;
+using Otools.Net.Sfe.Api.Endpoints.AppSettings;
 using Otools.Net.Sfe.Api.Endpoints.Browsing;
 using Otools.Net.Sfe.Api.Endpoints.ChangeFeed;
 using Otools.Net.Sfe.Api.Endpoints.Scanning;
@@ -177,6 +178,9 @@ app.MapStaticAssets();
 
 // The probes of Docker, Kubernetes and load balancers, and the metrics page for Prometheus, outside the API.
 app.MapSfeMonitoring();
+
+// The accent colour's style sheet that every page links (agents/docs/features/branding.md), outside the API.
+app.MapBrandingStyleSheet();
 
 // Answers explaining a refusal or a failure go into the log (ProblemLog).
 var api = app.MapGroup(ApiRoutes.Base).LogProblems();

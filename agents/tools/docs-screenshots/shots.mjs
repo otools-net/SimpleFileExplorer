@@ -1833,6 +1833,55 @@ const scenes = {
         await phone.shot(OUT + 'phone-timeline.png');
         await phone.close();
     },
+    /**
+     * Branding (branding.md): a server name, an accent colour, a logo and a sign-in picture drawn on a canvas and sent
+     * as PNG; the Branding page (server level) and the sign-in page with them. Everything is reset after, for the
+     * other scenes.
+     */
+    async branding() {
+        const b = await session({ height: 900 });
+        const settings = { 'branding.name': 'Family media', 'branding.accent': '#2f6fe0' };
+        await b.eval(api('PATCH', 'api/v1/settings?level=server', { values: settings }));
+        // A logo (a blue tile with a white house) and a picture (an evening sky over hills), sent as the admin page does.
+        await b.eval(`(async () => {
+            const send = (kind, canvas) => new Promise(done => canvas.toBlob(blob => fetch('api/v1/branding/' + kind,
+                { method: 'PUT', headers: { 'X-SFE-Request': '1' }, body: blob }).then(r => done(r.status)), 'image/png'));
+            const logo = document.createElement('canvas');
+            logo.width = logo.height = 128;
+            let g = logo.getContext('2d');
+            g.fillStyle = '#2f6fe0';
+            g.beginPath(); g.roundRect(0, 0, 128, 128, 28); g.fill();
+            g.fillStyle = '#ffffff';
+            g.beginPath(); g.moveTo(64, 26); g.lineTo(108, 64); g.lineTo(96, 64); g.lineTo(96, 102); g.lineTo(32, 102);
+            g.lineTo(32, 64); g.lineTo(20, 64); g.closePath(); g.fill();
+            const sky = document.createElement('canvas');
+            sky.width = 1600; sky.height = 1000;
+            g = sky.getContext('2d');
+            const fade = g.createLinearGradient(0, 0, 0, 1000);
+            fade.addColorStop(0, '#1b2a4a'); fade.addColorStop(0.55, '#c86b4a'); fade.addColorStop(1, '#f2c27b');
+            g.fillStyle = fade; g.fillRect(0, 0, 1600, 1000);
+            for (const [y, colour] of [[720, '#3a3550'], [820, '#2a2638'], [920, '#1c1a26']]) {
+                g.fillStyle = colour; g.beginPath(); g.moveTo(0, 1000);
+                for (let x = 0; x <= 1600; x += 40) g.lineTo(x, y - 90 * Math.sin(x / 260 + y));
+                g.lineTo(1600, 1000); g.fill();
+            }
+            return [await send('logo', logo), await send('background', sky)].join();
+        })()`);
+        await b.eval(`localStorage.setItem('sfe.settings.level', 'server'); 1`);
+        await b.open(admin('interface', 'branding'), 3000);
+        await b.shot(OUT + 'admin-interface-branding.png');
+        await b.close();
+        const visitor = await session({ user: null });
+        await visitor.goto(BASE + 'login', 2500);
+        await visitor.shot(OUT + 'login-branding.png');
+        await visitor.close();
+        const reset = await session();
+        await reset.eval(api('PATCH', 'api/v1/settings?level=server', { values: { 'branding.name': null, 'branding.accent': null } }));
+        await reset.eval(api('DELETE', 'api/v1/branding/logo'));
+        await reset.eval(api('DELETE', 'api/v1/branding/background'));
+        await reset.eval(`localStorage.removeItem('sfe.branding'); localStorage.removeItem('sfe.settings.level'); 1`);
+        await reset.close();
+    },
     async admin() {
         const b = await session({ height: 900 });
         const pages = [

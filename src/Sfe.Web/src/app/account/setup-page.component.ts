@@ -6,7 +6,7 @@ import { ConfigService } from '../core/config.service';
 import { InstallationView } from '../core/models/access.models';
 import { SetupInfo } from './account.models';
 import { checkedOf, valueOf } from '../shared/events';
-import { IconComponent } from '../shared/icon.component';
+import { BrandMarkComponent } from '../core/branding/brand-mark.component';
 import { InstallationFormComponent } from './installation-form.component';
 import { generatedCodeWhere, SetupCodeStepsComponent } from './setup-code.component';
 import { runRequest } from '../wizards/wizard-run';
@@ -24,7 +24,7 @@ type SetupStep = 'code' | 'library' | 'account' | 'restart';
  */
 @Component({
     selector: 'sfe-setup-page',
-    imports: [IconComponent, SetupCodeStepsComponent, InstallationFormComponent],
+    imports: [BrandMarkComponent, SetupCodeStepsComponent, InstallationFormComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'account-page' },
     templateUrl: './setup-page.component.html',

@@ -19,12 +19,16 @@ public sealed class AnonymousRouteTests
     private static readonly Dictionary<string, string> Anonymous = new(StringComparer.Ordinal)
     {
         ["ANY /api/{*path:nonfile}"] = "an unknown API path: 404, not the client's page",
+        ["GET /branding.css"] = "the accent colour's style sheet, linked by every page: colours only",
         ["GET /health/live"] = "Docker's and Kubernetes' probe: one word (Healthy), nothing about the server",
         ["HEAD /health/live"] = "the same probe without its word",
         ["GET /health/ready"] = "the readiness probe: Healthy, Degraded or Unhealthy, kept 5 seconds",
         ["HEAD /health/ready"] = "the same probe without its word",
         ["GET /metrics"] = "Prometheus' page: off by default; its own token, or this computer only (404 otherwise)",
         ["ANY /dav/{**path}"] = "the network drive: checks its access token itself (Basic or Bearer, throttled), 401",
+        ["GET /api/v1/branding/"] = "the server's name, colour and picture links: the sign-in page shows them",
+        ["GET /api/v1/branding/logo"] = "the logo, on the sign-in page; checked when saved, served sandboxed",
+        ["GET /api/v1/branding/background"] = "the sign-in page's picture, the same way",
         ["GET /api/v1/files/flash/{token}/{**entry}"] = "the Flash frame of no origin: the signed link is the key",
         ["GET /api/v1/files/shared/{token}/{**name}"] = "a share link: the signed token is the key",
         ["GET /api/v1/help/"] = "the help before sign-in (sign-in, setup pages); its own reader rule",

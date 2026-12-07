@@ -64,6 +64,7 @@ public sealed partial class SettingsService
         settings.Mail.Normalize();
         settings.SingleSignOn.Normalize();
         settings.ProxySignIn.Normalize();
+        settings.Branding.Normalize();
         settings.Editor.OutputFolder = string.IsNullOrWhiteSpace(settings.Editor.OutputFolder)
             ? null
             : LibraryPaths.NormalizeRelative(settings.Editor.OutputFolder.Trim())

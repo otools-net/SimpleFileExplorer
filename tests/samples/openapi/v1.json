@@ -4334,6 +4334,191 @@
         ]
       }
     },
+    "/api/v1/branding": {
+      "get": {
+        "tags": [
+          "Branding"
+        ],
+        "summary": "The server's name, accent colour and the links of its pictures.",
+        "operationId": "GetBranding",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandingView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/branding/logo": {
+      "get": {
+        "tags": [
+          "Branding"
+        ],
+        "summary": "The logo; 404 without one.",
+        "operationId": "GetBrandingLogo",
+        "parameters": [
+          {
+            "name": "v",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Branding"
+        ],
+        "summary": "Replaces the logo.",
+        "description": "The body is the picture itself: PNG, JPEG or WebP, recognised by its first bytes (SVG is refused). A logo\nhas 1 MB and 4,194,304 pixels\nat most, a background 10 MB and\n40,000,000 pixels; no side above 16384. 400 with\nthe reason otherwise. Answers the branding with the new link.",
+        "operationId": "SetBrandingLogo",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandingView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "server.settings"
+          ]
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Branding"
+        ],
+        "summary": "Removes the logo: SFE's own shows again.",
+        "operationId": "RemoveBrandingLogo",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandingView"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "server.settings"
+          ]
+        ]
+      }
+    },
+    "/api/v1/branding/background": {
+      "get": {
+        "tags": [
+          "Branding"
+        ],
+        "summary": "The sign-in page's picture; 404 without one.",
+        "operationId": "GetBrandingBackground",
+        "parameters": [
+          {
+            "name": "v",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Branding"
+        ],
+        "summary": "Replaces the sign-in page's picture.",
+        "description": "The body is the picture itself: PNG, JPEG or WebP, recognised by its first bytes (SVG is refused). A logo\nhas 1 MB and 4,194,304 pixels\nat most, a background 10 MB and\n40,000,000 pixels; no side above 16384. 400 with\nthe reason otherwise. Answers the branding with the new link.",
+        "operationId": "SetBrandingBackground",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandingView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "server.settings"
+          ]
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Branding"
+        ],
+        "summary": "Removes the sign-in page's picture: SFE's own shows again.",
+        "operationId": "RemoveBrandingBackground",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandingView"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "server.settings"
+          ]
+        ]
+      }
+    },
     "/api/v1/scan": {
       "get": {
         "tags": [
@@ -15992,6 +16177,53 @@
   },
   "components": {
     "schemas": {
+      "AccentShade": {
+        "required": [
+          "color",
+          "textColor",
+          "ratio",
+          "adjusted"
+        ],
+        "type": "object",
+        "properties": {
+          "color": {
+            "type": "string"
+          },
+          "textColor": {
+            "type": "string"
+          },
+          "ratio": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "adjusted": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AccentShades": {
+        "required": [
+          "chosen",
+          "dark",
+          "light"
+        ],
+        "type": "object",
+        "properties": {
+          "chosen": {
+            "type": "string"
+          },
+          "dark": {
+            "$ref": "#/components/schemas/AccentShade"
+          },
+          "light": {
+            "$ref": "#/components/schemas/AccentShade"
+          }
+        }
+      },
       "AccessGain": {
         "required": [
           "folder",
@@ -16851,6 +17083,62 @@
               "string"
             ],
             "format": "int64"
+          }
+        }
+      },
+      "BrandingSettings": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "accent": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "BrandingView": {
+        "required": [
+          "name",
+          "accent",
+          "logo",
+          "background"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "accent": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AccentShades"
+              }
+            ]
+          },
+          "logo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "background": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -18973,6 +19261,9 @@
           },
           "appearance": {
             "$ref": "#/components/schemas/AppearanceSettings"
+          },
+          "branding": {
+            "$ref": "#/components/schemas/BrandingSettings"
           },
           "reading": {
             "$ref": "#/components/schemas/ReadingOptions"
@@ -31635,6 +31926,9 @@
     },
     {
       "name": "Proxy sign-in"
+    },
+    {
+      "name": "Branding"
     },
     {
       "name": "Index"

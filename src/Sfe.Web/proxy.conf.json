@@ -1,4 +1,5 @@
 {
   "/api": { "target": "http://localhost:5080", "secure": false },
-  "/openapi": { "target": "http://localhost:5080", "secure": false }
+  "/openapi": { "target": "http://localhost:5080", "secure": false },
+  "/branding.css": { "target": "http://localhost:5080", "secure": false }
 }
