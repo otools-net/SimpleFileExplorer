@@ -2319,7 +2319,7 @@ const scenes = {
     /**
      * Office documents (office-previews.md), in a folder made for the shots and removed after: the samples of
      * make-office.mjs around a picture of a page drawn in the browser (their thumbnail), listed, then the Word
-     * document in the viewer.
+     * document and the spreadsheet in the viewer.
      */
     async office() {
         const folder = path.join(process.env.SFE_LIBRARY, 'Documents', 'Office');
@@ -2341,6 +2341,11 @@ const scenes = {
             await b.click('a.item-link[href*="report.docx"]');
             await sleep(3500);
             await b.shot(OUT + 'viewer-word.png');
+            // The spreadsheet, opened from the listing again (no key pressed: no focus ring in the viewer).
+            await b.open('?path=Documents%2FOffice', 3000);
+            await b.click('a.item-link[href*="budget.xlsx"]');
+            await sleep(3500);
+            await b.shot(OUT + 'viewer-spreadsheet.png');
         } finally {
             await b.close();
             fs.rmSync(folder, { recursive: true, force: true });

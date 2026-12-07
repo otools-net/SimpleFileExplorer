@@ -12,3 +12,6 @@ tests/samples/media/** -text
 tests/samples/archives/** -text
 tests/samples/third-party/** -text
 tests/samples/openapi/** -text
+
+# A vendored build (src/Sfe.Web/vendor/sheetjs/README.md): kept byte for byte, so its hashes hold.
+src/Sfe.Web/vendor/** -text

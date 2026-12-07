@@ -45,6 +45,11 @@ function cleanAttribute(element: Element, attribute: Attr): void {
         element.removeAttribute(attribute.name);
 }
 
+/** `href` when it is a link a person may follow (a web page, a mail), else null. */
+export function followableLink(href: string): string | null {
+    return FOLLOWED.test(href) ? href.trim() : null;
+}
+
 /** A link of the document: kept when it leads to a web page, a mail or a place in the document. */
 function followSafely(link: Element): void {
     const href = link.getAttribute('href') ?? '';

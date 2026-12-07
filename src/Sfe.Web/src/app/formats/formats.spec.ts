@@ -17,7 +17,9 @@ import {
     PDF_FORMAT,
     SUBTITLES_FORMAT,
     MARKDOWN_FORMAT,
+    OFFICE_FORMAT,
     PROSE_FORMAT,
+    SPREADSHEET_FORMAT,
     TEXT_FORMAT,
     WORD_FORMAT,
 } from './formats';
@@ -185,6 +187,19 @@ describe('formats', () => {
             'nor without the configuration',
         ).toBeNull();
         expect(formatOf(item('a/report.docx', { kind: 'file' }), { asArchive: true })).toBe(WORD_FORMAT);
+    });
+
+    it('shows spreadsheets as their sheets, presentations by their thumbnail, also on a connection but these', () => {
+        for (const name of ['budget.xlsx', 'macros.XLSM', 'big.xlsb', 'old.xls', 'budget.ods'])
+            expect(formatOf(item(`a/${name}`, { kind: 'file' })), name).toBe(SPREADSHEET_FORMAT);
+        for (const name of ['slides.pptx', 'letter.odt', 'slides.odp'])
+            expect(formatOf(item(`a/${name}`, { kind: 'file' })), name).toBe(OFFICE_FORMAT);
+        expect(SPREADSHEET_FORMAT.page).toBe(true);
+        expect(SPREADSHEET_FORMAT.edits).toBeFalsy();
+
+        setPlaceFormatsOnly(true);
+        expect(formatOf(item('a/budget.xlsx', { kind: 'file' }))).toBe(SPREADSHEET_FORMAT);
+        expect(formatOf(item('a/slides.pptx', { kind: 'file' }))).toBeNull();
     });
 
     it('has no viewer for folders and other files, unless opened as text', () => {

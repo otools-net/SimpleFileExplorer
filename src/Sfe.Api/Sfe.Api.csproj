@@ -70,7 +70,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <SfeWebSource Include="$(SfeWebRoot)src\**\*;$(SfeWebRoot)public\**\*;$(SfeWebRoot)*.json" />
+    <SfeWebSource Include="$(SfeWebRoot)src\**\*;$(SfeWebRoot)public\**\*;$(SfeWebRoot)vendor\**\*;$(SfeWebRoot)*.json" />
   </ItemGroup>
 
   <!-- Also when package-lock.json changed since the last install (a pull adding packages): npm ci rewrites the copy. -->

@@ -1,4 +1,5 @@
-// Office documents (office-previews.md): a Word document read in the viewer as its pages look, the other documents
+// Office documents (office-previews.md): a Word document read in the viewer as its pages look, a spreadsheet as its
+// sheets' tables, the other documents
 // shown by the thumbnail their program saved in them, in the listing and the viewer. On phones and a desktop, each in
 // a scratch folder of its own.
 import type { Page } from '@playwright/test';
@@ -46,6 +47,24 @@ test.describe('@desktop office documents', () => {
         await expect(view.locator('a', { hasText: "The hut's page" })).toHaveAttribute('target', '_blank');
         await expect(view.locator('script, iframe')).toHaveCount(0);
         // The document's own links are its text, sized as it says: the check of the app's tap targets leaves them.
+        await page.keyboard.press('Escape');
+        await expect(page.locator('dialog.viewer[open]')).toHaveCount(0);
+    });
+
+    test('a spreadsheet reads in the viewer as tables, a sheet per tab', async ({ page, scratch, hasTouch }) => {
+        await openDocuments(page, scratch);
+        await open(page, scratch, 'budget.xlsx', hasTouch);
+
+        const view = page.locator('dialog.viewer[open] sfe-spreadsheet-view');
+        await expect(view.locator('table')).toContainText('Train', { timeout: 20_000 });
+        // The value saved for the formula, never the formula.
+        await expect(view.locator('td.numeric', { hasText: '255' })).toBeVisible();
+        await expect(view.locator('table')).not.toContainText('SUM');
+        const people = view.getByRole('button', { name: 'People' });
+        if (hasTouch) await tapWhenSettled(page, people);
+        else await people.click();
+        await expect(people).toHaveAttribute('aria-pressed', 'true');
+        await expect(view.locator('table')).toContainText('Ana');
         await page.keyboard.press('Escape');
         await expect(page.locator('dialog.viewer[open]')).toHaveCount(0);
     });

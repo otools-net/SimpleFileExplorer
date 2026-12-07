@@ -3,7 +3,7 @@ import { LibraryItem } from '../core/models/models';
 import { isContainer, isExplorable } from './archive-files';
 import { extensionOf } from './file-extension';
 import { isProseFile, isTextFile } from './text-files';
-import { isThumbnailOnlyDocument, isWordDocument } from './office/office-files';
+import { isSpreadsheet, isThumbnailOnlyDocument, isWordDocument } from './office/office-files';
 import { isPlaylist } from './playlist/playlist-files';
 
 export { extensionOf } from './file-extension';
@@ -234,7 +234,17 @@ export const WORD_FORMAT: FileFormat = {
     page: true,
 };
 
-/** Spreadsheets, presentations and OpenDocument files: shown by the thumbnail their program saved in them. */
+/** Spreadsheets: their sheets as tables of the values saved (SheetJS CE, in a chunk of its own), not edited. */
+export const SPREADSHEET_FORMAT: FileFormat = {
+    id: 'spreadsheet',
+    label: $localize`:a kind of file:Spreadsheet`,
+    priority: 20,
+    matches: isSpreadsheet,
+    view: { load: () => import('./office/spreadsheet-view.component').then((m) => m.SpreadsheetViewComponent) },
+    page: true,
+};
+
+/** Presentations and OpenDocument texts: shown by the thumbnail their program saved in them. */
 export const OFFICE_FORMAT: FileFormat = {
     id: 'office',
     label: $localize`:a kind of file:Office document`,
@@ -280,6 +290,7 @@ export const FORMATS: readonly FileFormat[] = [
     FLASH_FORMAT,
     ARCHIVE_FORMAT,
     WORD_FORMAT,
+    SPREADSHEET_FORMAT,
     OFFICE_FORMAT,
     PLAYLIST_FORMAT,
 ];

@@ -1,0 +1,106 @@
+/* A spreadsheet (spreadsheet-view.component): its sheets' tabs, the table of the sheet chosen, what is left out. */
+:host {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--reader-bg);
+    color: var(--reader-text);
+}
+.spreadsheet-note {
+    margin: 2rem auto;
+    max-width: 40rem;
+    padding: 0 1rem;
+}
+.spreadsheet-tabs {
+    display: flex;
+    flex: none;
+    gap: 2px;
+    overflow-x: auto;
+    padding: 4px 4px 0;
+    border-bottom: 1px solid var(--reader-border);
+    background: var(--reader-gutter);
+}
+.spreadsheet-tab {
+    flex: none;
+    min-height: 32px;
+    max-width: 16rem;
+    overflow: hidden;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-bottom: none;
+    border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+    background: none;
+    color: var(--reader-muted);
+    font: inherit;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.spreadsheet-tab.active {
+    border-color: var(--reader-border);
+    background: var(--reader-bg);
+    color: var(--reader-text);
+    font-weight: 600;
+}
+.spreadsheet-scroller {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    outline: none;
+}
+.spreadsheet-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+.spreadsheet-table th,
+.spreadsheet-table td {
+    max-width: 24rem;
+    padding: 2px 8px;
+    border-right: 1px solid var(--reader-rule);
+    border-bottom: 1px solid var(--reader-rule);
+    line-height: 1.5;
+    vertical-align: baseline;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.spreadsheet-table td.numeric {
+    text-align: right;
+    white-space: nowrap;
+}
+.spreadsheet-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--reader-gutter);
+    color: var(--reader-muted);
+    font-weight: 600;
+    text-align: center;
+}
+.spreadsheet-table tbody th {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--reader-gutter);
+    color: var(--reader-muted);
+    font-size: 0.85em;
+    font-weight: normal;
+    text-align: right;
+}
+.spreadsheet-table thead .spreadsheet-corner {
+    left: 0;
+    z-index: 3;
+}
+.spreadsheet-table a {
+    color: var(--tok-link);
+}
+.spreadsheet-left-out {
+    flex: none;
+    margin: 0;
+    padding: 8px 12px;
+    border-top: 1px solid var(--reader-border);
+    color: var(--reader-muted);
+    font-size: 13px;
+}

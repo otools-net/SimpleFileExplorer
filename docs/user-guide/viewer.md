@@ -137,17 +137,28 @@ mouse, press a key or tap the picture.
 
 ## Office documents
 
-SFE shows office documents in two ways.
+SFE shows office documents in three ways.
 
 - **Word documents** (`.docx`, `.docm`) open in the viewer as their pages look. Your browser reads the document
   itself, so nothing is sent to another site. SFE doesn't show the fonts that a document carries, and it never shows
   the parts of a document that could run or load something from the internet. A link in the document opens in a new
   tab when you click it. A document larger than 50 MB isn't shown: download it instead.
-- **Spreadsheets, presentations and OpenDocument files** (`.xlsx`, `.xlsm`, `.pptx`, `.pptm`, `.odt`, `.ods`,
-  `.odp`) show the small picture of their first page that their program saved in them. To read the whole document,
-  download it and open it in its program.
+- **Spreadsheets** (`.xlsx`, `.xlsm`, `.xlsb`, `.xls`, `.ods`) open in the viewer as tables, one for each sheet. The
+  tabs above the table take you from one sheet to another. SFE shows the values that the spreadsheet's program saved
+  when the file was last saved. It doesn't calculate the formulas, and it doesn't show pictures, charts, colours or
+  hidden sheets. A link in a cell opens in a new tab when it leads to a web page or an email address. Your browser
+  reads the file itself, so nothing is sent to another site.
+- **Presentations and OpenDocument texts** (`.pptx`, `.pptm`, `.odt`, `.odp`) show the small picture of their first
+  page that their program saved in them. To read the whole document, download it and open it in its program.
 
 ![A Word document in the viewer](../images/viewer-word.png)
+
+![A spreadsheet in the viewer, with a tab for each of its sheets](../images/viewer-spreadsheet.png)
+
+A large spreadsheet is shown in part. SFE shows at most the first 1,000 rows and the first 100 columns of a sheet,
+and at most the first 50 sheets. Below the table, a sentence says how many rows, columns or sheets SFE leaves out. A
+spreadsheet larger than 20 MB isn't shown at all, and a spreadsheet protected by a password can't be shown. Download
+these spreadsheets and open them in their program.
 
 ![Office documents in a listing, each shown by its thumbnail](../images/office-thumbnails.png)
 

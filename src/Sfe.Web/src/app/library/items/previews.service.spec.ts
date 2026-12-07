@@ -37,9 +37,11 @@ describe('PreviewsService', () => {
         await setUp();
         const previews = TestBed.inject(PreviewsService);
 
-        for (const name of ['report.docx', 'budget.xlsx', 'slides.pptx', 'letter.odt'])
+        for (const name of ['report.docx', 'budget.xlsx', 'budget.ods', 'slides.pptx', 'letter.odt'])
             expect(previews.sources(item(name)), name).toEqual([`api/v1/thumbnails/${name}`]);
         expect(previews.sources(item('notes.pdf'))).toEqual([]);
+        // Excel's binary files hold no thumbnail the server reads.
+        expect(previews.sources(item('old.xls'))).toEqual([]);
     });
 
     it('tries a large image itself when asked for the original', async () => {

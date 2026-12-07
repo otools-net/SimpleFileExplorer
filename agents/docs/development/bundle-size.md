@@ -30,6 +30,9 @@ Code: `src/Sfe.Web/angular.json` (`budgets`, `styles`), `app/app.routes.ts`, `ap
   list's template and keys, `SearchBoxSuggestions`, the funnel icon) and 2.4 kB of CSS (`top-bar/search-filters.css`,
   the panel's rules too: a candidate for a style bundle linked later); `search-suggest.ts` is loaded by `import()` on the first
   keystroke, the filter panel is deferred in the search box ([search-filters](../features/search-filters.md)).
+- 2026-12-07 (B7.4b, spreadsheets): first download 961.9 kB raw / 248.6 kB gzipped with the format's entry;
+  SheetJS (`xlsx`) is a chunk of its own, 500 kB raw / 135 kB gzipped, fetched when a spreadsheet is first shown
+  ([office-previews](../features/office-previews.md)).
 - **Style bundles linked later** (`"inject": false` in angular.json, not in `styles.css`): `reader.css` (27 kB: the
   text views of formats/ and the help) `editor.css` (9 kB: the picture editor) and `share.css` (2 kB: the page of a
   share link, linked by its route's guard), through `LazyStyles`. A view waits for its bundle before it shows

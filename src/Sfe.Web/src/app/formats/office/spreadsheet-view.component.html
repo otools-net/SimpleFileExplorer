@@ -1,0 +1,79 @@
+@switch (state()) {
+    @case ('loading') {
+        <p class="spreadsheet-note" i18n>Opening the spreadsheet…</p>
+    }
+    @case ('large') {
+        <p class="spreadsheet-note">{{ largeText() }}</p>
+    }
+    @case ('locked') {
+        <p class="spreadsheet-note" i18n>
+            This spreadsheet is protected by a password, so SFE can't show it. Download it to open it in its program.
+        </p>
+    }
+    @case ('error') {
+        <p class="spreadsheet-note" i18n>
+            SFE could not show this spreadsheet. It may be damaged, or saved in a way that SFE doesn't read. Download it
+            to open it in its program.
+        </p>
+    }
+    @case ('ready') {
+        @if (workbook()?.sheets; as sheets) {
+            @if (sheets.length > 1) {
+                <div class="spreadsheet-tabs" role="group" i18n-aria-label aria-label="Sheets">
+                    @for (shown of sheets; track $index) {
+                        <button
+                            type="button"
+                            class="spreadsheet-tab"
+                            [class.active]="$index === selected()"
+                            [attr.aria-pressed]="$index === selected()"
+                            (click)="select($index)"
+                        >
+                            {{ shown.name }}
+                        </button>
+                    }
+                </div>
+            }
+        }
+        @if (sheet(); as sheet) {
+            @if (sheet.rows.length) {
+                <div class="spreadsheet-scroller" role="region" tabindex="0" [attr.aria-label]="sheet.name">
+                    <table class="spreadsheet-table">
+                        <thead>
+                            <tr>
+                                <th class="spreadsheet-corner"></th>
+                                @for (column of sheet.columns; track $index) {
+                                    <th scope="col">{{ column }}</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (row of sheet.rows; track $index; let r = $index) {
+                                <tr>
+                                    <th scope="row">{{ sheet.firstRow + r }}</th>
+                                    @for (cell of row; track $index) {
+                                        <td [class.numeric]="cell.numeric">
+                                            @if (cell.link) {
+                                                <a [href]="cell.link" target="_blank" rel="noopener noreferrer">{{
+                                                    cell.text
+                                                }}</a>
+                                            } @else {
+                                                {{ cell.text }}
+                                            }
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            } @else {
+                <p class="spreadsheet-note" i18n>This sheet is empty.</p>
+            }
+            @if (leftOut()) {
+                <p class="spreadsheet-left-out">{{ leftOut() }}</p>
+            }
+        } @else {
+            <p class="spreadsheet-note" i18n>This spreadsheet has no sheets that SFE can show.</p>
+        }
+    }
+}

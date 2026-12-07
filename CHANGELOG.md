@@ -129,6 +129,14 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   for the documents that it doesn't read itself. LibreOffice always saves this picture, and Word and Excel save it
   when you turn on **Save Thumbnail**. SFE needs ffmpeg for these thumbnails, as for photos, and it never reads more
   than 4 MB of the picture, so a damaged document can't make the server work hard.
+- **Spreadsheets in the viewer**: Excel and OpenDocument spreadsheets (`.xlsx`, `.xlsm`, `.xlsb`, `.xls` and `.ods`)
+  now open in the viewer. Each sheet shows as a table, and a tab for each sheet lets you go from one to another. SFE
+  shows the values that the spreadsheet's program saved. It doesn't calculate the formulas, and it shows no pictures,
+  charts or colours. A link in a cell opens in a new tab when it leads to a web page or an email address. Your browser
+  reads the file itself, so nothing is sent to another site. SFE shows at most the first 1,000 rows and 100 columns
+  of a sheet, and the first 50 sheets, and it says when it leaves some out. A spreadsheet larger than 20 MB isn't
+  shown: download it instead. SFE reads spreadsheets with SheetJS Community Edition 0.20.3, which is under the
+  Apache 2.0 licence.
 - **Pairs and bursts shown as one tile**: a camera's RAW file and its JPEG (`IMG_0001.CR2` and `IMG_0001.JPG`), a
   Live Photo (a HEIC or JPEG picture and its `.mov` video) and the pictures of a phone's burst now show as one tile,
   with a mark that says how many files it stands for. When you rest the mouse on a Live Photo, or hold it with a

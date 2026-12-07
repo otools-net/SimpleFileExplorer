@@ -14,6 +14,8 @@
 FROM --platform=$BUILDPLATFORM node:24-bookworm-slim AS web
 WORKDIR /src/src/Sfe.Web
 COPY src/Sfe.Web/package.json src/Sfe.Web/package-lock.json ./
+# Packages kept in the repository (SheetJS: vendor/sheetjs/README.md), installed from their folder.
+COPY src/Sfe.Web/vendor/ ./vendor/
 RUN npm ci --no-audit --no-fund
 COPY src/Sfe.Web/ ./
 # Writes ../Sfe.Api/wwwroot (angular.json).

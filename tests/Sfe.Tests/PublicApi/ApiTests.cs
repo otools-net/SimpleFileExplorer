@@ -221,9 +221,11 @@ public sealed class ApiTests
         // (stuk.github.io, rolldown.rs). Ruffle (flash/ruffle/) links its site and its project (ruffle.rs, github.com)
         // in its error panel: links, not requests, which its frame can't even follow (no allow-popups). docx-preview
         // names the Office Open XML namespaces and relationship types (schemas.openxmlformats.org,
-        // schemas.microsoft.com): identifiers it compares, never fetched. Hosts are
-        // matched whole (the pattern doesn't take paths). The sources may name example.com (reserved for examples,
-        // RFC 2606): the placeholder of SFE's address for links.
+        // schemas.microsoft.com): identifiers it compares, never fetched. SheetJS (the spreadsheet view's chunk) names
+        // the same and OpenDocument's namespaces (openoffice.org, docs.oasis-open.org, purl.oclc.org, its own
+        // sheetjs.openxmlformats.org) and writes its site (sheetjs.com) into the files it makes: never fetched.
+        // Hosts are matched whole (the pattern doesn't take paths). The sources may name example.com (reserved for
+        // examples, RFC 2606): the placeholder of SFE's address for links.
         var offenders = ExternalUrls(Path.Combine(web, "src"), [".ts", ".html", ".css"], ["example.com/"])
             .Concat(ExternalUrls(Path.Combine(web, "public"), [".html", ".js", ".css", ".svg"], []))
             .Concat(
@@ -245,6 +247,11 @@ public sealed class ApiTests
                             "github.com",
                             "schemas.openxmlformats.org",
                             "schemas.microsoft.com",
+                            "openoffice.org",
+                            "docs.oasis-open.org",
+                            "purl.oclc.org",
+                            "sheetjs.openxmlformats.org",
+                            "sheetjs.com",
                         ]
                     )
                     : []
