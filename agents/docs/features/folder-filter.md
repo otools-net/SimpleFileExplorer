@@ -49,7 +49,11 @@ pages of 200; names `clip 000123.mp4` / `photo 000124.jpg`):
 | Connection index, SQLite | none | 9.5 ms | 0.8 ms |
 | Connection index, SQLite | `clip` (33 334) / `07` (13 671) | 65 / 73 ms | 0.9 ms |
 | Connection index, SQLite | `12345` (1) / no match | 139 / 136 ms | 57 ms (the rest of the range scanned) |
-PG_ROWS
+| Connection index, PostgreSQL 18 | none | 35 ms | 9.4 ms |
+| Connection index, PostgreSQL 18 | `clip` / `07` | 46 / 47 ms | 7.7 ms |
+| Connection index, PostgreSQL 18 | `12345` (1) / no match | 76 / 87 ms | 41–44 ms |
+- Syncing the 100 000 rows from `FakeProvider` for the measurement took 11 min (SQLite) and 20 min (PostgreSQL):
+  run it in the background ([long-runs](../environment/long-runs.md)); the library part takes 40 s.
 - The database's cost is the `LIKE` over the folder's range of the index (`(ConnectionId, DirectoryId, …)`), with a
   row lookup for the name, counts included: proportional to the folder, not the library. No index can serve a
   `%text%`; a trigram index (PostgreSQL `pg_trgm`) is the way if it ever matters, as for the search.
