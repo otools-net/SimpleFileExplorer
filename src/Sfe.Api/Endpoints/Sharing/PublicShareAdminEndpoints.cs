@@ -51,7 +51,9 @@ public static class PublicShareAdminEndpoints
             return TypedResults.Forbid();
         var page = await services.Queries.ListSpaceAsync(allSpaces ? null : state.TenantId, before, cancellationToken);
         var seen = page.Shares.Where(share => share.TenantId != state.TenantId || Sees(state, paths, share)).ToList();
-        return TypedResults.Ok(page with { Shares = seen });
+        return TypedResults.Ok(
+            await PublicShareEndpoints.NamedAsync(services, page with { Shares = seen }, cancellationToken)
+        );
     }
 
     private static async Task<Results<NoContent, NotFound>> EndAsync(

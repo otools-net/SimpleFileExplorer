@@ -17,4 +17,10 @@ public enum PublicShareKind
     /// are the <c>Drop…</c> columns of <see cref="PublicShare"/>.
     /// </summary>
     Drop,
+
+    /// <summary>
+    /// A collection of the space (A3.3, agents/docs/features/collections.md): its files in its order, read from the
+    /// collection at each request (<see cref="PublicShare.CollectionId"/>), as its owner may see them then.
+    /// </summary>
+    Collection,
 }

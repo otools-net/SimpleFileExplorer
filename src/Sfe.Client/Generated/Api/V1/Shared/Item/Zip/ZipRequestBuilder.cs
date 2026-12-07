@@ -33,7 +33,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Zip
         {
         }
         /// <summary>
-        /// The whole share without `path`, else a folder or file of it, written while it is sent. Needs a share thatallows downloads, and counts one download. An address downloads 2 zips at once, a share 4 (429).
+        /// The whole share without `path`, else a folder or file of it, written while it is sent. Needs a share thatallows downloads, and counts one download. The whole of a collection leaves out the files that can&apos;t bedownloaded. An address downloads 2 zips at once, a share 4 (429).
         /// </summary>
         /// <returns>A <see cref="Stream"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -51,7 +51,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Zip
             return await RequestAdapter.SendPrimitiveAsync<Stream>(requestInfo, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// The whole share without `path`, else a folder or file of it, written while it is sent. Needs a share thatallows downloads, and counts one download. An address downloads 2 zips at once, a share 4 (429).
+        /// The whole share without `path`, else a folder or file of it, written while it is sent. Needs a share thatallows downloads, and counts one download. The whole of a collection leaves out the files that can&apos;t bedownloaded. An address downloads 2 zips at once, a share 4 (429).
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -78,7 +78,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Zip
             return new global::Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Zip.ZipRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// The whole share without `path`, else a folder or file of it, written while it is sent. Needs a share thatallows downloads, and counts one download. An address downloads 2 zips at once, a share 4 (429).
+        /// The whole share without `path`, else a folder or file of it, written while it is sent. Needs a share thatallows downloads, and counts one download. The whole of a collection leaves out the files that can&apos;t bedownloaded. An address downloads 2 zips at once, a share 4 (429).
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class ZipRequestBuilderGetQueryParameters 

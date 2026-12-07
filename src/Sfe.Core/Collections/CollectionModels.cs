@@ -54,3 +54,13 @@ public sealed record CollectionAddition(CollectionChange Status, int Added = 0);
 /// <param name="Items">The files, in the collection's order.</param>
 /// <param name="Next">The cursor of the next page; null on the last one.</param>
 public sealed record CollectionItemPage(IReadOnlyList<LibraryItem> Items, string? Next);
+
+/// <summary>A file of a collection, for a public link to it.</summary>
+/// <param name="FileId">The file's id in the index: its name in the link's paths.</param>
+/// <param name="FullPath">The file's full path on the disk.</param>
+public sealed record CollectionFile(int FileId, string FullPath);
+
+/// <summary>A page of a collection's files.</summary>
+/// <param name="Files">The files, in the collection's order.</param>
+/// <param name="Next">The cursor of the next page; null on the last one.</param>
+public sealed record CollectionFilePage(IReadOnlyList<CollectionFile> Files, string? Next);

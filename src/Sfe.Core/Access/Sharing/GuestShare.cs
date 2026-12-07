@@ -24,6 +24,9 @@ public sealed record GuestShare
     /// <inheritdoc cref="PublicShare.Path"/>
     public string? Path { get; init; }
 
+    /// <inheritdoc cref="PublicShare.CollectionId"/>
+    public int? CollectionId { get; init; }
+
     /// <inheritdoc cref="PublicShare.Label"/>
     public string? Label { get; init; }
 
@@ -68,6 +71,9 @@ public sealed record GuestShare
 
     /// <summary>A drop link: guests only send files into its folder, and see nothing of it.</summary>
     public bool IsDrop => Kind == PublicShareKind.Drop;
+
+    /// <summary>A link to a collection: its files are read from the collection at each request.</summary>
+    public bool IsCollection => Kind == PublicShareKind.Collection;
 
     /// <summary>Its download limit is reached (as far as this copy knows).</summary>
     public bool LimitReached => DownloadLimit is { } limit && DownloadCount >= limit;

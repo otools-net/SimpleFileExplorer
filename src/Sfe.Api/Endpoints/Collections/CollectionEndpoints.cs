@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Otools.Net.Sfe.Api.Security.RightChecks;
 using Otools.Net.Sfe.Core.Access.RightSets;
+using Otools.Net.Sfe.Core.Access.Sharing;
 using Otools.Net.Sfe.Core.Collections;
 
 namespace Otools.Net.Sfe.Api.Endpoints.Collections;
@@ -62,7 +63,8 @@ public static class CollectionEndpoints
             .RequireRight(Rights.EditCollections)
             .FolderScoped("changes no file")
             .WithName("DeleteCollection")
-            .WithSummary("Deletes one of the account's collections; its files stay in the library.");
+            .WithSummary("Deletes one of the account's collections; its files stay in the library.")
+            .WithDescription("The public links to the collection end with it.");
 
         collections
             .MapPut("/{id:int}/cover", SetCoverAsync)
@@ -158,6 +160,7 @@ public static class CollectionEndpoints
 
     private static async Task<Results<NoContent, NotFound, ForbidHttpResult>> DeleteAsync(
         [AsParameters] CollectionServices services,
+        LibraryShareEndings shareEndings,
         int id,
         CancellationToken cancellationToken
     )
@@ -166,9 +169,11 @@ public static class CollectionEndpoints
         var (owned, refusal) = await CollectionAccess.OwnedAsync(services.Store, state, id, cancellationToken);
         if (owned is null)
             return refusal is NotFound ? TypedResults.NotFound() : TypedResults.Forbid();
-        return await services.Store.DeleteAsync(id, cancellationToken)
-            ? TypedResults.NoContent()
-            : TypedResults.NotFound();
+        if (!await services.Store.DeleteAsync(id, cancellationToken))
+            return TypedResults.NotFound();
+        // Its public links end with it: a collection made later never takes them over.
+        await shareEndings.EndCollectionAsync(id);
+        return TypedResults.NoContent();
     }
 
     private static async Task<Results<Ok<CollectionView>, ValidationProblem, NotFound, ForbidHttpResult>> SetCoverAsync(

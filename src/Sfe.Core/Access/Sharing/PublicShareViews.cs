@@ -34,6 +34,7 @@ public sealed class PublicShareViews(IPublicShareProtector protector, TimeProvid
             Owner = row.Owner,
             Kind = share.Kind,
             Path = share.Path,
+            CollectionId = share.CollectionId,
             ItemCount = row.ItemCount,
             Label = share.Label,
             HasPassword = share.PasswordHash is not null,

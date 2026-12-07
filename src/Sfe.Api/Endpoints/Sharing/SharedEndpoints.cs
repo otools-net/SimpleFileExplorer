@@ -28,7 +28,9 @@ public static partial class SharedEndpoints
     private const string ItemsDescription = """
         `path` names a folder of the share (empty: the shared folder), from the shared folder; in a share of items it
         starts with the item's position (`3`, `3/sub`), and an empty `path` lists the items. Pages of 200: `from` is
-        the previous page's `next`. Sub-folders are listed only when the share shows them.
+        the previous page's `next`. Sub-folders are listed only when the share shows them. A link to a collection
+        lists its files in the collection's order, as they are now (`path` empty, or a file's id): `after` is the
+        previous page's `after`.
         """;
 
     /// <summary>Maps the guests' routes of public shares (<c>/shared</c>).</summary>
@@ -68,7 +70,9 @@ public static partial class SharedEndpoints
         var (outcome, scope) = await opening.OpenAsync(context, input);
         return outcome switch
         {
-            SharedOpening.Outcome.Opened => TypedResults.Ok(new SharedOpened(false, Summary(scope!))),
+            SharedOpening.Outcome.Opened => TypedResults.Ok(
+                new SharedOpened(false, await SummaryOfAsync(scope!, context.RequestAborted))
+            ),
             SharedOpening.Outcome.NeedsPassword => TypedResults.Ok(new SharedOpened(true, null)),
             SharedOpening.Outcome.WrongPassword => SharedProblems.WrongPassword(),
             SharedOpening.Outcome.Throttled => SharedProblems.Throttled(),
@@ -81,19 +85,54 @@ public static partial class SharedEndpoints
         long id
     ) =>
         await services.Gate.PassedAsync(services.Context, id, SharedUse.Summary) is { } scope
-            ? TypedResults.Ok(Summary(scope))
+            ? TypedResults.Ok(await SummaryOfAsync(scope, services.Context.RequestAborted))
             : SharedProblems.Gone();
 
     private static async Task<Results<Ok<SharedItemPage>, ProblemHttpResult>> ItemsAsync(
         [AsParameters] SharedServices services,
         long id,
         string? path = null,
-        int from = 0
+        int from = 0,
+        string? after = null
     )
     {
-        if (await services.Gate.PassedAsync(services.Context, id) is not { } scope)
+        var context = services.Context;
+        if (await services.Gate.PassedAsync(context, id) is not { } scope)
             return SharedProblems.Gone();
-        return SharedListings.Page(scope, path, from) is { } page ? TypedResults.Ok(page) : SharedProblems.Gone();
+        var page = scope.Share.IsCollection
+            ? await CollectionPageAsync(scope, path, after, context.RequestAborted)
+            : SharedListings.Page(scope, path, from);
+        return page is not null ? TypedResults.Ok(page) : SharedProblems.Gone();
+    }
+
+    /// <summary>A page of a collection's files, or its file of the id <paramref name="path"/> alone.</summary>
+    private static async Task<SharedItemPage?> CollectionPageAsync(
+        SharedScope scope,
+        string? path,
+        string? after,
+        CancellationToken cancellationToken
+    )
+    {
+        if (string.IsNullOrEmpty(path))
+            return await SharedCollections.PageAsync(scope, after, cancellationToken);
+        return
+            await scope.ResolveAsync(path, cancellationToken) is { } place
+            && SharedListings.ItemOf(scope, place) is { } file
+            ? new SharedItemPage([file], 1, null)
+            : null;
+    }
+
+    /// <summary>The share as its guests see it; a collection's name and count as they are now.</summary>
+    private static async Task<SharedSummary> SummaryOfAsync(SharedScope scope, CancellationToken cancellationToken)
+    {
+        var summary = Summary(scope);
+        if (scope.Collection is not { } collection)
+            return summary;
+        return summary with
+        {
+            Name = scope.Share.Label ?? collection.Name,
+            ItemCount = await SharedCollections.CountAsync(scope, cancellationToken),
+        };
     }
 
     /// <summary>The share as its guests see it.</summary>

@@ -17,6 +17,9 @@ public sealed record PublicShareDraft
     /// <summary>The file or folder, root-relative; null for items.</summary>
     public string? Path { get; init; }
 
+    /// <inheritdoc cref="PublicShare.CollectionId"/>
+    public int? CollectionId { get; init; }
+
     /// <summary>The items, root-relative, in order; empty unless <see cref="Kind"/> is items.</summary>
     public IReadOnlyList<string> Items { get; init; } = [];
 
@@ -121,6 +124,15 @@ public sealed record PublicShareInfo
 
     /// <summary>The file or folder, root-relative; null for items.</summary>
     public string? Path { get; init; }
+
+    /// <inheritdoc cref="PublicShare.CollectionId"/>
+    public int? CollectionId { get; init; }
+
+    /// <summary>
+    /// A link to a collection: the collection's name now; null for other links, and when the collection is gone or
+    /// its space can't be read.
+    /// </summary>
+    public string? CollectionName { get; init; }
 
     /// <summary>How many items it gives (0 for a file or a folder).</summary>
     public int ItemCount { get; init; }

@@ -22,7 +22,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Items
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public ItemsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/shared/{id}/items{?from*,path*}", pathParameters)
+        public ItemsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/shared/{id}/items{?after*,from*,path*}", pathParameters)
         {
         }
         /// <summary>
@@ -30,11 +30,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Items
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public ItemsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/shared/{id}/items{?from*,path*}", rawUrl)
+        public ItemsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/shared/{id}/items{?after*,from*,path*}", rawUrl)
         {
         }
         /// <summary>
-        /// `path` names a folder of the share (empty: the shared folder), from the shared folder; in a share of items itstarts with the item&apos;s position (`3`, `3/sub`), and an empty `path` lists the items. Pages of 200: `from` isthe previous page&apos;s `next`. Sub-folders are listed only when the share shows them.
+        /// `path` names a folder of the share (empty: the shared folder), from the shared folder; in a share of items itstarts with the item&apos;s position (`3`, `3/sub`), and an empty `path` lists the items. Pages of 200: `from` isthe previous page&apos;s `next`. Sub-folders are listed only when the share shows them. A link to a collectionlists its files in the collection&apos;s order, as they are now (`path` empty, or a file&apos;s id): `after` is theprevious page&apos;s `after`.
         /// </summary>
         /// <returns>A <see cref="global::Otools.Net.Sfe.Client.Generated.Models.SharedItemPage"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -52,7 +52,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Items
             return await RequestAdapter.SendAsync<global::Otools.Net.Sfe.Client.Generated.Models.SharedItemPage>(requestInfo, global::Otools.Net.Sfe.Client.Generated.Models.SharedItemPage.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// `path` names a folder of the share (empty: the shared folder), from the shared folder; in a share of items itstarts with the item&apos;s position (`3`, `3/sub`), and an empty `path` lists the items. Pages of 200: `from` isthe previous page&apos;s `next`. Sub-folders are listed only when the share shows them.
+        /// `path` names a folder of the share (empty: the shared folder), from the shared folder; in a share of items itstarts with the item&apos;s position (`3`, `3/sub`), and an empty `path` lists the items. Pages of 200: `from` isthe previous page&apos;s `next`. Sub-folders are listed only when the share shows them. A link to a collectionlists its files in the collection&apos;s order, as they are now (`path` empty, or a file&apos;s id): `after` is theprevious page&apos;s `after`.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -80,11 +80,24 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Items
             return new global::Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Items.ItemsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// `path` names a folder of the share (empty: the shared folder), from the shared folder; in a share of items itstarts with the item&apos;s position (`3`, `3/sub`), and an empty `path` lists the items. Pages of 200: `from` isthe previous page&apos;s `next`. Sub-folders are listed only when the share shows them.
+        /// `path` names a folder of the share (empty: the shared folder), from the shared folder; in a share of items itstarts with the item&apos;s position (`3`, `3/sub`), and an empty `path` lists the items. Pages of 200: `from` isthe previous page&apos;s `next`. Sub-folders are listed only when the share shows them. A link to a collectionlists its files in the collection&apos;s order, as they are now (`path` empty, or a file&apos;s id): `after` is theprevious page&apos;s `after`.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class ItemsRequestBuilderGetQueryParameters 
         {
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            #pragma warning disable CS1591
+            [QueryParameter("after")]
+            public string? After { get; set; }
+            #pragma warning restore CS1591
+#nullable restore
+#else
+            #pragma warning disable CS1591
+            [QueryParameter("after")]
+            public string After { get; set; }
+            #pragma warning restore CS1591
+#endif
             #pragma warning disable CS1591
             [QueryParameter("from")]
             public int? From { get; set; }

@@ -71,7 +71,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me.Shares
             return await RequestAdapter.SendAsync<global::Otools.Net.Sfe.Client.Generated.Models.PublicSharePage>(requestInfo, global::Otools.Net.Sfe.Client.Generated.Models.PublicSharePage.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Give exactly one of `path` (a file or folder), `paths` (items, in order) or `query` (a search: the files itfinds now become the items, at most the space&apos;s `Shares:MaxItems`). The account needs `files.view` and`files.share` at each path. The answer&apos;s `link` is relative to the app&apos;s address. 409 `shares-off` while thespace&apos;s public shares are off or the server is in Local mode.
+        /// Give exactly one of `path` (a file or folder), `paths` (items, in order), `query` (a search: the files itfinds now become the items, at most the space&apos;s `Shares:MaxItems`) or `collection` (one of the account&apos;s owncollections, read at each visit). The account needs `files.view` and `files.share` at each path. The answer&apos;s`link` is relative to the app&apos;s address. 409 `shares-off` while the space&apos;s public shares are off or theserver is in Local mode.
         /// </summary>
         /// <returns>A <see cref="global::Otools.Net.Sfe.Client.Generated.Models.PublicShareInfo"/></returns>
         /// <param name="body">The request body</param>
@@ -110,7 +110,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me.Shares
             return requestInfo;
         }
         /// <summary>
-        /// Give exactly one of `path` (a file or folder), `paths` (items, in order) or `query` (a search: the files itfinds now become the items, at most the space&apos;s `Shares:MaxItems`). The account needs `files.view` and`files.share` at each path. The answer&apos;s `link` is relative to the app&apos;s address. 409 `shares-off` while thespace&apos;s public shares are off or the server is in Local mode.
+        /// Give exactly one of `path` (a file or folder), `paths` (items, in order), `query` (a search: the files itfinds now become the items, at most the space&apos;s `Shares:MaxItems`) or `collection` (one of the account&apos;s owncollections, read at each visit). The account needs `files.view` and `files.share` at each path. The answer&apos;s`link` is relative to the app&apos;s address. 409 `shares-off` while the space&apos;s public shares are off or theserver is in Local mode.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>

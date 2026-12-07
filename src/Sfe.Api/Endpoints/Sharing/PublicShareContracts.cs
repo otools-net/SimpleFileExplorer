@@ -2,7 +2,7 @@ namespace Otools.Net.Sfe.Api.Endpoints.Sharing;
 
 /// <summary>
 /// A public share to make: give exactly one of <see cref="Path"/> (a file or a folder), <see cref="Paths"/> (chosen
-/// items) or <see cref="Query"/> (the results of a search now, kept as items).
+/// items), <see cref="Query"/> (the results of a search now, kept as items) or <see cref="Collection"/>.
 /// </summary>
 public sealed record PublicShareInput
 {
@@ -17,6 +17,12 @@ public sealed record PublicShareInput
     /// items; files found later are not added.
     /// </summary>
     public string? Query { get; init; }
+
+    /// <summary>
+    /// One of the account's own collections, by id: guests see its files in its order, as they are at each visit (files
+    /// added later appear, files taken out disappear). Only the collection's owner may share it.
+    /// </summary>
+    public int? Collection { get; init; }
 
     /// <summary>The folder <see cref="Query"/> searches, with everything below it; empty or null: all.</summary>
     public string? Folder { get; init; }

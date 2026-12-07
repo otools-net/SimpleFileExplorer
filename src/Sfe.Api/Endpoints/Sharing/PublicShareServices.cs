@@ -14,6 +14,7 @@ namespace Otools.Net.Sfe.Api.Endpoints.Sharing;
 internal sealed record PublicShareServices(
     PublicShareStore Store,
     PublicShareQueries Queries,
+    ShareCollectionNames CollectionNames,
     CurrentAccess Current,
     IOptionsMonitor<SfeOptions> Options,
     IConfiguration Configuration

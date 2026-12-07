@@ -10,7 +10,8 @@ namespace Otools.Net.Sfe.Api.Endpoints.Sharing;
 /// What a new public share gives, checked for its owner now (agents/docs/features/public-shares.md): a file or folder
 /// that exists, is not the library's root nor SFE's work folder, and that the account may view and share there
 /// (folder rules included, where the path really leads too); or items, each checked the same way; or a search's
-/// results now, frozen into items. Never more than the space's <c>Shares:MaxItems</c>.
+/// results now, frozen into items; or one of the account's own collections. Never more than the space's
+/// <c>Shares:MaxItems</c> items (a collection is read at each request: its own cap holds).
 /// </summary>
 internal static class ShareTargets
 {
@@ -22,9 +23,20 @@ internal static class ShareTargets
     )
     {
         var given =
-            (input.Path is not null ? 1 : 0) + (input.Paths is not null ? 1 : 0) + (input.Query is not null ? 1 : 0);
+            (input.Path is not null ? 1 : 0)
+            + (input.Paths is not null ? 1 : 0)
+            + (input.Query is not null ? 1 : 0)
+            + (input.Collection is not null ? 1 : 0);
         if (given != 1)
-            return ShareTarget.Invalid("Say what to share: one file or folder, a list of items, or a search.");
+        {
+            return ShareTarget.Invalid(
+                "Say what to share: one file or folder, a list of items, a search, or a collection."
+            );
+        }
+        if (input.Collection is { } collection)
+            return input.UploadOnly
+                ? ShareTarget.Invalid(DropFolderOnly)
+                : await CollectionAsync(collection, context, cancellationToken);
         if (input.UploadOnly)
             return input.Path is null ? ShareTarget.Invalid(DropFolderOnly) : Drop(input.Path, context);
         if (input.Path is not null)
@@ -32,6 +44,25 @@ internal static class ShareTargets
         return input.Paths is not null
             ? Several(input.Paths, context)
             : await SearchedAsync(input.Query!, input.Folder, context, cancellationToken);
+    }
+
+    /// <summary>
+    /// One of the account's collections (A3.3): only its owner may share it, private or shared with the space; a
+    /// collection the account doesn't see is not found.
+    /// </summary>
+    private static async Task<ShareTarget> CollectionAsync(
+        int id,
+        ShareTargetContext context,
+        CancellationToken cancellationToken
+    )
+    {
+        var collection = await context.Services.Collections.GetAsync(id, cancellationToken);
+        var userId = context.State.User?.Id;
+        if (collection is null || !collection.IsSeenBy(userId))
+            return ShareTarget.NotFound;
+        return collection.OwnerId == userId
+            ? new(PathVerdict.Allowed, PublicShareKind.Collection, CollectionId: collection.Id)
+            : ShareTarget.Invalid("Only the person who made this collection can share it with a link.");
     }
 
     /// <summary>One file or folder.</summary>
@@ -98,7 +129,8 @@ internal static class ShareTargets
         CancellationToken cancellationToken
     )
     {
-        var (state, paths, search, maxItems) = context;
+        var (state, services, maxItems) = context;
+        var (paths, search, _) = services;
         if (state.At(paths, folder) is not { IsVisible: true })
             return ShareTarget.NotFound;
         var ask = new SearchAsk
@@ -129,7 +161,8 @@ internal static class ShareTargets
     /// </summary>
     private static (PathVerdict Verdict, string? Relative, bool IsFolder) Check(string path, ShareTargetContext context)
     {
-        var (state, paths, _, _) = context;
+        var (state, _, _) = context;
+        var paths = context.Paths;
         if (LibraryPaths.NormalizeRelative(path) is not { Length: > 0 } relative)
             return (PathVerdict.NotFound, null, false);
         if (LibraryPaths.IsWorkFolderRelative(relative) || !paths.TryResolve(relative, out var full))

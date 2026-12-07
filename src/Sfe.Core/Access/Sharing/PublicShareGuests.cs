@@ -156,6 +156,7 @@ public sealed class PublicShareGuests(
             UserId = row.UserId,
             Kind = row.Kind,
             Path = row.Path,
+            CollectionId = row.CollectionId,
             Label = row.Label,
             Lookup = row.Lookup,
             PasswordHash = row.PasswordHash,

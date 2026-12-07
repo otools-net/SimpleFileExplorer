@@ -80,6 +80,16 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   finds it in another place. The update adds three tables to the index database and the right
   `collections.edit` (**Make collections**), which the Administrators and Users groups get. For programs that use
   the API, the routes under `api/v1/collections` are new.
+- **A link to a collection**: you can now share one of your collections with people who have no account, as one
+  public link. Click **Share…** at the top of the collection's page. People who open the link see the collection's
+  name and its files in the collection's order, with the viewer, and they can download the files and a zip of the
+  whole collection if the link allows downloads. They see the collection as it is when they open the link: files
+  that you add later appear, and files that you take out disappear. They see only the files that you may see and
+  share at that moment, and they never see the folders that the files are in. Only the person who made a collection
+  can share it with a link, even when the collection is shared with the space. Deleting the collection ends its
+  links. The lists of links show the collection's name. The update adds a column to the accounts database. For
+  programs that use the API, `POST api/v1/me/shares` takes `collection`, links have the kind `collection`, and
+  the guests' route `shared/{id}/items` pages a collection with `after`.
 - **Music player**: a player at the bottom of the window now plays audio files one after another while you go on
   browsing other folders and pages. Start it with **Play the music in this folder** in the menu of a folder, add
   audio files with **Add to queue** or **Play after the current track**, or click **Keep playing while you browse**

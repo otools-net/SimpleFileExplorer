@@ -42,7 +42,7 @@ public sealed class PublicShareStore(
         logger.LogInformation(
             "Public shares: share #{Id} of {Target} made by account {Account}",
             share.Id,
-            share.Path ?? $"{draft.Items.Count} items",
+            TargetOf(share, draft),
             share.UserId
         );
         return new PublicShareResult(await ViewAsync(db, share.Id, cancellationToken), null);
@@ -181,18 +181,28 @@ public sealed class PublicShareStore(
             TenantId = draft.TenantId,
             UserId = draft.UserId,
             Kind = draft.Kind,
-            Path = draft.Kind == PublicShareKind.Items ? null : draft.Path,
+            Path = draft.Kind is PublicShareKind.Items or PublicShareKind.Collection ? null : draft.Path,
+            CollectionId = draft.Kind == PublicShareKind.Collection ? draft.CollectionId : null,
             Label = LabelOf(draft.Label),
             PasswordHash = string.IsNullOrEmpty(draft.Password) ? null : PasswordHashing.Hash(draft.Password),
             // Guests of a drop link see nothing: no downloads, no folders.
             AllowDownload = draft.AllowDownload && draft.Kind != PublicShareKind.Drop,
-            ShowSubfolders = draft.ShowSubfolders && draft.Kind != PublicShareKind.Drop,
+            ShowSubfolders = draft.ShowSubfolders && HasFolders(draft.Kind),
             DownloadLimit = draft.Kind == PublicShareKind.Drop ? null : draft.DownloadLimit,
             DropLimit = draft.Kind == PublicShareKind.Drop ? draft.DropLimit : null,
             DropFileLimit = draft.Kind == PublicShareKind.Drop ? draft.DropFileLimit : null,
             Created = now,
             Expires = draft.Expires,
         };
+
+    /// <summary>Guests of a link of this kind may meet folders (a collection holds files only; a drop shows none).</summary>
+    private static bool HasFolders(PublicShareKind kind) =>
+        kind is not (PublicShareKind.Drop or PublicShareKind.Collection);
+
+    /// <summary>What a new share gives, as the log names it.</summary>
+    private static string TargetOf(PublicShare share, PublicShareDraft draft) =>
+        share.Path
+        ?? (share.CollectionId is { } collection ? $"collection #{collection}" : $"{draft.Items.Count} items");
 
     /// <summary>The owner's changes written into the row; a new password or address ends every guest's pass.</summary>
     private void Apply(PublicShare share, PublicShareChange change)
@@ -217,7 +227,7 @@ public sealed class PublicShareStore(
     private static void ApplyReading(PublicShare share, PublicShareChange change)
     {
         share.AllowDownload = change.AllowDownload ?? share.AllowDownload;
-        share.ShowSubfolders = change.ShowSubfolders ?? share.ShowSubfolders;
+        share.ShowSubfolders = HasFolders(share.Kind) && (change.ShowSubfolders ?? share.ShowSubfolders);
         if (change.NoDownloadLimit || change.DownloadLimit is not null)
             share.DownloadLimit = change.NoDownloadLimit ? null : change.DownloadLimit;
     }

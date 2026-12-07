@@ -26,10 +26,12 @@ public sealed record SharedSummary
     /// <summary>The share's id: its routes are <c>shared/{id}/…</c>.</summary>
     public required long Id { get; init; }
 
-    /// <summary>The title its owner gave it, else the name of its file or folder; "Shared files" for items.</summary>
+    /// <summary>
+    /// The title its owner gave it, else the name of its file, folder or collection; "Shared files" for items.
+    /// </summary>
     public required string Name { get; init; }
 
-    /// <summary>A file, a folder or items.</summary>
+    /// <summary>A file, a folder, items, a folder that receives files, or a collection.</summary>
     public required PublicShareKind Kind { get; init; }
 
     /// <summary>Guests may download its files (one by one or as a zip).</summary>
@@ -44,7 +46,9 @@ public sealed record SharedSummary
     /// <summary>When the link stops working (UTC); null when it doesn't expire.</summary>
     public DateTime? Expires { get; init; }
 
-    /// <summary>How many items a share of items gives; 0 for a file or a folder.</summary>
+    /// <summary>
+    /// How many items a share of items gives, or how many files a collection gives now; 0 for a file or a folder.
+    /// </summary>
     public int ItemCount { get; init; }
 
     /// <summary>The file of a share of one file; null otherwise.</summary>
@@ -73,8 +77,9 @@ public sealed record SharedItem(
     DateTimeOffset? Modified
 );
 
-/// <summary>A page of a shared folder, or of the items of a share.</summary>
-/// <param name="Items">The page's files and folders, folders first.</param>
+/// <summary>A page of a shared folder, or of the items of a share, or of the files of a collection.</summary>
+/// <param name="Items">The page's files and folders, folders first (a collection: its files in its order).</param>
 /// <param name="Total">How many there are in all.</param>
-/// <param name="Next">The <c>from</c> of the next page; null on the last one.</param>
-public sealed record SharedItemPage(IReadOnlyList<SharedItem> Items, int Total, int? Next);
+/// <param name="Next">The <c>from</c> of the next page; null on the last one (and for a collection).</param>
+/// <param name="After">A collection: the <c>after</c> of the next page; null on the last one, and for other links.</param>
+public sealed record SharedItemPage(IReadOnlyList<SharedItem> Items, int Total, int? Next, string? After = null);

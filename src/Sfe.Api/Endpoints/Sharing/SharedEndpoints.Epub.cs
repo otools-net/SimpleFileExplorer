@@ -41,7 +41,7 @@ public static partial class SharedEndpoints
         if (
             path is null
             || await gate.PassedAsync(context, id) is not { } scope
-            || scope.Resolve(path) is not { IsFolder: false } file
+            || await scope.ResolveAsync(path, context.RequestAborted) is not { IsFolder: false } file
             || !file.FullPath.EndsWith(".epub", StringComparison.OrdinalIgnoreCase)
         )
         {

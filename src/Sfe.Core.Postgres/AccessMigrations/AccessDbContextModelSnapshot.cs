@@ -575,6 +575,9 @@ namespace Otools.Net.Sfe.Core.Postgres.AccessMigrations
                     b.Property<bool>("AllowDownload")
                         .HasColumnType("boolean");
 
+                    b.Property<int?>("CollectionId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("Created")
                         .HasColumnType("timestamp without time zone");
 
@@ -668,6 +671,8 @@ namespace Otools.Net.Sfe.Core.Postgres.AccessMigrations
 
                     b.HasIndex("Lookup")
                         .IsUnique();
+
+                    b.HasIndex("TenantId", "CollectionId");
 
                     b.HasIndex("TenantId", "Id");
 

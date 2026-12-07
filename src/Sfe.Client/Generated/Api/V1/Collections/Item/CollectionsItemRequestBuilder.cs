@@ -52,7 +52,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Collections.Item
         {
         }
         /// <summary>
-        /// Deletes one of the account&apos;s collections; its files stay in the library.
+        /// The public links to the collection end with it.
         /// </summary>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -112,7 +112,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Collections.Item
             return await RequestAdapter.SendAsync<global::Otools.Net.Sfe.Client.Generated.Models.CollectionView>(requestInfo, global::Otools.Net.Sfe.Client.Generated.Models.CollectionView.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Deletes one of the account&apos;s collections; its files stay in the library.
+        /// The public links to the collection end with it.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

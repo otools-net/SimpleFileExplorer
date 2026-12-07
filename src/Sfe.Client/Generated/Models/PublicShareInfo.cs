@@ -16,6 +16,16 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The allowDownload property</summary>
         public bool? AllowDownload { get; set; }
+        /// <summary>The collectionId property</summary>
+        public int? CollectionId { get; set; }
+        /// <summary>The collectionName property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? CollectionName { get; set; }
+#nullable restore
+#else
+        public string CollectionName { get; set; }
+#endif
         /// <summary>The created property</summary>
         public DateTimeOffset? Created { get; set; }
         /// <summary>The downloadCount property</summary>
@@ -116,6 +126,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "allowDownload", n => { AllowDownload = n.GetBoolValue(); } },
+                { "collectionId", n => { CollectionId = n.GetIntValue(); } },
+                { "collectionName", n => { CollectionName = n.GetStringValue(); } },
                 { "created", n => { Created = n.GetDateTimeOffsetValue(); } },
                 { "downloadCount", n => { DownloadCount = n.GetIntValue(); } },
                 { "downloadLimit", n => { DownloadLimit = n.GetIntValue(); } },
@@ -151,6 +163,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("allowDownload", AllowDownload);
+            writer.WriteIntValue("collectionId", CollectionId);
+            writer.WriteStringValue("collectionName", CollectionName);
             writer.WriteDateTimeOffsetValue("created", Created);
             writer.WriteIntValue("downloadCount", DownloadCount);
             writer.WriteIntValue("downloadLimit", DownloadLimit);

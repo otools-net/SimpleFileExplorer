@@ -33,6 +33,12 @@ public sealed class PublicShare
     /// <summary>The file or folder shared, relative to the library root, '/' separated; null for items.</summary>
     public string? Path { get; set; }
 
+    /// <summary>
+    /// A link to a collection (<see cref="PublicShareKind.Collection"/>): the collection's id in the space's index;
+    /// null for other links. Not a foreign key: collections live in each space's own database.
+    /// </summary>
+    public int? CollectionId { get; set; }
+
     /// <summary>The title guests see; the target's name when null.</summary>
     public string? Label { get; set; }
 

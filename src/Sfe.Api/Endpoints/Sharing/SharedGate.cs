@@ -1,5 +1,6 @@
 using Otools.Net.Sfe.Api.Security.ProtectedSecrets;
 using Otools.Net.Sfe.Core.Access.Sharing;
+using Otools.Net.Sfe.Core.Collections;
 using Otools.Net.Sfe.Core.Data;
 
 namespace Otools.Net.Sfe.Api.Endpoints.Sharing;
@@ -8,7 +9,7 @@ namespace Otools.Net.Sfe.Api.Endpoints.Sharing;
 /// Whether a public share answers its guests now (agents/docs/features/public-shares.md, §3), asked at every request:
 /// the request's pass of the share at its current stamp; the share neither ended nor expired; its space and owner as
 /// <see cref="SharedSpaces"/> checks them; its file or folder still there, which its owner may still view and share,
-/// folder rules as they are now. A target found gone ends the share. Every refusal is the same: no scope.
+/// folder rules as they are now, or its collection still there and its owner's. A target found gone ends the share. Every refusal is the same: no scope.
 /// </summary>
 public sealed class SharedGate(
     PublicShareGuests guests,
@@ -49,10 +50,42 @@ public sealed class SharedGate(
             return null;
         if (await spaces.ScopeAsync(share, cancellationToken) is not { } scope)
             return null;
+        if (share.IsCollection)
+            return await CollectionAnswersAsync(scope, cancellationToken) ? scope : null;
         if (share.Kind != PublicShareKind.Items && !await TargetAnswersAsync(scope, cancellationToken))
             return null;
         // A drop link stops as soon as its owner may no longer upload into its folder.
         return !share.IsDrop || scope.MayReceive() ? scope : null;
+    }
+
+    /// <summary>
+    /// The link's collection is there and still belongs to the link's owner (kept in the scope for this request); a
+    /// collection gone ends the link, so that a collection made later with its id never takes it over.
+    /// </summary>
+    private async Task<bool> CollectionAnswersAsync(SharedScope scope, CancellationToken cancellationToken)
+    {
+        var share = scope.Share;
+        if (share.CollectionId is not { } id)
+            return false;
+        var collection = await scope.Library.GetRequiredService<CollectionStore>().GetAsync(id, cancellationToken);
+        if (collection is not null && collection.OwnerId == share.UserId)
+        {
+            scope.Collection = collection;
+            return true;
+        }
+        var ended = await targets.EndCollectionAsync(
+            share.TenantId,
+            id,
+            PublicShareEndReason.Missing,
+            cancellationToken
+        );
+        if (ended > 0)
+            logger.LogInformation(
+                "Public shares: share #{Id} ended, its collection #{Collection} is gone",
+                share.Id,
+                id
+            );
+        return false;
     }
 
     /// <summary>

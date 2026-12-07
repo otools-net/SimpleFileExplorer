@@ -204,6 +204,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Collections.CollectionStore>();
         services.AddSingleton<Collections.CollectionItemWriter>();
         services.AddSingleton<Collections.CollectionReader>();
+        services.AddSingleton<Collections.CollectionFiles>();
         services.AddSingleton<Marking.AccountMarks>();
         services.AddSingleton<Marking.RatingService>();
         services.AddSingleton<Notes.FileNoteService>();

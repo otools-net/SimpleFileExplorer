@@ -16,6 +16,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The allowDownload property</summary>
         public bool? AllowDownload { get; set; }
+        /// <summary>The collection property</summary>
+        public int? Collection { get; set; }
         /// <summary>The downloadLimit property</summary>
         public int? DownloadLimit { get; set; }
         /// <summary>The dropFileLimit property</summary>
@@ -102,6 +104,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "allowDownload", n => { AllowDownload = n.GetBoolValue(); } },
+                { "collection", n => { Collection = n.GetIntValue(); } },
                 { "downloadLimit", n => { DownloadLimit = n.GetIntValue(); } },
                 { "dropFileLimit", n => { DropFileLimit = n.GetLongValue(); } },
                 { "dropLimit", n => { DropLimit = n.GetLongValue(); } },
@@ -124,6 +127,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("allowDownload", AllowDownload);
+            writer.WriteIntValue("collection", Collection);
             writer.WriteIntValue("downloadLimit", DownloadLimit);
             writer.WriteLongValue("dropFileLimit", DropFileLimit);
             writer.WriteLongValue("dropLimit", DropLimit);

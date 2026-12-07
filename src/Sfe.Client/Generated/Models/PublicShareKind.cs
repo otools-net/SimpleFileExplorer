@@ -24,5 +24,9 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         #pragma warning disable CS1591
         Drop,
         #pragma warning restore CS1591
+        [EnumMember(Value = "collection")]
+        #pragma warning disable CS1591
+        Collection,
+        #pragma warning restore CS1591
     }
 }

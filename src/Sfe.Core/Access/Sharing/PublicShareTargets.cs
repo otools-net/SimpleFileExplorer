@@ -94,6 +94,37 @@ public sealed class PublicShareTargets(
         return Told(ended) > 0;
     }
 
+    /// <summary>
+    /// Ends the links to the collection <paramref name="collectionId"/> of the space still in force (a collection
+    /// deleted, or found gone by a request), for <paramref name="reason"/>; answers how many. Another collection made
+    /// later never takes them over.
+    /// </summary>
+    public async Task<int> EndCollectionAsync(
+        int tenantId,
+        int collectionId,
+        PublicShareEndReason reason,
+        CancellationToken cancellationToken = default
+    )
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var now = clock.GetUtcNow().UtcDateTime;
+        var ended = await db
+            .PublicShares.Where(s =>
+                s.TenantId == tenantId
+                && s.CollectionId == collectionId
+                && s.Kind == PublicShareKind.Collection
+                && s.Ended == null
+            )
+            .ExecuteUpdateAsync(
+                s =>
+                    s.SetProperty(x => x.Ended, now)
+                        .SetProperty(x => x.EndReason, reason)
+                        .SetProperty(x => x.PassStamp, x => x.PassStamp + 1),
+                cancellationToken
+            );
+        return Told(ended);
+    }
+
     /// <summary>Marks a share ended: its guests' passes stop at their next request.</summary>
     internal static void End(PublicShare share, PublicShareEndReason reason, DateTime now)
     {

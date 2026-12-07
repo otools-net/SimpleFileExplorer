@@ -4,8 +4,6 @@ using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Access.Sharing;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Options.Accounts;
-using Otools.Net.Sfe.Core.Paths;
-using Otools.Net.Sfe.Core.Search;
 using CreateResult = Microsoft.AspNetCore.Http.HttpResults.Results<
     Microsoft.AspNetCore.Http.HttpResults.Created<Otools.Net.Sfe.Core.Access.Sharing.PublicShareInfo>,
     Microsoft.AspNetCore.Http.HttpResults.ProblemHttpResult,
@@ -23,10 +21,11 @@ namespace Otools.Net.Sfe.Api.Endpoints.Sharing;
 public static class PublicShareEndpoints
 {
     private const string CreateDescription = """
-        Give exactly one of `path` (a file or folder), `paths` (items, in order) or `query` (a search: the files it
-        finds now become the items, at most the space's `Shares:MaxItems`). The account needs `files.view` and
-        `files.share` at each path. The answer's `link` is relative to the app's address. 409 `shares-off` while the
-        space's public shares are off or the server is in Local mode.
+        Give exactly one of `path` (a file or folder), `paths` (items, in order), `query` (a search: the files it
+        finds now become the items, at most the space's `Shares:MaxItems`) or `collection` (one of the account's own
+        collections, read at each visit). The account needs `files.view` and `files.share` at each path. The answer's
+        `link` is relative to the app's address. 409 `shares-off` while the space's public shares are off or the
+        server is in Local mode.
         """;
 
     private const string ReceivedDescription = """
@@ -76,8 +75,7 @@ public static class PublicShareEndpoints
 
     private static async Task<CreateResult> CreateAsync(
         [AsParameters] PublicShareServices services,
-        LibraryPaths paths,
-        FileSearchService search,
+        [AsParameters] ShareTargetServices targets,
         PublicShareInput input,
         CancellationToken cancellationToken
     )
@@ -87,7 +85,7 @@ public static class PublicShareEndpoints
         if (!services.SharesOn)
             return SharesOff();
 
-        var context = new ShareTargetContext(state, paths, search, services.Shares.MaxItems);
+        var context = new ShareTargetContext(state, targets, services.Shares.MaxItems);
         var target = await ShareTargets.ResolveAsync(input, context, cancellationToken);
         if (target.Error is { } error)
             return Refused(error);
@@ -96,9 +94,10 @@ public static class PublicShareEndpoints
 
         var draft = Draft(input, target, (state.TenantId, user.Id, services.Shares));
         var made = await services.Store.CreateAsync(draft, services.Shares, cancellationToken);
-        return made.Share is { } share
-            ? TypedResults.Created(ApiRoutes.Location($"me/shares/{share.Id}"), share)
-            : Refused(made.Error!);
+        if (made.Share is not { } share)
+            return Refused(made.Error!);
+        share = await services.CollectionNames.FillAsync(share, cancellationToken);
+        return TypedResults.Created(ApiRoutes.Location($"me/shares/{share.Id}"), share);
     }
 
     private static async Task<Results<Ok<PublicSharePage>, ForbidHttpResult>> ListAsync(
@@ -107,8 +106,21 @@ public static class PublicShareEndpoints
         long? before = null
     ) =>
         (await services.Current.GetAsync()).User is { } user
-            ? TypedResults.Ok(await services.Queries.ListOwnAsync(user.Id, before, cancellationToken))
+            ? TypedResults.Ok(
+                await NamedAsync(
+                    services,
+                    await services.Queries.ListOwnAsync(user.Id, before, cancellationToken),
+                    cancellationToken
+                )
+            )
             : TypedResults.Forbid();
+
+    /// <summary>The page with the names of the collections its links give.</summary>
+    internal static async Task<PublicSharePage> NamedAsync(
+        PublicShareServices services,
+        PublicSharePage page,
+        CancellationToken cancellationToken
+    ) => page with { Shares = await services.CollectionNames.FillAsync(page.Shares, cancellationToken) };
 
     private static async Task<Results<Ok<PublicShareDetail>, NotFound>> GetAsync(
         [AsParameters] PublicShareServices services,
@@ -117,7 +129,12 @@ public static class PublicShareEndpoints
     ) =>
         (await services.Current.GetAsync()).User is { } user
         && await services.Queries.GetOwnAsync(user.Id, id, cancellationToken) is { } share
-            ? TypedResults.Ok(share)
+            ? TypedResults.Ok(
+                share with
+                {
+                    Share = await services.CollectionNames.FillAsync(share.Share, cancellationToken),
+                }
+            )
             : TypedResults.NotFound();
 
     private static async Task<Results<Ok<PublicShareInfo>, ProblemHttpResult, NotFound>> ChangeAsync(
@@ -134,7 +151,9 @@ public static class PublicShareEndpoints
         var changed = await services.Store.ChangeAsync(user.Id, id, Change(update), services.Shares, cancellationToken);
         if (changed.Error is { } error)
             return Refused(error);
-        return changed.Share is { } share ? TypedResults.Ok(share) : TypedResults.NotFound();
+        return changed.Share is { } share
+            ? TypedResults.Ok(await services.CollectionNames.FillAsync(share, cancellationToken))
+            : TypedResults.NotFound();
     }
 
     private static async Task<Results<Ok<IReadOnlyList<DropNewsItem>>, ForbidHttpResult>> TakeReceivedAsync(
@@ -168,6 +187,7 @@ public static class PublicShareEndpoints
             Kind = target.Kind,
             Path = target.Path,
             Items = target.Items ?? [],
+            CollectionId = target.CollectionId,
             Label = input.Label,
             Expires = Utc(input.Expires),
             Password = input.Password,

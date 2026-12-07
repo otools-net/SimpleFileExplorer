@@ -17,13 +17,18 @@ public static partial class SharedEndpoints
     )
     {
         var (gate, guests, gates, logger, context) = services;
-        if (await gate.PassedAsync(context, id) is not { } scope || ZipItems(scope, path) is not { } chosen)
+        if (await gate.PassedAsync(context, id) is not { } scope)
+            return SharedProblems.Gone();
+        // A collection's zip leaves out what can't be downloaded: a view-only link would leave it empty.
+        if (scope.Share.IsCollection && !scope.Share.AllowDownload)
+            return SharedProblems.DownloadsOff();
+        if (await ZipItemsAsync(scope, path, context.RequestAborted) is not { } chosen)
             return SharedProblems.Gone();
         if (chosen.Count == 0 || !chosen.All(scope.MayDownload))
             return chosen.Count == 0 ? SharedProblems.Gone() : SharedProblems.DownloadsOff();
 
         var archives = scope.Library.GetRequiredService<Archives>();
-        var access = new SharedArchiveAccess(scope);
+        var access = new SharedArchiveAccess(scope, chosen);
         var planned = archives.Plan([.. chosen.Select(place => place.Relative)], access);
         if (planned.Status != FileOperationStatus.Done)
         {
@@ -56,13 +61,19 @@ public static partial class SharedEndpoints
     }
 
     /// <summary>
-    /// What the zip holds: the whole share without a path (its items still given), else the place the path names; null
-    /// when the share doesn't give it.
+    /// What the zip holds: the whole share without a path (its items still given; a collection's files that guests may
+    /// download), else the place the path names; null when the share doesn't give it.
     /// </summary>
-    private static List<SharedPlace>? ZipItems(SharedScope scope, string? path)
+    private static async Task<List<SharedPlace>?> ZipItemsAsync(
+        SharedScope scope,
+        string? path,
+        CancellationToken cancellationToken
+    )
     {
         if (!string.IsNullOrEmpty(path?.Trim('/')))
-            return scope.Resolve(path) is { } place ? [place] : null;
+            return await scope.ResolveAsync(path, cancellationToken) is { } place ? [place] : null;
+        if (scope.Share.IsCollection)
+            return await SharedCollections.DownloadablePlacesAsync(scope, cancellationToken);
         if (scope.Share.Kind != PublicShareKind.Items)
             return scope.Target(out _) is { } target ? [target] : null;
         return [.. scope.Share.Items.Select(scope.Item).OfType<SharedPlace>()];
@@ -74,7 +85,9 @@ public static partial class SharedEndpoints
         if (!string.IsNullOrEmpty(path?.Trim('/')))
             return plan.FileName;
         var label = string.Concat(
-                (scope.Share.Label ?? string.Empty).Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c)
+                (scope.Share.Label ?? scope.Collection?.Name ?? string.Empty).Select(c =>
+                    Path.GetInvalidFileNameChars().Contains(c) ? '_' : c
+                )
             )
             .Trim();
         if (label.Length > 0)

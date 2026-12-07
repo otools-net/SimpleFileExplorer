@@ -35,6 +35,20 @@ public sealed class CollectionStore(IDbContextFactory<SfeDbContext> dbFactory)
         return await Infos(db.Collections.Where(c => c.Id == id)).FirstOrDefaultAsync(cancellationToken);
     }
 
+    /// <summary>The names of the collections of <paramref name="ids"/> that are there, by id (one query).</summary>
+    public async Task<IReadOnlyDictionary<int, string>> NamesAsync(
+        IReadOnlyCollection<int> ids,
+        CancellationToken cancellationToken = default
+    )
+    {
+        if (ids.Count == 0)
+            return new Dictionary<int, string>();
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        return await db
+            .Collections.Where(c => ids.Contains(c.Id))
+            .ToDictionaryAsync(c => c.Id, c => c.Name, cancellationToken);
+    }
+
     /// <summary>
     /// Makes an empty collection; null when the account has <see cref="CollectionLimits.MaxPerAccount"/> already.
     /// </summary>

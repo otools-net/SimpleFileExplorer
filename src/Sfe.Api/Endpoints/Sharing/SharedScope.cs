@@ -5,6 +5,7 @@ using Otools.Net.Sfe.Api.Security.ServedFiles;
 using Otools.Net.Sfe.Core.Access.FolderPolicies;
 using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Access.Sharing;
+using Otools.Net.Sfe.Core.Collections;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Paths;
@@ -14,7 +15,8 @@ namespace Otools.Net.Sfe.Api.Endpoints.Sharing;
 /// <summary>
 /// What one guest request of a public share may reach (agents/docs/features/public-shares.md, §3): the share's target
 /// in its space, as its owner may view and share it now. A path a guest sends is relative to the target (a folder), or
-/// starts with an item's position (a share of items); it must stay at or below that target both as the file system
+/// starts with an item's position (a share of items), or is a file's id in the index (a link to a collection, whose
+/// files are read from the collection at each request: <see cref="ResolveAsync"/>); it must stay at or below that target both as the file system
 /// names it and where it really is (links, junctions, 8.3 names), never reach the server's files or a work folder, and
 /// go into sub-folders only when the share shows them. Anything else answers as missing.
 /// </summary>
@@ -46,13 +48,51 @@ internal sealed class SharedScope(
     public WorkFolder Work => work;
 
     /// <summary>
+    /// A link to a collection: the collection as <see cref="SharedGate"/> found it for this request (there, and still
+    /// its owner's); null for other links.
+    /// </summary>
+    public CollectionInfo? Collection { get; set; }
+
+    /// <summary>
+    /// The place a guest's <paramref name="path"/> names, as <see cref="Resolve"/> answers it; for a link to a
+    /// collection, the file of that id when it is one of the collection's files now that its owner sees and shares.
+    /// </summary>
+    public async Task<SharedPlace?> ResolveAsync(string? path, CancellationToken cancellationToken)
+    {
+        if (!share.IsCollection)
+            return Resolve(path);
+        if (
+            Collection is not { } collection
+            || !int.TryParse(path, NumberStyles.None, CultureInfo.InvariantCulture, out var fileId)
+        )
+        {
+            return null;
+        }
+        var files = library.GetRequiredService<CollectionFiles>();
+        var full = await files.FullPathAsync(collection.Id, fileId, owner.Visible(), cancellationToken);
+        return full is null ? null : CollectionPlace(new CollectionFile(fileId, full));
+    }
+
+    /// <summary>
+    /// The place of a file of the link's collection, checked as any path (the owner views and shares it there now, it
+    /// is a file on the disk, outside the server's files); its guest path is its id. Null otherwise.
+    /// </summary>
+    public SharedPlace? CollectionPlace(CollectionFile file)
+    {
+        if (!share.IsCollection || paths.ToRelative(file.FullPath) is not { Length: > 0 } relative)
+            return null;
+        var place = Place(relative, file.FileId.ToString(CultureInfo.InvariantCulture), string.Empty);
+        return place is { IsFolder: false } ? place : null;
+    }
+
+    /// <summary>
     /// The place a guest's <paramref name="path"/> names, when the share gives it and its owner may view and share it
     /// there now; null otherwise (missing, hidden, outside the share: the same answer).
     /// </summary>
     public SharedPlace? Resolve(string? path)
     {
-        // Nothing of a drop link's folder is ever given to its guests.
-        if (share.IsDrop || LibraryPaths.NormalizeRelative(path) is not { } guest)
+        // Nothing of a drop link's folder is ever given to its guests; a collection's files are found by id only.
+        if (share.IsDrop || share.IsCollection || LibraryPaths.NormalizeRelative(path) is not { } guest)
             return null;
         if (BaseOf(guest) is not var (target, prefix, below))
             return null;

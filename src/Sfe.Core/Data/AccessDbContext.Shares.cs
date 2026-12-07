@@ -25,6 +25,7 @@ public partial class AccessDbContext
             entity.HasIndex(s => new { s.UserId, s.Id });
             entity.HasIndex(s => new { s.TenantId, s.Id });
             entity.HasIndex(s => s.Expires);
+            entity.HasIndex(s => new { s.TenantId, s.CollectionId });
             entity.HasOne<UserAccount>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
             entity.HasOne<Tenant>().WithMany().HasForeignKey(s => s.TenantId).OnDelete(DeleteBehavior.Cascade);
         });

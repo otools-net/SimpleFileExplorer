@@ -575,6 +575,9 @@ namespace Otools.Net.Sfe.Core.Data.AccessMigrations
                     b.Property<bool>("AllowDownload")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("CollectionId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
 
@@ -668,6 +671,8 @@ namespace Otools.Net.Sfe.Core.Data.AccessMigrations
 
                     b.HasIndex("Lookup")
                         .IsUnique();
+
+                    b.HasIndex("TenantId", "CollectionId");
 
                     b.HasIndex("TenantId", "Id");
 

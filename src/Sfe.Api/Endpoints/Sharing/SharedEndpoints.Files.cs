@@ -21,7 +21,8 @@ public static partial class SharedEndpoints
 
     private const string ZipDescription = """
         The whole share without `path`, else a folder or file of it, written while it is sent. Needs a share that
-        allows downloads, and counts one download. An address downloads 2 zips at once, a share 4 (429).
+        allows downloads, and counts one download. The whole of a collection leaves out the files that can't be
+        downloaded. An address downloads 2 zips at once, a share 4 (429).
         """;
 
     private static readonly TimeSpan NoWait = TimeSpan.Zero;
@@ -56,7 +57,9 @@ public static partial class SharedEndpoints
     )
     {
         var (gate, guests, gates, _, context) = services;
-        if (await gate.PassedAsync(context, id) is not { } scope || scope.Resolve(path) is not { IsFolder: false } file)
+        if (await gate.PassedAsync(context, id) is not { } scope)
+            return SharedProblems.Gone();
+        if (await scope.ResolveAsync(path, context.RequestAborted) is not { IsFolder: false } file)
             return SharedProblems.Gone();
 
         // Only an explicit download needs the option and counts: reading a document to show it is viewing.
@@ -86,7 +89,9 @@ public static partial class SharedEndpoints
     )
     {
         var (gate, _, gates, _, context) = services;
-        if (await gate.PassedAsync(context, id) is not { } scope || scope.Resolve(path) is not { IsFolder: false } file)
+        if (await gate.PassedAsync(context, id) is not { } scope)
+            return SharedProblems.Gone();
+        if (await scope.ResolveAsync(path, context.RequestAborted) is not { IsFolder: false } file)
             return SharedProblems.Gone();
 
         using var place = await gates.EnterAsync(

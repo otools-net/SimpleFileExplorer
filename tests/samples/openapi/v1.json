@@ -10481,6 +10481,7 @@
           "Collections"
         ],
         "summary": "Deletes one of the account's collections; its files stay in the library.",
+        "description": "The public links to the collection end with it.",
         "operationId": "DeleteCollection",
         "parameters": [
           {
@@ -10991,7 +10992,7 @@
           "Public shares"
         ],
         "summary": "Makes a link that people without an account can open.",
-        "description": "Give exactly one of `path` (a file or folder), `paths` (items, in order) or `query` (a search: the files it\nfinds now become the items, at most the space's `Shares:MaxItems`). The account needs `files.view` and\n`files.share` at each path. The answer's `link` is relative to the app's address. 409 `shares-off` while the\nspace's public shares are off or the server is in Local mode.",
+        "description": "Give exactly one of `path` (a file or folder), `paths` (items, in order), `query` (a search: the files it\nfinds now become the items, at most the space's `Shares:MaxItems`) or `collection` (one of the account's own\ncollections, read at each visit). The account needs `files.view` and `files.share` at each path. The answer's\n`link` is relative to the app's address. 409 `shares-off` while the space's public shares are off or the\nserver is in Local mode.",
         "operationId": "CreatePublicShare",
         "requestBody": {
           "content": {
@@ -11650,7 +11651,7 @@
           "Public shares for guests"
         ],
         "summary": "A page of a shared folder, or of the items of a share.",
-        "description": "`path` names a folder of the share (empty: the shared folder), from the shared folder; in a share of items it\nstarts with the item's position (`3`, `3/sub`), and an empty `path` lists the items. Pages of 200: `from` is\nthe previous page's `next`. Sub-folders are listed only when the share shows them.",
+        "description": "`path` names a folder of the share (empty: the shared folder), from the shared folder; in a share of items it\nstarts with the item's position (`3`, `3/sub`), and an empty `path` lists the items. Pages of 200: `from` is\nthe previous page's `next`. Sub-folders are listed only when the share shows them. A link to a collection\nlists its files in the collection's order, as they are now (`path` empty, or a file's id): `after` is the\nprevious page's `after`.",
         "operationId": "GetPublicShareItems",
         "parameters": [
           {
@@ -11681,6 +11682,13 @@
               ],
               "format": "int32",
               "default": 0
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -11794,7 +11802,7 @@
           "Public shares for guests"
         ],
         "summary": "Downloads the share, or a folder of it, as a zip.",
-        "description": "The whole share without `path`, else a folder or file of it, written while it is sent. Needs a share that\nallows downloads, and counts one download. An address downloads 2 zips at once, a share 4 (429).",
+        "description": "The whole share without `path`, else a folder or file of it, written while it is sent. Needs a share that\nallows downloads, and counts one download. The whole of a collection leaves out the files that can't be\ndownloaded. An address downloads 2 zips at once, a share 4 (429).",
         "operationId": "DownloadPublicShareZip",
         "parameters": [
           {
@@ -23442,6 +23450,21 @@
               "string"
             ]
           },
+          "collectionId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "collectionName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "itemCount": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
@@ -23601,6 +23624,15 @@
               "string"
             ]
           },
+          "collection": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
           "folder": {
             "type": [
               "null",
@@ -23669,7 +23701,8 @@
           "file",
           "folder",
           "items",
-          "drop"
+          "drop",
+          "collection"
         ]
       },
       "PublicSharePage": {
@@ -26030,6 +26063,12 @@
               "string"
             ],
             "format": "int32"
+          },
+          "after": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
