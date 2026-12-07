@@ -24,6 +24,8 @@
     display: flex;
     flex-shrink: 0;
     align-items: center;
+    /* A finger's target: the icon and the word alone are 20 px high. */
+    min-height: 24px;
     gap: 6px;
     color: inherit;
     font-weight: 600;

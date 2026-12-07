@@ -532,6 +532,9 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Fixed
 
+- The **Help** link at the top of the help pages was only 20 pixels high, which is too small to tap well on a
+  phone held sideways. It is now at least 24 pixels high.
+
 - **A lowered storage limit could let an upload continue.** If SFE finished counting a home folder at the same
   moment as it read the accounts again, it could forget that count. Until the next count, the files that were
   written since then looked like free room, so the next part of an upload could be accepted when it should have
