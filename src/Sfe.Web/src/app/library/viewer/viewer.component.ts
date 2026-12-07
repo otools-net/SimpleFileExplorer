@@ -11,7 +11,6 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import { PinchGesture } from '@use-gesture/vanilla';
 import { ConfigService } from '../../core/config.service';
 import { ToastService } from '../../core/feedback/toast.service';
 import { LibraryItem } from '../../core/models/models';
@@ -30,6 +29,7 @@ import { ListingStore } from '../listing.store';
 import { FormatViewLoader } from './format-view-loader';
 import { useTrickplay } from './player-trickplay';
 import { PictureZoom, PinchState, Size } from './picture-zoom';
+import { bindPinch } from './pinch-binding';
 import { ProgressivePicture } from './progressive-picture';
 import { StageGestures } from './viewer-gestures';
 import { ViewerKeydown } from './viewer-keydown';
@@ -261,12 +261,7 @@ export class ViewerComponent {
             close: () => this.dialog().nativeElement.close(),
         });
         // Two fingers zoom a picture (@use-gesture). Not the wheel with Ctrl: the browser's own zoom, as elsewhere.
-        afterNextRender(() => {
-            const pinch = new PinchGesture(this.stage().nativeElement, (state) => this.onPinch(state), {
-                pinchOnWheel: false,
-            });
-            this.destroyRef.onDestroy(() => pinch.destroy());
-        });
+        afterNextRender(() => bindPinch(this.stage().nativeElement, (state) => this.onPinch(state), this.destroyRef));
         useTrickplay(this.player, this.item, this.marks, () => this.config.links);
     }
 

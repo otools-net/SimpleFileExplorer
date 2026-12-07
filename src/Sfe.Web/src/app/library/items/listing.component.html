@@ -1,6 +1,9 @@
 <div class="content" aria-live="polite">
     @if (store.everywhere()) {
-        <sfe-everywhere />
+        <!-- Its chunk is fetched by the first search everywhere: kept out of the first download (bundle-size.md). -->
+        @defer (on immediate) {
+            <sfe-everywhere />
+        }
     } @else {
         @switch (store.status()) {
             @case ('loading') {

@@ -13,13 +13,13 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import { PinchGesture } from '@use-gesture/vanilla';
 import { formatSize, joinParts } from '../core/format';
 import { LibraryItem } from '../core/models/models';
 import { Rights } from '../core/rights';
 import { FILE_SOURCE } from '../formats/file-source';
 import { FILE_VIEW_HOST, FileViewHost } from '../formats/formats';
 import { FormatViewLoader } from '../library/viewer/format-view-loader';
+import { bindPinch } from '../library/viewer/pinch-binding';
 import { PictureZoom } from '../library/viewer/picture-zoom';
 import { OWNS_KEYS, StageGestures } from '../library/viewer/viewer-gestures';
 import { AudioPlayerComponent } from '../player/audio-player.component';
@@ -80,9 +80,7 @@ export class ShareViewerComponent {
         const item = this.shown();
         return item ? [{ ...item }] : [];
     });
-    private readonly viewable = computed(() =>
-        this.items().filter((item) => guestFormatOf(item) !== null),
-    );
+    private readonly viewable = computed(() => this.items().filter((item) => guestFormatOf(item) !== null));
     private readonly index = computed(() => this.viewable().findIndex((item) => item.path === this.shown()?.path));
     protected readonly meta = computed(() => {
         const item = this.shown();
@@ -143,12 +141,9 @@ export class ShareViewerComponent {
     });
 
     constructor() {
-        afterNextRender(() => {
-            const pinch = new PinchGesture(this.stage().nativeElement, (state) => this.zoom.pinch(state), {
-                pinchOnWheel: false,
-            });
-            this.destroyRef.onDestroy(() => pinch.destroy());
-        });
+        afterNextRender(() =>
+            bindPinch(this.stage().nativeElement, (state) => this.zoom.pinch(state), this.destroyRef),
+        );
     }
 
     /** Shows `item`; false for a file without a viewer here (the page offers its download instead). */

@@ -40,6 +40,18 @@ Code: `src/Sfe.Web/angular.json` (`budgets`, `styles`), `app/app.routes.ts`, `ap
   the subtitles icon, the right) and ~2.3 kB of CSS (`video-player/seek-marks.css`, `markers.css`: the player's
   styles are global); the tracks, the subtitles (media-captions by `import()`) and the Markers panel are in the
   player's lazy chunk ([video-tracks](../features/video-tracks.md)).
+- 2026-12-07 (after E13): 973.9 kB raw / 251.0 kB gzipped, 44 initial files, 6 kB under the warning. Grown since
+  926.9 kB (2026-12-06): +43 kB of script (stacks 4.7, search box and suggestions 4.2, mini player 2.9 + 1.2, the
+  listing's tiles and tile size 5.2, API 3.2, a kB or two each for collections, notices, marks, formats, the
+  folder filter) and +9 kB of CSS (157 kB). Moved out: **@use-gesture** (~25 kB: the viewer's and the share
+  viewer's pinch, `library/viewer/pinch-binding.ts`, `import()` when the stage first renders, so fetched right after
+  the first render) and **the search everywhere** (`EverywhereComponent` and `everywhere-search.ts`, ~9 kB:
+  `@defer (on immediate)` inside the listing's `@if (store.everywhere())`, fetched by the first search everywhere).
+  **946.0 kB raw / 243.6 kB gzipped**, ~34 kB of room.
+- Next candidates (not done): the video player's CSS (~10 kB, but the audio and mini players use its
+  `player-button`, `player-toggle`, `resume-offer`, and `responsive.css` overrides it: a bundle linked by all three,
+  each waiting for it); the notification centre's panel behind its bell (~5 kB, the menu's pattern); the icon
+  sprite (26 kB of template code for 19 kB of SVG).
 - **Style bundles linked later** (`"inject": false` in angular.json, not in `styles.css`): `reader.css` (27 kB: the
   text views of formats/ and the help) `editor.css` (9 kB: the picture editor) and `share.css` (2 kB: the page of a
   share link, linked by its route's guard), through `LazyStyles`. A view waits for its bundle before it shows
@@ -72,9 +84,9 @@ Code: `src/Sfe.Web/angular.json` (`budgets`, `styles`), `app/app.routes.ts`, `ap
   `@fluentui/priority-overflow`), reached by `viewChild<…>('videoPlayer')`; `player-trickplay.ts` and
   `shown-file-menu.ts` import its class as a type only. `ListingDialogsComponent` imports its chunk ahead, so the
   first video opened finds it loaded.
-- **The viewer stays eager** (~40 kB with `@use-gesture`): a click on a file opens the viewer only if it is registered
-  (`ItemActions.view`), else the browser follows the link to the raw file; the reveal of a file from a link
-  (`ListingStore`) also opens it at once. Deferring it needs those paths to wait for it.
+- **The viewer stays eager** (~40 kB; `@use-gesture` is loaded apart since 2026-12-07): a click on a file opens
+  the viewer only if it is registered (`ItemActions.view`), else the browser follows the link to the raw file; the
+  reveal of a file from a link (`ListingStore`) also opens it at once. Deferring it needs those paths to wait for it.
 - **The ⋮ menu's entries are deferred** (2026-12-06, ~29 kB with the `admin-sections*.ts` they read to know whether
   to show Administration): `MainMenuComponent` keeps the button and its keep-alive dot, and shows
   `MainMenuListComponent` (`div[sfeMainMenuList]`, the `#menu` popover itself) in `@defer (on immediate)`.
