@@ -75,10 +75,11 @@ because their bytes differ. The page needs the right `tracking.similar`, as simi
 ![Moved files](../images/admin-tracking-missing.png)
 
 This page lists the files that a scan no longer found (moved, renamed, or on a drive that was unplugged) and that
-had tags, a [rating](../user-guide/browsing.md#favourites-and-ratings) or a place in someone's favourites. It needs the
-right `tracking.missing`. Instead of losing their tags, rating and favourites, these files are kept as *missing*.
-When a missing file is relinked, the file that it is relinked to gets its tags and favourites, and its rating too,
-unless that file already has a rating.
+had tags, a [rating](../user-guide/browsing.md#favourites-and-ratings), a place in someone's favourites or a
+[description](../user-guide/descriptions.md). It needs the right `tracking.missing`. Instead of losing their tags,
+rating, favourites and description, these files are kept as *missing*. When a missing file is relinked, the file that
+it is relinked to gets its tags and favourites, and its rating and description too, unless that file already has its
+own.
 
 - After each scan, a missing file with exactly one likely new place (same size and fingerprint, indexed after it; same
   name wins ties) gets its tags back there, with its thumbnail and trickplay. An identical copy indexed at the same

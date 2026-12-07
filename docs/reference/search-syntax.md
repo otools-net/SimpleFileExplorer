@@ -27,6 +27,7 @@ sub-folders; it only finds indexed files.
 | `gps:yes`, `gps:no` | photos and videos that say where they were taken / the other files |
 | `artist:"Nina Simone"`, `album:blue`, `genre:jazz` | audio files whose artist (or album artist) / album / genre contains the text ([Music tags](#music-tags)) |
 | `year:1994`, `year:<2000`, `year:1990..1999` | audio files released in 1994 / before 2000 / from 1990 to 1999 (`<`, `<=`, `>`, `>=`, `=`; none = exactly) |
+| `desc:beach`, `desc:"by the sea"`, `desc:yes`, `desc:no` | files whose description contains the text / have a description / have none ([Descriptions](#descriptions)) |
 | `health:temp`, `health:broken`, `health:badext`, `health:name` | temporary and junk files / media that can't be read / content that doesn't match its extension / names that other systems refuse ([Library health](#library-health)) |
 | `-t:work`, `-e:jpg`, `-s:>1gb`, `-r:1920x1080`, `-d:>1h`, `-type:video`, `-special:untagged`, `-gps:yes` | a `-` before any term finds the files that term doesn't: not tagged with it, any other extension, not larger than 1 GB, not exactly 1920×1080, not longer than an hour, not a video, with at least one tag, without a place |
 | `"a, b"` | double quotes keep spaces and commas in a term |
@@ -155,6 +156,19 @@ genre ([Music tags](../user-guide/video-player.md#music-tags)). These terms sear
 - The files of connections have no music tags, so these terms find none of them, and the **Artist** sort keeps them
   in path order.
 - To list the songs by artist, sort a search by **Artist**.
+
+## Descriptions
+
+A file can have a description, which everyone in the space who can see the file reads
+([Descriptions](../user-guide/descriptions.md)). These terms search the descriptions.
+
+- `desc:` finds the text in the description, without case: `desc:beach`, `desc:"by the sea"`.
+- `desc:yes` finds the files that have a description, and `desc:no` the files that don't. To look for the word "yes"
+  or "no" itself, put it in quotes: `desc:"yes"`.
+- `-desc:beach` finds the files whose description doesn't contain the text, and also the files without a
+  description.
+- `desc:` without a text is left out of the search.
+- The files of connections have no descriptions: only `desc:no` finds them.
 
 ## Library health
 

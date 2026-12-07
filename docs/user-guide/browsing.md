@@ -395,7 +395,9 @@ The panel follows the selection:
 
 You can change some details in the panel itself. Click the heart to add the file to your favourites, or click a star
 to rate it. Type in the **Add a tag…** box to give the file a tag, or click the × of a tag to take it away. Each of
-these needs the same right as in the rest of SFE. For a photo or a video, the panel shows its
+these needs the same right as in the rest of SFE. The **Description** section shows the file's
+[description](descriptions.md), and **Add a description** or **Edit** writes it in place. For a photo or a video, the
+panel shows its
 [photo details](#photo-details): first what the index kept, then the rest, once SFE has read the file.
 
 **All properties…** opens the full properties of the item, with the access that you have, a checksum and a count on

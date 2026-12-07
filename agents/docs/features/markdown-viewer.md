@@ -28,6 +28,9 @@ the reading preferences (prose profile). Tests: `markdown.spec.ts` (security, li
   name or alias, our aliases), `support.language.parser.parse` + `highlightCode(… classHighlighter …)`: the same
   `tok-*` classes and colours as the text view.
 
+Also used for files' descriptions (`library/notes/note-render.ts`, [descriptions](descriptions.md)): heading ids and
+`#` links dropped, every link in a new tab, images of other sites never shown.
+
 ## View
 
 - Modes **Read** / **Source** / **Split** (`sfe.markdown.mode`), outline toggle (`sfe.markdown.outline`, h1–h3).

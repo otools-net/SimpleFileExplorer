@@ -1606,6 +1606,35 @@ const scenes = {
         await b.close();
     },
     /**
+     * A photo's description: in the details panel, then in its strip under the viewer, opened. Taken away after, so
+     * the details scene shows the photo without one.
+     */
+    async descriptions() {
+        const photo = 'Photos/2024 Beach trip/Dunes.jpg';
+        const text =
+            'The dunes behind the beach, on our **last morning** there.\n\n' +
+            'We walked up from the campsite before breakfast. The path starts at the car park, past the lifeguard hut.';
+        const b = await session();
+        await b.open('?path=Photos%2F2024%20Beach%20trip');
+        await b.eval(api('PUT', 'api/v1/file-notes', { path: photo, text }));
+        await b.eval(`localStorage.setItem('sfe.details', 'open'); localStorage.setItem('sfe.viewer.note', 'open'); 1`);
+        await b.open('?path=Photos%2F2024%20Beach%20trip');
+        await b.hover(`[data-path="${photo}"]`);
+        await sleep(300);
+        await b.eval(`document.querySelector('[data-path="${photo}"] .select-box').click(); 1`);
+        await sleep(2500);
+        await b.shot(OUT + 'description-panel.png');
+        await b.eval(`localStorage.removeItem('sfe.details'); 1`);
+        await b.open('?path=Photos%2F2024%20Beach%20trip');
+        await b.eval(`document.querySelector('[data-path="${photo}"] .item-link').click(); 1`);
+        await sleep(2500);
+        await b.shot(OUT + 'description-viewer.png');
+        await b.key('Escape', 'Escape', 27);
+        await b.eval(`localStorage.removeItem('sfe.viewer.note'); 1`);
+        await b.eval(api('PUT', 'api/v1/file-notes', { path: photo, text: '' }));
+        await b.close();
+    },
+    /**
      * The timeline of Photos (the sample photos given dates taken): months, days, the scrubber with its bubble; on a
      * phone, the thumb dragged. The view is this browser's choice (`sfe.view`), set before the page opens.
      */

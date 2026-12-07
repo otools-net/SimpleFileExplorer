@@ -50,6 +50,8 @@ Explorer's details pane and photo apps' info panels; no code read.
   the details from the file…"); a failed read keeps them.
 - The selection bar's dock moves its `right` by the panel's width (`SelectionBarComponent` host binding), so the bar
   stays centred over the listing.
+- A file's description: section **Description** (`sfe-file-note`, its `initial` from the answer's `note`), shown
+  when the file has one or the session may write one, written in place ([descriptions](descriptions.md), A5.1).
 - A folder's totals are asked only on **Count** (they count the whole tree in the index).
 - Phones and screens under 1000 px: no panel and no button; the properties sheet stays.
 
