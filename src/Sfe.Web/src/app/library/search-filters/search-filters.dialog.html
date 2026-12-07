@@ -33,7 +33,7 @@
             <div class="search-filters-pair">
                 <label class="field">
                     <span class="field-label" i18n>From</span>
-                    <input #takenFrom type="text" name="taken-from" placeholder="2024" autocomplete="off"
+                    <input #takenFrom type="text" name="taken-from" placeholder="2024" translate="no" autocomplete="off"
                            [value]="filters().takenFrom" (input)="setText('takenFrom', takenFrom.value)">
                     @if (invalid().has('takenFrom')) {
                         <span class="field-error" i18n>SFE can't read this date, so the search leaves it out.</span>
@@ -41,7 +41,8 @@
                 </label>
                 <label class="field">
                     <span class="field-label" i18n>To</span>
-                    <input #takenTo type="text" name="taken-to" placeholder="2024-07-14" autocomplete="off"
+                    <input #takenTo type="text" name="taken-to" placeholder="2024-07-14"
+                           translate="no" autocomplete="off"
                            [value]="filters().takenTo" (input)="setText('takenTo', takenTo.value)">
                     @if (invalid().has('takenTo')) {
                         <span class="field-error" i18n>SFE can't read this date, so the search leaves it out.</span>
@@ -56,12 +57,12 @@
             <div class="search-filters-pair">
                 <label class="field">
                     <span class="field-label" i18n>At least</span>
-                    <input #sizeMin type="text" name="size-min" placeholder="10mb" autocomplete="off"
+                    <input #sizeMin type="text" name="size-min" placeholder="10mb" translate="no" autocomplete="off"
                            [value]="filters().sizeMin" (input)="setText('sizeMin', sizeMin.value)">
                 </label>
                 <label class="field">
                     <span class="field-label" i18n>At most</span>
-                    <input #sizeMax type="text" name="size-max" placeholder="2gb" autocomplete="off"
+                    <input #sizeMax type="text" name="size-max" placeholder="2gb" translate="no" autocomplete="off"
                            [value]="filters().sizeMax" (input)="setText('sizeMax', sizeMax.value)">
                 </label>
             </div>
@@ -85,13 +86,14 @@
             <div class="search-filters-pair">
                 <label class="field">
                     <span class="field-label" i18n>Width at least</span>
-                    <input #widthMin type="text" inputmode="numeric" name="width-min" placeholder="1920"
+                    <input #widthMin type="text" inputmode="numeric" name="width-min" placeholder="1920" translate="no"
                            autocomplete="off" [value]="filters().widthMin"
                            (input)="setText('widthMin', widthMin.value)">
                 </label>
                 <label class="field">
                     <span class="field-label" i18n>Height at least</span>
                     <input #heightMin type="text" inputmode="numeric" name="height-min" placeholder="1080"
+                           translate="no"
                            autocomplete="off" [value]="filters().heightMin"
                            (input)="setText('heightMin', heightMin.value)">
                 </label>
@@ -106,12 +108,14 @@
             <div class="search-filters-pair">
                 <label class="field">
                     <span class="field-label" i18n>At least</span>
-                    <input #durationMin type="text" name="duration-min" placeholder="10m" autocomplete="off"
+                    <input #durationMin type="text" name="duration-min" placeholder="10m"
+                           translate="no" autocomplete="off"
                            [value]="filters().durationMin" (input)="setText('durationMin', durationMin.value)">
                 </label>
                 <label class="field">
                     <span class="field-label" i18n>At most</span>
-                    <input #durationMax type="text" name="duration-max" placeholder="1:30:00" autocomplete="off"
+                    <input #durationMax type="text" name="duration-max" placeholder="1:30:00"
+                           translate="no" autocomplete="off"
                            [value]="filters().durationMax" (input)="setText('durationMax', durationMax.value)">
                 </label>
             </div>
@@ -183,7 +187,7 @@
             <legend i18n>Camera and music</legend>
             <label class="field">
                 <span class="field-label" i18n>Camera</span>
-                <input #camera type="text" name="camera" placeholder="X100V" autocomplete="off"
+                <input #camera type="text" name="camera" placeholder="X100V" translate="no" autocomplete="off"
                        [value]="filters().camera" (input)="setText('camera', camera.value)">
             </label>
             <div class="search-filters-pair">
@@ -206,7 +210,7 @@
                 </label>
                 <label class="field">
                     <span class="field-label" i18n>Year</span>
-                    <input #year type="text" name="year" placeholder="1990..1999" autocomplete="off"
+                    <input #year type="text" name="year" placeholder="1990..1999" translate="no" autocomplete="off"
                            [value]="filters().year" (input)="setText('year', year.value)">
                 </label>
             </div>
@@ -254,7 +258,7 @@
         }
     </section>
 
-    <p sheetFooter class="search-filters-query"><code>{{ query() || '—' }}</code></p>
+    <p sheetFooter class="search-filters-query"><code translate="no">{{ query() || '—' }}</code></p>
     <button sheetFooter type="button" class="button"
             title="Clear the fields of this panel. The words and the other terms of the search stay." i18n-title
             [disabled]="!readable()" (click)="clear()" i18n>Clear the filters</button>

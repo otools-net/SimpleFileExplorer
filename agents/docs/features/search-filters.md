@@ -54,5 +54,7 @@ rate limit `RequestLimits.Suggest`; client `library/topbar/search-box*` (`Search
   with a top-level `,` is not read (the terms would go to the last group only).
 - Phones: the `?` button is hidden ≤ 760 px (the panel has **Search syntax…**); ≤ 400 px the Filters button gives
   way to the explain button while a search shows, and the folder's ⋯ menu has **Filters…** (`folder-menu.ts`).
-- Bundle: +4.2 kB in the first download (the list's template, keys, `SearchBoxSuggestions`, the icon); the panel
-  and `search-suggest.ts` are lazy chunks.
+- Bundle: +6.6 kB in the first download (4.2 kB of script: the list's template, keys, `SearchBoxSuggestions`, the
+  icon; 2.4 kB of CSS); the panel and `search-suggest.ts` are lazy chunks.
+- The panel's example values (`placeholder="10mb"`) carry `translate="no"`: they are query syntax, not words
+  (`hard-coded-texts.spec.ts`).

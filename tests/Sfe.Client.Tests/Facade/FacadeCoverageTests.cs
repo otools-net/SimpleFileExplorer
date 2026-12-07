@@ -81,6 +81,8 @@ public sealed class FacadeCoverageTests
         ["POST /files/archive"] = "Archives.DownloadZipAsync",
         ["GET /files/archive/{token}"] = "Archives.DownloadZipAsync",
         ["GET /search"] = "Search.QueryAsync, Search.GetPageAsync, Search.CountAsync",
+        ["GET /search/suggest"] = "Raw: the search box's suggestions for the word typed",
+        ["GET /search/facets"] = "Raw: the filter panel's counts of a search",
         ["GET /tags"] = "Tags.ListAsync, Tags.FindAsync",
         ["POST /tags"] = "Tags.CreateAsync",
         ["GET /tags/sidebar"] = "Raw: the web page's tag sidebar",

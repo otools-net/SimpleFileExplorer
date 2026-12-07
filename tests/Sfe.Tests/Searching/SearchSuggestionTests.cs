@@ -33,7 +33,7 @@ namespace Otools.Net.Sfe.Tests.Searching;
 /// (alias Hols), Hidden one (hidden), Cap01 … Cap12.
 /// </remarks>
 [TestClass]
-public sealed class SearchSuggestionTests
+public class SearchSuggestionTests
 {
     private TestLibrary _library = null!;
     private CoreServices _services = null!;
@@ -48,7 +48,7 @@ public sealed class SearchSuggestionTests
             _library.AddFile(file, 10);
         for (var i = 1; i <= 12; i++)
             _library.AddFile($"Caps/Cap{i:00}/file.txt", 10);
-        _services = await CoreServices.CreateAsync(_library);
+        _services = await CreateServicesAsync(_library);
         var progress = new ScanProgress();
         await _services
             .Get<DirectoryIndexer>()
@@ -61,7 +61,11 @@ public sealed class SearchSuggestionTests
     [TestCleanup]
     public async Task CleanupAsync()
     {
-        await _services.DisposeAsync();
+        if (_services is not null)
+        {
+            await DropAsync(_services);
+            await _services.DisposeAsync();
+        }
         _library.Dispose();
     }
 
@@ -284,10 +288,11 @@ public sealed class SearchSuggestionTests
     [DataRow("Extension", "IX_Files_Extension")]
     public async Task APrefixIsSoughtOnTheColumnsIndexOnSqlite(string column, string index)
     {
-        TestLibrary.RequireSqlite();
         await using var db = await _services
             .Get<IDbContextFactory<SfeDbContext>>()
             .CreateDbContextAsync(TestContext.CancellationToken);
+        if (!db.Database.IsSqlite())
+            Assert.Inconclusive("SQLite's plan only.");
         var query =
             column == "Artist"
                 ? db
@@ -326,6 +331,14 @@ public sealed class SearchSuggestionTests
             plan.Add(reader.GetString(3));
         return string.Join(" | ", plan);
     }
+
+    /// <summary>
+    /// The services on the database of the tests (SQLite, or PostgreSQL with <c>SFE_TEST_POSTGRES</c>).
+    /// </summary>
+    protected virtual Task<CoreServices> CreateServicesAsync(TestLibrary library) => CoreServices.CreateAsync(library);
+
+    /// <summary>Removes a database that outlives the test (a server's).</summary>
+    protected virtual Task DropAsync(CoreServices services) => Task.CompletedTask;
 
     private static string[] Texts(IEnumerable<SearchSuggestion> found, SuggestionKind? kind) =>
         [.. found.Where(s => kind is null || s.Kind == kind).Select(s => s.Text)];
