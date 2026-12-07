@@ -64,7 +64,7 @@ public sealed partial class MetricsRouteTests
         using var page = await SendAsync(factory, "127.0.0.1", ("Origin", "https://files.example.com"));
 
         Assert.AreEqual(HttpStatusCode.OK, local.StatusCode);
-        Assert.AreEqual(PrometheusText.ContentType, local.Content.Headers.ContentType?.ToString());
+        Assert.AreEqual(PrometheusText.Format, local.Content.Headers.ContentType?.ToString());
         Assert.AreEqual(HttpStatusCode.NotFound, other.StatusCode, "Another computer");
         Assert.AreEqual(HttpStatusCode.NotFound, forwarded.StatusCode, "A proxy on this computer");
         Assert.AreEqual(HttpStatusCode.NotFound, page.StatusCode, "A page of another site");

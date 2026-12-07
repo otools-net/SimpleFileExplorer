@@ -75,7 +75,7 @@ public static class MetricsEndpoints
             context.Response.Headers.WWWAuthenticate = "Bearer";
         context.Response.Headers.CacheControl = "no-store";
         return status == StatusCodes.Status200OK
-            ? TypedResults.Text(report.Write(), PrometheusText.ContentType)
+            ? TypedResults.Text(report.Write(), PrometheusText.Format)
             : TypedResults.StatusCode(status);
     }
 

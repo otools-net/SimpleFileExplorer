@@ -37,8 +37,9 @@ Core `Diagnostics/SfeMeter`, `Options/Server/MetricsOptions` (`SfeOptions.Metric
 
 - **Own exporter, no package.** `OpenTelemetry.Exporter.Prometheus.AspNetCore` is still prerelease (1.21.0-beta.1 on
   2026-12-07) and brings the OpenTelemetry SDK; SFE needs about twenty series. `PrometheusText` writes the text
-  format 0.0.4 (HELP/TYPE once per metric, label values escaped `\` `"` newline, invariant numbers, `+Inf`); content
-  type `text/plain; version=0.0.4; charset=utf-8`. Scan totals go through `System.Diagnostics.Metrics` (`SfeMeter`,
+  format 0.0.4 (HELP/TYPE once per metric, label values escaped `\` `"` newline, invariant numbers, `+Inf`); `PrometheusText.Format`
+  = `text/plain; version=0.0.4; charset=utf-8` (not `…Type`: `ProblemTypesTests` takes every string constant named
+  `…Type`, and every `type:` in src/Sfe.Api even in a comment, for a problem type). Scan totals go through `System.Diagnostics.Metrics` (`SfeMeter`,
   meter `Sfe`: `dotnet-counters` sees them too), summed by `MeterTotals` (a `MeterListener`, created at start by
   `MetricsEndpoints.Prepare`, else scans before the first scrape were lost). The meter is static: in the test process
   every server's totals hold all servers' scans (assert `>=`).

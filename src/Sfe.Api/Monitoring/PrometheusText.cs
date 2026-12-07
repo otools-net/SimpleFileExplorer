@@ -9,8 +9,8 @@ namespace Otools.Net.Sfe.Api.Monitoring;
 /// </summary>
 public sealed class PrometheusText
 {
-    /// <summary>The answer's content type.</summary>
-    public const string ContentType = "text/plain; version=0.0.4; charset=utf-8";
+    /// <summary>The answer's Content-Type header (the format and its version).</summary>
+    public const string Format = "text/plain; version=0.0.4; charset=utf-8";
 
     private readonly StringBuilder _text = new();
 
