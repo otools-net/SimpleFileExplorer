@@ -314,7 +314,7 @@ public static partial class TextEndpoints
     /// why not (<c>Refused</c>: false for 404, what isn't there or a protected or hidden place; true for 403, no
     /// right).
     /// </summary>
-    private static async Task<(string Full, string Canonical, AccessState State, bool? Refused)> ResolveAsync(
+    internal static async Task<(string Full, string Canonical, AccessState State, bool? Refused)> ResolveAsync(
         LibraryPaths paths,
         ServerFiles serverFiles,
         WorkFolder work,

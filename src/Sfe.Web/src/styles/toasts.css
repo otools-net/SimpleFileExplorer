@@ -10,7 +10,7 @@
     max-width: min(420px, calc(100vw - 32px));
     /* A manual popover (see ToastsComponent), so toasts also show above open dialogs: undo its default box. Above the
        operations panel while it shows (--operations-clearance, set by OperationsPanelComponent). */
-    inset: auto 16px max(16px, calc(var(--operations-clearance, 0px) + 8px)) auto;
+    inset: auto 16px max(calc(16px + var(--mini-player-h, 0px)), calc(var(--operations-clearance, 0px) + 8px)) auto;
     margin: 0;
     padding: 0;
     overflow: visible;

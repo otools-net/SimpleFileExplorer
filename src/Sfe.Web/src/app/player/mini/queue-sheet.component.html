@@ -1,0 +1,111 @@
+<div class="sheet-backdrop" (click)="closed.emit()"></div>
+<section class="queue-sheet phone-sheet" [attr.aria-label]="texts.queue()">
+    <header class="queue-head">
+        <h2>{{ texts.queue() }}</h2>
+        <span class="queue-count">{{ texts.count(queue.tracks().length) }}</span>
+        <button
+            type="button"
+            class="icon-button queue-shuffle"
+            [class.on]="queue.shuffle()"
+            [title]="texts.shuffleHint(queue.shuffle())"
+            [attr.aria-label]="texts.shuffle()"
+            [attr.aria-pressed]="queue.shuffle()"
+            (click)="queue.toggleShuffle()"
+        >
+            <svg sfeIcon="shuffle"></svg>
+        </button>
+        <button
+            type="button"
+            class="icon-button queue-repeat"
+            [class.on]="queue.repeat() !== 'off'"
+            [title]="texts.repeatHint(queue.repeat())"
+            [attr.aria-label]="texts.repeat(queue.repeat())"
+            [attr.aria-pressed]="queue.repeat() !== 'off'"
+            (click)="queue.cycleRepeat()"
+        >
+            <svg sfeIcon="loop"></svg>
+            @if (queue.repeat() === 'one') {
+                <span class="mini-repeat-one" aria-hidden="true">1</span>
+            }
+        </button>
+        @if (canSave) {
+            <button
+                type="button"
+                class="icon-button"
+                data-save-queue
+                [title]="texts.saveHint()"
+                [attr.aria-label]="texts.save()"
+                (click)="savePlaylist.emit()"
+            >
+                <svg sfeIcon="file-plus"></svg>
+            </button>
+        }
+        <button
+            type="button"
+            class="icon-button"
+            [title]="texts.closeHint()"
+            [attr.aria-label]="texts.close()"
+            (click)="clear()"
+        >
+            <svg sfeIcon="trash"></svg>
+        </button>
+    </header>
+    @if (queue.tracks().length) {
+        <ol class="queue-tracks">
+            @for (track of queue.tracks(); track track.key; let i = $index, last = $last) {
+                <li class="queue-track" [class.current]="i === queue.index()">
+                    <button
+                        type="button"
+                        class="queue-play"
+                        [title]="texts.playThis()"
+                        [attr.aria-current]="i === queue.index() ? 'true' : null"
+                        (click)="queue.select(track.key)"
+                    >
+                        @if (i === queue.index()) {
+                            <svg sfeIcon="audio" [attr.aria-label]="texts.playing()"></svg>
+                        }
+                        <span class="queue-title">{{ title(track) }}</span>
+                        @if (byline(track); as byline) {
+                            <span class="queue-byline">{{ byline }}</span>
+                        }
+                    </button>
+                    <span class="queue-length">{{ length(track) }}</span>
+                    <button
+                        type="button"
+                        class="icon-button"
+                        [disabled]="i === 0"
+                        [title]="texts.moveUpHint()"
+                        [attr.aria-label]="texts.moveUp()"
+                        (click)="queue.move(track.key, -1)"
+                    >
+                        <svg sfeIcon="up"></svg>
+                    </button>
+                    <button
+                        type="button"
+                        class="icon-button queue-down"
+                        [disabled]="last"
+                        [title]="texts.moveDownHint()"
+                        [attr.aria-label]="texts.moveDown()"
+                        (click)="queue.move(track.key, 1)"
+                    >
+                        <svg sfeIcon="up"></svg>
+                    </button>
+                    <button
+                        type="button"
+                        class="icon-button"
+                        [title]="texts.removeHint()"
+                        [attr.aria-label]="texts.remove()"
+                        (click)="queue.remove(track.key)"
+                    >
+                        <svg sfeIcon="close"></svg>
+                    </button>
+                </li>
+            }
+        </ol>
+        @if (queue.more()) {
+            <p class="queue-more">{{ texts.more() }}</p>
+        }
+    } @else {
+        <p class="queue-more">{{ texts.empty() }}</p>
+    }
+</section>

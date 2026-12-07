@@ -175,6 +175,21 @@ the focus.
 | Esc | Close the list of speeds |
 <!-- /keys -->
 
+## Music player
+
+These keys work on every page while the [music player](video-player.md#music-player) shows at the bottom of the
+window, but not while you type in a field or while a dialog or the viewer is open.
+
+<!-- keys: mini -->
+| Keys | What they do |
+|---|---|
+| Shift+P | Play or pause the music player |
+| < | Play the previous track of the queue |
+| > | Play the next track of the queue |
+| Shift+Q | Show or hide the queue |
+| Esc | Close the queue |
+<!-- /keys -->
+
 ## Text files
 
 The keys that change the size of the text work in every document: text, Markdown, JSON, CSV and subtitles.

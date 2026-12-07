@@ -127,7 +127,7 @@ describe('Home folder', () => {
         await settle();
         fixture.detectChanges();
 
-        expect(ids).toEqual(['open', 'newTab', 'quickLink', 'folderAccess', 'clearHomeFolder']);
+        expect(ids).toEqual(['open', 'newTab', 'playFolder', 'quickLink', 'folderAccess', 'clearHomeFolder']);
         expect(entry.label).toBe("Use your group's home folder");
         expect(api.clearHomeFolder).toHaveBeenCalled();
         expect(target()!.getAttribute('href')).toContain('path=Homes%2Ftom');

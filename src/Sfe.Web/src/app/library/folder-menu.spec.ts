@@ -129,6 +129,7 @@ describe('FolderMenu', () => {
         expect(entries().map((e) => e.id)).toEqual([
             'open',
             'newTab',
+            'playFolder',
             'quickLink',
             'homeFolder',
             'folderAccess',

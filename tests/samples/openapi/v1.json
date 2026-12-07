@@ -3592,6 +3592,45 @@
         ]
       }
     },
+    "/api/v1/files/playlist": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "The entries of a playlist file, each with the file of the library it points to.",
+        "description": "Only `.m3u` and `.m3u8` files (400 otherwise), of at most 2 MB (413), read as\nUTF-8 when they are valid UTF-8 and as windows-1252 otherwise. Relative paths are read from the playlist's\nfolder, with `/` or `\\` between their parts; an absolute path or a `file:` URI counts when it is inside the\nlibrary's folder on this server. Web addresses are never followed (`web`). An entry that points to nothing\nthe caller may open with `files.view` is `missing`, whatever the reason. At most 5000 entries.",
+        "operationId": "GetPlaylist",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaylistView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.view"
+          ]
+        ]
+      }
+    },
     "/api/v1/files/epub/{book}/{entry}": {
       "get": {
         "tags": [
@@ -22316,6 +22355,71 @@
             "format": "int32"
           },
           "flash": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PlaylistEntry": {
+        "required": [
+          "text",
+          "title",
+          "duration",
+          "state",
+          "item"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "duration": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "state": {
+            "type": "string"
+          },
+          "item": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LibraryItem"
+              }
+            ]
+          }
+        }
+      },
+      "PlaylistView": {
+        "required": [
+          "path",
+          "entries",
+          "truncated"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlaylistEntry"
+            }
+          },
+          "truncated": {
             "type": "boolean"
           }
         }

@@ -55,11 +55,7 @@ public static class ApiEndpoints
         api.MapPropertyEndpoints();
         api.MapFileDetailsEndpoints();
         api.MapStorageEndpoints();
-        api.MapTextEndpoints();
-        api.MapVersionEndpoints();
-        api.MapEpubEndpoints();
-        api.MapExploreEndpoints();
-        api.MapFlashEndpoints();
+        MapFileViewerEndpoints(api);
         api.MapChangeEndpoints();
         api.MapSettingsEndpoints();
         api.MapQuickLinkEndpoints();
@@ -95,6 +91,17 @@ public static class ApiEndpoints
         api.MapContinueEndpoints();
         api.MapRatingEndpoints();
         api.MapCollectionEndpoints();
+    }
+
+    /// <summary>The routes of what the viewer reads in files: texts, playlists, versions, books, archives.</summary>
+    private static void MapFileViewerEndpoints(RouteGroupBuilder api)
+    {
+        api.MapTextEndpoints();
+        api.MapPlaylistEndpoints();
+        api.MapVersionEndpoints();
+        api.MapEpubEndpoints();
+        api.MapExploreEndpoints();
+        api.MapFlashEndpoints();
     }
 
     private static void MapConnectionEndpoints(RouteGroupBuilder api)

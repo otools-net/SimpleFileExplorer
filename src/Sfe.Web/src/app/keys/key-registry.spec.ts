@@ -129,6 +129,8 @@ describe('key registries', () => {
             'formats/text/text-session.ts',
             'formats/text/text-view.component.ts',
             'keys/palette/command-palette.component.ts',
+            'player/mini/mini-player-keys.ts',
+            'player/mini/mini-player.component.ts',
         ];
         const literal = /\bkey\s*[!=]==\s*'|'\s*[!=]==\s*(?:event\.)?key\b|case\s+'[^']*'\s*:|\.key\.startsWith\(/;
 

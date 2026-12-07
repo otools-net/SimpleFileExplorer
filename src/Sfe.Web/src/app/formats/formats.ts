@@ -4,6 +4,7 @@ import { isContainer, isExplorable } from './archive-files';
 import { extensionOf } from './file-extension';
 import { isProseFile, isTextFile } from './text-files';
 import { isThumbnailOnlyDocument, isWordDocument } from './office/office-files';
+import { isPlaylist } from './playlist/playlist-files';
 
 export { extensionOf } from './file-extension';
 export {
@@ -245,6 +246,16 @@ export const OFFICE_FORMAT: FileFormat = {
     page: true,
 };
 
+/** Playlists (M3U, M3U8): their tracks, played by the music player (playlists.md); "Open as text" edits them. */
+export const PLAYLIST_FORMAT: FileFormat = {
+    id: 'playlist',
+    label: $localize`:a kind of file:Playlist`,
+    priority: 20,
+    matches: isPlaylist,
+    view: { load: () => import('./playlist/playlist-view.component').then((m) => m.PlaylistViewComponent) },
+    page: true,
+};
+
 /** Only `PLACE_FORMATS` open: a connection is listed. */
 const placeFormatsOnly = signal(false);
 
@@ -270,14 +281,15 @@ export const FORMATS: readonly FileFormat[] = [
     ARCHIVE_FORMAT,
     WORD_FORMAT,
     OFFICE_FORMAT,
+    PLAYLIST_FORMAT,
 ];
 
 /**
- * A connection's files: no EPUB, Flash or archive reader (they read the file through the library's routes), no
- * office thumbnail (the server makes none of a connection's documents).
+ * A connection's files: no EPUB, Flash, archive or playlist reader (they read the file through the library's routes),
+ * no office thumbnail (the server makes none of a connection's documents).
  */
 const PLACE_FORMATS = FORMATS.filter(
-    (format) => ![EPUB_FORMAT, FLASH_FORMAT, ARCHIVE_FORMAT, OFFICE_FORMAT].includes(format),
+    (format) => ![EPUB_FORMAT, FLASH_FORMAT, ARCHIVE_FORMAT, OFFICE_FORMAT, PLAYLIST_FORMAT].includes(format),
 );
 
 /**
@@ -291,6 +303,7 @@ export function formatOf(
     if (!item || item.kind === 'directory') return null;
     const placeOnly = placeFormatsOnly();
     if (options?.asArchive && !placeOnly && isContainer(item)) return ARCHIVE_FORMAT;
+    if (options?.asText && isPlaylist(item)) return TEXT_FORMAT;
     let best: FileFormat | null = null;
     for (const format of placeOnly ? PLACE_FORMATS : FORMATS) {
         if ((best === null || format.priority > best.priority) && format.matches(item)) best = format;

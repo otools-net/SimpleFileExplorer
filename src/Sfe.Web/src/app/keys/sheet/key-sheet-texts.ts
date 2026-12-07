@@ -7,6 +7,7 @@ import { TREE_KEYS } from '../../library/folder-tree/folder-tree-key-bindings';
 import { SLIDESHOW_KEYS } from '../../library/viewer/slideshow/slideshow-key-bindings';
 import { VIEWER_KEYS } from '../../library/viewer/viewer-key-bindings';
 import { GLOBAL_KEYS } from '../global-keys';
+import { MINI_PLAYER_KEYS } from '../../player/mini/mini-player-key-bindings';
 import { KeyRegistry } from '../key-binding';
 import { SheetArea } from './sheet-areas';
 
@@ -24,6 +25,7 @@ export const AREA_TITLES: Readonly<Record<SheetArea, string>> = {
     audio: $localize`Audio player`,
     text: $localize`Text file`,
     editor: $localize`Picture editor`,
+    mini: $localize`Music player`,
     global: $localize`:keys that work on every page:Everywhere`,
 };
 
@@ -141,6 +143,14 @@ const EDITOR_LABELS: Labels<Omit<typeof EDITOR_KEYS, 'tool'>> = {
     deleteEdit: $localize`Take out the shape or the text selected`,
 };
 
+const MINI_LABELS: Labels<typeof MINI_PLAYER_KEYS> = {
+    playPause: $localize`Play or pause the music player`,
+    previous: $localize`Play the previous track of the queue`,
+    next: $localize`Play the next track of the queue`,
+    queue: $localize`Show or hide the queue`,
+    closeQueue: $localize`Close the queue`,
+};
+
 const GLOBAL_LABELS: Labels<typeof GLOBAL_KEYS> = {
     undo: $localize`Undo your last action`,
     menu: $localize`Open the menu of the item that has the focus`,
@@ -165,5 +175,6 @@ export const AREA_KEYS: Readonly<Record<SheetArea, AreaKeys>> = {
     audio: { keys: AUDIO_KEYS, labels: AUDIO_LABELS },
     text: { keys: TEXT_KEYS, labels: TEXT_LABELS },
     editor: { keys: EDITOR_KEYS, labels: EDITOR_LABELS },
+    mini: { keys: MINI_PLAYER_KEYS, labels: MINI_LABELS },
     global: { keys: GLOBAL_KEYS, labels: GLOBAL_LABELS },
 };

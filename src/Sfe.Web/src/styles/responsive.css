@@ -33,7 +33,7 @@
         gap: 8px;
     }
     .selection-dock {
-        bottom: max(10px, env(safe-area-inset-bottom));
+        bottom: calc(max(10px, env(safe-area-inset-bottom)) + var(--mini-player-h, 0px));
     }
     .row .thumb {
         width: 44px;

@@ -8,6 +8,7 @@ import { ItemActions } from '../../library/items/item-actions.service';
 import { ListingStore } from '../../library/listing.store';
 import { ItemCommand, ItemCommandId, ItemMenuEntry, ItemScope, refused } from './item-scope';
 import { isConvertedPicture } from '../../core/picture-formats';
+import { isPlaylist } from '../../formats/playlist/playlist-files';
 
 /**
  * The commands opening one listed item (Open, Open in new tab, Open containing folder, Open as…) or editing it (Edit,
@@ -84,9 +85,12 @@ export class OpeningCommands {
         };
     }
 
-    /** A file without a viewer of its own may be opened as text (the server refuses what isn't). */
+    /**
+     * A file without a viewer of its own may be opened as text (the server refuses what isn't), and a playlist (to
+     * edit it).
+     */
     private openAsText({ item }: ItemScope): ItemMenuEntry | null {
-        if (item.kind !== 'file' || formatOf(item) || !this.dialogs.viewer()) return null;
+        if (item.kind !== 'file' || (formatOf(item) && !isPlaylist(item)) || !this.dialogs.viewer()) return null;
         const entry: ItemMenuEntry = {
             id: 'openAsText',
             label: $localize`Open as text`,

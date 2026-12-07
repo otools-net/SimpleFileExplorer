@@ -7,7 +7,7 @@
 .scroll-progress {
     position: fixed;
     right: max(16px, env(safe-area-inset-right));
-    bottom: max(16px, env(safe-area-inset-bottom));
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--mini-player-h, 0px));
     z-index: var(--layer-floating);
     display: grid;
     gap: 4px;

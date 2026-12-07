@@ -23,6 +23,9 @@ Code: `src/Sfe.Web/angular.json` (`budgets`, `styles`), `app/app.routes.ts`, `ap
 - 2026-12-06 (B7.3, pairs and stacks): 931.7 → 939.8 kB raw (rules, store part, mark, motion hover, menu hints; the
   viewer's stack buttons deferred). B7.4 (office previews): +0.6 kB (two format entries, `office-files.ts`);
   docx-preview and jszip in their own chunks (76 kB + jszip), fetched when a Word document is first shown.
+- 2026-12-07 (C2.2–C2.3, music player and playlists): 941.9 → 946.1 kB raw (`MiniPlayerShell`, the menu entries
+  and their texts, `isPlayable` in a file of its own, the playlist format's entry, one icon); the player, its queue
+  and the playlist view are lazy chunks ([mini-player](../features/mini-player.md)).
 - **Style bundles linked later** (`"inject": false` in angular.json, not in `styles.css`): `reader.css` (27 kB: the
   text views of formats/ and the help) `editor.css` (9 kB: the picture editor) and `share.css` (2 kB: the page of a
   share link, linked by its route's guard), through `LazyStyles`. A view waits for its bundle before it shows

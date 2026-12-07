@@ -98,7 +98,8 @@ BMFF/iTunes item list, RIFF INFO and ASF specifications; no code of Navidrome, J
 
 ## Left for later
 
-- C2.2 mini player and queue, C2.3 playlists: they can take the title and artist from `LibraryItem.Music`.
+- C2.2 and C2.3 (done 2026-12-07) show the title and artist from `LibraryItem.Music`: the music player, its queue,
+  playlists and the `#EXTINF` lines of saved playlists ([mini-player](mini-player.md), [playlists](playlists.md)).
 - Cover art comes from the thumbnails (media-tools A.4), not from this reader.
 - AIFF (`ID3 ` chunk), WavPack/Musepack files are read only through their ID3/APE tags; no `TXXX`/MusicBrainz ids,
   composer, comments or lyrics; several artists keep the first value.

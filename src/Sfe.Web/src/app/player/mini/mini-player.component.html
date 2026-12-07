@@ -1,0 +1,89 @@
+@if (sheetOpen()) {
+    <sfe-queue-sheet (closed)="sheetOpen.set(false)" (savePlaylist)="savePlaylist.open()" />
+}
+<sfe-save-playlist-dialog #savePlaylist />
+<div class="mini-bar">
+    @for (start of starts(); track start.serial) {
+        <sfe-audio-player
+            #player
+            class="mini-audio"
+            [src]="config.links.file(start.track.item.path)"
+            [name]="start.track.item.name"
+            [seekStep]="config.config()?.seekSeconds ?? 10"
+            [loop]="queue.repeat() === 'one'"
+            [queued]="true"
+            [playbackOf]="start.track.item"
+            [startAt]="start.at"
+            [autoplay]="start.autoplay"
+            [sound]="sound"
+            (unsupported)="onUnsupported(start)"
+            (finished)="onFinished()"
+            (skip)="queue.step($event)"
+        />
+    }
+    <div class="mini-buttons">
+        <button
+            type="button"
+            class="player-button mini-step"
+            [title]="texts.previousHint()"
+            [attr.aria-label]="texts.previous()"
+            (click)="queue.step(-1)"
+        >
+            <svg sfeIcon="play-previous"></svg>
+        </button>
+        <button
+            type="button"
+            class="player-button mini-step"
+            [title]="texts.nextHint()"
+            [attr.aria-label]="texts.next()"
+            (click)="queue.step(1)"
+        >
+            <svg sfeIcon="play-next"></svg>
+        </button>
+        <button
+            type="button"
+            class="player-button player-toggle mini-wide"
+            [class.on]="queue.shuffle()"
+            [title]="texts.shuffleHint(queue.shuffle())"
+            [attr.aria-label]="texts.shuffle()"
+            [attr.aria-pressed]="queue.shuffle()"
+            (click)="queue.toggleShuffle()"
+        >
+            <svg sfeIcon="shuffle"></svg>
+        </button>
+        <button
+            type="button"
+            class="player-button player-toggle mini-wide mini-repeat"
+            [class.on]="queue.repeat() !== 'off'"
+            [title]="texts.repeatHint(queue.repeat())"
+            [attr.aria-label]="texts.repeat(queue.repeat())"
+            [attr.aria-pressed]="queue.repeat() !== 'off'"
+            (click)="queue.cycleRepeat()"
+        >
+            <svg sfeIcon="loop"></svg>
+            @if (queue.repeat() === 'one') {
+                <span class="mini-repeat-one" aria-hidden="true">1</span>
+            }
+        </button>
+        <button
+            type="button"
+            class="player-button player-toggle mini-queue"
+            [class.on]="sheetOpen()"
+            [title]="texts.queueHint(sheetOpen())"
+            [attr.aria-label]="texts.queue()"
+            [attr.aria-expanded]="sheetOpen()"
+            (click)="sheetOpen.set(!sheetOpen())"
+        >
+            <svg sfeIcon="list"></svg>
+        </button>
+        <button
+            type="button"
+            class="player-button mini-wide"
+            [title]="texts.closeHint()"
+            [attr.aria-label]="texts.close()"
+            (click)="close()"
+        >
+            <svg sfeIcon="close"></svg>
+        </button>
+    </div>
+</div>

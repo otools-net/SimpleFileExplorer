@@ -1,0 +1,41 @@
+<sfe-sheet #sheet heading="Save the queue as a playlist" i18n-heading variant="transfer-dialog">
+    <p class="field-hint" i18n>SFE writes an M3U8 playlist with the tracks of the queue. Their paths are written from
+    the playlist's folder, so the playlist keeps working when you move the folders together.</p>
+    <sfe-folder-browser [browser]="browser" />
+    <label class="field">
+        <span i18n>Name</span>
+        <input
+            type="text"
+            data-playlist-name
+            [value]="name()"
+            (input)="name.set(value($event))"
+            (keydown.enter)="save()"
+            autocomplete="off"
+            spellcheck="false"
+        >
+    </label>
+    @if (problem(); as problem) {
+        <p class="field-hint" role="alert">{{ problem }}</p>
+    }
+    <span sheetFooter class="spacer"></span>
+    <button
+        sheetFooter
+        type="button"
+        class="button"
+        title="Close without saving a playlist (Esc)."
+        i18n-title
+        (click)="sheet.close()"
+        i18n
+    >Cancel</button>
+    <button
+        sheetFooter
+        type="button"
+        class="button primary"
+        data-save-playlist
+        [disabled]="problem() !== null"
+        title="Save the playlist in “{{ targetName() }}”."
+        i18n-title
+        (click)="save()"
+        i18n
+    >Save</button>
+</sfe-sheet>

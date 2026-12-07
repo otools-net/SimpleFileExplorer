@@ -18,6 +18,7 @@ const AREAS: SheetArea[] = [
     'slideshow',
     'video',
     'audio',
+    'mini',
     'text',
     'editor',
 ];

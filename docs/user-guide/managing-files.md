@@ -23,6 +23,8 @@ apart by a line, in the order of a desktop file browser:
 | **Open in new tab** | | The folder, or the file (its viewer page for text and documents), in a tab of its own |
 | **Open containing folder** | | In search results: lists the folder the item is in, and shows it there |
 | **Open as ▸** | | **Open as text** for files the viewer doesn't show ([Text files](text-files.md#other-files-open-as-text)), **Open as archive** for books, comics and office documents ([Archives](archives.md)); shown alone when only one applies |
+| **Play the music in this folder**, **Play the playlist** | | Folders and playlists: plays their audio files in the [music player](video-player.md#music-player) |
+| **Play after the current track**, **Add to queue** | | Audio files: adds them to the music player's queue, right after the track playing or at the end |
 | **Edit** | | Text files: opens it in the viewer, ready to be changed ([Editing text files](editing-text.md)) |
 | **Edit picture…** | | Pictures: opens it in the [picture editor](picture-editor.md) (right `files.edit`) |
 | **Cut**, **Copy** | Ctrl+X, Ctrl+C | Keeps it (or the selection) to move or copy with **Paste** ([below](#move-and-copy)) |

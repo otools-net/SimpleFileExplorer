@@ -12,6 +12,8 @@ import { ContextMenuComponent } from './menus/context-menu';
 import { IconSpriteComponent } from './shared/icon-sprite.component';
 import { isSharePage } from './share/share-address';
 import { ToastsComponent } from './shared/toasts.component';
+import { MiniPlayerShell } from './player/mini/mini-player-shell';
+import { MiniPlayerComponent } from './player/mini/mini-player.component';
 
 /** Where Ctrl+Z is the field's or the dialog's own: text typed, a dialog open (the viewer and editors are dialogs). */
 const OWN_UNDO =
@@ -20,7 +22,8 @@ const OWN_UNDO =
 /**
  * The pages (see app.routes.ts), with the icons they use, the toasts and the context menu (every right click).
  * Ctrl+Z (⌘Z) undoes the tab's latest action that can be (`UndoHistory`), on every page; `?` opens the shortcut sheet
- * and Ctrl+K the command palette (`Shortcuts`), both loaded when first opened.
+ * and Ctrl+K the command palette (`Shortcuts`), both loaded when first opened. The mini player (`MiniPlayerShell`) is
+ * here, outside the outlet, so that its music goes on from page to page.
  */
 @Component({
     selector: 'sfe-root',
@@ -31,6 +34,7 @@ const OWN_UNDO =
         ContextMenuComponent,
         KeySheetComponent,
         CommandPaletteComponent,
+        MiniPlayerComponent,
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { '(document:keydown)': 'onKeydown($event)' },
@@ -51,12 +55,17 @@ const OWN_UNDO =
                     <sfe-command-palette />
                 }
             }
+            <!-- The music player stays while the pages change below it; loaded once something is queued. -->
+            @defer (when miniPlayer.shown()) {
+                <sfe-mini-player />
+            }
         }
     `,
 })
 export class App {
     private readonly undos = inject(UndoHistory);
     protected readonly shortcuts = inject(Shortcuts);
+    protected readonly miniPlayer = inject(MiniPlayerShell);
     /**
      * The page of a share link, for people without an account: none of the app's keys, palette, sheet or sign-in
      * notices there (agents/docs/features/public-shares.md, §5).

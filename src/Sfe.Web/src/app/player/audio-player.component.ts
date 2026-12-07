@@ -26,6 +26,8 @@ import { MediaPlayback } from './playback/media-playback';
 import { ResumeOfferComponent } from './playback/resume-offer.component';
 import { LibraryItem } from '../core/models/models';
 import { joinParts } from '../core/format';
+import { AudioSound, soundOf, startFrom, useSound } from './audio-sound';
+import { HandOver, handOverTexts } from './mini/hand-over';
 
 const PLAY_NEXT_KEY = 'sfe.player.playNext';
 
@@ -59,6 +61,14 @@ export class AudioPlayerComponent {
     readonly listed = input(false);
     /** The file, for the account's playback: where it stopped, and reports of where it is (watched-and-resume.md). */
     readonly playbackOf = input<LibraryItem | null>(null);
+    /** The mini player's queue (mini-player.md): the system's buttons skip, and it starts at `startAt`. */
+    readonly queued = input(false);
+    /** Where it starts, in seconds (0: where the account stopped, or the start). */
+    readonly startAt = input(0);
+    /** It starts playing by itself (not a queue kept from the last visit). */
+    readonly autoplay = input(true);
+    /** The volume, mute and speed that one track of the queue gives to the next one (changed as they change). */
+    readonly sound = input<AudioSound | null>(null);
     /** The browser can't play the file. */
     readonly unsupported = output<void>();
     /** The file played to its end (not looping). */
@@ -103,7 +113,7 @@ export class AudioPlayerComponent {
     };
     protected readonly kept = new MediaPlayback(
         this.playbackOf,
-        () => 0,
+        () => this.startAt(),
         () => this.audio,
         this.source,
     );
@@ -138,6 +148,7 @@ export class AudioPlayerComponent {
             checked: this.playNext(),
             run: () => this.togglePlayNext(),
         }),
+        handOver: (): MenuEntry => this.handOver.entry(this.playbackOf()),
     };
     /** The phone's lock screen, a headset's buttons and the media keys (`navigator.mediaSession`). */
     private readonly session = new MediaSessionLink(
@@ -150,17 +161,24 @@ export class AudioPlayerComponent {
             seekBy: (seconds) => this.source.seekTo(this.audio.currentTime + seconds),
             seekTo: (seconds) => this.source.seekTo(seconds),
             skip: (step) => {
-                if (this.listed()) this.skip.emit(step);
+                if (this.listed() || this.queued()) this.skip.emit(step);
             },
         },
         () => this.seekStep(),
     );
 
+    /** In the viewer: the file goes on playing in the mini player while the person browses. */
+    protected readonly handOver = new HandOver(() => this.currentTime());
+    protected readonly handOverTexts = handOverTexts;
+
     constructor() {
         afterNextRender(() => {
+            useSound(this.audio, this.sound());
+            startFrom(this.audio, this.startAt());
             this.updateVolume();
+            this.speed.set(this.audio.playbackRate);
             // Start playing right away; a browser that refuses autoplay leaves it paused.
-            this.audio.play().catch(() => this.updatePlayState());
+            if (this.autoplay()) this.audio.play().catch(() => this.updatePlayState());
         });
         inject(DestroyRef).onDestroy(() => this.destroy());
     }
@@ -195,6 +213,7 @@ export class AudioPlayerComponent {
                 run: () => this.toggleMute(),
             },
             ...this.kept.menuEntries(),
+            ...(this.listed() ? [this.handOver.entry(this.playbackOf())] : []),
         ];
     }
 
@@ -208,7 +227,7 @@ export class AudioPlayerComponent {
         return this.listed() && this.playNext() && !this.looping();
     }
 
-    protected togglePlay(): void {
+    togglePlay(): void {
         if (this.audio.paused || this.audio.ended) this.audio.play().catch(() => this.updatePlayState());
         else this.audio.pause();
     }
@@ -265,6 +284,7 @@ export class AudioPlayerComponent {
     }
 
     protected updateVolume(): void {
+        soundOf(this.audio, this.sound());
         this.muted.set(this.audio.muted || this.audio.volume === 0);
         this.volume.set(this.audio.muted ? 0 : this.audio.volume);
     }
@@ -285,6 +305,7 @@ export class AudioPlayerComponent {
     private setSpeed(rate: number): void {
         this.audio.playbackRate = rate;
         this.speed.set(rate);
+        soundOf(this.audio, this.sound());
     }
 
     private get audio(): HTMLAudioElement {

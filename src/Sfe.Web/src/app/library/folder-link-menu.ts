@@ -14,6 +14,9 @@ import { ListingStore } from './listing.store';
  * The entries of a folder known by its path (FolderMenu): the menu of a link to it, opening it, pasting into it, what
  * it shares with listed items and its properties.
  */
+/** The groups of the entries that a folder shares with listed items, when not `organise`. */
+const SHARED_GROUPS: Partial<Record<string, string>> = { playFolder: 'view', copyPath: 'save' };
+
 @Injectable({ providedIn: 'root' })
 export class FolderLinkMenu {
     private readonly store = inject(ListingStore);
@@ -96,15 +99,15 @@ export class FolderLinkMenu {
     }
 
     /**
-     * What a folder shares with listed items (`ItemCommands`): its quick link, home folder, Folder access…, Copy full
-     * path.
+     * What a folder shares with listed items (`ItemCommands`): Play the music in this folder, its quick link, home
+     * folder, Folder access…, Copy full path.
      */
     shared(path: string): MenuEntry[] {
         const item = this.folderItem(path);
         const scope = { item, targets: [item] };
-        return (['quickLink', 'homeFolder', 'folderAccess', 'copyPath'] as const).flatMap((id) => {
+        return (['playFolder', 'quickLink', 'homeFolder', 'folderAccess', 'copyPath'] as const).flatMap((id) => {
             const entry = this.commands.entry(id, scope);
-            return entry ? [{ ...entry, group: id === 'copyPath' ? 'save' : 'organise' }] : [];
+            return entry ? [{ ...entry, group: SHARED_GROUPS[id] ?? 'organise' }] : [];
         });
     }
 

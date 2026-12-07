@@ -11,6 +11,7 @@ import { TransferCommands } from './transfer-commands';
 import { ShareCommands } from '../../sharing/share-commands';
 import { stackTitle } from './stack-titles';
 import { CollectionCommands } from '../../collections/collection-commands';
+import { QueueCommands } from '../../player/mini/queue-commands';
 
 /** Entries shown together under one entry ("Open as ▸"): flat when only one of them applies. */
 interface Submenu {
@@ -55,10 +56,11 @@ const WRITES_HERE: ReadonlySet<ItemCommandId> = new Set<ItemCommandId>([
 
 /**
  * The menu of listed items, group by group (a line between groups), in the order of a desktop file browser: opening,
- * editing, the clipboard, organising, archives, saving elsewhere, deleting, properties.
+ * the music player's queue, editing, the clipboard, organising, archives, saving elsewhere, deleting, properties.
  */
 const LAYOUT: readonly { group: string; ids: readonly (ItemCommandId | Submenu)[] }[] = [
     { group: 'open', ids: ['open', 'newTab', 'openFolder', OPEN_AS] },
+    { group: 'play', ids: ['playFolder', 'playPlaylist', 'playAfter', 'addToQueue'] },
     { group: 'edit', ids: ['editText', 'editPicture'] },
     { group: 'clipboard', ids: ['cut', 'copy', 'paste'] },
     {
@@ -101,6 +103,7 @@ export class ItemCommands {
         ...inject(MarkCommands).commands,
         ...inject(ShareCommands).commands,
         ...inject(CollectionCommands).commands,
+        ...inject(QueueCommands).commands,
     };
 
     /** The entry of command `id` for `scope`; null where it doesn't apply. */

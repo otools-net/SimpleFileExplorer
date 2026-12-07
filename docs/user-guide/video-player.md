@@ -121,6 +121,85 @@ A scan reads the tags of new and changed files. After an update to 2.1, the **Re
 the files that were already in the library ([Background tasks](../administration/background-tasks.md)). SFE never
 changes the tags of a file.
 
+## Music player
+
+The music player plays audio files one after another at the bottom of the window, while you go on browsing. It stays
+when you open another folder, search, or go to another page of SFE. If you reload the page or open SFE again, the
+player comes back with the same queue, paused where it was. Your browser keeps the list of files for this, not the
+server, so another browser or device has its own queue.
+
+![The music player at the bottom of the window](../images/music-player.png)
+
+To start it, right-click a folder (or touch and hold it on a phone) and choose **Play the music in this folder**. The
+same command is in the menu of the folder that you are viewing, and in the menu of folder links. The player plays the
+audio files of that folder in the order of the listing. Sub-folders are left out. In a large folder, SFE reads the
+next files while the music plays, so the folder never has to load all at once.
+
+You can also add files to it:
+
+- **Add to queue** in the menu of audio files adds them at the end of the queue. If nothing is playing, they start
+  playing.
+- **Play after the current track** adds them right after the track that is playing now.
+- In the viewer, the button **Keep playing while you browse** (also in the player's menu) closes the viewer and goes
+  on with the same file in the music player, from where it is, followed by the next audio files of the folder.
+
+The bar shows the title (from the [music tags](#music-tags) when the file has them), the seek bar, the times, the
+controls of the [audio player](#audio-files) and these buttons:
+
+| Button | Key | |
+|---|---|---|
+| Previous track / Next track | < / > | Plays the track before or after this one in the queue |
+| Shuffle | | Plays the tracks after this one in a random order. Turn it off to play them in their order again |
+| Repeat | | Click once to start the queue again after its last track, twice to play the same track again and again, and a third time to stop repeating |
+| Queue | Shift+Q | Shows the list of tracks above the player (a sheet on a phone) |
+| Close the player | | Stops the music and empties the queue |
+
+Shift+P plays or pauses the music on every page. These keys don't work while you type in a field, or while a dialog or
+the viewer is open. When another video or audio file starts to play with its sound on (in the viewer, for example),
+the music player pauses.
+
+![The queue above the music player](../images/music-queue.png)
+
+In the queue, click a track to play it, use the arrows to play it earlier or later, and **Remove** to take it out.
+The queue holds up to 1,000 tracks: when a large folder goes past that, the tracks that were played long ago leave the
+queue.
+
+On a phone, the bar shows the title, **Play** and **Next track**. Shuffle, repeat and **Close the player** are at the
+top of the queue.
+
+![The music player on a phone](../images/music-player-phone.png)
+![The queue on a phone, over the music player](../images/music-queue-phone.png)
+
+The next track starts when the one before it ends, with a short pause between them: SFE doesn't play tracks without a
+gap. The phone's lock screen and a headset's buttons control the music player as they control the audio player, and
+their previous and next buttons go through the queue.
+
+### Playlists
+
+SFE opens playlist files (`.m3u` and `.m3u8`) in the viewer as their list of tracks. Click **Play** to play the
+playlist in the music player, **Add to queue** to add its tracks at the end of the queue, or a track to play the
+playlist from that track. To change a playlist as text, choose **Open as text** in its menu.
+
+![A playlist in the viewer](../images/playlist-viewer.png)
+
+SFE finds the files of a playlist in this way:
+
+- A path such as `Rock/Song.mp3` or `..\Rock\Song.mp3` is read from the playlist's folder. Both `/` and `\` can
+  separate the folders.
+- A full path, such as `D:\Music\Song.mp3`, works when it points inside the library's folder on the server. A
+  playlist that another computer made with its own full paths can't be played, because those paths don't exist on the
+  server.
+- SFE never plays web addresses (`http://…`) from a playlist: it plays only the files of the library.
+
+The entries that SFE can't play are greyed out with their text: a file that isn't there, a file that you aren't
+allowed to open, a file that isn't audio, or a web address.
+
+To save the queue as a playlist, open the queue and click **Save as a playlist…**. Choose a folder and a name, then
+click **Save**. SFE writes an `.m3u8` file with the title and the length of each track and paths that start from the
+playlist's folder, so the playlist keeps working when you move or copy the folders together. Saving a playlist is an
+upload: you need the right to upload files to that folder, and if the name is already taken, SFE asks what to do as it
+does for other uploads.
+
 ## Formats the browser can't play
 
 When the browser can't play a video (AVI, WMV, many MKV files, HEVC pictures), the player asks the server to convert it

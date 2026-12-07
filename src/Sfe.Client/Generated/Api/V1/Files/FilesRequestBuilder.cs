@@ -15,6 +15,7 @@ using Otools.Net.Sfe.Client.Generated.Api.V1.Files.Folders;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Files.Jobs;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Files.Links;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Files.NewFile;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Files.Playlist;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Files.Properties;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Files.Raw;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Files.Rename;
@@ -99,6 +100,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Files
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Files.NewFile.NewFileRequestBuilder NewFile
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Files.NewFile.NewFileRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The playlist property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Files.Playlist.PlaylistRequestBuilder Playlist
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Files.Playlist.PlaylistRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The properties property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Files.Properties.PropertiesRequestBuilder Properties

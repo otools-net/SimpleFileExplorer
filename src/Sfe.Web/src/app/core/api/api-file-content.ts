@@ -8,6 +8,7 @@ import { ArchiveSearchAnswer, ArchiveUnlockAnswer } from '../models/archive.mode
 import { TextVersion, SubtitleVideo, SaveTextResult, EditedImage, SaveImageResult } from '../models/config.models';
 import { FileDetails, ItemProperties, FileOperationResult } from '../models/models';
 import { placeRoute } from '../connection-place';
+import type { PlaylistView } from '../../formats/playlist/playlist.models';
 
 /**
  * The routes of what files hold (a base of `Api`): properties, archives explored, texts read and saved, pictures
@@ -112,6 +113,9 @@ export abstract class FileContentRoutes extends FileRoutes {
     /** Its version now (read again only when its size or time are not those of `known`); null over 10 MB. */
     readonly textVersion = (path: string, known: string | null) =>
         this.get<TextVersion>('files/text/version', { path, known });
+    /** The entries of a playlist (`.m3u`, `.m3u8`), each with the file it points to when the session may open it. */
+    readonly playlist = (path: string, signal?: AbortSignal) =>
+        this.get<PlaylistView>('files/playlist', { path }, signal);
     /** The video next to a subtitle file, named as it is (`Film.en.srt` → `Film.mkv`). */
     readonly subtitleVideo = (path: string, signal?: AbortSignal) =>
         this.get<SubtitleVideo>('files/text/video', { path }, signal);

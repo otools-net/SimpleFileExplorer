@@ -34,6 +34,10 @@ used by `library/viewer/viewer.component.html` and `formats/archive/archive-view
   `playAudio(step)`) only with `listed`. Position given on each time update (`setPositionState`, guarded). An action
   the browser doesn't know throws in `setActionHandler`: skipped. jsdom has none: the spec defines
   `navigator.mediaSession`. Checked by hand on a phone's lock screen (no automated browser shows it).
+- **Music player** ([mini-player](mini-player.md)): the same component, one per track, with `queued` (the system's
+  previous/next emit `skip`, no Loop button: Repeat is the queue's), `startAt`, `autoplay` and `sound` (volume, mute
+  and speed carried from track to track, `audio-sound.ts`). In the viewer (`listed`) a button and a menu entry **Keep
+  playing while you browse** (`HandOver`) give the file to the music player at the same second and close the viewer.
 - Loop's first state is the `player.loop` setting ("Loop videos"), as for videos; its hint says it covers audio.
 - e2e: Playwright's WebKit on Windows plays neither MP3 nor WAV (the viewer says it can't play them): the specs skip
   there, as the video ones do for WebM. The samples are the docs library's `Music/` (95 s MP3, two short WAVs).

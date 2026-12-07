@@ -1,0 +1,117 @@
+/*
+ * A playlist in the viewer or on its own page (formats/playlist/, agents/docs/features/playlists.md): a card with the
+ * playlist's name and its Play buttons, then its entries; those that can't be played are greyed out. Loaded with its
+ * chunk (the component's style), not in styles.css.
+ */
+.playlist-view {
+    display: flex;
+    flex-direction: column;
+    width: min(760px, 100%);
+    max-height: 100%;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+}
+
+.playlist-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 16px 12px;
+    border-bottom: 1px solid var(--border);
+}
+.playlist-name {
+    display: grid;
+    flex: 1;
+    min-width: 12rem;
+}
+.playlist-name h2 {
+    margin: 0;
+    overflow: hidden;
+    font-size: 17px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.playlist-summary {
+    color: var(--text-muted);
+    font-size: 13px;
+}
+.playlist-head .button .icon {
+    width: 16px;
+    height: 16px;
+}
+
+.playlist-entries {
+    flex: 1;
+    margin: 0;
+    padding: 4px 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    counter-reset: playlist;
+    list-style: none;
+}
+.playlist-entry {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px 0 8px;
+    counter-increment: playlist;
+}
+.playlist-entry::before {
+    min-width: 2.2em;
+    color: var(--text-muted);
+    font-size: 12px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    content: counter(playlist);
+}
+.playlist-track {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    min-height: 40px;
+    align-content: center;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+}
+button.playlist-track {
+    cursor: pointer;
+}
+button.playlist-track:hover {
+    background: var(--surface-3);
+}
+.playlist-title,
+.playlist-byline {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.playlist-byline,
+.playlist-length {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+.playlist-length {
+    font-variant-numeric: tabular-nums;
+}
+.playlist-entry.unplayable .playlist-title {
+    color: var(--text-muted);
+}
+.playlist-entry.unplayable {
+    opacity: 0.7;
+}
+.playlist-note {
+    margin: 0;
+    padding: 10px 16px 14px;
+    color: var(--text-muted);
+    font-size: 13px;
+}

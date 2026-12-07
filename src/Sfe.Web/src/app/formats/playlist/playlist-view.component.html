@@ -1,0 +1,57 @@
+<header class="playlist-head">
+    <div class="playlist-name">
+        <h2>{{ item().name }}</h2>
+        @if (playlist()) {
+            <span class="playlist-summary">{{ summary() }}</span>
+        }
+    </div>
+    <button
+        type="button"
+        class="button primary"
+        data-playlist-play
+        [disabled]="!playable().length"
+        [title]="texts.playHint()"
+        (click)="play()"
+    >
+        <svg sfeIcon="play"></svg>{{ texts.play() }}
+    </button>
+    <button
+        type="button"
+        class="button"
+        data-playlist-add
+        [disabled]="!playable().length"
+        [title]="texts.addHint()"
+        (click)="add()"
+    >
+        <svg sfeIcon="plus"></svg>{{ texts.add() }}
+    </button>
+</header>
+@if (playlist(); as playlist) {
+    <ol class="playlist-entries">
+        @for (entry of playlist.entries; track $index) {
+            <li class="playlist-entry" [class.unplayable]="!canPlay(entry)">
+                @if (canPlay(entry) && entry.item; as file) {
+                    <button type="button" class="playlist-track" [title]="texts.playFrom()" (click)="play(file)">
+                        <span class="playlist-title">{{ title(entry) }}</span>
+                        @if (byline(entry); as byline) {
+                            <span class="playlist-byline">{{ byline }}</span>
+                        }
+                    </button>
+                } @else {
+                    <div class="playlist-track">
+                        <span class="playlist-title">{{ title(entry) }}</span>
+                        <span class="playlist-byline">{{ byline(entry) }}</span>
+                    </div>
+                }
+                <span class="playlist-length">{{ length(entry) }}</span>
+            </li>
+        }
+    </ol>
+    @if (playlist.truncated) {
+        <p class="playlist-note">{{ texts.truncated() }}</p>
+    }
+} @else if (failed()) {
+    <p class="playlist-note" role="alert">{{ texts.failed() }}</p>
+} @else {
+    <p class="playlist-note">{{ texts.loading() }}</p>
+}

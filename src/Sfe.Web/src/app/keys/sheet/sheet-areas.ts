@@ -1,6 +1,16 @@
 /** The areas whose keys the sheet lists, `global` last. */
 export type SheetArea =
-    'listing' | 'timeline' | 'tree' | 'viewer' | 'slideshow' | 'video' | 'audio' | 'text' | 'editor' | 'global';
+    | 'listing'
+    | 'timeline'
+    | 'tree'
+    | 'viewer'
+    | 'slideshow'
+    | 'video'
+    | 'audio'
+    | 'text'
+    | 'editor'
+    | 'mini'
+    | 'global';
 
 /** An area and the element showing it. */
 const AREA_ELEMENTS: readonly (readonly [SheetArea, string])[] = [
@@ -13,6 +23,7 @@ const AREA_ELEMENTS: readonly (readonly [SheetArea, string])[] = [
     ['listing', 'sfe-library-page'],
     ['timeline', 'sfe-timeline'],
     ['tree', 'sfe-folder-tree'],
+    ['mini', 'sfe-mini-player:not([hidden])'],
 ];
 
 /**
@@ -25,7 +36,7 @@ export function shownAreas(root: ParentNode = document): SheetArea[] {
         [...root.querySelectorAll(selector)].some((element) => !element.closest('dialog:not([open])')),
     ).map(([area]) => area);
     if (shown.includes('editor')) return ['editor', 'global'];
-    const behind = ['listing', 'timeline', 'tree'];
+    const behind = ['listing', 'timeline', 'tree', 'mini'];
     if (shown.includes('viewer')) return [...shown.filter((area) => !behind.includes(area)), 'global'];
     return [...shown, 'global'];
 }

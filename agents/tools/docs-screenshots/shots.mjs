@@ -902,6 +902,54 @@ const scenes = {
         await phone.shot(OUT + 'audio-player-phone.png');
         await phone.close();
     },
+    /**
+     * The music player at the bottom of the page, its queue and a playlist in the viewer (mini-player.md,
+     * playlists.md): a playlist written into Music for the shots only (one of its entries missing), played, paused
+     * part-way through, then the page changed to Photos by its link (the player stays).
+     */
+    async music() {
+        const list = path.join(process.env.SFE_LIBRARY, 'Music', 'Evening.m3u8');
+        const entries = ['Evening walk.mp3', 'Lullaby.wav', 'Old favourites/Rain song.mp3', 'Morning tune.wav'];
+        fs.writeFileSync(list, ['#EXTM3U', ...entries].join('\n') + '\n');
+        const pause = `(async () => { const a = document.querySelector('sfe-mini-player audio'); a.pause(); a.currentTime = 37.2; await new Promise(r => setTimeout(r, 800)); return 1; })()`;
+        const toPhotos = async b => {
+            await b.eval(`document.querySelector('.crumbs a')?.click(); 1`);
+            await sleep(1500);
+            await b.eval(`document.querySelector('a.folder[href*="Photos"]')?.click(); 1`);
+            await sleep(2500);
+        };
+        try {
+            const b = await session();
+            await b.open('?path=Music', 3000);
+            await b.click('a.item-link[href*="Evening.m3u8"]');
+            await sleep(2500);
+            await b.shot(OUT + 'playlist-viewer.png');
+            await b.click('[data-playlist-play]');
+            await sleep(2500);
+            await b.eval(pause);
+            await toPhotos(b);
+            await b.shot(OUT + 'music-player.png');
+            await b.clickTitle('Show the tracks in the queue');
+            await sleep(600);
+            await b.shot(OUT + 'music-queue.png');
+            await b.close();
+            const phone = await session({ width: 390, height: 844, mobile: true });
+            await phone.open('?path=Music', 3000);
+            await phone.click('a.item-link[href*="Evening.m3u8"]');
+            await sleep(2500);
+            await phone.click('[data-playlist-play]');
+            await sleep(2500);
+            await phone.eval(pause);
+            await toPhotos(phone);
+            await phone.shot(OUT + 'music-player-phone.png');
+            await phone.clickTitle('Show the tracks in the queue');
+            await sleep(600);
+            await phone.shot(OUT + 'music-queue-phone.png');
+            await phone.close();
+        } finally {
+            fs.rmSync(list, { force: true });
+        }
+    },
     async tags() {
         const b = await session();
         await b.open('?path=Photos%2F2024%20Beach%20trip');

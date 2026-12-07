@@ -33,6 +33,18 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   finds it in another place. The update adds three tables to the index database and the right
   `collections.edit` (**Make collections**), which the Administrators and Users groups get. For programs that use
   the API, the routes under `api/v1/collections` are new.
+- **Music player**: a player at the bottom of the window now plays audio files one after another while you go on
+  browsing other folders and pages. Start it with **Play the music in this folder** in the menu of a folder, add
+  audio files with **Add to queue** or **Play after the current track**, or click **Keep playing while you browse**
+  in the viewer. It has previous and next buttons, shuffle, repeat (the queue or one track) and a queue where you can
+  play, move and remove tracks. The player reads a large folder a part at a time as the music plays. Your browser
+  keeps the queue, so after a reload the player comes back paused where it was. New keys work on every page while it
+  shows: Shift+P plays or pauses, < and > go to the previous or next track, and Shift+Q shows the queue.
+- **Playlists**: `.m3u` and `.m3u8` playlists now open in the viewer as their list of tracks, ready to play in the
+  music player. SFE finds the files from the playlist's folder, and also by their full paths when these point inside
+  the library. It greys out the entries that it can't play, and never plays web addresses. **Save as a playlist…** in
+  the queue writes an `.m3u8` file into a folder that you choose, as an upload. For programs that use the API,
+  `GET files/playlist` reads a playlist with the file of each entry.
 - **Music tags**: scans now read the tags of audio files: the title, the artist, the album and its artist, the track
   and disc numbers, the year and the genre. SFE reads them in MP3, FLAC, Ogg Vorbis, Opus, M4A, WAV and WMA files, with
   its own reader, and never changes them. The audio player shows the title, with the artist and the album under it,

@@ -145,7 +145,7 @@
     position: fixed;
     left: 8px;
     right: 8px;
-    bottom: max(20px, env(safe-area-inset-bottom));
+    bottom: calc(max(20px, env(safe-area-inset-bottom)) + var(--mini-player-h, 0px));
     z-index: 22;
     display: flex;
     justify-content: center;

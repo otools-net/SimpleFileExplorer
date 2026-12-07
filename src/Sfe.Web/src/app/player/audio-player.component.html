@@ -87,19 +87,32 @@
         aria-haspopup="menu"
         (click)="toggleSpeedMenu(speedButton)"
     >{{ texts.rate(speed()) }}</button>
-    <button
-        type="button"
-        class="player-button player-toggle"
-        [sfeOverflowItem]="more.loop"
-        [class.on]="looping()"
-        [title]="texts.loopHint(looping())"
-        [attr.aria-label]="texts.loop(false)"
-        [attr.aria-pressed]="looping()"
-        (click)="toggleLoop()"
-    >
-        <svg sfeIcon="loop"></svg>
-    </button>
+    <!-- The queue's player loops by its Repeat button (mini-player.md). -->
+    @if (!queued()) {
+        <button
+            type="button"
+            class="player-button player-toggle"
+            [sfeOverflowItem]="more.loop"
+            [class.on]="looping()"
+            [title]="texts.loopHint(looping())"
+            [attr.aria-label]="texts.loop(false)"
+            [attr.aria-pressed]="looping()"
+            (click)="toggleLoop()"
+        >
+            <svg sfeIcon="loop"></svg>
+        </button>
+    }
     @if (listed()) {
+        <button
+            type="button"
+            class="player-button audio-hand-over"
+            [sfeOverflowItem]="more.handOver"
+            [title]="handOverTexts.hint()"
+            [attr.aria-label]="handOverTexts.label()"
+            (click)="handOver.run(playbackOf())"
+        >
+            <svg sfeIcon="audio"></svg>
+        </button>
         <button
             type="button"
             class="player-button player-toggle audio-play-next"

@@ -18,7 +18,7 @@
     flex-direction: column;
     gap: 20px;
     width: 250px;
-    height: calc(100dvh - var(--topbar-h));
+    height: calc(100dvh - var(--topbar-h) - var(--mini-player-h, 0px));
     padding: 18px 12px 24px max(14px, env(safe-area-inset-left));
     overflow-y: auto;
     border-right: 1px solid var(--border);
@@ -208,7 +208,7 @@ sfe-details-frame {
     display: flex;
     flex: none;
     flex-direction: column;
-    height: calc(100dvh - var(--topbar-h));
+    height: calc(100dvh - var(--topbar-h) - var(--mini-player-h, 0px));
     border-left: 1px solid var(--border);
     background: var(--surface);
 }

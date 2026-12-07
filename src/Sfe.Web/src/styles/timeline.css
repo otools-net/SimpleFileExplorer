@@ -103,7 +103,7 @@
     position: fixed;
     top: calc(var(--topbar-h) + 8px);
     right: 0;
-    bottom: 8px;
+    bottom: calc(8px + var(--mini-player-h, 0px));
     z-index: var(--layer-floating);
     width: var(--timeline-scrubber, 48px);
     cursor: ns-resize;

@@ -1,0 +1,252 @@
+/*
+ * The mini player (player/mini/, agents/docs/features/mini-player.md): a dark bar across the bottom of every page, as
+ * the players are dark, with the queue above it. Not in styles.css: the component's own (loaded with its chunk).
+ * What else sits at the bottom of the page moves up by --mini-player-h (base/page.css, selection.css, moves.css,
+ * toasts.css, tag-sidebar.css).
+ */
+.mini-player {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 23;
+    padding: 0 max(8px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px, env(safe-area-inset-left));
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+    background: #14161b;
+    color: var(--on-media);
+    box-shadow: 0 -6px 20px rgb(0 0 0 / 0.25);
+}
+.mini-player[hidden] {
+    display: none;
+}
+
+.mini-bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 64px;
+}
+
+/* The audio player, laid out on one line: the title and artist, the times, its controls; the seek bar on top. */
+.mini-player .audio-player.mini-audio {
+    display: grid;
+    flex: 1;
+    grid-template-areas:
+        'seek seek seek'
+        'name times row'
+        'byline times row';
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.3fr);
+    align-items: center;
+    justify-items: stretch;
+    gap: 0 12px;
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+}
+.mini-audio .audio-cover {
+    display: none;
+}
+.mini-audio .audio-name {
+    grid-area: name;
+    margin: 0;
+    font-size: 14px;
+}
+.mini-audio .audio-byline {
+    grid-area: byline;
+    margin: 0;
+    font-size: 12px;
+}
+.mini-audio .audio-name:not(:has(+ .audio-byline)) {
+    grid-row: name / byline;
+}
+.mini-audio .audio-seek {
+    grid-area: seek;
+    height: 14px;
+}
+/* A finger's size on touch screens (24 px at least). */
+@media (pointer: coarse) {
+    .mini-audio .audio-seek {
+        height: 24px;
+    }
+}
+.mini-audio .audio-times {
+    grid-area: times;
+    gap: 4px;
+    width: auto;
+    font-size: 12px;
+}
+.mini-audio .audio-times span + span::before {
+    margin-right: 4px;
+    content: '/';
+}
+.mini-audio .audio-row {
+    grid-area: row;
+    justify-content: flex-end;
+    min-width: 0;
+}
+.mini-audio .audio-play .icon {
+    width: 28px;
+    height: 28px;
+}
+/* The offer to start over, above the bar. */
+.mini-audio sfe-resume-offer {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 12px;
+}
+
+.mini-buttons {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 2px;
+}
+.mini-repeat,
+.queue-repeat {
+    position: relative;
+}
+.mini-repeat-one {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    font: 700 10px var(--font);
+}
+
+/* The queue: above the bar on the right; a sheet on phones (phone-sheets.css). */
+.queue-sheet {
+    position: fixed;
+    right: 12px;
+    bottom: calc(var(--mini-player-h, 64px) + 8px);
+    z-index: var(--layer-popover);
+    display: flex;
+    flex-direction: column;
+    width: min(440px, calc(100vw - 24px));
+    max-height: min(60vh, 560px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+}
+.queue-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 10px 8px 14px;
+    border-bottom: 1px solid var(--border);
+}
+.queue-head h2 {
+    margin: 0;
+    font-size: 15px;
+}
+.queue-count {
+    flex: 1;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+.queue-head .icon-button.on {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+.queue-tracks {
+    flex: 1;
+    margin: 0;
+    padding: 4px 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    list-style: none;
+}
+.queue-track {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+}
+.queue-track.current {
+    background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+.queue-play {
+    display: grid;
+    flex: 1;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 6px;
+    min-width: 0;
+    min-height: 40px;
+    padding: 4px 6px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.queue-play:hover {
+    background: var(--surface-3);
+}
+.queue-play .icon {
+    grid-row: span 2;
+    width: 18px;
+    height: 18px;
+    color: var(--accent);
+}
+.queue-title,
+.queue-byline {
+    grid-column: 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.queue-title {
+    font-size: 14px;
+}
+.queue-byline,
+.queue-length {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+.queue-length {
+    font-variant-numeric: tabular-nums;
+}
+.queue-track .icon-button {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-color: transparent;
+    background: none;
+}
+.queue-down .icon {
+    transform: rotate(180deg);
+}
+.queue-more {
+    margin: 0;
+    padding: 8px 14px 12px;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+/* Phones: the title, play and next; shuffle, repeat and Close the player are in the queue. */
+@media (max-width: 640px) {
+    .mini-bar {
+        min-height: 58px;
+    }
+    .mini-wide,
+    .mini-step:first-child,
+    .mini-audio .audio-times {
+        display: none;
+    }
+    .mini-player .audio-player.mini-audio {
+        grid-template-areas:
+            'seek seek'
+            'name row'
+            'byline row';
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .queue-sheet {
+        bottom: 0;
+    }
+}
