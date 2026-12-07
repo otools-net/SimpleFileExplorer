@@ -8,4 +8,5 @@
 @import './video-player/page.css';
 @import './video-player/seek-bar.css';
 @import './video-player/seek-marks.css';
+@import './video-player/markers.css';
 @import './video-player/viewer-nav.css';

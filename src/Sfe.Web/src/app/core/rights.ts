@@ -7,6 +7,7 @@ export const Rights = {
     browse: 'library.browse',
     viewFiles: 'files.view',
     viewActivity: 'activity.view',
+    shareMarkers: 'files.markers',
     download: 'files.download',
     externalPlayer: 'files.external',
     share: 'files.share',

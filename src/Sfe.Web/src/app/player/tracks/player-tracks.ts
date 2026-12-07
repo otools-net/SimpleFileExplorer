@@ -2,6 +2,7 @@ import { afterNextRender, computed, DestroyRef, inject, signal } from '@angular/
 import { Api } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
 import { ContextMenu, MenuEntry } from '../../menus/context-menu';
+import { PlayerMarkers } from './player-markers';
 import { SubtitleChoice } from './subtitle-choice';
 import { languageName } from './track-names';
 import { trackLabel, trackTexts as texts } from './track-texts';
@@ -55,11 +56,14 @@ export class PlayerTracks {
     /** Only a conversion plays another sound track. */
     private readonly audioChoice = computed(() => this.audio().length > 1 && this.host.canConvert());
     readonly subtitles: SubtitleChoice;
+    /** The video's markers and the A-B loop. */
+    readonly markers: PlayerMarkers;
     /** Audio and subtitles: offered when there is a choice to make. */
     readonly hasChoices = computed(() => this.audioChoice() || this.subtitles.options().length > 0);
 
     constructor(private readonly host: PlayerTracksHost) {
         this.subtitles = new SubtitleChoice(this.details, host);
+        this.markers = new PlayerMarkers(host);
         afterNextRender(() => void this.load());
         inject(DestroyRef).onDestroy(() => this.aborted.abort());
     }

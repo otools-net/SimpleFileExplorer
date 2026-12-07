@@ -1430,6 +1430,42 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                     b.ToTable("TrashTags", "sfe");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.VideoMarker", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("FileId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Label")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<double>("Seconds")
+                        .HasColumnType("double precision");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("FileId", "UserId");
+
+                    b.ToTable("VideoMarkers", "sfe");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.CollectionItem", b =>
                 {
                     b.HasOne("Otools.Net.Sfe.Core.Data.Collection", "Collection")
@@ -1734,6 +1770,17 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                     b.Navigation("Entry");
 
                     b.Navigation("Tag");
+                });
+
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.VideoMarker", b =>
+                {
+                    b.HasOne("Otools.Net.Sfe.Core.Data.FileEntry", "File")
+                        .WithMany()
+                        .HasForeignKey("FileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("File");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.Collection", b =>

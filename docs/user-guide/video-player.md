@@ -14,6 +14,7 @@ their own in the viewer ([below](#audio-files)).
 | Back / forward | J / L | Jumps by **Jump back / forward** (10 s by default, [Playback](../administration/playback.md)) |
 | Speed (`1×`) | | Lists the rates, 0.5× to 2× |
 | Chapters (a list) | | Shown when the video has chapters: lists them, and a click goes to one ([below](#chapters)) |
+| Markers (a pin) | | For a video of the library: opens the Markers panel, with the markers and the A-B loop ([below](#markers-and-a-b-loop)) |
 | Audio and subtitles | | Shown when the video has subtitles or several sound tracks: lets you choose them ([below](#sound-tracks-and-subtitles)) |
 | Loop | R | Starts the video over when it ends; whether it is on when a video opens is the **Loop videos** setting (off by default) |
 | Camera | S | Saves the frame on screen as a PNG at the video's resolution, named after the video and the position (e.g. `Holiday 1-23.png`); in Firefox with `privacy.resistFingerprinting`, allow the permission it asks for first (see [picture editor](picture-editor.md#good-to-know)) |
@@ -68,6 +69,27 @@ that are inside the file, the server takes them out of the video with ffmpeg the
 for a long film on a slow drive, and then keeps them in its cache until the video changes. Subtitles that are
 pictures (from a DVD or a Blu-ray) can't be shown, and aren't listed. Subtitles also follow the
 [server's conversion](#formats-the-browser-cant-play) when the video plays converted.
+
+## Markers and A-B loop
+
+A marker names a moment of a video, so that you can find it again: a scene, a goal, the start of a song. The
+**Markers** button (a pin) opens a panel above the controls. To add a marker where the video is, type a name if you
+want one, and click **Add for me** or **Add for everyone**:
+
+- A marker **for you** is yours alone: nobody else sees it. It needs the right `account.playback`, the same one that
+  remembers what you watched.
+- A marker **for everyone** is seen by everyone who can see the video. It needs the right `files.markers`
+  (**Mark moments in videos for everyone**), which the Administrators and Users groups have.
+
+The panel lists the markers in order, and a click on one goes to that moment. On the seek bar, each marker is a dot
+above the track: white for yours, in the accent colour for those of everyone. The bin next to a marker removes it,
+when you may change it. Markers stay with the video when you rename or move it in SFE, and they go when the video is
+deleted.
+
+The **Loop from A to B** part of the panel plays one part of the video again and again, for example to learn a dance
+step or a guitar riff. Click **A** where the part starts and **B** where it ends: the seek bar shows the part as a
+band, and the video goes back to A each time that it reaches B. **Stop looping** lets the video play on. The loop is
+kept only while the video stays open.
 
 ## Resume and watched files
 

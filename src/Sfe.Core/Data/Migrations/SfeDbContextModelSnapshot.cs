@@ -1407,6 +1407,42 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.ToTable("TrashTags", "SFE");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.VideoMarker", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("FileId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Label")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<double>("Seconds")
+                        .HasColumnType("float");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("FileId", "UserId");
+
+                    b.ToTable("VideoMarkers", "SFE");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.CollectionItem", b =>
                 {
                     b.HasOne("Otools.Net.Sfe.Core.Data.Collection", "Collection")
@@ -1711,6 +1747,17 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.Navigation("Entry");
 
                     b.Navigation("Tag");
+                });
+
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.VideoMarker", b =>
+                {
+                    b.HasOne("Otools.Net.Sfe.Core.Data.FileEntry", "File")
+                        .WithMany()
+                        .HasForeignKey("FileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("File");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.Collection", b =>

@@ -1,6 +1,6 @@
 /*
- * Marks over the seek bar's track (SeekMarksComponent): chapter starts. `--at` (0 to 1) is placed where the thumb's
- * centre would be at that moment: the thumb stays half its width inside the bar's ends.
+ * Marks over the seek bar's track (SeekMarksComponent): chapter starts, markers, the A-B loop. `--at` (0 to 1) is
+ * placed where the thumb's centre would be at that moment: the thumb stays half its width inside the bar's ends.
  */
 .seek-marks {
     --seek-inset: 7px;
@@ -24,6 +24,29 @@
     background: rgb(0 0 0 / 0.75);
 }
 
+/* A marker: a dot above the track; a shared one in the accent colour. */
+.seek-marker {
+    top: 0;
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    border-radius: 50%;
+    background: var(--on-media);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.6);
+}
+.seek-marker.shared {
+    background: var(--accent);
+}
+
+/* The part played again: a band over the track, from A to B. */
+.seek-loop {
+    top: 5px;
+    width: calc((100% - 2 * var(--seek-inset)) * var(--width));
+    height: 8px;
+    border-radius: var(--radius-4xs);
+    background: rgb(255 255 255 / 0.3);
+}
+
 @media (pointer: coarse) {
     .seek-marks {
         --seek-inset: 10px;
@@ -31,5 +54,11 @@
     }
     .seek-chapter {
         top: 14px;
+    }
+    .seek-marker {
+        top: 5px;
+    }
+    .seek-loop {
+        top: 12px;
     }
 }

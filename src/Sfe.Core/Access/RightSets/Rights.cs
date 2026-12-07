@@ -18,6 +18,12 @@ public static class Rights
     /// </summary>
     public const string ViewActivity = "activity.view";
 
+    /// <summary>
+    /// Add, rename and remove the markers of videos that everyone who sees the video sees
+    /// (agents/docs/features/video-markers.md); one's own markers need <see cref="Playback"/>.
+    /// </summary>
+    public const string ShareMarkers = "files.markers";
+
     /// <summary>Save files to your device.</summary>
     public const string Download = "files.download";
 

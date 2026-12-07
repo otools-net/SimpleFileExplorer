@@ -18,7 +18,7 @@ import { StreamProbe } from '../models/config.models';
 import { placeRoute } from '../connection-place';
 import { RelinkPassResult, RemovedDuplicate, TrickplayManifest, TrickplayStates } from '../models/task.models';
 import { encodePath } from '../paths';
-import type { VideoDetails } from '../../player/tracks/video-tracks.models';
+import type { VideoDetails, VideoMarker, VideoMarkerInput } from '../../player/tracks/video-tracks.models';
 
 /**
  * The routes of the background work (a base of `Api`): trickplay, duplicates, similar videos, missing files,
@@ -66,6 +66,11 @@ export abstract class MaintenanceRoutes extends TagSettingsRoutes {
     /** A video's chapters, sound and subtitle tracks, and the subtitle files beside it. */
     readonly videoTracks = (path: string, signal?: AbortSignal) =>
         this.get<VideoDetails>('videos/tracks', { path }, signal);
+    /** The markers of a video that the account sees: the shared ones and its own. */
+    readonly videoMarkers = (path: string, signal?: AbortSignal) =>
+        this.get<VideoMarker[]>('videos/markers', { path }, signal);
+    readonly addVideoMarker = (input: VideoMarkerInput) => this.post<VideoMarker>('videos/markers', input);
+    readonly removeVideoMarker = (id: number) => this.delete<void>(`videos/markers/${id}`);
     /** The videos the server converts now, in every library. */
     readonly streamingStatus = () => this.get<StreamingStatus>('streaming/sessions');
 

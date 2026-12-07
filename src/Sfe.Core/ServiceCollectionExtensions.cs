@@ -197,6 +197,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<VideoStreamer>();
         services.AddSingleton<Videos.VideoTrackReader>();
         services.AddSingleton<Videos.SubtitleExtractor>();
+        services.AddSingleton<Videos.VideoMarkerService>();
         services.AddSingleton<KeepAliveService>();
         services.AddSingleton<TagFileCounts>();
         services.AddSingleton<TagService>();

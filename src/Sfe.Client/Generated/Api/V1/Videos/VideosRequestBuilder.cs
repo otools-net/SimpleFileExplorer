@@ -2,6 +2,7 @@
 #pragma warning disable CS0618
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Videos.Markers;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Videos.Subtitles;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Videos.Tracks;
 using System.Collections.Generic;
@@ -16,6 +17,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Videos
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class VideosRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The markers property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Videos.Markers.MarkersRequestBuilder Markers
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Videos.Markers.MarkersRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The subtitles property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Videos.Subtitles.SubtitlesRequestBuilder Subtitles
         {

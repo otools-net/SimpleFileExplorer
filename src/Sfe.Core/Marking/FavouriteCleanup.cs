@@ -5,8 +5,8 @@ namespace Otools.Net.Sfe.Core.Marking;
 
 /// <summary>
 /// Removes the favourites of deleted accounts from a library's index: those of its files (<see cref="FileMark"/>), of
-/// its missing files and of its trash, how far they played its files (<see cref="PlaybackState"/>), and their
-/// collections (<see cref="Collection"/>). By batches, so that an account with many rows never holds the tables in one
+/// its missing files and of its trash, how far they played its files (<see cref="PlaybackState"/>), their
+/// collections (<see cref="Collection"/>) and their own markers in videos (<see cref="VideoMarker"/>). By batches, so that an account with many rows never holds the tables in one
 /// long statement.
 /// </summary>
 public sealed class FavouriteCleanup(IDbContextFactory<SfeDbContext> dbFactory)
@@ -29,6 +29,13 @@ public sealed class FavouriteCleanup(IDbContextFactory<SfeDbContext> dbFactory)
         accounts.UnionWith(await db.TrashFavourites.Select(f => f.UserId).Distinct().ToListAsync(cancellationToken));
         accounts.UnionWith(await db.PlaybackStates.Select(p => p.UserId).Distinct().ToListAsync(cancellationToken));
         accounts.UnionWith(await db.Collections.Select(c => c.OwnerId).Distinct().ToListAsync(cancellationToken));
+        accounts.UnionWith(
+            await db
+                .VideoMarkers.Where(m => m.UserId != null)
+                .Select(m => m.UserId!.Value)
+                .Distinct()
+                .ToListAsync(cancellationToken)
+        );
         return accounts;
     }
 
@@ -54,6 +61,7 @@ public sealed class FavouriteCleanup(IDbContextFactory<SfeDbContext> dbFactory)
         }
         removed += await RemovePlaybackAsync(db, userId, cancellationToken);
         removed += await RemoveCollectionsAsync(db, userId, cancellationToken);
+        removed += await db.VideoMarkers.Where(m => m.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         return removed + await RemoveKeptAsync(db, userId, cancellationToken);
     }
 

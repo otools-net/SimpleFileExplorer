@@ -92,6 +92,10 @@ to the earlier version by installing it again.
   the update on, SFE keeps what is done to the files of each space, for 90 days; the activity starts empty, and the
   first scan after the update adds a line for each folder where it finds new files
   ([Activity](user-guide/activity.md#how-long-the-activity-is-kept)).
+- **Video markers.** The update's migration adds a table, `VideoMarkers`, to each space's database (on SQLite, SFE
+  adds it at start). The Administrators and Users groups of every space get the new right `files.markers` once.
+  Nothing else changes until someone marks a moment in a video. The subtitles that SFE takes out of videos are kept in
+  a new folder, `subtitles`, of the cache folder, next to the trickplay frames.
 - **Descriptions.** The update's migration adds three tables to each space's database: `FileNotes`,
   `MissingFileNotes` and `TrashNotes` (on SQLite, SFE adds them at start). The Administrators and Users groups of
   every space get the new right `files.describe` once. Nothing else changes until someone writes a description.

@@ -76,6 +76,18 @@ internal static class LibraryRights
             ),
             since: 26
         ),
+        // Not for guests: a shared marker is written for everyone in the space.
+        Tenant(
+            Rights.ShareMarkers,
+            new(Members, W, Readable),
+            new(
+                "Library",
+                "Mark moments in videos for everyone",
+                "Add, rename and remove the markers of a video that everyone who can see the video sees. Your own "
+                    + "markers need the right to remember what you watched."
+            ),
+            since: 27
+        ),
         // File management: nobody gets these by upgrade or by default.
         Tenant(
             Rights.CreateFolders,

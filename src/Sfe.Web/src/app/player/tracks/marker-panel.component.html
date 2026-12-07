@@ -1,0 +1,75 @@
+<div class="marker-panel-head">
+    <span>{{ texts.markers() }}</span>
+    <button
+        type="button"
+        class="player-button"
+        [title]="texts.close()"
+        [attr.aria-label]="texts.close()"
+        (click)="markers().open.set(false)"
+    ><svg sfeIcon="close"></svg></button>
+</div>
+@if (markers().markable() && (markers().canAddOwn() || markers().canShare())) {
+    <form class="marker-add" (submit)="$event.preventDefault(); add(!markers().canAddOwn())">
+        <input
+            type="text"
+            maxlength="100"
+            [placeholder]="texts.labelPlaceholder(position())"
+            [attr.aria-label]="texts.labelPlaceholder(position())"
+            [value]="label()"
+            (input)="label.set($any($event.target).value)"
+        >
+        @if (markers().canAddOwn()) {
+            <button type="button" class="button" [title]="texts.addOwnHint()" (click)="add(false)">
+                <svg sfeIcon="pin"></svg>{{ texts.addOwn() }}
+            </button>
+        }
+        @if (markers().canShare()) {
+            <button type="button" class="button" [title]="texts.addSharedHint()" (click)="add(true)">
+                <svg sfeIcon="group"></svg>{{ texts.addShared() }}
+            </button>
+        }
+    </form>
+}
+@if (markers().markable()) {
+    <ul class="marker-list">
+        @for (marker of markers().list(); track marker.id) {
+            <li>
+                <button type="button" class="marker-go" [title]="texts.goHint()" (click)="markers().go(marker)">
+                    <svg
+                        [sfeIcon]="marker.shared ? 'group' : 'pin'"
+                        [attr.aria-label]="marker.shared ? texts.shared() : null"
+                    ></svg>
+                    <span>{{ texts.marker(marker.seconds, marker.label) }}</span>
+                </button>
+                @if (marker.editable) {
+                    <button
+                        type="button"
+                        class="player-button"
+                        [title]="texts.removeHint()"
+                        [attr.aria-label]="texts.remove()"
+                        (click)="markers().remove(marker)"
+                    ><svg sfeIcon="trash"></svg></button>
+                }
+            </li>
+        } @empty {
+            <li class="marker-none">{{ texts.none() }}</li>
+        }
+    </ul>
+}
+<div class="marker-loop">
+    <span class="marker-loop-title">{{ texts.loop() }}</span>
+    <span class="marker-loop-state">{{ texts.loopState(markers().loopStart(), markers().loopEnd()) }}</span>
+    <div class="marker-loop-buttons">
+        <button type="button" class="button" [title]="texts.loopStartHint()" (click)="markers().setLoop('start')">
+            {{ texts.loopStart() }}
+        </button>
+        <button type="button" class="button" [title]="texts.loopEndHint()" (click)="markers().setLoop('end')">
+            {{ texts.loopEnd() }}
+        </button>
+        @if (markers().loopStart() !== null || markers().loopEnd() !== null) {
+            <button type="button" class="button" [title]="texts.clearLoopHint()" (click)="markers().clearLoop()">
+                {{ texts.clearLoop() }}
+            </button>
+        }
+    </div>
+</div>

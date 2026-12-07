@@ -23,6 +23,7 @@ Each right is of one of two kinds (column **Kind**):
 | `files.copyPaths` | copy full paths (shows the server's folders) | Read | no | Administrators |
 | `files.edit` | edit pictures (crop) and save the result as a new file | Write (files) | no | Administrators, Users |
 | `files.stream` | play videos converted by the server (ffmpeg) when the browser can't play them | Read | yes | Administrators, Users |
+| `files.markers` | add, rename and remove the [markers](../user-guide/video-player.md#markers-and-a-b-loop) of a video that everyone who sees it sees (one's own markers need `account.playback`) | Write | no | Administrators, Users |
 | `files.createFolders` | [create folders](../user-guide/managing-files.md#new-folder) | Write (files) | no | none |
 | `files.rename` | [rename files and folders](../user-guide/managing-files.md#rename) | Write (files) | no | none |
 | `files.move` | [move files and folders](../user-guide/managing-files.md#move-and-copy) (at the place they leave, the folder they go to, and everywhere inside a folder) | Write (files) | no | none |

@@ -39,11 +39,21 @@ public abstract class VideoTestBase
         Library.Dispose();
     }
 
-    /// <summary>The server of the library, with ffmpeg unless <paramref name="withFfmpeg"/> is false.</summary>
-    protected WebApplicationFactory<Program> Factory(bool withFfmpeg = true)
+    /// <summary>
+    /// The server of the library, with ffmpeg unless <paramref name="withFfmpeg"/> is false, and the settings
+    /// <paramref name="configure"/> sets.
+    /// </summary>
+    protected WebApplicationFactory<Program> Factory(
+        bool withFfmpeg = true,
+        Action<IDictionary<string, string?>>? configure = null
+    )
     {
         var ffmpeg = withFfmpeg ? FfmpegPath : Path.Combine(Library.BasePath, "no-ffmpeg", "ffmpeg.exe");
-        var factory = ApiClients.CreateFactory(Library, s => s["Sfe:Thumbnails:FfmpegPath"] = ffmpeg);
+        var factory = ApiClients.CreateFactory(Library, settings =>
+        {
+            settings["Sfe:Thumbnails:FfmpegPath"] = ffmpeg;
+            configure?.Invoke(settings);
+        });
         _disposables.Add(factory);
         return factory;
     }

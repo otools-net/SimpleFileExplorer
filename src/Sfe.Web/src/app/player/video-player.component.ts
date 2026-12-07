@@ -37,7 +37,7 @@ import {
 import { PlayerFullscreen } from './player-fullscreen';
 import { PlayerSpeed } from './player-speed';
 import { replayShow, PlayerHints } from './player-hints';
-import { PlayerKeyActions, runPlayerKey } from './player-keys';
+import { PlayerKeyActions, runPlayerKey, typingIn } from './player-keys';
 import { PlayerSource } from './player-source';
 import { MediaPlayback } from './playback/media-playback';
 import { ResumeOfferComponent } from './playback/resume-offer.component';
@@ -46,6 +46,7 @@ import { playerTexts as texts } from './player-texts';
 import { SeekBar } from './seek-bar';
 import { SeekPreview } from './seek-preview';
 import { inStreak, nextStreak, SeekStreak } from './seek-streak';
+import { MarkerPanelComponent } from './tracks/marker-panel.component';
 import { PlayerTracks } from './tracks/player-tracks';
 import { SeekMarksComponent } from './tracks/seek-marks.component';
 
@@ -78,6 +79,7 @@ const CINEMA_KEY = 'sfe.player.cinema';
         OverflowMoreComponent,
         ResumeOfferComponent,
         SeekMarksComponent,
+        MarkerPanelComponent,
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
@@ -179,6 +181,8 @@ export class VideoPlayerComponent {
         video: () => this.video,
         offset: () => this.source.playback().offset,
     });
+    /** The video's markers and the A-B loop (video-markers.md). */
+    protected readonly markers = this.tracks.markers;
     /** What the video element plays: the file, or the conversion from `offset` seconds into the video. */
     protected readonly playback = this.source.playback;
     private readonly timeText = signal('0:00 / 0:00');
@@ -201,6 +205,7 @@ export class VideoPlayerComponent {
         cinema: (): MenuEntry => cinemaEntry(this.cinema(), () => this.toggleCinema()),
         chapters: (): MenuEntry => this.tracks.chaptersEntry(),
         tracks: (): MenuEntry => this.tracks.tracksEntry(),
+        markers: (): MenuEntry => this.markers.entry(),
     };
 
     /** While a run of seek taps is going on. */
@@ -264,6 +269,7 @@ export class VideoPlayerComponent {
     protected readonly updateTime = (): void => {
         this.seekBar.draw();
         this.tracks.length.set(this.source.length());
+        this.markers.timeChanged(this.currentTime());
     };
     /** Follows the bar while it is dragged; a conversion that didn't get there yet is asked when it is released. */
     protected readonly onSeekInput = (): void => this.seekBar.input();
@@ -274,7 +280,7 @@ export class VideoPlayerComponent {
 
     /** Player shortcuts; returns true when the key was handled. */
     handleKey(event: KeyboardEvent): boolean {
-        if (event.ctrlKey || event.metaKey || event.altKey) return false;
+        if (event.ctrlKey || event.metaKey || event.altKey || typingIn(event)) return false;
         if (!runPlayerKey(event.key.toLowerCase(), this.actions)) return false;
         this.showControls();
         return true;

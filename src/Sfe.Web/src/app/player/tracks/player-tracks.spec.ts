@@ -78,6 +78,7 @@ describe('A video’s chapters and tracks in the player', () => {
         vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
         api = mockApi();
         api.videoTracks.mockResolvedValue(DETAILS);
+        api.videoMarkers.mockResolvedValue([]);
         TestBed.configureTestingModule({ providers: testProviders(api) });
         await loadConfig(api);
     });
@@ -165,6 +166,47 @@ describe('A video’s chapters and tracks in the player', () => {
         expect(cues).toHaveLength(0);
         vi.unstubAllGlobals();
         delete (HTMLMediaElement.prototype as Partial<HTMLMediaElement>).addTextTrack;
+    });
+
+    it('adds markers where the video is, shows them on the bar, and loops from A to B', async () => {
+        api.videoMarkers.mockResolvedValue([{ id: 1, seconds: 70, label: null, shared: true, editable: false }]);
+        api.addVideoMarker.mockImplementation(async (input) => ({ id: 2, ...input, editable: true }));
+        await open(item('Films/film.mkv'));
+        expect(element().querySelectorAll('.seek-marker.shared')).toHaveLength(1);
+
+        video().currentTime = 25;
+        element().querySelector<HTMLButtonElement>('.player-markers-button')!.click();
+        await settle();
+        const panel = element().querySelector<HTMLElement>('sfe-marker-panel')!;
+        const name = panel.querySelector<HTMLInputElement>('input')!;
+        name.value = 'The storm';
+        name.dispatchEvent(new Event('input'));
+        [...panel.querySelectorAll<HTMLButtonElement>('button')]
+            .find((b) => b.textContent?.includes('Add for me'))!
+            .click();
+        await settle();
+        expect(api.addVideoMarker).toHaveBeenCalledWith({
+            path: 'Films/film.mkv',
+            seconds: 25,
+            label: 'The storm',
+            shared: false,
+        });
+        const listed = [...panel.querySelectorAll('.marker-go span')].map((span) => span.textContent);
+        expect(listed).toEqual(['0:25 · The storm', '1:10']);
+
+        const loopButton = (text: string) =>
+            [...panel.querySelectorAll<HTMLButtonElement>('.marker-loop button')].find(
+                (b) => b.textContent?.trim() === text,
+            )!;
+        video().currentTime = 10;
+        loopButton('A').click();
+        video().currentTime = 20;
+        loopButton('B').click();
+        await settle();
+        expect(element().querySelector('.seek-loop')).not.toBeNull();
+        video().currentTime = 20.3;
+        video().dispatchEvent(new Event('timeupdate'));
+        expect(video().currentTime).toBe(10);
     });
 
     it('asks nothing for a video outside the library', async () => {

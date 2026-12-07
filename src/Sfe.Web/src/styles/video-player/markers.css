@@ -1,0 +1,114 @@
+/*
+ * The Markers panel (MarkerPanelComponent): above the controls on the right, inside the player so that it shows in
+ * full screen; a sheet on phones (phone-sheets.css).
+ */
+.marker-panel {
+    position: absolute;
+    right: 8px;
+    bottom: 64px;
+    z-index: 3;
+    display: grid;
+    gap: 8px;
+    width: min(340px, calc(100% - 16px));
+    max-height: calc(100% - 80px);
+    overflow: hidden auto;
+    padding: 8px 10px 10px;
+    border-radius: var(--radius-sm);
+    background: rgb(20 20 20 / 0.94);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.5);
+    color: var(--on-media);
+    font: 13px var(--font);
+}
+
+/* The Markers button, while its panel is open or a loop plays. */
+.player-markers-button.on {
+    color: var(--accent);
+}
+
+.marker-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 600;
+}
+
+.marker-add {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.marker-add input {
+    flex: 1 1 100%;
+    min-width: 0;
+    padding: 6px 8px;
+    border: 1px solid rgb(255 255 255 / 0.25);
+    border-radius: var(--radius-xs);
+    background: rgb(255 255 255 / 0.08);
+    color: inherit;
+    font: inherit;
+}
+
+.marker-list {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.marker-list > li {
+    display: flex;
+    align-items: center;
+}
+.marker-go {
+    display: flex;
+    flex: 1;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+    padding: 6px;
+    border: 0;
+    border-radius: var(--radius-xs);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    text-align: left;
+    cursor: pointer;
+}
+.marker-go:hover {
+    background: var(--player-button-hover);
+}
+.marker-go > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.marker-none {
+    padding: 6px;
+    opacity: 0.7;
+}
+
+.marker-loop {
+    display: grid;
+    gap: 4px;
+    padding-top: 8px;
+    border-top: 1px solid rgb(255 255 255 / 0.15);
+}
+.marker-loop-title {
+    font-weight: 600;
+}
+.marker-loop-state {
+    opacity: 0.8;
+    font-variant-numeric: tabular-nums;
+}
+.marker-loop-buttons {
+    display: flex;
+    gap: 6px;
+}
+
+@media (max-width: 640px) {
+    .marker-panel {
+        padding: 12px 14px 0;
+        font-size: 15px;
+    }
+}

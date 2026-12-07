@@ -38,3 +38,22 @@ export interface VideoDetails {
     /** Subtitle files beside the video under its name (`Film.srt`), as library paths. */
     subtitleFiles: string[];
 }
+
+/** A marker of a video (`api/videos/markers`): the account's own, or shared with everyone. */
+export interface VideoMarker {
+    id: number;
+    /** Seconds from the start. */
+    seconds: number;
+    label: string | null;
+    shared: boolean;
+    /** The account may rename, move and remove it. */
+    editable: boolean;
+}
+
+/** A new marker. */
+export interface VideoMarkerInput {
+    path: string;
+    seconds: number;
+    label: string | null;
+    shared: boolean;
+}

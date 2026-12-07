@@ -7,6 +7,14 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Markers and A-B loop in the video player**: the new **Markers** button opens a panel where you can mark the moment
+  of a video where you are, with a name if you want. A marker can be yours alone, or for everyone who can see the
+  video. The markers show as dots on the seek bar, and a click on one in the panel goes there. In the same panel,
+  **Loop from A to B** plays one part of the video again and again. Markers stay with a video when you rename or move
+  it, and go when it is deleted. The update adds a table to the index database and the right `files.markers`
+  (**Mark moments in videos for everyone**), which the Administrators and Users groups get; your own markers need
+  `account.playback`, as what you watched. For programs that use the API, the routes `GET`, `POST`, `PATCH` and
+  `DELETE api/v1/videos/markers` are new.
 - **Subtitles in the video player**: the **Audio and subtitles** button lists the subtitles of a video, and shows the
   ones that you choose on the video. These can be subtitles inside the video file, or a subtitle file beside the
   video with the same name (`Film.srt` or `Film.vtt` next to `Film.mkv`). The server takes subtitles out of a video

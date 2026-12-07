@@ -5619,6 +5619,192 @@
         ]
       }
     },
+    "/api/v1/videos/markers": {
+      "get": {
+        "tags": [
+          "Videos"
+        ],
+        "summary": "The markers of a video that the caller sees: the shared ones and the caller's own.",
+        "operationId": "GetVideoMarkers",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MarkerView"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.view"
+          ]
+        ]
+      },
+      "post": {
+        "tags": [
+          "Videos"
+        ],
+        "summary": "Marks a moment of a video, for the caller or for everyone.",
+        "description": "A marker of one's own needs `account.playback` at the video, a shared one (`shared: true`) `files.markers`.\nA video can have 200 shared markers, and 200 of each\naccount. Markers follow the video when it is renamed or moved in SFE, and go when it is deleted.",
+        "operationId": "AddVideoMarker",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkerInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarkerView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "account.playback",
+            "files.markers"
+          ]
+        ]
+      }
+    },
+    "/api/v1/videos/markers/{id}": {
+      "patch": {
+        "tags": [
+          "Videos"
+        ],
+        "summary": "Moves or renames a marker: one's own, or a shared one with files.markers.",
+        "operationId": "ChangeVideoMarker",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkerUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarkerView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "account.playback",
+            "files.markers"
+          ]
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Videos"
+        ],
+        "summary": "Removes a marker: one's own, or a shared one with files.markers.",
+        "operationId": "RemoveVideoMarker",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "account.playback",
+            "files.markers"
+          ]
+        ]
+      }
+    },
     "/api/v1/tasks": {
       "get": {
         "tags": [
@@ -21916,6 +22102,108 @@
             "type": "boolean"
           },
           "remove": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MarkerInput": {
+        "required": [
+          "path",
+          "seconds",
+          "label",
+          "shared"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "seconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "shared": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        }
+      },
+      "MarkerUpdate": {
+        "required": [
+          "seconds",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "seconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "MarkerView": {
+        "required": [
+          "id",
+          "seconds",
+          "label",
+          "shared",
+          "editable"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "seconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "shared": {
+            "type": "boolean"
+          },
+          "editable": {
             "type": "boolean"
           }
         }

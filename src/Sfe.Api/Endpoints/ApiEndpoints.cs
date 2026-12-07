@@ -47,6 +47,7 @@ public static class ApiEndpoints
         api.MapTrickplayEndpoints();
         api.MapStreamingEndpoints();
         api.MapVideoEndpoints();
+        api.MapMarkerEndpoints();
         api.MapTaskEndpoints();
         api.MapFileTrackingEndpoints();
         api.MapSimilarPictureEndpoints();

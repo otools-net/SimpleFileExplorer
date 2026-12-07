@@ -168,6 +168,7 @@ public partial class SfeDbContext(DbContextOptions<SfeDbContext> options) : DbCo
         CollectionModel.Configure(modelBuilder);
         FileNoteModel.Configure(modelBuilder);
         ActivityModel.Configure(modelBuilder, dialect);
+        VideoMarkerModel.Configure(modelBuilder);
         if (dialect.IsPostgres)
             PostgresDates.Configure(modelBuilder);
     }

@@ -29,6 +29,11 @@
     (click)="gestures.click()"
     (dblclick)="gestures.doubleClick()"
 ></div>
+@if (markers.open()) {
+    <!-- On phones a sheet at the bottom of the screen (phone-sheets.css). -->
+    <div class="sheet-backdrop" aria-hidden="true" (click)="markers.open.set(false)"></div>
+    <sfe-marker-panel [markers]="markers" [position]="currentTime()" />
+}
 @if (kept.offer(); as at) {
     <sfe-resume-offer [at]="at" (startOver)="kept.startOver()" (dismiss)="kept.dismiss()" />
 }
@@ -64,7 +69,12 @@
             (pointercancel)="endSeekPreview($event)"
             (blur)="endSeekPreview($event)"
         >
-        <sfe-seek-marks [chapters]="tracks.chapters()" [length]="tracks.length()" />
+        <sfe-seek-marks
+            [chapters]="tracks.chapters()"
+            [markers]="markers.list()"
+            [loop]="markers.loop()"
+            [length]="tracks.length()"
+        />
         <div #preview class="player-preview" aria-hidden="true">
             <div #frame class="player-preview-frame"></div>
             <span #previewTime class="player-preview-time"></span>
@@ -174,6 +184,20 @@
                 (click)="tracks.toggleMenu(more.tracks(), tracksButton); showControls()"
             >
                 <svg sfeIcon="subtitles"></svg>
+            </button>
+        }
+        @if (markers.markable()) {
+            <button
+                type="button"
+                class="player-button player-markers-button"
+                [class.on]="markers.open() || markers.loop()"
+                [sfeOverflowItem]="more.markers"
+                [title]="markers.texts.markersHint()"
+                [attr.aria-label]="markers.texts.markers()"
+                [attr.aria-expanded]="markers.open()"
+                (click)="markers.toggle(); showControls()"
+            >
+                <svg sfeIcon="pin"></svg>
             </button>
         }
         @if (stream() && !playback().streamed) {

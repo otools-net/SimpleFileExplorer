@@ -1,3 +1,4 @@
+import { isTextField } from '../menus/browser-menu';
 import { isKeyOf } from '../keys/key-binding';
 import { PLAYER_KEYS } from './player-key-bindings';
 
@@ -43,4 +44,9 @@ function runPictureKey(key: string, actions: PlayerKeyActions): boolean {
         actions.toggleCinema();
     else return false;
     return true;
+}
+
+/** The key is typed into a field (a marker's name), not meant for the player. */
+export function typingIn(event: KeyboardEvent): boolean {
+    return event.target instanceof Element && isTextField(event.target);
 }
