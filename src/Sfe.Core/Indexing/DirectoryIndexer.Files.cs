@@ -167,6 +167,7 @@ public sealed partial class DirectoryIndexer
         {
             var added = NewEntry(file.FullName, folder.DirectoryId, folder.Defaults);
             folder.Db.Files.Add(added);
+            folder.Progress.AddNew(file.FullName);
             return added;
         }
 

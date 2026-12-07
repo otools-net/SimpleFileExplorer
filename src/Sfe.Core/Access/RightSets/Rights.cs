@@ -33,6 +33,12 @@ public static class Rights
     /// </summary>
     public const string WebDav = "files.webdav";
 
+    /// <summary>
+    /// Make, change and remove the space's webhooks: addresses the server calls when things happen there
+    /// (agents/docs/features/webhooks.md).
+    /// </summary>
+    public const string ManageWebhooks = "webhooks.manage";
+
     /// <summary>See and copy where files are on the server's disk.</summary>
     public const string CopyPaths = "files.copyPaths";
 

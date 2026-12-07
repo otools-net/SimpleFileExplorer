@@ -11,6 +11,7 @@ public static class RightCatalog
         .. LibraryRights.All,
         .. ShareRights.All,
         .. WebDavRights.All,
+        .. WebhookRights.All,
         .. IndexRights.All,
         .. TaskRights.All,
         .. SettingsRights.All,

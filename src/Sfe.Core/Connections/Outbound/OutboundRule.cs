@@ -15,16 +15,21 @@ namespace Otools.Net.Sfe.Core.Connections.Outbound;
 /// Without <paramref name="Hosts"/>: the names a typed address may name (<c>Sfe:Connections:AllowedHosts</c>, same
 /// forms); null or empty for any.
 /// </param>
+/// <param name="Http">
+/// Plain http is allowed too (webhooks where the server may call its own network: a receiver there often has no
+/// certificate); https only otherwise.
+/// </param>
 public sealed record OutboundRule(
     IReadOnlyList<string> Hosts,
     bool PrivateAddresses = false,
-    IReadOnlyList<string>? TypedHosts = null
+    IReadOnlyList<string>? TypedHosts = null,
+    bool Http = false
 )
 {
     /// <summary>The rule lets a call to <paramref name="address"/> start: https, and a host of the list.</summary>
     public bool Allows(Uri address) =>
         address.IsAbsoluteUri
-        && address.Scheme == Uri.UriSchemeHttps
+        && (address.Scheme == Uri.UriSchemeHttps || (Http && address.Scheme == Uri.UriSchemeHttp))
         && (
             Hosts.Count > 0
                 ? Hosts.Any(pattern => Matches(pattern, address.IdnHost))

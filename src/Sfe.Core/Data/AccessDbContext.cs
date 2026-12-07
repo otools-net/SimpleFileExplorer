@@ -123,6 +123,7 @@ public partial class AccessDbContext(DbContextOptions<AccessDbContext> options) 
         ConfigureConnections(modelBuilder, dialect);
         ConfigureAccessTokens(modelBuilder);
         ConfigurePublicShares(modelBuilder);
+        ConfigureWebhooks(modelBuilder);
         ConfigureLog(modelBuilder);
         if (dialect.IsPostgres)
             PostgresDates.Configure(modelBuilder);

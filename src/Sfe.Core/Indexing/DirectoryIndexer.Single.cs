@@ -10,6 +10,12 @@ namespace Otools.Net.Sfe.Core.Indexing;
 public sealed partial class DirectoryIndexer
 {
     /// <summary>
+    /// Raised once files entered the index outside scans (<see cref="IndexFilesAsync"/>), in the flow that indexed
+    /// them: webhooks are told (handlers only queue it).
+    /// </summary>
+    public event Action<NewFiles>? FilesAdded;
+
+    /// <summary>
     /// Adds the given files (and their folders) to the index when they are missing, without synchronizing the rest
     /// of their folders: tagging a file of a folder holding a million files must not index the whole folder.
     /// </summary>
@@ -97,6 +103,7 @@ public sealed partial class DirectoryIndexer
 
         var indexed = await FileIdsAsync(db, files, cancellationToken);
         var defaults = await defaultTags.ForFolderAsync(folder.FullName, cancellationToken);
+        var added = new List<string>();
         foreach (var path in files.Where(f => !indexed.ContainsKey(f)))
         {
             var file = new FileInfo(path);
@@ -115,9 +122,12 @@ public sealed partial class DirectoryIndexer
             else if (ReadsMusicTags(file))
                 CopyMusicTags(file, entry);
             db.Files.Add(entry);
+            added.Add(file.FullName);
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        if (added.Count > 0)
+            FilesAdded?.Invoke(new NewFiles(added.Count, added.Take(NewFiles.MaxSamples).ToList()));
     }
 
     private static async Task<Dictionary<string, int>> FileIdsAsync(

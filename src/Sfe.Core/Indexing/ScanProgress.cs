@@ -11,6 +11,8 @@ public sealed class ScanProgress
     private int _files;
     private int _removed;
     private int _errors;
+    private int _new;
+    private readonly ConcurrentQueue<string> _newSamples = new();
     private readonly ConcurrentQueue<string> _droppedFolders = new();
 
     /// <summary>The full path of a folder being scanned now; null when none.</summary>
@@ -44,6 +46,19 @@ public sealed class ScanProgress
 
     /// <summary>Counts a file written to the index.</summary>
     public void AddFile() => Interlocked.Increment(ref _files);
+
+    /// <summary>Files that entered the index during the scan (part of <see cref="Files"/>).</summary>
+    public int New => _new;
+
+    /// <summary>The new files found, as told once the scan has ended (the first few paths only).</summary>
+    public NewFiles NewFiles => new(_new, [.. _newSamples]);
+
+    /// <summary>Counts a file that entered the index, keeping its path among the first few.</summary>
+    public void AddNew(string fullPath)
+    {
+        if (Interlocked.Increment(ref _new) <= NewFiles.MaxSamples)
+            _newSamples.Enqueue(fullPath);
+    }
 
     /// <summary>Counts <paramref name="count"/> rows removed from the index.</summary>
     public void AddRemoved(int count) => Interlocked.Add(ref _removed, count);

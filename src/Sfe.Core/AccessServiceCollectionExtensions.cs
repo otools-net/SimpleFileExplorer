@@ -79,6 +79,7 @@ public static class AccessServiceCollectionExtensions
         AddConnections(services, section, codePath, root);
         AddMail(services, codePath, root);
         AddSingleSignOn(services, codePath);
+        AddWebhooks(services);
         // The version the install belongs to (read before anything else at start-up), and its backups.
         services.AddSingleton<InstalledVersion>();
         services.AddSingleton<BackupWriter>();
@@ -196,6 +197,23 @@ public static class AccessServiceCollectionExtensions
         services.AddSingleton<OidcClient>();
         services.AddSingleton<OidcSignIns>();
         services.AddSingleton<SingleSignOnAccounts>();
+    }
+
+    /// <summary>
+    /// Webhooks (agents/docs/features/webhooks.md): the spaces' webhooks, the messages written for them and sent by
+    /// the Api's worker through the connections' outbound door; their secrets protected by the Api's keys
+    /// (<see cref="ICredentialProtector"/>, AddSfeSecurity).
+    /// </summary>
+    private static void AddWebhooks(IServiceCollection services)
+    {
+        services.TryAddSingleton(_ => new OutboundPolicy());
+        services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton(Webhooks.WebhookTimings.Default);
+        services.AddSingleton<Webhooks.WebhookStore>();
+        services.AddSingleton<Webhooks.WebhookOutbox>();
+        services.AddSingleton<Webhooks.WebhookSender>();
+        services.AddSingleton<Webhooks.WebhookDispatcher>();
+        services.AddSingleton<Webhooks.WebhookTriggers>();
     }
 
     /// <summary>

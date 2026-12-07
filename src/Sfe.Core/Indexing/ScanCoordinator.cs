@@ -43,6 +43,12 @@ public sealed class ScanCoordinator(
     /// </summary>
     public event Action? Ended;
 
+    /// <summary>
+    /// Raised when a scan that found new files has ended, before <see cref="Ended"/>, on the scan's thread: webhooks
+    /// are told (handlers only queue it).
+    /// </summary>
+    public event Action<NewFiles>? FilesFound;
+
     /// <summary>The state of the current or last scan, as the scan page shows it.</summary>
     public ScanStatus Status
     {
@@ -161,6 +167,8 @@ public sealed class ScanCoordinator(
             },
             outcome == ScanState.Failed ? message : Describe(progress)
         );
+        if (progress.New > 0)
+            FilesFound?.Invoke(progress.NewFiles);
         Ended?.Invoke();
     }
 

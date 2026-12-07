@@ -18,6 +18,7 @@ using Otools.Net.Sfe.Api.Endpoints.Sharing;
 using Otools.Net.Sfe.Api.Endpoints.SyncJobs;
 using Otools.Net.Sfe.Api.Endpoints.UserAccounts;
 using Otools.Net.Sfe.Api.Endpoints.Viewers;
+using Otools.Net.Sfe.Api.Endpoints.Webhooks;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
@@ -71,6 +72,7 @@ public static class ApiEndpoints
         api.MapShareLinkEndpoints();
         api.MapPublicShareEndpoints();
         api.MapPublicShareAdminEndpoints();
+        api.MapWebhookEndpoints();
         api.MapSharedEndpoints();
         api.MapSessionListEndpoints();
         api.MapSecondStepEndpoints();

@@ -80,6 +80,7 @@ public sealed class TenantHost : IAsyncDisposable
         services.AddSingleton<IHostedService, PhotoDetailsWorker>();
         services.AddSingleton<IHostedService, MusicTagsWorker>();
         services.AddSingleton<IHostedService, PictureHashWorker>();
+        services.AddSingleton<IHostedService, WebhookEventsWorker>();
         var provider = services.BuildServiceProvider();
 
         await TryInitializeIndexAsync(provider, tenant, configuration, cancellationToken);
@@ -155,6 +156,8 @@ public sealed class TenantHost : IAsyncDisposable
         services.AddSingleton(application.GetRequiredService<Core.Connections.Previews.ConnectionThumbnailStore>());
         services.AddSingleton(application.GetRequiredService<Core.Connections.Previews.ConnectionContentCache>());
         services.AddSingleton(application.GetRequiredService<Core.Connections.Previews.RemoteThumbnailBatches>());
+        // What happens in the library, told to the server's webhooks.
+        services.AddSingleton(application.GetRequiredService<Core.Webhooks.WebhookTriggers>());
     }
 
     /// <summary>
