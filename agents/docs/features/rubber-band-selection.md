@@ -1,7 +1,8 @@
 # Rectangle (rubber-band) selection
 
-Code: `library/items/rubber-band.ts` (`RubberBand`, `edgeSpeed`), attached by `ListingComponent`;
-`ListingSelection.paint`/`shown` (`listing-selection.ts`; `ListingStore.picked` is public for it);
+Code: `library/items/rubber-band.ts` (`RubberBand`, `edgeSpeed`), attached by `ListingComponent` through
+`selection-gestures.ts` (a lazy chunk fetched after the listing's first render, with `TouchRun`: 5.6 kB out of the
+first download); `ListingSelection.paint`/`shown` (`listing-selection.ts`; `ListingStore.picked` is public for it);
 `styles/selection.css` (`.rubber-band`, `.rubber-banding`). Tests: `rubber-band.spec.ts` (unit and e2e
 `specs/rubber-band.spec.ts`, `@desktop-only`). User docs: `docs/user-guide/tags.md` (Several files at once).
 

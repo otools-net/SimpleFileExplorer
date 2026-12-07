@@ -1,8 +1,9 @@
 # Selecting a run with a finger (long press then slide)
 
-Code: `library/items/touch-run.ts` (`TouchRun`), attached by `ListingComponent`; `ListingSelection.paint`/`shown`;
-`edgeSpeed` from `rubber-band.ts`. Tests: `touch-run.spec.ts`, e2e `selection.spec.ts` ("a long press then a slide",
-`holdAndSlide` in `fixtures/touch.ts`). User docs: `docs/user-guide/managing-files.md` (On phones).
+Code: `library/items/touch-run.ts` (`TouchRun`), attached by `ListingComponent` (lazy, `selection-gestures.ts`);
+`ListingSelection.paint`/`shown`; `edgeSpeed` from `rubber-band.ts`. Tests: `touch-run.spec.ts`, e2e
+`selection.spec.ts` ("a long press then a slide", `holdAndSlide` in `fixtures/touch.ts`). User docs:
+`docs/user-guide/managing-files.md` (On phones).
 
 - Starts from the long press the listing already handles ([selection-and-keys](selection-and-keys.md): the item's
   `touch` toggles it): a document `contextmenu` listener (bubble phase, after the item's) starts a run when the event

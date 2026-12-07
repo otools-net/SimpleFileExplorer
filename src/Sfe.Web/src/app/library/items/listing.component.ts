@@ -22,15 +22,14 @@ import { ListingStore } from '../listing.store';
 import { FileRowComponent, FileTileComponent } from './file-tile.component';
 import { FolderItemComponent } from './folder-item.component';
 import { PreviewsService } from './previews.service';
-import { RubberBand } from './rubber-band';
-import { TouchRun } from './touch-run';
+import type { BandListing } from './rubber-band';
 import { ScrollProgressComponent } from './scroll-progress.component';
 import { TileSize } from './tile-size';
 
 /**
  * The listed folders and files: tiles (grid and one-per-row views) or rows (list view), more pages loading as the
- * end of the list comes near. A drag on its empty space selects the items of a rectangle (`RubberBand`); a long press
- * then a slide selects a run of items (`TouchRun`).
+ * end of the list comes near. A drag on its empty space selects the items of a rectangle, a long press then a slide
+ * a run of items (`selection-gestures.ts`).
  */
 @Component({
     selector: 'sfe-listing',
@@ -121,22 +120,33 @@ export class ListingComponent {
 
     constructor() {
         afterNextRender(() => this.observer.observe(this.sentinel().nativeElement));
+        this.watchGestures();
+        // New files listed: the typical shape of their previews may change.
+        effect(() => {
+            this.store.files();
+            this.previews.scheduleGuess(() => this.store.items());
+        });
+    }
+
+    /** The gestures selecting several items at once, fetched after the first render (`selection-gestures.ts`). */
+    private watchGestures(): void {
         const destroyRef = inject(DestroyRef);
-        destroyRef.onDestroy(() => this.observer.disconnect());
+        let destroyed = false;
+        destroyRef.onDestroy(() => {
+            destroyed = true;
+            this.observer.disconnect();
+        });
         const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
         const store = this.store;
-        const listing = {
+        const listing: BandListing = {
             picked: store.picked,
             selection: () => store.selection(),
             items: () => store.items(),
             host: () => host,
         };
-        new RubberBand(listing).attach(destroyRef);
-        new TouchRun(listing).attach(destroyRef);
-        // New files listed: the typical shape of their previews may change.
-        effect(() => {
-            this.store.files();
-            this.previews.scheduleGuess(() => this.store.items());
+        afterNextRender(async () => {
+            const { watchSelectionGestures } = await import('./selection-gestures');
+            if (!destroyed) watchSelectionGestures(listing, destroyRef);
         });
     }
 

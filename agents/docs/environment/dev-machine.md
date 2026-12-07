@@ -21,3 +21,6 @@ What is true of the machine an agent runs on lives in `agents/local-machine-rule
 - Docker Desktop not running makes `docker` fail on `docker_engine`: start it, see [docker.md](docker.md).
 - SQL Server LocalDB has no `sqlcmd`: query a scratch database from PowerShell with
   `System.Data.SqlClient.SqlConnection`, then drop it.
+- `git worktree remove --force` on a worktree holding a directory junction (`mklink /J node_modules …` pointing at
+  another checkout's `node_modules`) empties the junction's **target** (2026-12-07: a worktree's `node_modules` lost;
+  `npm ci` again). Remove the junction first (`rmdir <junction>`), or copy instead of linking.
