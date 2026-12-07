@@ -10302,6 +10302,71 @@
         ]
       }
     },
+    "/api/v1/activity": {
+      "get": {
+        "tags": [
+          "Activity"
+        ],
+        "summary": "What was done in the space, or in a folder and below it.",
+        "description": "What was added (uploaded, made, extracted, written over the network drive, or found by a scan), moved, copied,\nrenamed, deleted, put back from the trash and tagged in the space, newest first. Events of the same kind by\nthe same person in the same folder are grouped into one line while they come within ten minutes of each other,\nwith a `count` and the first few `names`. Only lines of folders the caller can see are given, checked when\nread; `path` keeps those of a folder and the folders below it, `kinds` (comma-separated, such as\n`added,copied`) those of some kinds. Pages of at most 100 lines (`limit`,\n50 by default); pass `next` as `before` for the next. A page may hold fewer lines than asked\nwhile `next` is not null: lines the caller can't see were skipped. Kept 90 days by default\n(`files.activity.retentionDays`) and 50,000 lines at most per space; nothing is kept\nwhile `files.activity.enabled` is off.",
+        "operationId": "GetActivity",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kinds",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityList"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "activity.view"
+          ]
+        ]
+      }
+    },
     "/api/v1/collections": {
       "get": {
         "tags": [
@@ -15813,6 +15878,139 @@
           }
         }
       },
+      "ActivityActor": {
+        "enum": [
+          "none",
+          "account",
+          "visitor"
+        ]
+      },
+      "ActivityKind": {
+        "enum": [
+          "added",
+          "moved",
+          "copied",
+          "renamed",
+          "deleted",
+          "restored",
+          "tagged"
+        ]
+      },
+      "ActivityLine": {
+        "required": [
+          "id",
+          "kind",
+          "path",
+          "from",
+          "actor",
+          "name",
+          "mine",
+          "count",
+          "folders",
+          "names",
+          "detail",
+          "at"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ActivityKind"
+          },
+          "path": {
+            "type": "string"
+          },
+          "from": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "actor": {
+            "$ref": "#/components/schemas/ActivityActor"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "folders": {
+            "type": "boolean"
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ActivityList": {
+        "required": [
+          "items",
+          "next"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityLine"
+            }
+          },
+          "next": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ActivitySettings": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "retentionDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "AppearanceSettings": {
         "type": "object",
         "properties": {
@@ -19203,6 +19401,9 @@
           },
           "trash": {
             "$ref": "#/components/schemas/TrashSettings"
+          },
+          "activity": {
+            "$ref": "#/components/schemas/ActivitySettings"
           },
           "minimumFreeSpaceMegabytes": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -30727,6 +30928,9 @@
     },
     {
       "name": "Descriptions"
+    },
+    {
+      "name": "Activity"
     },
     {
       "name": "Collections"

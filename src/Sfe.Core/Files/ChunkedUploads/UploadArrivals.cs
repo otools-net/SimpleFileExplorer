@@ -1,12 +1,21 @@
 using Microsoft.Extensions.Logging;
+using Otools.Net.Sfe.Core.Activity;
+using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Files.FileChanges;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Library;
 
 namespace Otools.Net.Sfe.Core.Files.ChunkedUploads;
 
-/// <summary>A finished upload announced: indexed at once, the listings told, the upload logged.</summary>
-public sealed class UploadArrivals(DirectoryIndexer indexer, LibraryBrowser browser, ILogger<Uploads> logger)
+/// <summary>
+/// A finished upload announced: indexed at once, the listings told, the upload logged and kept in the activity.
+/// </summary>
+public sealed class UploadArrivals(
+    DirectoryIndexer indexer,
+    LibraryBrowser browser,
+    ActivityRecorder activity,
+    ILogger<Uploads> logger
+)
 {
     /// <summary>
     /// Indexed at once (with the folders made on the way), so that it shows as indexed and can be tagged; best effort:
@@ -40,6 +49,7 @@ public sealed class UploadArrivals(DirectoryIndexer indexer, LibraryBrowser brow
             browser.Invalidate(top);
         var item = browser.ToItem(new FileInfo(destination))!;
         logger.LogInformation("{Account} uploaded {Path} ({Size} bytes)", actor.Name, item.Path, upload.Size);
+        activity.Item(ActivityKind.Added, actor, new ActivityItem(destination, IsFolder: false));
         return new FileOperationResult(FileOperationStatus.Done, item);
     }
 }

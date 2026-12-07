@@ -82,6 +82,7 @@ public sealed class TenantHost : IAsyncDisposable
         services.AddSingleton<IHostedService, PictureHashWorker>();
         services.AddSingleton<IHostedService, WebhookEventsWorker>();
         services.AddSingleton<IHostedService, QuotaCountWorker>();
+        services.AddSingleton<IHostedService, ActivityWorker>();
         var provider = services.BuildServiceProvider();
 
         await TryInitializeIndexAsync(provider, tenant, configuration, cancellationToken);

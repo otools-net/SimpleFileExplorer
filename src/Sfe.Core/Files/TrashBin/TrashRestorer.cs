@@ -75,6 +75,7 @@ public sealed class TrashRestorer(
         // The rest of a folder is indexed by a scan of it (none starts while another scan runs: the next one does).
         if (entry.IsFolder)
             scans.TryStart(restored.TargetPath, TaskTrigger.Automatic);
+        changes.Restored(actor, restored.Target, entry.IsFolder);
         logger.LogInformation(
             "{Account} restored {Path} from the trash as {Target}",
             actor.Name,

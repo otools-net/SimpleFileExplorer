@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Access.FolderPolicies;
+using Otools.Net.Sfe.Core.Activity;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Files.TrashBin;
 using Otools.Net.Sfe.Core.Paths;
@@ -11,12 +12,15 @@ namespace Otools.Net.Sfe.Core.Files.MovedPaths;
 
 /// <summary>
 /// What the library keeps by path, besides its index, following a move: settings naming folders, task schedules,
-/// default tags (and those of the new place given to the files moved), previous versions in the trash.
+/// default tags (and those of the new place given to the files moved), previous versions in the trash, the lines of the
+/// activity.
 /// </summary>
 public sealed class LibraryPathMoves(
     IDbContextFactory<SfeDbContext> dbFactory,
     SettingsService settings,
     FolderDefaultTags defaultTags,
+    ActivityStore activity,
+    ActivityRecorder recorder,
     ILogger<PathMoves> logger
 )
 {
@@ -60,6 +64,14 @@ public sealed class LibraryPathMoves(
         if (await db.SaveChangesAsync(cancellationToken) is var changed and > 0)
             logger.LogInformation("{Count} task schedules follow {From} to {To}", changed, from, to);
     }
+
+    /// <summary>A rename by <paramref name="actor"/> kept in the activity.</summary>
+    internal void Renamed(FileActor actor, string from, string to, bool isFolder) =>
+        recorder.Item(ActivityKind.Renamed, actor, new ActivityItem(to, isFolder), Path.GetFileName(from));
+
+    /// <summary>The lines of the activity of a moved folder and of the folders below it.</summary>
+    internal Task MoveActivityAsync(PathMove move, CancellationToken cancellationToken) =>
+        activity.FollowAsync(move.From, move.To, cancellationToken);
 
     /// <summary>The default tags of a moved folder and of the folders below it.</summary>
     internal Task MoveDefaultTagsAsync(PathMove move, CancellationToken cancellationToken) =>

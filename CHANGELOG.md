@@ -7,6 +7,14 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Activity (API)**: each space now keeps a list of what is done to its files: files that are uploaded, made,
+  extracted or found by a scan, and items that are moved, copied, renamed, deleted, put back from the trash or
+  tagged. SFE groups the events of the same kind that the same person makes in the same folder within ten minutes,
+  so that "Ana added 120 files to Photos/2026" takes one line. Each person sees only the lines of folders that they
+  can see. SFE keeps the lines for 90 days, and at most 50,000 lines per space. You can change the number of days, or
+  turn the activity off, in the settings of the space (**File management › Activity**). The update adds a table to
+  the index database and the right `activity.view` (**See the activity**), which the Administrators and Users groups
+  get. For programs that use the API, the route `GET api/v1/activity` is new.
 - **Descriptions**: a file can now have a description, written in Markdown, which everyone who can see the file can
   read. The details panel and the properties sheet show it with who wrote it and when, and you can write or change it
   there with **Add a description** or **Edit**. In the viewer, a file's description shows in a strip under the

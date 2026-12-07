@@ -5,6 +5,7 @@ files.external | Tenant | True | Administrators,Users | Library | Open in an ext
 files.copyPaths | Tenant | False | Administrators | Library | Copy full paths | See and copy where files are on the server's disk. | 0 | Read | Read
 files.edit | Tenant | False | Administrators,Users | Library | Edit pictures | Edit pictures and save the result as a new file, or over the original where you may also replace files. | 1 | Write | Write
 files.stream | Tenant | True | Administrators,Users | Library | Play videos converted by the server | Play videos the browser can't play as they are: the server converts them with ffmpeg while they play, which keeps its processor busy. | 2 | Read | Read
+activity.view | Tenant | False | Administrators,Users | Library | See the activity | See what was added, moved, renamed, deleted and tagged in the folders you can see, and who did it. | 26 | Read | Read
 files.createFolders | Tenant | False |  | File management | Create folders | Create new folders in the library. | 5 | Write | Write
 files.rename | Tenant | False |  | File management | Rename | Rename files and folders. A folder's tags, folder rules and quick links follow it. | 5 | Write | Write
 files.delete | Tenant | False |  | File management | Move to trash and restore | Move files and folders to the space's trash, and restore what you deleted or what is in folders you may change. | 6 | Write | Write

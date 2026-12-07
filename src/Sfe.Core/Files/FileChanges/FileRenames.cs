@@ -133,6 +133,7 @@ public sealed class FileRenames(
         await moves.MoveAsync(from.Full, target, from.IsFolder, CancellationToken.None);
         if (ruleMove is not null)
             await ruleMove.CompleteAsync(CancellationToken.None);
+        moves.Renamed(actor, from.Full, target, from.IsFolder);
         return null;
     }
 

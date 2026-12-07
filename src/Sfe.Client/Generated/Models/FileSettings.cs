@@ -12,6 +12,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
     public partial class FileSettings : IAdditionalDataHolder, IParsable
     #pragma warning restore CS1591
     {
+        /// <summary>The activity property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Otools.Net.Sfe.Client.Generated.Models.ActivitySettings? Activity { get; set; }
+#nullable restore
+#else
+        public global::Otools.Net.Sfe.Client.Generated.Models.ActivitySettings Activity { get; set; }
+#endif
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The deletePermanently property</summary>
@@ -65,6 +73,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "activity", n => { Activity = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ActivitySettings>(global::Otools.Net.Sfe.Client.Generated.Models.ActivitySettings.CreateFromDiscriminatorValue); } },
                 { "deletePermanently", n => { DeletePermanently = n.GetBoolValue(); } },
                 { "maxArchiveMegabytes", n => { MaxArchiveMegabytes = n.GetIntValue(); } },
                 { "minimumFreeSpaceMegabytes", n => { MinimumFreeSpaceMegabytes = n.GetIntValue(); } },
@@ -81,6 +90,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ActivitySettings>("activity", Activity);
             writer.WriteBoolValue("deletePermanently", DeletePermanently);
             writer.WriteIntValue("maxArchiveMegabytes", MaxArchiveMegabytes);
             writer.WriteIntValue("minimumFreeSpaceMegabytes", MinimumFreeSpaceMegabytes);

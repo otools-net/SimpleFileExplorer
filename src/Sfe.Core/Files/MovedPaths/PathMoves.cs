@@ -62,6 +62,13 @@ public sealed class PathMoves(
     }
 
     /// <summary>
+    /// A rename of <paramref name="from"/> to <paramref name="to"/> (full paths) by <paramref name="actor"/>, kept in the
+    /// space's activity; what SFE keeps by path follows it through <see cref="MoveAsync"/>.
+    /// </summary>
+    public void Renamed(FileActor actor, string from, string to, bool isFolder) =>
+        library.Renamed(actor, from, to, isFolder);
+
+    /// <summary>
     /// The folder <paramref name="full"/>, emptied by a merge into another and taken off the disk: its index row and
     /// default tags go (what it held went with what SFE knew of each). Settings, schedules and quick links naming it
     /// stay, as for a deleted folder.
@@ -92,12 +99,15 @@ public sealed class PathMoves(
         }
     }
 
-    /// <summary>The library's settings, task schedules and default tags naming a moved folder or below.</summary>
+    /// <summary>
+    /// The library's settings, task schedules, default tags and activity naming a moved folder or below.
+    /// </summary>
     private async Task MoveFolderPathsAsync(PathMove move, CancellationToken cancellationToken)
     {
         await TryStepAsync(move, "settings", () => library.MoveSettingsAsync(move, cancellationToken));
         await TryStepAsync(move, "task schedules", () => library.MoveSchedulesAsync(move, cancellationToken));
         await TryStepAsync(move, "default tags", () => library.MoveDefaultTagsAsync(move, cancellationToken));
+        await TryStepAsync(move, "activity", () => library.MoveActivityAsync(move, cancellationToken));
     }
 
     /// <summary>

@@ -12,6 +12,12 @@ public static class Rights
     /// <summary>Open pictures, play videos and audio, and see thumbnails and previews along the timeline.</summary>
     public const string ViewFiles = "files.view";
 
+    /// <summary>
+    /// See what was added, moved, renamed, deleted and tagged in the folders one sees, and by whom
+    /// (agents/docs/features/activity.md).
+    /// </summary>
+    public const string ViewActivity = "activity.view";
+
     /// <summary>Save files to your device.</summary>
     public const string Download = "files.download";
 

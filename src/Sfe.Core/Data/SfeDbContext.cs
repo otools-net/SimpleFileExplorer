@@ -8,7 +8,7 @@ namespace Otools.Net.Sfe.Core.Data;
 /// File index: indexed folders and files, tags, and tagged files no longer found. On SQL Server the tables live in the
 /// <c>SFE</c> schema, on PostgreSQL in <c>sfe</c>.
 /// </summary>
-public class SfeDbContext(DbContextOptions<SfeDbContext> options) : DbContext(options)
+public partial class SfeDbContext(DbContextOptions<SfeDbContext> options) : DbContext(options)
 {
     /// <summary>The schema of the index's tables on SQL Server.</summary>
     public const string Schema = "SFE";
@@ -167,6 +167,7 @@ public class SfeDbContext(DbContextOptions<SfeDbContext> options) : DbContext(op
         FileMarkModel.Configure(modelBuilder);
         CollectionModel.Configure(modelBuilder);
         FileNoteModel.Configure(modelBuilder);
+        ActivityModel.Configure(modelBuilder, dialect);
         if (dialect.IsPostgres)
             PostgresDates.Configure(modelBuilder);
     }

@@ -1,3 +1,4 @@
+using Otools.Net.Sfe.Api.Endpoints.Activity;
 using Otools.Net.Sfe.Api.Endpoints.Administration;
 using Otools.Net.Sfe.Api.Endpoints.AppSettings;
 using Otools.Net.Sfe.Api.Endpoints.ArchiveFiles;
@@ -85,7 +86,9 @@ public static class ApiEndpoints
         return api;
     }
 
-    /// <summary>What accounts keep on files: favourites, playback, ratings and collections.</summary>
+    /// <summary>
+    /// What accounts keep on files: favourites, playback, ratings, descriptions and collections; and the activity.
+    /// </summary>
     private static void MapMarkEndpoints(RouteGroupBuilder api)
     {
         api.MapFavouriteEndpoints();
@@ -93,6 +96,7 @@ public static class ApiEndpoints
         api.MapContinueEndpoints();
         api.MapRatingEndpoints();
         api.MapFileNoteEndpoints();
+        api.MapActivityEndpoints();
         api.MapCollectionEndpoints();
     }
 

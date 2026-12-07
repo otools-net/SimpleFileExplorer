@@ -236,6 +236,13 @@ internal static class SettingsValidation
             "The days in the trash"
         );
         errors.Range(
+            s.Files.Activity.RetentionDays,
+            0,
+            MaxRetentionDays,
+            "files.activity.retentionDays",
+            "The days the activity is kept"
+        );
+        errors.Range(
             s.Files.MinimumFreeSpaceMegabytes,
             0,
             1_048_576,

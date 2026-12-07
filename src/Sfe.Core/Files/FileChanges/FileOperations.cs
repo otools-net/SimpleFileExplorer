@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Otools.Net.Sfe.Core.Activity;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Files.DiskAccess;
 using Otools.Net.Sfe.Core.Indexing;
@@ -22,6 +23,7 @@ public sealed class FileOperations(
     DirectoryIndexer indexer,
     ScanCoordinator scans,
     NewNameChecks names,
+    ActivityRecorder activity,
     ILogger<FileOperations> logger
 )
 {
@@ -60,6 +62,7 @@ public sealed class FileOperations(
         browser.Invalidate(item.ParentFull);
         var created = browser.ToItem(new DirectoryInfo(item.Target))!;
         logger.LogInformation("{Account} created the folder {Path}", actor.Name, created.Path);
+        activity.Item(ActivityKind.Added, actor, new ActivityItem(item.Target, IsFolder: true));
         return new FileOperationResult(FileOperationStatus.Done, created);
     }
 
@@ -91,6 +94,7 @@ public sealed class FileOperations(
         browser.Invalidate(item.ParentFull);
         var created = browser.ToItem(new FileInfo(item.Target))!;
         logger.LogInformation("{Account} created the file {Path}", actor.Name, created.Path);
+        activity.Item(ActivityKind.Added, actor, new ActivityItem(item.Target, IsFolder: false));
         return new FileOperationResult(FileOperationStatus.Done, created);
     }
 

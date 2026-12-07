@@ -28,6 +28,9 @@ public sealed class FileManagementOptions
     /// <inheritdoc cref="TrashOptions"/>
     public TrashOptions Trash { get; set; } = new();
 
+    /// <inheritdoc cref="ActivityOptions"/>
+    public ActivityOptions Activity { get; set; } = new();
+
     /// <summary>
     /// A copy is refused when it would leave less free space than this on the target's drive (megabytes).
     /// </summary>

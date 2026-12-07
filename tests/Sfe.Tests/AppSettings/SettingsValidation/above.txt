@@ -32,6 +32,7 @@ tasks.logRetentionDays: The days task logs are kept must be between 0 and 3650.
 logs.retentionDays: The days log entries are kept must be between 0 and 3650.
 editor.quality: The quality must be between 10 and 100.
 files.trash.retentionDays: The days in the trash must be between 0 and 3650.
+files.activity.retentionDays: The days the activity is kept must be between 0 and 3650.
 files.minimumFreeSpaceMegabytes: The free space kept must be between 0 and 1048576.
 files.uploads.maxFileSizeMegabytes: The largest upload must be between 0 and 1073741823.
 files.uploads.keepUnfinishedHours: The hours unfinished uploads are kept must be between 1 and 8760.

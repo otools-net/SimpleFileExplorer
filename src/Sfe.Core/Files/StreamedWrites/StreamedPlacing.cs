@@ -1,4 +1,6 @@
 using Microsoft.Extensions.Logging;
+using Otools.Net.Sfe.Core.Activity;
+using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Files.Quotas;
 using Otools.Net.Sfe.Core.Files.Writing;
 using Otools.Net.Sfe.Core.Indexing;
@@ -10,7 +12,7 @@ namespace Otools.Net.Sfe.Core.Files.StreamedWrites;
 /// A file written by <see cref="StreamedFiles"/> placed under its name (agents/docs/features/webdav-server.md, PUT):
 /// a new file indexed at once; over a file, the old content moved to the trash as a previous version (or replaced,
 /// when the caller keeps none) and the file's index row kept, so its tags, rating and favourites stay. Under the scan
-/// gate; the listings are told.
+/// gate; the listings are told, and a new file is kept in the activity.
 /// </summary>
 public sealed class StreamedPlacing(
     ScanCoordinator scans,
@@ -18,6 +20,7 @@ public sealed class StreamedPlacing(
     DirectoryIndexer indexer,
     LibraryBrowser browser,
     SpaceQuotas quotas,
+    ActivityRecorder activity,
     ILogger<StreamedPlacing> logger
 )
 {
@@ -82,6 +85,7 @@ public sealed class StreamedPlacing(
         }
         browser.Invalidate(Path.GetDirectoryName(file.Target)!);
         logger.LogInformation("{Account} wrote the new file {Path}", request.Actor.Name, file.Canonical);
+        activity.Item(ActivityKind.Added, request.Actor, new ActivityItem(file.Target, IsFolder: false));
         return StreamedStatus.Done;
     }
 

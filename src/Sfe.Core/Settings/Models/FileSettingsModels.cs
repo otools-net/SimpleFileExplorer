@@ -116,6 +116,9 @@ public sealed class FileSettings
     /// <summary>How long the trash keeps what was deleted.</summary>
     public TrashSettings Trash { get; set; } = new();
 
+    /// <summary>Whether the space keeps its activity, and for how long.</summary>
+    public ActivitySettings Activity { get; set; } = new();
+
     /// <inheritdoc cref="FileManagementOptions.MinimumFreeSpaceMegabytes"/>
     public int MinimumFreeSpaceMegabytes { get; set; }
 
@@ -133,6 +136,7 @@ public sealed class FileSettings
             WorkFolder = options.WorkFolder,
             DeletePermanently = options.DeletePermanently,
             Trash = new() { RetentionDays = options.Trash.RetentionDays },
+            Activity = new() { Enabled = options.Activity.Enabled, RetentionDays = options.Activity.RetentionDays },
             MinimumFreeSpaceMegabytes = options.MinimumFreeSpaceMegabytes,
             Uploads = new()
             {
@@ -149,6 +153,8 @@ public sealed class FileSettings
         options.WorkFolder = WorkFolder;
         options.DeletePermanently = DeletePermanently;
         options.Trash.RetentionDays = Trash.RetentionDays;
+        options.Activity.Enabled = Activity.Enabled;
+        options.Activity.RetentionDays = Activity.RetentionDays;
         options.MinimumFreeSpaceMegabytes = MinimumFreeSpaceMegabytes;
         options.Uploads.MaxFileSizeMegabytes = Uploads.MaxFileSizeMegabytes;
         options.Uploads.KeepUnfinishedHours = Uploads.KeepUnfinishedHours;
@@ -171,6 +177,16 @@ public sealed class TrashSettings
 {
     /// <inheritdoc cref="TrashOptions.RetentionDays"/>
     public int RetentionDays { get; set; }
+}
+
+/// <summary>The settings of the activity that the settings pages change (<see cref="ActivityOptions"/>).</summary>
+public sealed class ActivitySettings
+{
+    /// <inheritdoc cref="ActivityOptions.Enabled"/>
+    public bool Enabled { get; set; } = true;
+
+    /// <inheritdoc cref="ActivityOptions.RetentionDays"/>
+    public int RetentionDays { get; set; } = 90;
 }
 
 /// <summary>

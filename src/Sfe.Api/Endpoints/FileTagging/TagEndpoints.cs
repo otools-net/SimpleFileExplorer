@@ -1,7 +1,11 @@
 using Microsoft.AspNetCore.Http.HttpResults;
+using Otools.Net.Sfe.Api.Endpoints.FileManagement;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Api.Security.RightChecks;
 using Otools.Net.Sfe.Core.Access.RightSets;
+using Otools.Net.Sfe.Core.Activity;
+using Otools.Net.Sfe.Core.Data;
+using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Settings;
 using Otools.Net.Sfe.Core.Tagging;
@@ -263,15 +267,15 @@ public static class TagEndpoints
             : TypedResults.NotFound();
 
     private static async Task<Results<Ok<FileTagChangeResult>, ValidationProblem>> ChangeFileTagsAsync(
-        TagService service,
-        LibraryPaths paths,
-        CurrentAccess current,
+        [AsParameters] TagChangeServices services,
         FileTagChange change,
         CancellationToken cancellationToken
     )
     {
+        var (service, paths, current, activity) = services;
+        var state = await current.GetAsync();
         // A file the subject may not tag fails the whole change, as a file that isn't there does.
-        if (!(await current.GetAsync()).AllowsAll(paths, change.Paths ?? [], Rights.AssignTags))
+        if (!state.AllowsAll(paths, change.Paths ?? [], Rights.AssignTags))
         {
             return TypedResults.ValidationProblem(
                 new Dictionary<string, string[]> { ["paths"] = ["Some of these files are not files of the library."] }
@@ -279,7 +283,37 @@ public static class TagEndpoints
         }
 
         var (result, errors) = await service.ChangeFileTagsAsync(change, cancellationToken);
-        return result is null ? TypedResults.ValidationProblem(errors!) : TypedResults.Ok(result);
+        if (result is null)
+            return TypedResults.ValidationProblem(errors!);
+        if (result.Added > 0)
+            RecordTagged(activity, paths, FileEndpoints.Actor(state), change, result);
+        return TypedResults.Ok(result);
+    }
+
+    /// <summary>
+    /// The tags given, kept in the activity: one line per tag and folder, counting the files the change named (hidden
+    /// tags left out).
+    /// </summary>
+    private static void RecordTagged(
+        ActivityRecorder activity,
+        LibraryPaths paths,
+        FileActor actor,
+        FileTagChange change,
+        FileTagChangeResult result
+    )
+    {
+        var given = result
+            .Files.SelectMany(f => f.Tags)
+            .Where(t => change.Add?.Contains(t.Id) == true && !t.IsHidden)
+            .DistinctBy(t => t.Id);
+        var files = result
+            .Files.Select(f =>
+                paths.TryResolve(f.Path, out var full) ? new ActivityItem(full, false) : (ActivityItem?)null
+            )
+            .OfType<ActivityItem>()
+            .ToList();
+        foreach (var tag in given)
+            activity.Items(ActivityKind.Tagged, actor, files, tag.DisplayName);
     }
 
     private static async Task<Results<Ok<ScopeTags>, NotFound>> GetScopeTagsAsync(

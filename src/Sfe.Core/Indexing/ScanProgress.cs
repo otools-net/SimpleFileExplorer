@@ -14,6 +14,27 @@ public sealed class ScanProgress
     private int _new;
     private readonly ConcurrentQueue<string> _newSamples = new();
     private readonly ConcurrentQueue<string> _droppedFolders = new();
+    private readonly ConcurrentDictionary<string, FolderTally> _newByFolder = new();
+
+    /// <summary>The most folders whose new files a scan tells (those with the most).</summary>
+    public const int MaxNewFolders = 200;
+
+    /// <summary>The most folders a scan counts new files of; files of folders beyond them are only counted.</summary>
+    private const int MaxTalliedFolders = 5000;
+
+    private sealed class FolderTally
+    {
+        private int _count;
+        public readonly ConcurrentQueue<string> Names = new();
+
+        public int Count => _count;
+
+        public void Add(string name)
+        {
+            if (Interlocked.Increment(ref _count) <= NewFiles.MaxSamples)
+                Names.Enqueue(name);
+        }
+    }
 
     /// <summary>The full path of a folder being scanned now; null when none.</summary>
     public string? CurrentDirectory { get; set; }
@@ -53,11 +74,27 @@ public sealed class ScanProgress
     /// <summary>The new files found, as told once the scan has ended (the first few paths only).</summary>
     public NewFiles NewFiles => new(_new, [.. _newSamples]);
 
-    /// <summary>Counts a file that entered the index, keeping its path among the first few.</summary>
+    /// <summary>The new files found, folder by folder: those with the most first.</summary>
+    public IReadOnlyList<NewFolderFiles> NewFolders =>
+        [
+            .. _newByFolder
+                .Select(f => new NewFolderFiles(f.Key, f.Value.Count, [.. f.Value.Names]))
+                .OrderByDescending(f => f.Count)
+                .Take(MaxNewFolders),
+        ];
+
+    /// <summary>Counts a file that entered the index, keeping its path among the first few, and its folder's.</summary>
     public void AddNew(string fullPath)
     {
         if (Interlocked.Increment(ref _new) <= NewFiles.MaxSamples)
             _newSamples.Enqueue(fullPath);
+        if (Path.GetDirectoryName(fullPath) is not { } folder)
+            return;
+        var tally =
+            _newByFolder.Count < MaxTalliedFolders
+                ? _newByFolder.GetOrAdd(folder, _ => new FolderTally())
+                : _newByFolder.GetValueOrDefault(folder);
+        tally?.Add(Path.GetFileName(fullPath));
     }
 
     /// <summary>Counts <paramref name="count"/> rows removed from the index.</summary>

@@ -65,6 +65,17 @@ internal static class LibraryRights
             ),
             since: 2
         ),
+        // Not for guests: it names the space's accounts, and a guest account is often shared by several people.
+        Tenant(
+            Rights.ViewActivity,
+            new(Members, R, Readable),
+            new(
+                "Library",
+                "See the activity",
+                "See what was added, moved, renamed, deleted and tagged in the folders you can see, and who did it."
+            ),
+            since: 26
+        ),
         // File management: nobody gets these by upgrade or by default.
         Tenant(
             Rights.CreateFolders,

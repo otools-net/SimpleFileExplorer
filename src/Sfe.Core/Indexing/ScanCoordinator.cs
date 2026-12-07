@@ -168,7 +168,15 @@ public sealed class ScanCoordinator(
             outcome == ScanState.Failed ? message : Describe(progress)
         );
         if (progress.New > 0)
-            FilesFound?.Invoke(progress.NewFiles);
+        {
+            // A scan SFE started after its own work (a copied or restored folder) tells nobody's new files.
+            FilesFound?.Invoke(
+                progress.NewFiles with
+                {
+                    Folders = scan.Trigger == TaskTrigger.Automatic ? [] : progress.NewFolders,
+                }
+            );
+        }
         Ended?.Invoke();
     }
 

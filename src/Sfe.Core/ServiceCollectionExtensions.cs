@@ -83,6 +83,7 @@ public static class ServiceCollectionExtensions
         AddIndexing(services);
         AddMedia(services);
         AddFiles(services);
+        AddActivity(services);
         AddTasks(services);
 
         // The logs of the task runs: SFE's own entries from Debug up, whatever the configured levels (which apply to
@@ -211,6 +212,15 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Notes.FileNoteViews>();
         services.AddSingleton<Marking.FavouriteCleanup>();
         services.AddSingleton<ScopeTagger>();
+    }
+
+    /// <summary>The space's activity: taken from the operations, written by the library's worker, read by pages.</summary>
+    private static void AddActivity(IServiceCollection services)
+    {
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<Activity.ActivityRecorder>();
+        services.AddSingleton<Activity.ActivityWriter>();
+        services.AddSingleton<Activity.ActivityStore>();
     }
 
     /// <summary>HEIC and RAW pictures: what SFE takes out of them, and the pictures shown for them.</summary>
