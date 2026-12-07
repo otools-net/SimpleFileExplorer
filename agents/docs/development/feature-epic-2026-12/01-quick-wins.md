@@ -339,6 +339,8 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
   (another spec's page address leaks in).
 - [ ] **e2e: `viewer-menu.spec.ts` "rename the picture shown"** fails on android under load (2 of 3; 5/5 alone); suspected
   `ViewerFollow` race: the change feed's refresh arriving before the rename answer looks like the file leaving.
+- [ ] **e2e: a new member of the Administrators group had no upload button** (found 2026-12-07 by F5; the quotas
+  spec uses a server administrator instead). Check whether a space administrator lacks `files.upload` somewhere.
 - [ ] **WebKit taps never "stable" under load** (`accounts.spec.ts:156` on iPhone once).
 - [ ] **Remove from index counts tagged files only** (`taggedFiles`): files with a rating or favourites are kept as
   missing too since QW3.5–3.6; the dialog's count and wording should say so.

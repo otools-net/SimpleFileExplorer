@@ -121,10 +121,24 @@ Trap at merge: the branch sat on pre-rewrite commits; moved by `rebase --onto ed
 
 ## F5. Quotas — M
 
-- [ ] **F5.1 Usage.** Usage per account (by owner of uploads? or per home folder: decide and write it down), kept up
+- [x] **F5.1 Usage.** Usage per account (by owner of uploads? or per home folder: decide and write it down), kept up
   to date by uploads, moves and deletes, with a recount task from the index sizes.
-- [ ] **F5.2 Limits.** Checked when an upload starts and as chunks arrive (and WebDAV PUT); shown on the storage bar
+- [x] **F5.2 Limits.** Checked when an upload starts and as chunks arrive (and WebDAV PUT); shown on the storage bar
   and in the account editor. Docs.
+
+F5 done 2026-12-07 ([quotas](../../features/quotas.md); `b850b0a2`…`ff7e05a1`, accounts migration `StorageQuotas`:
+a table and `Tenants.DefaultQuotaMegabytes`): **usage per home folder** (bytes the index has below each account's
+home folder; files have no owner in SFE), kept per account and space, held in memory; every folder SFE changes marks
+the home folders it touches, counted again 2 s after the last change (30 s at most) by a worker per space (one `SUM`
+each, never during a request), writes added at once until then; scans count again what they went over; **Count
+again** for administrators. Only the home folder counts; whoever writes into it is counted (administrators, drop
+guests); nested home folders count for both; the trash doesn't count; an account with a limit can't change its home
+folder (409 `quota-home`). Limits: a space default plus each account's own (null = default, 0 = none); checked at
+upload start under one lock per space (unfinished uploads count whole) and per chunk, WebDAV PUT (quota properties
+reported), copies, moves, extractions, zips, transfers, editor saves; 507 with the room left. No new right
+(`tenant.members`; users `GET me/quota`). Storage bar orange at 85 %, red at 95 %. Left: restores and renames not
+checked; no "nearly full" warning. Seen: in e2e, a new member of the Administrators group had no upload button (the
+spec uses a server administrator instead) — to look into.
 
 ## F7. Webhooks — S/M
 

@@ -25205,7 +25205,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3288533158383317787">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:135,136</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:131,132</note>
       </notes>
       <segment>
         <source>The type of a file comes from its extension, by the lists of Administration › Scanning › File types.</source>
@@ -25213,7 +25213,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1487922158223572676">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:140,141</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:136,137</note>
       </notes>
       <segment>
         <source>High and low resolution compare the shorter side with the thresholds of the HR/LR marks, one for photos and one for videos (Administration › Interface › Browsing).</source>
@@ -25221,7 +25221,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1158267614885774181">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:144</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:140</note>
       </notes>
       <segment>
         <source>A resolution only finds photos and videos whose resolution a scan has read.</source>
@@ -25229,7 +25229,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3772032651767001957">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:148,149</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:144,145</note>
       </notes>
       <segment>
         <source>An excluded resolution also finds the files whose resolution isn&apos;t known (not photos or videos, or not read yet): add <ph id="0" equiv="term" disp="slot(&apos;term&apos;)"/> to leave them out.</source>
@@ -25237,7 +25237,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2355884712567233171">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:154</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:150</note>
       </notes>
       <segment>
         <source>A duration only finds videos and audio files whose duration a scan has read.</source>
@@ -25245,7 +25245,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6889659940586975316">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:158,159</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:154,155</note>
       </notes>
       <segment>
         <source>An excluded duration also finds the files whose duration isn&apos;t known (not videos nor audio, or not read yet): add <ph id="0" equiv="term" disp="slot(&apos;term&apos;)"/> to leave them out.</source>
@@ -25253,7 +25253,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4738188672258377068">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:221</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:227</note>
       </notes>
       <segment>
         <source>with at least one tag</source>
@@ -25261,7 +25261,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6179911603152557672">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:222</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:228</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="without" disp="slot(&apos;without&apos;)"/> any tag</source>
@@ -25269,7 +25269,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7145809297950254920">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:233</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:239</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="without" disp="slot(&apos;without&apos;)"/> the extension <ph id="1" equiv="values" disp="slot(&apos;values&apos;)"/></source>
@@ -25277,7 +25277,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8976557344357539304">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:237</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:243</note>
       </notes>
       <segment>
         <source>with the extension <ph id="0" equiv="values" disp="slot(&apos;values&apos;)"/></source>
@@ -25285,7 +25285,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4762224764311773306">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:242</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:248</note>
       </notes>
       <segment>
         <source>that are <ph id="0" equiv="kinds" disp="slot(&apos;kinds&apos;)"/></source>
@@ -25293,7 +25293,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1818453531798007897">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:257</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:263</note>
       </notes>
       <segment>
         <source>in <ph id="0" equiv="level" disp="slot(&apos;level&apos;)"/></source>
@@ -25301,7 +25301,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3825325322026369869">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:259</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:265</note>
       </notes>
       <segment>
         <source>high resolution</source>
@@ -25309,7 +25309,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5550198678116949052">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:259</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:265</note>
       </notes>
       <segment>
         <source>low resolution</source>
@@ -25317,7 +25317,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6107287878233996407">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:268</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:274</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="not" disp="slot(&apos;not&apos;)"/> tagged <ph id="1" equiv="tag" disp="slot(&apos;tag&apos;)"/></source>
@@ -25325,7 +25325,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7819712720026455729">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:272</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:278</note>
       </notes>
       <segment>
         <source>tagged <ph id="0" equiv="tag" disp="slot(&apos;tag&apos;)"/></source>
@@ -25333,7 +25333,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6335544627963236485">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:277</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:283</note>
       </notes>
       <segment>
         <source>full path</source>
@@ -25341,7 +25341,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3325180562659478330">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:277</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:283</note>
       </notes>
       <segment>
         <source>name</source>
@@ -25349,7 +25349,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2079073084207247070">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:288</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:294</note>
       </notes>
       <segment>
         <source>with <ph id="0" equiv="included" disp="slot(&apos;included&apos;)"/> in their <ph id="1" equiv="where" disp="slot(&apos;where&apos;)"/></source>
@@ -25357,7 +25357,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7124526317697496017">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:294</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:300</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="without" disp="slot(&apos;without&apos;)"/> <ph id="1" equiv="excluded" disp="slot(&apos;excluded&apos;)"/> in their <ph id="2" equiv="where" disp="slot(&apos;where&apos;)"/></source>
@@ -25365,7 +25365,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6811154158984545919">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:302,303</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:308,309</note>
       </notes>
       <segment>
         <source>with <ph id="0" equiv="included" disp="slot(&apos;included&apos;)"/> but <ph id="1" equiv="without" disp="slot(&apos;without&apos;)"/> <ph id="2" equiv="excluded" disp="slot(&apos;excluded&apos;)"/> in their <ph id="3" equiv="where" disp="slot(&apos;where&apos;)"/></source>
@@ -25373,8 +25373,8 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6058271701796072529">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:311</note>
-        <note category="location">src/app/library/search-explain/search-explain.ts:352,353</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:317</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:358,359</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="typed" disp="clause.token"/>: from <ph id="1" equiv="min" disp="formatSize(clause.min)"/> to <ph id="2" equiv="max" disp="formatSize(clause.max)"/></source>
@@ -25382,7 +25382,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1826132971505157230">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:322</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:328</note>
       </notes>
       <segment>
         <source>{count, plural, one {<ph id="0" equiv="typed"/> pixel} other {<ph id="1" equiv="typed"/> pixels}}</source>
@@ -25390,7 +25390,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7232563922682199297">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:329</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:335</note>
         <note category="description">a width in a search</note>
       </notes>
       <segment>
@@ -25399,7 +25399,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4502882939380489098">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.ts:330</note>
+        <note category="location">src/app/library/search-explain/search-explain.ts:336</note>
         <note category="description">a height in a search</note>
       </notes>
       <segment>

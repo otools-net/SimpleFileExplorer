@@ -16,6 +16,7 @@ Access, accounts, server:
 | [file-drop](file-drop.md) | links that receive files from guests (A2.1) | `SharedDrops`, `SharedEndpoints.Drop`, `share-drop.ts` |
 | [single-sign-on](single-sign-on.md) | signing in with an OpenID Connect provider: settings, flow, accounts, groups | `OidcSignIns`, `SingleSignOnAccounts`, `SingleSignOnEndpoints` |
 | [single-sign-on-security](single-sign-on-security.md) | single sign-on's threats and answers | `IdTokens`, `PendingSingleSignOns`, `FakeOidcProvider` |
+| [quotas](quotas.md) | storage limits of the home folders: usage counted from the index, limits checked on every write | `StorageQuotas`, `SpaceQuotas`, `QuotaEndpoints` |
 | [passkeys](passkeys.md) | passkeys: sign-in without a password, second step, My account; threats | `PasskeyEndpoints`, `WebAuthnChecks`, `account/passkeys/` |
 | [proxy-sign-in](proxy-sign-in.md) | sign-in by a trusted reverse proxy's header (Authelia, Authentik forward auth) | `Security/ProxyHeaders/`, `SignInRules`, `ProxySignInSetupEndpoints` |
 | [access-tokens](access-tokens.md) | personal access tokens (`Bearer`) | `AccessTokens`, `AccessTokenAuthentication`, `app/tokens/` |
