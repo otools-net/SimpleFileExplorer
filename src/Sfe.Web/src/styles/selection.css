@@ -220,3 +220,20 @@
         opacity: 1;
     }
 }
+
+/* The rectangle drawn with the mouse over the listing (items/rubber-band.ts); nothing to select or hover meanwhile. */
+.rubber-band {
+    position: fixed;
+    z-index: 25;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-3xs);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    pointer-events: none;
+}
+.rubber-banding,
+.rubber-banding * {
+    user-select: none;
+}
+.rubber-banding .item {
+    pointer-events: none;
+}

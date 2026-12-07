@@ -61,8 +61,8 @@ export class ListingStore {
     readonly generation = signal(0);
     /** The last rename or removal this tab applied (`applyRenamed`, `applyRemoved`). */
     readonly lastEdit = signal<ListingEdit | null>(null);
-    private readonly picked = new ListingSelection(this);
-    /** Paths of the selected files and folders (tagged, renamed... together); cleared on navigation. */
+    readonly picked = new ListingSelection(this);
+    /** Paths of the selected files and folders (`picked`: gestures over several items); cleared on navigation. */
     readonly selection = this.picked.paths;
     private readonly reveals = new ListingReveal(this);
     /** The file `reveal` just showed, highlighted for a moment. */

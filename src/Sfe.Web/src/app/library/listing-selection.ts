@@ -34,7 +34,7 @@ export class ListingSelection {
     select(item: LibraryItem, selected: boolean, range: boolean): void {
         let items = [item];
         if (range && this.anchor && this.anchor !== item.path) {
-            const listed = [...this.items().filter((entry) => entry.kind === 'directory'), ...this.stacks().files()];
+            const listed = this.shown();
             const from = listed.findIndex((entry) => entry.path === this.anchor);
             const to = listed.findIndex((entry) => entry.path === item.path);
             if (from >= 0 && to >= 0) items = listed.slice(Math.min(from, to), Math.max(from, to) + 1);
@@ -45,6 +45,27 @@ export class ListingSelection {
             else selection.delete(file.path);
         }
         this.anchor = item.path;
+        this.paths.set(selection);
+    }
+
+    /** The items shown, in order: the folders, then the files with a stack once (its tile); what ranges run through. */
+    shown(): LibraryItem[] {
+        return [...this.items().filter((entry) => entry.kind === 'directory'), ...this.stacks().files()];
+    }
+
+    /**
+     * The selection made by a gesture over several items at once (a rectangle drawn with the mouse, a finger sliding
+     * over a run): `base`, with the items shown at `paths` added, or taken out when `selected` is false (a stack's tile
+     * stands for all its files). `anchor`, when given, is where a shift-click extends from next.
+     */
+    paint(base: ReadonlySet<string>, paths: Iterable<string>, selected: boolean, anchor: string | null = null): void {
+        const selection = new Set(base);
+        for (const path of paths)
+            for (const part of this.stacks().pathsOf(path)) {
+                if (selected) selection.add(part);
+                else selection.delete(part);
+            }
+        if (anchor) this.anchor = anchor;
         this.paths.set(selection);
     }
 

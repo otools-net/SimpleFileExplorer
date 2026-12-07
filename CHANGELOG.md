@@ -35,6 +35,10 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 - **Tile size**: a slider next to the layout buttons makes the tiles of the **Grid** and **Timeline** layouts, and the
   folder cards, smaller or larger. Your browser keeps the size that you choose. On a phone, the slider is in the
   **⋮** menu.
+- **Rectangle selection**: with a mouse, you can select several items by drawing a rectangle around them. Press the
+  button on an empty part of the listing and drag. The page scrolls when you reach the top or the bottom of the
+  window. Hold **Shift** or **Ctrl** to add the items to the ones that are already selected, and press **Esc** to go
+  back to the selection that you had.
 - **Square tiles**: the **Grid** layout shows each picture whole, in rows of the same height. A new button next to
   the tile size slider shows every tile as a square instead, with the picture cropped to fill it. Your browser keeps
   this choice.

@@ -22,12 +22,13 @@ import { ListingStore } from '../listing.store';
 import { FileRowComponent, FileTileComponent } from './file-tile.component';
 import { FolderItemComponent } from './folder-item.component';
 import { PreviewsService } from './previews.service';
+import { RubberBand } from './rubber-band';
 import { ScrollProgressComponent } from './scroll-progress.component';
 import { TileSize } from './tile-size';
 
 /**
  * The listed folders and files: tiles (grid and one-per-row views) or rows (list view), more pages loading as the
- * end of the list comes near.
+ * end of the list comes near. A drag on its empty space selects the items of a rectangle (`RubberBand`).
  */
 @Component({
     selector: 'sfe-listing',
@@ -118,7 +119,16 @@ export class ListingComponent {
 
     constructor() {
         afterNextRender(() => this.observer.observe(this.sentinel().nativeElement));
-        inject(DestroyRef).onDestroy(() => this.observer.disconnect());
+        const destroyRef = inject(DestroyRef);
+        destroyRef.onDestroy(() => this.observer.disconnect());
+        const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+        const store = this.store;
+        new RubberBand({
+            picked: store.picked,
+            selection: () => store.selection(),
+            items: () => store.items(),
+            host: () => host,
+        }).attach(destroyRef);
         // New files listed: the typical shape of their previews may change.
         effect(() => {
             this.store.files();
