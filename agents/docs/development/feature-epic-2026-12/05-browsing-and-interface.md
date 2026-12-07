@@ -85,3 +85,24 @@ real Android/iPhone (install, share sheet, offline, upgrade, virtual directory).
 
 - [ ] **E12.1** A nightly task writes the numbers (files by type, by year, by size band, growth, top tags, largest
   folders) to a small table; a page and dashboard widgets with a lazy chart chunk (read the `dataviz` skill).
+
+## E13. Filter the folder by name — S/M
+
+Owner, 2026-12-07: a box that narrows what the open folder shows to the items whose **name** contains the text typed,
+like the folder filter of a desktop file manager (GNOME Files on Ubuntu). Names only: no tags, terms or search syntax.
+Folders only: never in search results, the timeline, collections or other listings that are not a folder.
+
+- [ ] **E13.1 Server.** The folder listing route takes an optional name filter (contains, case- and accent-insensitive
+  the way search compares names; wildcards and the search syntax not interpreted), applied before paging so infinite
+  pages and `total` count only the matches; works with every sort, the folder rules (`ListingFilter`), connections
+  (their index) and the folders that are listed from the disk. Scale: no read of the whole folder per request beyond
+  what the database does with its index; measure on a folder of 100 000 items and write the cost in the note.
+  OpenAPI baseline and generated client (an added parameter is allowed in v1). No new right (`files.view`).
+- [ ] **E13.2 Client.** A filter box in the folder's toolbar (and on phones), opened by a button and a key that
+  does not clash with the existing keys ([selection-and-keys](../../features/selection-and-keys.md)); the listing
+  updates as the user types (debounced, the earlier request cancelled); "N of M items" and a clear button; Esc clears
+  and closes; an empty result says that no name matches. The filter belongs to the folder: it ends when the user opens
+  another folder or a search, and is not in the address. Selection, Select all, keyboard moves, the viewer's
+  next/previous, drag and drop and the change feed act on the filtered items only. Grid, list, tile size and
+  justified rows unchanged. User docs with a screenshot, e2e on phones and a computer.
+
