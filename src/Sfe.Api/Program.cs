@@ -10,6 +10,7 @@ using Otools.Net.Sfe.Api.Endpoints.ChangeFeed;
 using Otools.Net.Sfe.Api.Endpoints.Scanning;
 using Otools.Net.Sfe.Api.Endpoints.WebDav;
 using Otools.Net.Sfe.Api.Maintenance;
+using Otools.Net.Sfe.Api.Monitoring;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Api.Security.BearerAccess;
 using Otools.Net.Sfe.Api.Security.ExposureChecks;
@@ -30,6 +31,10 @@ if (CommandLine.AsksForHelp(args))
     Console.Out.WriteLine(CommandLine.HelpText(AppVersion.Version));
     return 0;
 }
+
+// "--health [address]": asks the SFE running here whether it is ready (the Docker image's HEALTHCHECK), then stops.
+if (HealthProbe.TryRun(args) is { } healthExitCode)
+    return healthExitCode;
 
 // "--install-service" / "--uninstall-service" (Windows): register the program as a service, then stop.
 if (WindowsServiceSetup.TryRun(args) is { } serviceExitCode)
@@ -102,6 +107,7 @@ builder.Services.Configure<ExceptionHandlerOptions>(options =>
 builder.Services.AddSingleton<LegacyPathLog>();
 builder.Services.AddSingleton<StorageUsageCache>();
 builder.Services.AddSingleton<ChangeFeedLimit>();
+builder.Services.AddSfeHealth();
 
 // The document carries the application version, each route's rights and the problem type words (ApiDocument).
 builder.Services.AddOpenApi(ApiDocument.Configure);
@@ -167,6 +173,9 @@ app.UseSwaggerUI(options =>
 
 app.UseDefaultFiles();
 app.MapStaticAssets();
+
+// The probes of Docker, Kubernetes and load balancers, outside the API.
+app.MapHealthEndpoints();
 
 // Answers explaining a refusal or a failure go into the log (ProblemLog).
 var api = app.MapGroup(ApiRoutes.Base).LogProblems();

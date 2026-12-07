@@ -22,6 +22,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   of pictures can be read the same way with **Read as a comic** in its menu. Reading a comic book needs only the
   right to view files, as reading a book does. For programs that use the API, the routes
   `GET api/v1/files/comic/pages` and `GET api/v1/files/comic/page/{archive}/{id}/{name}` are new.
+- **Health checks for Docker and Kubernetes**: SFE answers at `/health/live` when it runs, and at `/health/ready` when
+  it can also read its database. Anyone may ask, and the answer is one word (**Healthy**, **Degraded** or
+  **Unhealthy**) that says nothing about the server. The Docker image now has a health check, so `docker ps` shows
+  whether SFE is healthy. The new `--health` switch of SFE's program asks the SFE that runs on the same computer, and
+  its exit code says whether SFE is ready. See [Health checks and metrics](docs/administration/monitoring.md).
 - **Markers and A-B loop in the video player**: the new **Markers** button opens a panel where you can mark the moment
   of a video where you are, with a name if you want. A marker can be yours alone, or for everyone who can see the
   video. The markers show as dots on the seek bar, and a click on one in the panel goes there. In the same panel,

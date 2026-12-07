@@ -68,4 +68,7 @@ USER $APP_UID
 WORKDIR /data
 VOLUME ["/data"]
 EXPOSE 8080
+# What `docker ps` shows (healthy, unhealthy): SFE's own program asks its readiness route (/health/ready), as the
+# image has neither curl nor wget. A port changed with --urls on the command line needs the address after --health.
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 CMD ["/app/Sfe.Api", "--health"]
 ENTRYPOINT ["/app/entrypoint.sh"]

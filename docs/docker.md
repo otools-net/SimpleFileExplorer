@@ -43,6 +43,12 @@ published port at all: the [caddy](../docker/caddy/docker-compose.yml) and
 [traefik](../docker/traefik/docker-compose.yml) examples show this. [Putting SFE on the internet](administration/internet.md) has the proxies' blocks and the rest
 of the checklist.
 
+### Health check
+
+The image has a health check: `docker ps` shows the container as **healthy** once SFE answers, and **unhealthy** when
+SFE can't read its database. A compose file can start another service only once SFE is healthy
+(`condition: service_healthy`). [Health checks and metrics](administration/monitoring.md#in-docker) says more.
+
 ### Image tags
 
 | Tag | What |

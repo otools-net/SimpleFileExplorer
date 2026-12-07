@@ -1,3 +1,5 @@
+using Otools.Net.Sfe.Api.Monitoring;
+
 namespace Otools.Net.Sfe.Api;
 
 /// <summary>
@@ -39,6 +41,8 @@ internal static class CommandLine
               {BrowserLauncher.NoBrowserArgument, -34}Don't open the browser at start (portable
               {"", -34}packages), whatever the settings say
               {StartupLogo.NoLogoArgument, -34}Don't show the SFE logo at start
+              {HealthProbe.Argument + " [address]", -34}Ask the SFE running here whether it is
+              {"", -34}ready (0: yes, 1: no), then stop
               {"--help, -h, -?", -34}Show this help and stop
 
             Windows service (run as administrator)

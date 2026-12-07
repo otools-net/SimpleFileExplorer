@@ -65,6 +65,7 @@ Everything about installing, using and administering **SFE — Simple File Explo
 | [Logs](administration/logs.md) | The server's messages, warnings and errors, searched by text, date and severity |
 | [System](administration/system.md) | Version, API reference, installation, backups |
 | [Putting SFE on the internet](administration/internet.md) | The checklist, a reverse proxy (nginx, Caddy, Traefik, Apache, IIS, Docker) and the network drive behind it, a CDN, fail2ban, the firewall |
+| [Health checks and metrics](administration/monitoring.md) | `/health/live` and `/health/ready` for Docker, Kubernetes and load balancers, the image's health check |
 | [My account](administration/my-account.md) | Personal preferences, password |
 
 ## Reference
