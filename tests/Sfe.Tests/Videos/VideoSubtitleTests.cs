@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using Otools.Net.Sfe.Core.Videos;
 using Otools.Net.Sfe.Tests.Infrastructure;
 
@@ -29,7 +30,9 @@ public sealed class VideoSubtitleTests : VideoTestBase
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, text);
             Assert.AreEqual("text/vtt", response.Content.Headers.ContentType?.MediaType);
             StringAssert.StartsWith(text, "WEBVTT");
-            StringAssert.Contains(text, "00:00.500 --> 00:01.500");
+            // The cue is at 0.5 s in the file; ffmpeg counts from the file's start, which some builds put at
+            // -0.023 s (the sample's AAC priming): the cue then comes at 0.523, as the frames of its own streams.
+            StringAssert.Matches(text, new Regex(@"00:00\.5[0-4]\d --> 00:01\.5[0-4]\d"));
             StringAssert.Contains(text, "Hello <i>there</i>");
         }
 

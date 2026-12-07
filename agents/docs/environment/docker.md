@@ -94,4 +94,5 @@ Files: `Dockerfile`, `build/docker/entrypoint.sh`, `.dockerignore`, `docker-comp
   the old image started with the new one), proxy-check and security-check with `SFE_CHECK_IMAGE`.
 - **Subtitles on Ubuntu's ffmpeg (6.1 and 8.0 alike, not H1):** `tracks-4s-chapters.mkv` starts at −0.023 s (AAC
   priming); Ubuntu's ffmpeg shifts the WebVTT cues by +23 ms (`00:00.523`), Windows' 2026 build doesn't, so
-  `VideoSubtitleTests.ATextTrackComesAsWebVttAndIsKeptUntilTheVideoChanges` fails there.
+  `VideoSubtitleTests.ATextTrackComesAsWebVttAndIsKeptUntilTheVideoChanges` failed there. Right as it is: the same
+  ffmpeg's streams shift the frames alike ([video-tracks](../features/video-tracks.md)); the test takes 0.500–0.549.

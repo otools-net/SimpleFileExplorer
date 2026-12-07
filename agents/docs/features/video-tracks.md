@@ -42,6 +42,9 @@ chapters are `data:` URLs in `media.json`). User docs: `docs/user-guide/video-pl
   `{CacheDirectory}/subtitles/{sharded thumbnail key}/{size}-{ticks}-{track}.vtt` (as trickplay's folder): a changed
   video gets other names, and writing a new version deletes the folder's files of other versions. A failure writes
   `….vtt.failed` (not tried again for that version). Not cleaned when a video is deleted (trickplay isn't either).
+- Cue times count from the file's start time, as the conversions' frames do (neither uses `-copyts`): a file starting
+  before 0 (AAC priming, −0.023 s in `tracks-4s-chapters.mkv` for Ubuntu's ffmpeg 6.1 and 8.0; 0 for the 2026
+  Windows build) gets its cues that much later, in step with its converted stream. Not shifted back on purpose.
 - It reads the whole video: 10 minutes at most, `FfmpegLimits.Subtitles` (2 runs for the whole server), and one run
   per file and track (`_running`; a player leaving doesn't stop it, the next one finds the file).
 - Client: `SubtitleChoice` (options = text tracks, then `subtitleFiles`; "Subtitles off" first, the default) and

@@ -20,6 +20,6 @@ SFE_TEST_FILTER='FullyQualifiedName~ShownPictureTests' bash agents/tools/image-f
 - First run (2026-12-07), the same on Ubuntu 26.04 (ffmpeg 8.0.1) and 24.04 (6.1.1): 210 passed, 3 inconclusive
   (no librsvg, the trickplay sheet held open on Linux, ffmpeg's own HEIF grid reader), 1 failed:
   `ATextTrackComesAsWebVttAndIsKeptUntilTheVideoChanges` (Ubuntu's ffmpeg puts the cues 23 ms later: see the
-  [docker](../../docs/environment/docker.md#base-system-h1-2026-12-07) note).
+  [docker](../../docs/environment/docker.md#base-system-h1-2026-12-07) note); the test takes it since 2026-12-07.
 - Afterwards: `docker image rm sfe-ffmpeg-tests:<distro> mcr.microsoft.com/dotnet/sdk:10.0-<distro>`,
   `docker volume rm sfe-ffmpeg-tests-nuget`.
