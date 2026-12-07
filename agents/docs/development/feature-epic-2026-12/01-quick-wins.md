@@ -375,10 +375,20 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
 - [ ] **Line endings**: `* text=auto eol=lf` at the top of `.gitattributes` (the rules below it still win), then
   `git add --renormalize .` and fresh working copies; check that nothing but line endings changes.
 
-- [ ] **.NET flake: `QuotaLimitTests.AChunkIsRefusedWhenTheLimitWasLowered`** failed once in a full suite under load
+- [x] **.NET flake: `QuotaLimitTests.AChunkIsRefusedWhenTheLimitWasLowered`** failed once in a full suite under load
   (E13's run, 2026-12-07), passed alone.
-- [ ] **First download near its warning**: 973.4 kB of 980 kB after E13 (2026-12-07). Find what grew in the epic and
+  Fixed 2026-12-07 (`4e4977a3`, CHANGELOG Fixed): a real race. A ledger reload whose database read came before a
+  count was stored lost that count (`QuotaLedger.Load`), so a lowered limit let a chunk through; counts are numbered
+  and `Load` keeps the newer ones; `QuotaLedgerTests`.
+- [x] **First download near its warning**: 973.4 kB of 980 kB after E13 (2026-12-07). Find what grew in the epic and
   defer it before the next client-heavy step ([bundle-size](../bundle-size.md)).
+  Fixed 2026-12-07 (`9dc50b73`): 973.9 → 946.0 kB raw (243.6 kB gzip); @use-gesture by `import()` (~25 kB), search
+  everywhere deferred (~9 kB). Candidates left in the note: the video player's CSS, the notification panel, the icon
+  sprite.
+
+- [ ] **e2e `harness.spec.ts:97`** ("no mouse in the specs, unless a line says why") fails on `pre-release`: 81
+  mouse calls without a `// mouse:` comment in specs from the epic (`collections.spec.ts`, `descriptions.spec.ts`…).
+  Add the comments or use taps (found 2026-12-07).
 
 ## Done
 

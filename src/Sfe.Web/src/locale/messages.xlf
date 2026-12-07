@@ -6024,7 +6024,7 @@ Space “Holiday photos”
         <note category="location">src/app/dashboard/dashboard-widgets.ts:25</note>
         <note category="location">src/app/files/received/received-page.component.html:14,18</note>
         <note category="location">src/app/health/health-page.component.html:17,20</note>
-        <note category="location">src/app/library/items/listing.component.html:95,96</note>
+        <note category="location">src/app/library/items/listing.component.html:98,99</note>
         <note category="location">src/app/share/share-texts.ts:37</note>
         <note category="description">the button opening the library&apos;s listing</note>
       </notes>
@@ -17781,7 +17781,7 @@ Space “Holiday photos”
         <note category="location">src/app/library/folder-tree/folder-tree-pane.component.ts:31</note>
         <note category="location">src/app/library/folder-tree/folder-tree-sheet.dialog.ts:16</note>
         <note category="location">src/app/library/folder-tree/folder-tree.component.ts:73</note>
-        <note category="location">src/app/library/items/listing.component.html:85,86</note>
+        <note category="location">src/app/library/items/listing.component.html:88,89</note>
         <note category="location">src/app/library/location/tree-button.component.ts:25</note>
         <note category="location">src/app/settings/tabs/preview-settings.ts:127</note>
         <note category="location">src/app/share/share-page.component.html:105</note>
@@ -23426,7 +23426,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1678839412644553297">
       <notes>
-        <note category="location">src/app/library/items/listing.component.html:26,27</note>
+        <note category="location">src/app/library/items/listing.component.html:29,30</note>
       </notes>
       <segment>
         <source>Open connections</source>
@@ -23434,8 +23434,8 @@ Space “Holiday photos”
     </unit>
     <unit id="4737947510118924289">
       <notes>
-        <note category="location">src/app/library/items/listing.component.html:29,30</note>
-        <note category="location">src/app/library/items/listing.component.html:58,59</note>
+        <note category="location">src/app/library/items/listing.component.html:32,33</note>
+        <note category="location">src/app/library/items/listing.component.html:61,62</note>
       </notes>
       <segment>
         <source>Go to the top of the library</source>
@@ -23443,7 +23443,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5384990461122992279">
       <notes>
-        <note category="location">src/app/library/items/listing.component.html:35,36</note>
+        <note category="location">src/app/library/items/listing.component.html:38,39</note>
       </notes>
       <segment>
         <source>The library folder is missing</source>
@@ -23451,7 +23451,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2591743380901424903">
       <notes>
-        <note category="location">src/app/library/items/listing.component.html:45,46</note>
+        <note category="location">src/app/library/items/listing.component.html:48,49</note>
       </notes>
       <segment>
         <source>Pick the library folder in Administration › System › Installation.</source>
@@ -23459,7 +23459,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6086413141291317137">
       <notes>
-        <note category="location">src/app/library/items/listing.component.html:48,49</note>
+        <note category="location">src/app/library/items/listing.component.html:51,52</note>
       </notes>
       <segment>
         <source>Pick another folder</source>
@@ -23467,7 +23467,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5258645583890155065">
       <notes>
-        <note category="location">src/app/library/items/listing.component.html:71,72</note>
+        <note category="location">src/app/library/items/listing.component.html:74,75</note>
       </notes>
       <segment>
         <source>This collection is empty</source>
@@ -23475,7 +23475,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5293346557931381629">
       <notes>
-        <note category="location">src/app/library/items/listing.component.html:73,74</note>
+        <note category="location">src/app/library/items/listing.component.html:76,77</note>
       </notes>
       <segment>
         <source>To add files, right-click them in a folder or a search and choose Add to collection.</source>
@@ -23483,7 +23483,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7839102902838664367">
       <notes>
-        <note category="location">src/app/library/items/listing.component.html:77</note>
+        <note category="location">src/app/library/items/listing.component.html:80</note>
       </notes>
       <segment>
         <source>No results</source>
@@ -23491,7 +23491,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5193772560040785218">
       <notes>
-        <note category="location">src/app/library/items/listing.component.html:79</note>
+        <note category="location">src/app/library/items/listing.component.html:82</note>
       </notes>
       <segment>
         <source>No name matches</source>
@@ -23499,7 +23499,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3236038141119189531">
       <notes>
-        <note category="location">src/app/library/items/listing.component.html:81</note>
+        <note category="location">src/app/library/items/listing.component.html:84</note>
         <note category="location">src/app/share/share-texts.ts:33</note>
       </notes>
       <segment>
