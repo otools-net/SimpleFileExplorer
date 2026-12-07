@@ -116,7 +116,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | 5 | C4 comics, C5 OPDS, C6.1 casting | 07 | – | C1 for C4's progress |
 | 5 | D1 filter panel and autocomplete | 08 | – | |
 | 6 | A3 collections | 02 | index | A1 |
-| 6 | F5 quotas, F7 webhooks | 03 | accounts | |
+| 6 | F5 quotas (F7 webhooks done) | 03 | accounts | |
 | 6 | E5 justified grid, E6 rubber band, E10 branding | 05 | – | |
 | 7 | A5.1 descriptions, A6 activity | 02 | index | |
 | 7 | F8 health and metrics, F6.1 S3, F6.3 OneDrive | 03 | – | |
@@ -140,7 +140,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 |---|---|---|
 | 01-quick-wins | QW1–QW6, QW3.5–QW3.6 rework | fixes found on the way, real-phone checks |
 | 02-sharing | A1, A2 | A3, A5.1, A6 |
-| 03-protocols | F1, E8, F2, F3 | F4–F8, F6.1, F6.3, H1 |
+| 03-protocols | F1, E8, F2, F3, F7 | F4, F5, F8, F6.1, F6.3, H1 |
 | 04-photo-metadata | B1, B2, B4 | B3 |
 | 05-browsing | E1, E2, E7 | E4, E5, E6, E10, E11, E12 |
 | 06-pictures | B7.1–B7.4 (no spreadsheet viewer), B5 | SheetJS for B7.4, B7.5–B7.7 |

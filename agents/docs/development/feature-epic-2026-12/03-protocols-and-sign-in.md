@@ -128,10 +128,21 @@ Trap at merge: the branch sat on pre-rewrite commits; moved by `rebase --onto ed
 
 ## F7. Webhooks — S/M
 
-- [ ] **F7.1** `Webhooks` table (space, URL, events, secret, enabled); signed JSON payloads (HMAC-SHA256 header),
+- [x] **F7.1** `Webhooks` table (space, URL, events, secret, enabled); signed JSON payloads (HMAC-SHA256 header),
   retries with back-off in the task system; outbound limits as connections (`AllowedHosts`, `OutboundPolicy`, no
   private addresses unless allowed); events: files added, scan/sync ended, task failed, sign-in from a new place.
   Admin page with a "Send test" button and the last deliveries. Docs with Home Assistant, ntfy, Gotify, n8n.
+  Done 2026-12-07 ([webhooks](../../features/webhooks.md); `ab3ecf17`…`333e87dd`, accounts migration `Webhooks`:
+  `Webhooks`, `WebhookDeliveries`): right `webhooks.manage` (rev 24, Administrators; Background tasks › Webhooks);
+  **Standard Webhooks** wire format (`webhook-id`, `webhook-timestamp`, `webhook-signature` = `v1,` + HMAC-SHA256 over
+  `{id}.{timestamp}.{body}`, secret `whsec_` + 32 bytes); an **outbox** in the accounts DB sent by a root
+  `WebhookWorker` (survives restarts); retries 30 s, 2 min, 10 min, 1 h, 4 h (timeouts 15 s, 5xx, 408, 429), other 4xx
+  and any redirect given up; off after 15 failures in a row or a 410 (log warning, shown in the list); 50 kept, 100
+  waiting, 20 per space, answer bodies never read; sent through `OutboundPolicy` (`AllowedHosts`, private addresses
+  refused at save and at connect, no redirects, http only with `AllowPrivateAddresses`: new `OutboundRule.Http`);
+  events `files.added` (per scan, or after 30 s of quiet / 5 min for files SFE writes; ≤ 10 paths), `scan.ended`,
+  `sync.ended`, `task.failed`; payloads hold only what the creator may see. Left out: sign-in from a new place (SFE
+  doesn't detect it), an exposure item; receiver examples unchecked.
 
 ## F8. Health and metrics — S
 
