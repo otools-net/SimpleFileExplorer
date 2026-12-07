@@ -4,8 +4,8 @@ Clicking a file in a listing opens it full screen over the page: pictures as the
 files through a JPEG that SFE makes: [Picture formats](picture-formats.md)), videos in SFE's own
 [player](video-player.md), audio files in its [audio player](video-player.md#audio-files), [text files](text-files.md) with their lines numbered and their code highlighted, and
 [Flash movies](#flash-movies) played as Flash Player did, and [archives](archives.md) (zip, 7z, rar, tar) as folders of
-their own. [Office documents](#office-documents) show their pages or their thumbnail. Other files open in a new tab or
-download, as the browser chooses.
+their own. [Office documents](#office-documents) show their pages, their sheets or their thumbnail, and
+[3D models](#3d-models) can be turned and zoomed. Other files open in a new tab or download, as the browser chooses.
 
 ![A picture in the viewer](../images/viewer.png)
 
@@ -167,6 +167,30 @@ always saves this picture. PowerPoint saves it in presentations, but Word and Ex
 **Save Thumbnail** (or **Save preview picture**) in the program. A document without this picture shows its file
 icon. SFE needs [ffmpeg](../administration/thumbnails.md) to make these thumbnails, as for photos. SFE reads at most
 4 MB of the picture, so a damaged document, or one made to harm, can't make the server read more.
+
+## 3D models
+
+3D models open in the viewer, where you can look at them from every side. SFE shows glTF models (`.gltf` and
+`.glb`), STL files (`.stl`), which 3D printers use, and OBJ files (`.obj`).
+
+![A 3D model in the viewer](../images/viewer-model.png)
+
+- Drag the model to turn it. On a touch screen, drag it with one finger.
+- Scroll the mouse wheel, or pinch with two fingers, to zoom in and out.
+- Drag with the right mouse button, or with two fingers, to move the model.
+- The button at the top left shows the whole model again, as it was when it opened.
+
+The bar at the bottom says what kind of model it is and how many triangles it has.
+
+A `.gltf` model often keeps its data and its pictures in other files, next to it. SFE loads these files only when they
+are in the same folder as the model, or in a folder inside it, and only when you are allowed to open them. SFE never
+loads a file from another site, so a model that needs one isn't shown. A `.glb` model holds everything in one file.
+
+Some things aren't shown. STL and OBJ models usually show in a plain grey, because SFE doesn't read the materials
+of an OBJ model (its `.mtl` file). SFE doesn't play animations, and it can't read glTF models that are compressed
+with Draco, meshopt or KTX2. A model larger than 64 MB isn't shown, and neither is a glTF model whose other files are
+larger than 128 MB together. Download these models and open them in a 3D program. The listings show these files with
+their file icon: SFE makes no thumbnails of 3D models.
 
 ## Flash movies
 

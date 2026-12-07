@@ -137,6 +137,12 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   of a sheet, and the first 50 sheets, and it says when it leaves some out. A spreadsheet larger than 20 MB isn't
   shown: download it instead. SFE reads spreadsheets with SheetJS Community Edition 0.20.3, which is under the
   Apache 2.0 licence.
+- **3D models in the viewer**: glTF (`.gltf`, `.glb`), STL and OBJ models now open in the viewer. Drag a model to turn
+  it, scroll or pinch to zoom, and drag with the right button or two fingers to move it. A button shows the whole
+  model again. A `.gltf` model can use the files next to it, for its data and pictures: SFE loads them only from the
+  model's folder, only when you are allowed to open them, and never from another site. A model larger than 64 MB
+  isn't shown. SFE makes no thumbnails of 3D models. SFE draws the models with three.js 0.187.0, which is under the
+  MIT licence.
 - **Pairs and bursts shown as one tile**: a camera's RAW file and its JPEG (`IMG_0001.CR2` and `IMG_0001.JPG`), a
   Live Photo (a HEIC or JPEG picture and its `.mov` video) and the pictures of a phone's burst now show as one tile,
   with a mark that says how many files it stands for. When you rest the mouse on a Live Photo, or hold it with a

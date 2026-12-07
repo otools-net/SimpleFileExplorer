@@ -1,0 +1,27 @@
+/* A 3D model (model-view.component): the canvas fills the stage; three.js draws it at the canvas's size. */
+.model-hint {
+    margin-left: 8px;
+    overflow: hidden;
+    color: var(--reader-muted);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.model-stage {
+    position: relative;
+    min-height: 0;
+    min-width: 0;
+}
+.model-stage[hidden] {
+    display: none;
+}
+.model-canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    /* The fingers turn and zoom the model: the page doesn't scroll or zoom under them. */
+    touch-action: none;
+    outline: none;
+}

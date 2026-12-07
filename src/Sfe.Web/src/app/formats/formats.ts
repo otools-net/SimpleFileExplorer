@@ -4,6 +4,7 @@ import { isContainer, isExplorable } from './archive-files';
 import { extensionOf } from './file-extension';
 import { isProseFile, isTextFile } from './text-files';
 import { isSpreadsheet, isThumbnailOnlyDocument, isWordDocument } from './office/office-files';
+import { isModel } from './model/model-files';
 import { isPlaylist } from './playlist/playlist-files';
 
 export { extensionOf } from './file-extension';
@@ -256,6 +257,16 @@ export const OFFICE_FORMAT: FileFormat = {
     page: true,
 };
 
+/** 3D models (glTF, GLB, STL, OBJ): turned and zoomed (three.js, in a chunk of its own), not edited. */
+export const MODEL_FORMAT: FileFormat = {
+    id: 'model',
+    label: $localize`:a kind of file:3D model`,
+    priority: 20,
+    matches: isModel,
+    view: { load: () => import('./model/model-view.component').then((m) => m.ModelViewComponent) },
+    page: true,
+};
+
 /** Playlists (M3U, M3U8): their tracks, played by the music player (playlists.md); "Open as text" edits them. */
 export const PLAYLIST_FORMAT: FileFormat = {
     id: 'playlist',
@@ -292,6 +303,7 @@ export const FORMATS: readonly FileFormat[] = [
     WORD_FORMAT,
     SPREADSHEET_FORMAT,
     OFFICE_FORMAT,
+    MODEL_FORMAT,
     PLAYLIST_FORMAT,
 ];
 

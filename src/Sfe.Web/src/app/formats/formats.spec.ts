@@ -17,6 +17,7 @@ import {
     PDF_FORMAT,
     SUBTITLES_FORMAT,
     MARKDOWN_FORMAT,
+    MODEL_FORMAT,
     OFFICE_FORMAT,
     PROSE_FORMAT,
     SPREADSHEET_FORMAT,
@@ -200,6 +201,16 @@ describe('formats', () => {
         setPlaceFormatsOnly(true);
         expect(formatOf(item('a/budget.xlsx', { kind: 'file' }))).toBe(SPREADSHEET_FORMAT);
         expect(formatOf(item('a/slides.pptx', { kind: 'file' }))).toBeNull();
+    });
+
+    it('shows 3D models, also on a connection', () => {
+        for (const name of ['boat.gltf', 'boat.GLB', 'part.stl', 'part.obj'])
+            expect(formatOf(item(`a/${name}`, { kind: 'file' })), name).toBe(MODEL_FORMAT);
+        expect(formatOf(item('a/part.mtl', { kind: 'file' }))).toBeNull();
+        expect(MODEL_FORMAT.page).toBe(true);
+        expect(MODEL_FORMAT.edits).toBeFalsy();
+        setPlaceFormatsOnly(true);
+        expect(formatOf(item('a/part.stl', { kind: 'file' }))).toBe(MODEL_FORMAT);
     });
 
     it('has no viewer for folders and other files, unless opened as text', () => {

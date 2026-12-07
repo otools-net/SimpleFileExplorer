@@ -33,6 +33,9 @@ Code: `src/Sfe.Web/angular.json` (`budgets`, `styles`), `app/app.routes.ts`, `ap
 - 2026-12-07 (B7.4b, spreadsheets): first download 961.9 kB raw / 248.6 kB gzipped with the format's entry;
   SheetJS (`xlsx`) is a chunk of its own, 500 kB raw / 135 kB gzipped, fetched when a spreadsheet is first shown
   ([office-previews](../features/office-previews.md)).
+- 2026-12-07 (B7.5, 3D models): 962.2 kB raw / 248.7 kB gzipped with the format's entry (`model-files.ts`);
+  three.js and its loaders are the `model-scene` chunk, 664 kB raw / 137 kB gzipped, fetched when a model is first
+  shown ([model-viewer](../features/model-viewer.md)).
 - **Style bundles linked later** (`"inject": false` in angular.json, not in `styles.css`): `reader.css` (27 kB: the
   text views of formats/ and the help) `editor.css` (9 kB: the picture editor) and `share.css` (2 kB: the page of a
   share link, linked by its route's guard), through `LazyStyles`. A view waits for its bundle before it shows

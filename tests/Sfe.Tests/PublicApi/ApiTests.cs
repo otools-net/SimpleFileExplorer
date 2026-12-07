@@ -224,6 +224,8 @@ public sealed class ApiTests
         // schemas.microsoft.com): identifiers it compares, never fetched. SheetJS (the spreadsheet view's chunk) names
         // the same and OpenDocument's namespaces (openoffice.org, docs.oasis-open.org, purl.oclc.org, its own
         // sheetjs.openxmlformats.org) and writes its site (sheetjs.com) into the files it makes: never fetched.
+        // three.js (the 3D model view's chunk) tests addresses with `/^(https?:)?\/\//i.test(url)`, which the
+        // pattern reads as the host `i.test` (a reserved name, RFC 2606).
         // Hosts are matched whole (the pattern doesn't take paths). The sources may name example.com (reserved for
         // examples, RFC 2606): the placeholder of SFE's address for links.
         var offenders = ExternalUrls(Path.Combine(web, "src"), [".ts", ".html", ".css"], ["example.com/"])
@@ -252,6 +254,7 @@ public sealed class ApiTests
                             "purl.oclc.org",
                             "sheetjs.openxmlformats.org",
                             "sheetjs.com",
+                            "i.test",
                         ]
                     )
                     : []

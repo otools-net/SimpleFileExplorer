@@ -1,0 +1,33 @@
+<div class="text-toolbar" role="toolbar" aria-label="3D model" i18n-aria-label>
+    <button
+        type="button"
+        class="icon-button"
+        data-reset
+        [disabled]="state() !== 'ready'"
+        title="Show the whole model again, as it was when it opened."
+        i18n-title
+        aria-label="Reset the view"
+        i18n-aria-label
+        (click)="reset()"
+    ><svg sfeIcon="refresh"></svg></button>
+    <span class="model-hint" i18n>Drag to turn the model. Scroll or pinch to zoom.</span>
+</div>
+<!-- Always there: the grid's second row (the text views' editing bar), so that the model takes the third. -->
+<div class="pdf-messages">
+    @switch (state()) {
+        @case ('loading') {
+            <p class="text-message" i18n>Opening the model…</p>
+        }
+        @case ('failed') {
+            <p class="text-message">{{ message() }}</p>
+        }
+    }
+</div>
+<div class="model-stage" [hidden]="state() === 'failed'">
+    <canvas #canvas class="model-canvas" [attr.aria-label]="item().name"></canvas>
+</div>
+@if (state() === 'ready') {
+    <footer class="text-status" aria-live="polite">
+        <span>{{ details() }}</span>
+    </footer>
+}

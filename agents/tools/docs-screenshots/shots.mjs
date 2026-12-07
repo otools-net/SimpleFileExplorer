@@ -2351,6 +2351,27 @@ const scenes = {
             fs.rmSync(folder, { recursive: true, force: true });
         }
     },
+    /**
+     * 3D models (model-viewer.md), in a folder made for the shot and removed after: the samples of make-models.mjs
+     * (tests/samples/formats), the crate (a glTF with its buffer and picture beside it) in the viewer.
+     */
+    async models() {
+        const folder = path.join(process.env.SFE_LIBRARY, 'Documents', 'Models');
+        const samples = fileURLToPath(new URL('../../../tests/samples/formats/', import.meta.url));
+        const b = await session({ height: 720 });
+        try {
+            fs.mkdirSync(folder, { recursive: true });
+            for (const name of ['crate.gltf', 'crate.bin', 'crate.png', 'cube.glb', 'pyramid.stl'])
+                fs.copyFileSync(path.join(samples, name), path.join(folder, name));
+            await b.open('?path=Documents%2FModels', 4000);
+            await b.click('a.item-link[href*="crate.gltf"]');
+            await sleep(3500);
+            await b.shot(OUT + 'viewer-model.png');
+        } finally {
+            await b.close();
+            fs.rmSync(folder, { recursive: true, force: true });
+        }
+    },
 };
 
 const names = process.argv.slice(2);
