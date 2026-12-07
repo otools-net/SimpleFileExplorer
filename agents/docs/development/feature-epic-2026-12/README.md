@@ -185,6 +185,10 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
   pinned static ffmpeg. Until then it ships Ubuntu 24.04's ffmpeg 6.1.1 (2023, universe). (HEIC works anyway: SFE
   extracts the tiles itself, see B7.1.)
 
+- 2026-12-07 (coordinator): A3 collections get **their own tables** (`Collections`, `CollectionItems` keyed by
+  the index's file identity), not a tag with an order and a cover: a tag has no order, no cover and no owner, and
+  a collection is personal or shared on its own terms.
+
 ## Open questions (for the owner)
 
 - B7.4 (2026-12-07): SheetJS CE (Apache-2.0) is published only as a tarball on SheetJS's own site, not on the npm

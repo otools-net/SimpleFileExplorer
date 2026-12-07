@@ -94,7 +94,8 @@ A1 opens SFE to people with no account: read [security](../security.md) and the
 
 ## A3. Collections (albums) — M
 
-- [ ] **A3.0 Decide**: own tables (recommended) vs a tag with order and cover. Write it under Decisions.
+- [x] **A3.0 Decide**: own tables (recommended) vs a tag with order and cover. Write it under Decisions.
+  Decided 2026-12-07 (coordinator): **own tables** (README, Decisions). A3.3 waits for the accounts database.
 - [ ] **A3.1 Data and API.** `Collections` (space, owner, name, cover file id, shared with the space or not) and
   `CollectionItems` (collection, file id, position) keyed by the index's file identity so moves keep them
   ([missing-files](../../features/missing-files.md) relinking). Keyset paging; reorder by moving a block. Right
