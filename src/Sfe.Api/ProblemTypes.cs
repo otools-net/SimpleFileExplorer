@@ -111,6 +111,12 @@ public static class ProblemTypes
     /// </summary>
     public const string PasswordChangeRequired = "password-change-required";
 
+    /// <summary>
+    /// 409: the account's home folder has a storage limit, so it can't choose another one
+    /// (agents/docs/features/quotas.md).
+    /// </summary>
+    public const string QuotaHome = "quota-home";
+
     /// <summary>409: the file is read-only; it is not saved over.</summary>
     public const string ReadOnly = "read-only";
 
@@ -189,6 +195,7 @@ public static class ProblemTypes
         NotText,
         NothingToRetry,
         PasswordChangeRequired,
+        QuotaHome,
         ReadOnly,
         ScanRunning,
         SecondStepRequired,

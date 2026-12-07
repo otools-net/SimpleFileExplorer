@@ -101,7 +101,7 @@ public static class HomeFolderEndpoints
                 "Your home folder can't change because it has a storage limit. An administrator can change the home "
                     + "folder or remove the limit.",
                 statusCode: StatusCodes.Status409Conflict,
-                type: "quota-home"
+                type: ProblemTypes.QuotaHome
             )
             : null;
 
