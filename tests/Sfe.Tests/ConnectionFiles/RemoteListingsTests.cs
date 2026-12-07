@@ -113,6 +113,45 @@ public sealed class RemoteListingsTests
         Assert.HasCount(10, all.Distinct().ToList());
     }
 
+    [TestMethod]
+    public async Task ANameFilterHasItsOwnReadOfTheMatchesOnly()
+    {
+        var listings = new RemoteListings(_clock);
+        await listings.ListAsync(_storage, Query(0, 10), Token);
+
+        var zoo = await listings.ListAsync(_storage, Query(0, 10) with { Names = NameFilter.Of("ZO") }, Token);
+        var pictures = await listings.ListAsync(_storage, Query(0, 10) with { Names = NameFilter.Of(".JPG") }, Token);
+        var none = await listings.ListAsync(_storage, Query(0, 10) with { Names = NameFilter.Of("*") }, Token);
+        var all = await listings.ListAsync(_storage, Query(0, 10), Token);
+
+        CollectionAssert.AreEqual(new[] { "Zoo" }, zoo.Items.Select(i => i.Name).ToArray());
+        Assert.AreEqual((1, 1), (zoo.Total, zoo.DirectoryCount));
+        CollectionAssert.AreEqual(new[] { "a.jpg" }, pictures.Items.Select(i => i.Name).ToArray());
+        Assert.AreEqual(0, none.Total);
+        Assert.AreEqual(4, all.Total, "the whole folder's read is not the filter's");
+    }
+
+    [TestMethod]
+    public async Task ANameFilterPastTheCapReadsOnUntilItsPagesAreFull()
+    {
+        for (var n = 0; n < 6; n++)
+            _account.WithFile($"more-{n}.txt", "x").WithFile($"other-{n}.txt", "y");
+        var listings = new RemoteListings(_clock, maxItems: 4);
+        var more = Query(0, 2) with { Names = NameFilter.Of("MORE") };
+
+        var pages = new List<RemoteItem>();
+        for (var offset = 0; offset < 6; offset += 2)
+        {
+            var page = await listings.ListAsync(_storage, more with { Offset = offset }, Token);
+            pages.AddRange(page.Items);
+        }
+
+        CollectionAssert.AreEquivalent(
+            Enumerable.Range(0, 6).Select(n => $"more-{n}.txt").ToList(),
+            pages.Select(i => i.Name).ToList()
+        );
+    }
+
     private static RemoteListingQuery Query(int offset, int limit) => new(1, "", offset, limit);
 
     private sealed class SteppedClock : TimeProvider

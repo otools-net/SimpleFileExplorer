@@ -31,6 +31,7 @@ internal sealed class IndexListingRows
                 IsFolder = true,
                 FullName = d.FullName,
                 DisplayPath = d.DisplayPath,
+                Name = d.Name,
                 NameKey = d.NameKey,
                 Modified = d.LastWriteTime,
                 ProviderId = d.ProviderId,
@@ -42,6 +43,7 @@ internal sealed class IndexListingRows
             {
                 FullName = f.FullName,
                 DisplayPath = f.DisplayPath,
+                Name = f.Name + f.Extension,
                 NameKey = f.NameKey,
                 Extension = f.Extension,
                 Size = f.Size,

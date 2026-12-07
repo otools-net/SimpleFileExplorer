@@ -30,30 +30,21 @@ public sealed partial class LibraryBrowser(
     private readonly Lock _cacheGate = new();
     private readonly List<CachedListing> _cache = [];
 
-    private sealed record ListingKey(string FullPath, SortField Sort, bool Descending, bool ShowHidden);
-
-    /// <param name="Key">The folder and the order it was listed in.</param>
-    /// <param name="Version">Last write time of the folder: it changes when an entry is added, removed or
-    /// renamed.</param>
-    /// <param name="Items">The folder's entries, sorted.</param>
-    /// <param name="DirectoryCount">How many of them are folders.</param>
-    private sealed record CachedListing(ListingKey Key, DateTime Version, List<LibraryItem> Items, int DirectoryCount)
-    {
-        private Dictionary<string, int>? _positions;
-
-        /// <summary>
-        /// Where each name is in <see cref="Items"/>: built once, for the listings that folder rules filter.
-        /// </summary>
-        public Dictionary<string, int> Positions =>
-            _positions ??= Items
-                .Select((item, index) => (item.Name, index))
-                .DistinctBy(e => e.Name, LibraryPaths.PathComparer)
-                .ToDictionary(e => e.Name, e => e.index, LibraryPaths.PathComparer);
-    }
-
     /// <param name="relativePath">The folder, relative to the library root; null or empty for the root.</param>
     /// <param name="offset">How many entries the page skips.</param>
     /// <param name="limit">How many entries it holds at most.</param>
+    /// <param name="order">The sort; by name when null.</param>
+    /// <param name="filter">What folder rules leave out; offsets and counts are those of what is left.</param>
+    /// <returns>null when the folder does not exist or is outside the library.</returns>
+    public DirectoryListing? List(
+        string? relativePath,
+        int offset,
+        int limit,
+        ListingOrder? order = null,
+        ListingFilter? filter = null
+    ) => List(new FolderPageAsk(relativePath, offset, limit), order, filter);
+
+    /// <param name="ask">The folder, the page and the names it is narrowed to.</param>
     /// <param name="order">The sort; by name when null.</param>
     /// <param name="filter">What folder rules leave out; offsets and counts are those of what is left.</param>
     /// <returns>null when the folder does not exist or is outside the library.</returns>
@@ -61,16 +52,13 @@ public sealed partial class LibraryBrowser(
     /// The first page (offset 0) lists the folder from disk. The next pages reuse that sorted listing while the
     /// folder is unchanged: scrolling through a folder of a hundred thousand entries lists and sorts it once instead
     /// of once per page. Sizes and dates on later pages are those read for the first page. A filter costs what it
-    /// names (the few entries folder rules are about), not the size of the folder.
+    /// names (the few entries folder rules are about), not the size of the folder. A name filter
+    /// (<see cref="FolderPageAsk.Names"/>) reuses the listing even for its first page, and its matches are kept with
+    /// it: typing in the filter box reads the names once per text, not the disk.
     /// </remarks>
-    public DirectoryListing? List(
-        string? relativePath,
-        int offset,
-        int limit,
-        ListingOrder? order = null,
-        ListingFilter? filter = null
-    )
+    public DirectoryListing? List(FolderPageAsk ask, ListingOrder? order, ListingFilter? filter)
     {
+        var (relativePath, offset, limit, names) = ask;
         var (sort, descending) = order ?? ListingOrder.Default;
         if (!paths.TryResolve(relativePath, out var fullPath))
             return null;
@@ -79,7 +67,9 @@ public sealed partial class LibraryBrowser(
         if (!directory.Exists)
             return null;
 
-        var listing = GetListing(directory, sort, descending, reuse: offset > 0);
+        var listing = GetListing(directory, sort, descending, reuse: offset > 0 || names is not null);
+        if (names is not null)
+            listing = listing.Matching(names);
 
         var path = paths.ToRelative(directory.FullName) ?? string.Empty;
         var (items, total, directories) = filter is null

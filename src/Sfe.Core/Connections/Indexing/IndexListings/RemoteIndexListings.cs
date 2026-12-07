@@ -33,7 +33,7 @@ public sealed class RemoteIndexListings(RemoteIndexTransactions store, IndexList
         if (await CompleteFolderAsync(db, asked, cancellationToken) is not { } folder)
             return null;
         var query = asked.Query;
-        var filter = new IndexListingFilter(asked, folder.Key);
+        var filter = new IndexListingFilter(asked, folder.Key, foldAccents: db.Database.IsSqlServer());
         var key = new IndexListingKey(
             query.ConnectionId,
             folder.Id,

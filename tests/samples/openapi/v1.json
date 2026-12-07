@@ -2285,6 +2285,7 @@
           "Library"
         ],
         "summary": "Lists a folder of the library (folders first).",
+        "description": "`nameFilter` keeps only the items whose name (extension included) contains that text, ignoring case and\naccents; it is taken as typed (no wildcards nor search terms) and is at most 255 characters long. Offsets,\n`total` and the counts are then those of the items kept, so the next pages pass the same `nameFilter`.",
         "operationId": "Browse",
         "parameters": [
           {
@@ -2340,6 +2341,13 @@
             "schema": {
               "type": "boolean",
               "default": false
+            }
+          },
+          {
+            "name": "nameFilter",
+            "in": "query",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -14533,7 +14541,7 @@
           "Connections"
         ],
         "summary": "Lists a folder of a connection (folders first).",
-        "description": "The listing of `GET api/browse` (`listing`), with how far the session uses the connection (`access`) and\nwhat its provider can do (`capabilities`). A folder the library's index holds whole (synced recently, the\nfolder listed) is read from the index: sorted by the database, counted, any size. Otherwise the first page\n(`offset` 0) reads the folder from the provider and the next ones reuse that read for a few minutes; items\nthe index doesn't hold yet have `indexed` false. A folder too large to read whole from the provider comes in\nits order (`sorted` false) and `hasMore` tells that the next pages read on. A connection whose sign-in the\nprovider no longer accepts answers 409 `connection-needs-reconnecting`; the provider asking to wait, 429\n`connection-rate-limited` with `Retry-After`; the provider unreachable, 502 `connection-unavailable`.",
+        "description": "The listing of `GET api/browse` (`listing`), with how far the session uses the connection (`access`) and\nwhat its provider can do (`capabilities`). A folder the library's index holds whole (synced recently, the\nfolder listed) is read from the index: sorted by the database, counted, any size. Otherwise the first page\n(`offset` 0) reads the folder from the provider and the next ones reuse that read for a few minutes; items\nthe index doesn't hold yet have `indexed` false. A folder too large to read whole from the provider comes in\nits order (`sorted` false) and `hasMore` tells that the next pages read on. A connection whose sign-in the\nprovider no longer accepts answers 409 `connection-needs-reconnecting`; the provider asking to wait, 429\n`connection-rate-limited` with `Retry-After`; the provider unreachable, 502 `connection-unavailable`.\n`nameFilter` keeps only the items whose name contains that text, as in `GET api/browse` (from the index, it\nignores accents only on SQL Server, as the search does); a folder read from the provider is then read until\na page of matches is found.",
         "operationId": "BrowseConnection",
         "parameters": [
           {
@@ -14591,6 +14599,13 @@
             "schema": {
               "type": "boolean",
               "default": false
+            }
+          },
+          {
+            "name": "nameFilter",
+            "in": "query",
+            "schema": {
+              "type": "string"
             }
           }
         ],

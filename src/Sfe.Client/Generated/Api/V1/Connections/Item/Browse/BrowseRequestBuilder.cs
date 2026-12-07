@@ -21,7 +21,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Connections.Item.Browse
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public BrowseRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/connections/{id}/browse{?desc*,limit*,offset*,path*,sort*}", pathParameters)
+        public BrowseRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/connections/{id}/browse{?desc*,limit*,nameFilter*,offset*,path*,sort*}", pathParameters)
         {
         }
         /// <summary>
@@ -29,11 +29,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Connections.Item.Browse
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public BrowseRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/connections/{id}/browse{?desc*,limit*,offset*,path*,sort*}", rawUrl)
+        public BrowseRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/connections/{id}/browse{?desc*,limit*,nameFilter*,offset*,path*,sort*}", rawUrl)
         {
         }
         /// <summary>
-        /// The listing of `GET api/browse` (`listing`), with how far the session uses the connection (`access`) andwhat its provider can do (`capabilities`). A folder the library&apos;s index holds whole (synced recently, thefolder listed) is read from the index: sorted by the database, counted, any size. Otherwise the first page(`offset` 0) reads the folder from the provider and the next ones reuse that read for a few minutes; itemsthe index doesn&apos;t hold yet have `indexed` false. A folder too large to read whole from the provider comes inits order (`sorted` false) and `hasMore` tells that the next pages read on. A connection whose sign-in theprovider no longer accepts answers 409 `connection-needs-reconnecting`; the provider asking to wait, 429`connection-rate-limited` with `Retry-After`; the provider unreachable, 502 `connection-unavailable`.
+        /// The listing of `GET api/browse` (`listing`), with how far the session uses the connection (`access`) andwhat its provider can do (`capabilities`). A folder the library&apos;s index holds whole (synced recently, thefolder listed) is read from the index: sorted by the database, counted, any size. Otherwise the first page(`offset` 0) reads the folder from the provider and the next ones reuse that read for a few minutes; itemsthe index doesn&apos;t hold yet have `indexed` false. A folder too large to read whole from the provider comes inits order (`sorted` false) and `hasMore` tells that the next pages read on. A connection whose sign-in theprovider no longer accepts answers 409 `connection-needs-reconnecting`; the provider asking to wait, 429`connection-rate-limited` with `Retry-After`; the provider unreachable, 502 `connection-unavailable`.`nameFilter` keeps only the items whose name contains that text, as in `GET api/browse` (from the index, itignores accents only on SQL Server, as the search does); a folder read from the provider is then read untila page of matches is found.
         /// </summary>
         /// <returns>A <see cref="Stream"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -51,7 +51,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Connections.Item.Browse
             return await RequestAdapter.SendPrimitiveAsync<Stream>(requestInfo, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// The listing of `GET api/browse` (`listing`), with how far the session uses the connection (`access`) andwhat its provider can do (`capabilities`). A folder the library&apos;s index holds whole (synced recently, thefolder listed) is read from the index: sorted by the database, counted, any size. Otherwise the first page(`offset` 0) reads the folder from the provider and the next ones reuse that read for a few minutes; itemsthe index doesn&apos;t hold yet have `indexed` false. A folder too large to read whole from the provider comes inits order (`sorted` false) and `hasMore` tells that the next pages read on. A connection whose sign-in theprovider no longer accepts answers 409 `connection-needs-reconnecting`; the provider asking to wait, 429`connection-rate-limited` with `Retry-After`; the provider unreachable, 502 `connection-unavailable`.
+        /// The listing of `GET api/browse` (`listing`), with how far the session uses the connection (`access`) andwhat its provider can do (`capabilities`). A folder the library&apos;s index holds whole (synced recently, thefolder listed) is read from the index: sorted by the database, counted, any size. Otherwise the first page(`offset` 0) reads the folder from the provider and the next ones reuse that read for a few minutes; itemsthe index doesn&apos;t hold yet have `indexed` false. A folder too large to read whole from the provider comes inits order (`sorted` false) and `hasMore` tells that the next pages read on. A connection whose sign-in theprovider no longer accepts answers 409 `connection-needs-reconnecting`; the provider asking to wait, 429`connection-rate-limited` with `Retry-After`; the provider unreachable, 502 `connection-unavailable`.`nameFilter` keeps only the items whose name contains that text, as in `GET api/browse` (from the index, itignores accents only on SQL Server, as the search does); a folder read from the provider is then read untila page of matches is found.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -78,7 +78,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Connections.Item.Browse
             return new global::Otools.Net.Sfe.Client.Generated.Api.V1.Connections.Item.Browse.BrowseRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// The listing of `GET api/browse` (`listing`), with how far the session uses the connection (`access`) andwhat its provider can do (`capabilities`). A folder the library&apos;s index holds whole (synced recently, thefolder listed) is read from the index: sorted by the database, counted, any size. Otherwise the first page(`offset` 0) reads the folder from the provider and the next ones reuse that read for a few minutes; itemsthe index doesn&apos;t hold yet have `indexed` false. A folder too large to read whole from the provider comes inits order (`sorted` false) and `hasMore` tells that the next pages read on. A connection whose sign-in theprovider no longer accepts answers 409 `connection-needs-reconnecting`; the provider asking to wait, 429`connection-rate-limited` with `Retry-After`; the provider unreachable, 502 `connection-unavailable`.
+        /// The listing of `GET api/browse` (`listing`), with how far the session uses the connection (`access`) andwhat its provider can do (`capabilities`). A folder the library&apos;s index holds whole (synced recently, thefolder listed) is read from the index: sorted by the database, counted, any size. Otherwise the first page(`offset` 0) reads the folder from the provider and the next ones reuse that read for a few minutes; itemsthe index doesn&apos;t hold yet have `indexed` false. A folder too large to read whole from the provider comes inits order (`sorted` false) and `hasMore` tells that the next pages read on. A connection whose sign-in theprovider no longer accepts answers 409 `connection-needs-reconnecting`; the provider asking to wait, 429`connection-rate-limited` with `Retry-After`; the provider unreachable, 502 `connection-unavailable`.`nameFilter` keeps only the items whose name contains that text, as in `GET api/browse` (from the index, itignores accents only on SQL Server, as the search does); a folder read from the provider is then read untila page of matches is found.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class BrowseRequestBuilderGetQueryParameters 
@@ -91,6 +91,19 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Connections.Item.Browse
             [QueryParameter("limit")]
             public int? Limit { get; set; }
             #pragma warning restore CS1591
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            #pragma warning disable CS1591
+            [QueryParameter("nameFilter")]
+            public string? NameFilter { get; set; }
+            #pragma warning restore CS1591
+#nullable restore
+#else
+            #pragma warning disable CS1591
+            [QueryParameter("nameFilter")]
+            public string NameFilter { get; set; }
+            #pragma warning restore CS1591
+#endif
             #pragma warning disable CS1591
             [QueryParameter("offset")]
             public int? Offset { get; set; }

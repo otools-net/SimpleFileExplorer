@@ -13,6 +13,9 @@ internal sealed class IndexListingRow
 
     public string DisplayPath { get; init; } = string.Empty;
 
+    /// <summary>The name with its extension, as the provider spells it: what a name filter looks in.</summary>
+    public string Name { get; init; } = string.Empty;
+
     /// <summary>The name as listings sort it (<see cref="Data.RemoteFile.NameKey"/>).</summary>
     public string? NameKey { get; init; }
 

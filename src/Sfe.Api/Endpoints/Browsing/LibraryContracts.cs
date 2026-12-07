@@ -18,7 +18,8 @@ public sealed record BrowseQuery(
     [FromQuery(Name = "limit")] int? Limit = null,
     [FromQuery(Name = "sort")] string? Sort = null,
     [FromQuery(Name = "desc")] bool Desc = false,
-    [FromQuery(Name = "folderOrder")] bool FolderOrder = false
+    [FromQuery(Name = "folderOrder")] bool FolderOrder = false,
+    [FromQuery(Name = "nameFilter")] string? NameFilter = null
 );
 
 /// <summary>A page of a folder's sub-folders (<c>GET api/browse/folders</c>).</summary>

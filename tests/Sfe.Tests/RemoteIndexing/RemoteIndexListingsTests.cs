@@ -176,6 +176,31 @@ public class RemoteIndexListingsTests
     }
 
     [TestMethod]
+    public async Task ANameFilterKeepsTheRowsWhoseNameContainsItInEveryPageCountAndSort()
+    {
+        await SyncAsync();
+        var hidden = new ListingFilter(new HashSet<string>(["F13.png"], StringComparer.OrdinalIgnoreCase));
+        var everything = await ListAllAsync("Big");
+
+        foreach (var sort in new[] { SortField.Name, SortField.Modified, SortField.Size, SortField.Type })
+        {
+            var query = new RemoteListingQuery(Id, "Big", 0, 4, sort, Names: NameFilter.Of("F1"));
+            var (pages, totals) = await PagesAsync(query, Asked(query) with { Filter = hidden });
+            var expected = Expected(everything, sort, false).Where(n => n.StartsWith("F1") && n != "F13.png");
+            CollectionAssert.AreEqual(expected.ToList(), pages.Select(i => i.Name).ToList(), $"{sort}");
+            Assert.IsTrue(totals.All(t => t == 9), $"{sort}");
+        }
+
+        var folders = await ListAsync(new RemoteListingQuery(Id, "Big", 0, 10, Names: NameFilter.Of("SUB")));
+        var extension = await ListAsync(new RemoteListingQuery(Id, "Big", 0, 50, Names: NameFilter.Of(".PNG")));
+        var literal = await ListAsync(new RemoteListingQuery(Id, "Big", 0, 10, Names: NameFilter.Of("F_1")));
+        CollectionAssert.AreEqual(new[] { "Sub a", "Sub B", "sub c" }, Names(folders));
+        Assert.AreEqual((3, 3), (folders!.Total, folders.DirectoryCount));
+        Assert.AreEqual(8, extension!.Total, "the extension is part of the name");
+        Assert.AreEqual(0, literal!.Total, "_ is no wildcard");
+    }
+
+    [TestMethod]
     public async Task NamesComeInTheOrderOfTheLibrarysListingsNumbersCaseAndAccentsAlike()
     {
         string[] files =

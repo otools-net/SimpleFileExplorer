@@ -7,6 +7,7 @@ using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Marking;
+using Otools.Net.Sfe.Core.Options.Browsing;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Search;
 using Otools.Net.Sfe.Core.Thumbnails;
@@ -18,6 +19,12 @@ namespace Otools.Net.Sfe.Api.Endpoints.Browsing;
 /// </summary>
 internal static class BrowseEndpoints
 {
+    private const string BrowseDescription = """
+        `nameFilter` keeps only the items whose name (extension included) contains that text, ignoring case and
+        accents; it is taken as typed (no wildcards nor search terms) and is at most 255 characters long. Offsets,
+        `total` and the counts are then those of the items kept, so the next pages pass the same `nameFilter`.
+        """;
+
     private const string GetFolderSiblingsDescription = """
         Pass the `sort` and `desc` the parent is listed with (as for `/browse`): the siblings follow that order.
         The library root has no siblings.
@@ -62,7 +69,8 @@ internal static class BrowseEndpoints
             )
             .WithName("Browse")
             .WithTags("Library")
-            .WithSummary("Lists a folder of the library (folders first).");
+            .WithSummary("Lists a folder of the library (folders first).")
+            .WithDescription(BrowseDescription);
 
         api.MapGet("/browse/siblings", SiblingsAsync)
             .RequireRight(Rights.Browse)
@@ -102,21 +110,14 @@ internal static class BrowseEndpoints
     {
         var (_, _, indexing, marks) = index;
         var (browser, paths, current, _, options, loggerFactory, _) = library;
-        var (path, offset, limit, sort, desc, useFolderOrder) = query;
-        // Parsed by hand: enum binding of query values is case-sensitive and the client sends "size", "name"...
-        var sortField = Enum.TryParse<SortField>(sort, ignoreCase: true, out var parsed) ? parsed : SortField.Name;
-        var page = options.CurrentValue.Browse;
+        var (path, offset, _, _, _, _, nameFilter) = query;
+        if (nameFilter?.Length > NameFilter.MaxLength)
+            return NameFilterTooLong();
         var state = await current.GetAsync();
         if (FolderListing(state, paths, path) is not { } folder)
             return TypedResults.NotFound();
         var own = await OwnOrderAsync(folderOrders, state, path, cancellationToken);
-        var listing = browser.List(
-            path,
-            Math.Max(0, offset),
-            Clamp(limit, page.DefaultPageSize, page.MaxPageSize),
-            useFolderOrder && own is not null ? own : new ListingOrder(sortField, desc),
-            folder.Filter
-        );
+        var listing = browser.List(PageOf(query, options.CurrentValue.Browse), OrderOf(query, own), folder.Filter);
         if (listing is null)
         {
             // Said apart from a missing sub-folder: the whole library is gone, and an administrator can pick another.
@@ -145,6 +146,32 @@ internal static class BrowseEndpoints
             indexing.Listed(listing.Path);
         return TypedResults.Ok(listing);
     }
+
+    /// <summary>The page <paramref name="query"/> asks, its size within the server's bounds.</summary>
+    private static FolderPageAsk PageOf(BrowseQuery query, BrowseOptions page) =>
+        new(
+            query.Path,
+            Math.Max(0, query.Offset),
+            Clamp(query.Limit, page.DefaultPageSize, page.MaxPageSize),
+            NameFilter.Of(query.NameFilter)
+        );
+
+    /// <summary>The account's own order of the folder when asked for and kept, else the sort asked.</summary>
+    private static ListingOrder OrderOf(BrowseQuery query, ListingOrder? own)
+    {
+        if (query.FolderOrder && own is not null)
+            return own;
+        // Parsed by hand: enum binding of query values is case-sensitive and the client sends "size", "name"...
+        var field = Enum.TryParse<SortField>(query.Sort, ignoreCase: true, out var parsed) ? parsed : SortField.Name;
+        return new ListingOrder(field, query.Desc);
+    }
+
+    /// <summary>400 for a name filter longer than any name.</summary>
+    internal static ProblemHttpResult NameFilterTooLong() =>
+        TypedResults.Problem(
+            $"The filter can be at most {NameFilter.MaxLength} characters long.",
+            statusCode: StatusCodes.Status400BadRequest
+        );
 
     /// <summary>The order the signed-in account keeps for the folder <paramref name="path"/>; null for none.</summary>
     private static async Task<ListingOrder?> OwnOrderAsync(

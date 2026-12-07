@@ -19,6 +19,8 @@ internal sealed class RemoteSnapshot(RemoteSnapshotKey key)
 
     private readonly List<(int Index, string Name, bool IsFolder)> _left = [];
 
+    private readonly NameFilter? _names = NameFilter.Of(key.Names);
+
     public RemoteSnapshotKey Key { get; } = key;
 
     /// <summary>When it was read; default before the first read.</summary>
@@ -37,6 +39,10 @@ internal sealed class RemoteSnapshot(RemoteSnapshotKey key)
     public int Folders { get; set; }
 
     public SemaphoreSlim Gate { get; } = new(1, 1);
+
+    /// <summary>The items of a page the provider listed that the snapshot keeps: those its name filter matches.</summary>
+    public List<RemoteItem> Kept(IReadOnlyList<RemoteItem> items) =>
+        _names is { } names ? [.. items.Where(i => names.Matches(i.Name))] : [.. items];
 
     /// <summary>Starts again from a new read of the folder's first items.</summary>
     public void Reset(List<RemoteItem> items, string? cursor, DateTimeOffset read)

@@ -317,6 +317,21 @@ public sealed class ConnectionFileRouteTests
     private async Task<int> TenantAsync() =>
         (await _factory.Services.GetRequiredService<AccessService>().GetTenantsAsync(Cancel)).Single().Id;
 
+    [TestMethod]
+    public async Task ANameFilterKeepsTheItemsWhoseNameContainsIt()
+    {
+        var filtered = (await _admin.GetFromJsonAsync<ConnectionListing>(Browse("nameFilter=T"), Json, Cancel))!;
+        using var tooLong = await _admin.GetAsync(Browse("nameFilter=" + new string('x', 256)), Cancel);
+
+        var names = filtered.Listing.Items.Select(i => i.Name).ToArray();
+        CollectionAssert.AreEqual(new[] { "Trips", "page.html" }, names);
+        Assert.AreEqual((2, 1), (filtered.Listing.Total, filtered.Listing.DirectoryCount));
+        var html = (await _admin.GetFromJsonAsync<ConnectionListing>(Browse("nameFilter=.HTML"), Json, Cancel))!;
+        CollectionAssert.AreEqual(new[] { "page.html" }, html.Listing.Items.Select(i => i.Name).ToArray());
+        Assert.AreEqual((1, 0), (html.Listing.Total, html.Listing.DirectoryCount));
+        Assert.AreEqual(HttpStatusCode.BadRequest, tooLong.StatusCode);
+    }
+
     private string Browse(string query) => $"{Base}/browse?{query}";
 
     private async Task<HttpResponseMessage> GetRangeAsync(string path, string range)

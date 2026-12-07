@@ -123,7 +123,8 @@ public sealed record ConnectionBrowseQuery(
     [FromQuery(Name = "offset")] int Offset = 0,
     [FromQuery(Name = "limit")] int? Limit = null,
     [FromQuery(Name = "sort")] string? Sort = null,
-    [FromQuery(Name = "desc")] bool Desc = false
+    [FromQuery(Name = "desc")] bool Desc = false,
+    [FromQuery(Name = "nameFilter")] string? NameFilter = null
 );
 
 /// <summary>A page of a connection's folder: the library's listing, and what the connection can do.</summary>

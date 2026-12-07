@@ -40,7 +40,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Browse
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public BrowseRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/browse{?desc*,folderOrder*,limit*,offset*,path*,sort*}", pathParameters)
+        public BrowseRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/browse{?desc*,folderOrder*,limit*,nameFilter*,offset*,path*,sort*}", pathParameters)
         {
         }
         /// <summary>
@@ -48,11 +48,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Browse
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public BrowseRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/browse{?desc*,folderOrder*,limit*,offset*,path*,sort*}", rawUrl)
+        public BrowseRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/browse{?desc*,folderOrder*,limit*,nameFilter*,offset*,path*,sort*}", rawUrl)
         {
         }
         /// <summary>
-        /// Lists a folder of the library (folders first).
+        /// `nameFilter` keeps only the items whose name (extension included) contains that text, ignoring case andaccents; it is taken as typed (no wildcards nor search terms) and is at most 255 characters long. Offsets,`total` and the counts are then those of the items kept, so the next pages pass the same `nameFilter`.
         /// </summary>
         /// <returns>A <see cref="global::Otools.Net.Sfe.Client.Generated.Models.DirectoryListing"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -70,7 +70,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Browse
             return await RequestAdapter.SendAsync<global::Otools.Net.Sfe.Client.Generated.Models.DirectoryListing>(requestInfo, global::Otools.Net.Sfe.Client.Generated.Models.DirectoryListing.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Lists a folder of the library (folders first).
+        /// `nameFilter` keeps only the items whose name (extension included) contains that text, ignoring case andaccents; it is taken as typed (no wildcards nor search terms) and is at most 255 characters long. Offsets,`total` and the counts are then those of the items kept, so the next pages pass the same `nameFilter`.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -98,7 +98,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Browse
             return new global::Otools.Net.Sfe.Client.Generated.Api.V1.Browse.BrowseRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Lists a folder of the library (folders first).
+        /// `nameFilter` keeps only the items whose name (extension included) contains that text, ignoring case andaccents; it is taken as typed (no wildcards nor search terms) and is at most 255 characters long. Offsets,`total` and the counts are then those of the items kept, so the next pages pass the same `nameFilter`.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class BrowseRequestBuilderGetQueryParameters 
@@ -115,6 +115,19 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Browse
             [QueryParameter("limit")]
             public int? Limit { get; set; }
             #pragma warning restore CS1591
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            #pragma warning disable CS1591
+            [QueryParameter("nameFilter")]
+            public string? NameFilter { get; set; }
+            #pragma warning restore CS1591
+#nullable restore
+#else
+            #pragma warning disable CS1591
+            [QueryParameter("nameFilter")]
+            public string NameFilter { get; set; }
+            #pragma warning restore CS1591
+#endif
             #pragma warning disable CS1591
             [QueryParameter("offset")]
             public int? Offset { get; set; }

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Otools.Net.Sfe.Api.Endpoints.Browsing;
 using Otools.Net.Sfe.Api.Endpoints.ConnectionSetup;
 using Otools.Net.Sfe.Api.Security.RateLimits;
 using Otools.Net.Sfe.Api.Security.RightChecks;
@@ -30,6 +31,9 @@ public static class ConnectionFileEndpoints
         its order (`sorted` false) and `hasMore` tells that the next pages read on. A connection whose sign-in the
         provider no longer accepts answers 409 `connection-needs-reconnecting`; the provider asking to wait, 429
         `connection-rate-limited` with `Retry-After`; the provider unreachable, 502 `connection-unavailable`.
+        `nameFilter` keeps only the items whose name contains that text, as in `GET api/browse` (from the index, it
+        ignores accents only on SQL Server, as the search does); a folder read from the provider is then read until
+        a page of matches is found.
         """;
 
     private const string PropertiesDescription = """
@@ -87,6 +91,8 @@ public static class ConnectionFileEndpoints
     {
         if (RemotePaths.Normalize(query.Path) is not { } path)
             return TypedResults.NotFound();
+        if (query.NameFilter?.Length > NameFilter.MaxLength)
+            return BrowseEndpoints.NameFilterTooLong();
         var (open, answer) = await files.OpenAsync(id, Rights.Browse, cancellationToken);
         if (open is null)
             return answer!;
@@ -99,7 +105,10 @@ public static class ConnectionFileEndpoints
         var sort = Enum.TryParse<SortField>(query.Sort, ignoreCase: true, out var parsed) ? parsed : SortField.Name;
         var page = browse.Options.CurrentValue.Browse;
         var limit = Math.Clamp(query.Limit ?? page.DefaultPageSize, 1, Math.Max(1, page.MaxPageSize));
-        var asked = new RemoteListingQuery(id, path, Math.Max(0, query.Offset), limit, sort, query.Desc);
+        var asked = new RemoteListingQuery(id, path, Math.Max(0, query.Offset), limit, sort, query.Desc)
+        {
+            Names = NameFilter.Of(query.NameFilter),
+        };
         var request = new ConnectionBrowseRequest(open, here, asked, open.Folders.ListingFilterOf(path, here));
         return await ConnectionBrowsing.PageAsync(request, files, browse, cancellationToken);
     }

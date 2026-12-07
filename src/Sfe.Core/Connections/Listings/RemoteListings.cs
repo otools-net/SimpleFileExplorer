@@ -6,7 +6,9 @@ namespace Otools.Net.Sfe.Core.Connections.Listings;
 /// Pages of a connection's folders. Providers list in their own order and page size, so sorting needs the whole
 /// folder: the first page (offset 0) reads it once into a snapshot and sorts it, the next pages are taken from it
 /// while it is recent. A folder of more than <see cref="MaxItems"/> items is listed in the provider's order with
-/// sorting off; its snapshot keeps a window of at most that many items and reads forward as the pages go.
+/// sorting off; its snapshot keeps a window of at most that many items and reads forward as the pages go. A name
+/// filter (<see cref="RemoteListingQuery.Names"/>) has snapshots of its own, holding only the items it keeps: the
+/// provider's pages are read until that many match (all of them for a text that matches few).
 /// </summary>
 /// <remarks>
 /// Memory: at most <see cref="MaxSnapshots"/> snapshots of at most <see cref="MaxItems"/> items, whatever the number
@@ -51,7 +53,7 @@ public sealed class RemoteListings(TimeProvider clock, int maxItems = RemoteList
         if (filter?.Only is { } only)
             return await ListOnlyAsync(storage, query, only.Where(filter.Shows).ToList(), cancellationToken);
 
-        var key = new RemoteSnapshotKey(query.ConnectionId, query.Path, query.Sort, query.Descending);
+        var key = KeyOf(query);
         var snapshot = Take(key);
         await snapshot.Gate.WaitAsync(cancellationToken);
         try
@@ -78,7 +80,7 @@ public sealed class RemoteListings(TimeProvider clock, int maxItems = RemoteList
     /// </summary>
     public bool Holds(RemoteListingQuery query)
     {
-        var key = new RemoteSnapshotKey(query.ConnectionId, query.Path, query.Sort, query.Descending);
+        var key = KeyOf(query);
         lock (_gate)
             return _snapshots.Any(s => s.Key == key && s.Read != default && clock.GetUtcNow() - s.Read <= Lifetime);
     }
@@ -89,6 +91,9 @@ public sealed class RemoteListings(TimeProvider clock, int maxItems = RemoteList
         lock (_gate)
             _snapshots.RemoveAll(s => s.Key.ConnectionId == connectionId);
     }
+
+    private static RemoteSnapshotKey KeyOf(RemoteListingQuery query) =>
+        new(query.ConnectionId, query.Path, query.Sort, query.Descending, query.Names?.Text);
 
     private bool MustReadAnew(RemoteSnapshot snapshot, RemoteListingQuery query, ListingFilter? filter) =>
         query.Offset == 0
@@ -108,6 +113,8 @@ public sealed class RemoteListings(TimeProvider clock, int maxItems = RemoteList
         var items = new List<RemoteItem>();
         foreach (var name in names)
         {
+            if (query.Names is { } filter && !filter.Matches(name))
+                continue;
             if (await storage.GetAsync(RemotePaths.Combine(query.Path, name), cancellationToken) is { } item)
                 items.Add(item);
         }
@@ -142,7 +149,7 @@ public sealed class RemoteListings(TimeProvider clock, int maxItems = RemoteList
         do
         {
             var page = await storage.ListAsync(snapshot.Key.Path, cursor, cancellationToken);
-            items.AddRange(page.Items);
+            items.AddRange(snapshot.Kept(page.Items));
             cursor = page.Cursor;
         } while (cursor is not null && items.Count < maxItems);
 
@@ -164,8 +171,9 @@ public sealed class RemoteListings(TimeProvider clock, int maxItems = RemoteList
         while (snapshot.Cursor is { } cursor && snapshot.Start + snapshot.Items.Count < wanted.End)
         {
             var page = await storage.ListAsync(snapshot.Key.Path, cursor, cancellationToken);
-            snapshot.Items.AddRange(page.Items);
-            snapshot.Folders += page.Items.Count(i => i.IsFolder);
+            var kept = snapshot.Kept(page.Items);
+            snapshot.Items.AddRange(kept);
+            snapshot.Folders += kept.Count(i => i.IsFolder);
             snapshot.Cursor = page.Cursor;
             var over = Math.Min(snapshot.Items.Count - maxItems, wanted.From - snapshot.Start);
             // The oldest items leave the window: asking for them again reads the folder anew.
