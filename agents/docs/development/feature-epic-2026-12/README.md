@@ -59,7 +59,7 @@ the same as B7's "audio cover art" and is done there, not twice.
 
 - At most **3 sub-agents** at a time (owner, 2026-12-05; 2 before), a fresh one per feature (or per step when a
   feature is large). Each works in
-  its own worktree: `git worktree add -b epic-<x> <tmp>/sfe-wt-<x> edge`, commits there as `dev@otools.net` with
+  its own worktree: `git worktree add -b epic-<x> <tmp>/sfe-wt-<x> pre-release`, commits there as `dev@otools.net` with
   `claude: <summary>` messages, and never edits this folder, `AGENTS.md` or the indexes the coordinator owns.
 - **Never two schema changes to one database at once**: the index database (`SfeDbContext`, per space) and the
   accounts database (`AccessDbContext`) have their own migrations and snapshots, so a batch may hold one step of each,
@@ -69,8 +69,12 @@ the same as B7's "audio cover art" and is done there, not twice.
 - **Clean room:** an agent's prompt carries the step's functional description from this folder and the line
   "do not open the source of other projects (`<tmp>/sfe-research/` or online)"; it builds from SFE's code and public
   specifications only ([clean-room](../clean-room.md)).
-- The coordinator rebases each branch on `edge` (`CHANGELOG.md` conflicts are expected: keep both), fast-forwards
-  `edge`, ticks the steps here, runs the full suites on the combined `edge`, and removes the worktree and branch.
+- The coordinator rebases each branch on `pre-release` (`CHANGELOG.md` conflicts are expected: keep both),
+  fast-forwards `pre-release`, ticks the steps here, runs the full suites on the combined `pre-release`, and removes
+  the worktree and branch.
+- **Branch (owner, 2026-12-07):** the epic's work lives on the local branch **`pre-release`**, not on `edge`: the 221
+  commits made on `edge` up to `2fd3987b` were moved there, and `edge` went back to `origin/edge` (`2400fffd`). New
+  work from `origin/edge` is merged into `pre-release` before a batch starts. Nothing is pushed unless the owner asks.
 - **Agents never run `wsl --shutdown`, `wsl --terminate` or `docker desktop stop`**, even where a tool's README says
   to: the other agent may be using WSL or Docker, and shutting WSL down under a running Docker Desktop crashes its
   WSL integration (2026-12-04). The coordinator shuts both down when the batch is integrated.
@@ -140,7 +144,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 
 ## Decisions
 
-- 2026-12-04 (owner): for this epic, sessions and their agents **commit without asking** (on `edge` and on
+- 2026-12-04 (owner): for this epic, sessions and their agents **commit without asking** (on `edge`, `pre-release` and on
   `epic-*` branches); pushing still needs the owner's word.
 - 2026-12-04 (coordinator): favourites and ratings are **per account**, in their own table, not tags (a tag is
   shared by the space; a favourite is personal). A space-wide rating is left for later. **Replaced 2026-12-05.**
