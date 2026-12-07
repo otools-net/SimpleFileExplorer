@@ -103,9 +103,9 @@ and past the middle, or ended; `PUT me/playback` and `me/playback/batch` (≤ 10
   basic auth with an access token as password; right `files.opds`; tested with KOReader. Docs.~~
   Not built (owner, 2026-12-07).
 
-## C6. Casting and TV — M
+## C6. Casting and TV — not built (owner: C6.1 2026-12-07, C6.2 2026-12-05)
 
-- [ ] **C6.1 Remote Playback API and AirPlay** (`x-webkit-airplay`) on the video element, with external-player file
-  tokens so the TV can fetch; no Google Cast SDK ([fully-local](../fully-local.md)).
+- [ ] ~~**C6.1 Remote Playback API and AirPlay** (`x-webkit-airplay`) on the video element, with external-player file
+  tokens so the TV can fetch; no Google Cast SDK ([fully-local](../fully-local.md)).~~ Not built (owner, 2026-12-07).
 - [ ] ~~**C6.2 DLNA/UPnP media server**~~ not built (owner, 2026-12-05). SSDP discovery, a read-only content directory
   for one chosen folder, opt-in, Local mode only.
