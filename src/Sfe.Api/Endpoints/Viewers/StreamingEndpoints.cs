@@ -20,7 +20,8 @@ public static class StreamingEndpoints
     private const string PlayVideoStreamDescription = """
         For browsers that can't play the file itself. The response has no length and no ranges: to seek, ask
         again with another `t` (its times start at 0 there). `id` names the player: a new request with the same
-        `id` stops its earlier stream. 503 while the server converts `Streaming:MaxStreams` videos already.
+        `id` stops its earlier stream. `audio` picks the sound track (from 0, as `videos/tracks` lists them; the
+        first by default). 503 while the server converts `Streaming:MaxStreams` videos already.
         """;
 
     /// <summary>Maps the streaming routes (<c>/streaming</c>…).</summary>
@@ -77,12 +78,11 @@ public static class StreamingEndpoints
     private static async Task<Results<PushStreamHttpResult, NotFound, ForbidHttpResult, ProblemHttpResult>> PlayAsync(
         [AsParameters] StreamingServices services,
         HttpContext context,
-        string path,
-        double t = 0,
-        string? id = null
+        [AsParameters] StreamPlayQuery query
     )
     {
         var (streamer, paths, current, _) = services;
+        var path = query.Path;
         var state = await current.GetAsync();
         if (!state.Has(Rights.ViewFiles))
             return TypedResults.Forbid();
@@ -99,8 +99,9 @@ public static class StreamingEndpoints
             context.Connection.RemoteIpAddress?.ToString()
         );
         // The player's id, kept apart per account: one viewer can't stop another's stream.
-        var client = string.IsNullOrEmpty(id) ? null : $"{state.User?.Id}:{id}";
-        if (streamer.TryBegin(path, probe, double.IsFinite(t) ? t : 0, viewer, client) is not { } stream)
+        var client = string.IsNullOrEmpty(query.Id) ? null : $"{state.User?.Id}:{query.Id}";
+        var start = double.IsFinite(query.T) ? query.T : 0;
+        if (streamer.TryBegin(path, probe, (start, query.Audio), viewer, client) is not { } stream)
         {
             return TypedResults.Problem(
                 "The server is converting as many videos as it may at once: try again when one has ended.",

@@ -7,6 +7,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Sound tracks in the video player**: when a video has several sound tracks (two languages, a commentary), the new
+  **Audio and subtitles** button lists them, and you can choose the one to hear. A browser plays only the sound track
+  that the file marks as its default, so the player then plays the server's conversion of the video with the track that you chose. This is
+  offered when the server can convert videos. For programs that use the API, `GET api/v1/streaming/play` takes the
+  new `audio` parameter.
 - **Chapters in the video player**: when a video of the library has chapters, the seek bar shows where each chapter
   starts, and the time above the bar names the chapter that you point at. The new **Chapters** button lists the
   chapters, and a click on one goes to its start. SFE reads the chapters with ffmpeg when a video is opened and keeps

@@ -1,4 +1,4 @@
-import { linkedSignal } from '@angular/core';
+import { linkedSignal, untracked } from '@angular/core';
 import { VideoStream } from '../core/config.service';
 import { StreamProbe } from '../core/models/config.models';
 
@@ -17,6 +17,8 @@ export interface PlayerSourceHost {
     src(): string;
     stream(): VideoStream | null;
     startAt(): number;
+    /** The sound track a conversion plays (from 0; null: the first). */
+    audio?(): number | null;
     /** The new source is being waited for. */
     waiting(): void;
     /** The browser can't play the video; `converted`: the server's conversion failed too. */
@@ -38,7 +40,11 @@ export class PlayerSource {
     readonly playback = linkedSignal((): Playback => {
         const stream = this.host.stream();
         return stream?.always
-            ? { url: stream.url(this.host.startAt()), offset: this.host.startAt(), streamed: true }
+            ? {
+                  url: untracked(() => this.streamUrl(stream, this.host.startAt())),
+                  offset: this.host.startAt(),
+                  streamed: true,
+              }
             : { url: this.host.src(), offset: 0, streamed: false };
     });
 
@@ -110,7 +116,16 @@ export class PlayerSource {
         this.setStreamLength(probe);
         this.started = true;
         this.resume = playing;
-        this.playback.set({ url: stream.url(start), offset: start, streamed: true });
+        this.playback.set({ url: this.streamUrl(stream, start), offset: start, streamed: true });
+    }
+
+    /**
+     * Plays the sound track the host now names: a conversion asks again from where it is; the file switches to the
+     * conversion (a browser plays the file's own track only).
+     */
+    changeAudio(): void {
+        if (this.playback().streamed) this.restartStream(this.currentTime());
+        else void this.useStream();
     }
 
     /** The file can't be played: the server's conversion takes over when it offers one. */
@@ -168,8 +183,14 @@ export class PlayerSource {
         const stream = this.host.stream();
         if (!stream) return;
         this.resume ||= !this.host.video().paused;
-        this.playback.set({ url: stream.url(start), offset: start, streamed: true });
+        this.playback.set({ url: this.streamUrl(stream, start), offset: start, streamed: true });
         this.host.waiting();
+    }
+
+    /** The conversion from `start`, with the sound track the host names, if it names one. */
+    private streamUrl(stream: VideoStream, start: number): string {
+        const audio = this.host.audio?.() ?? null;
+        return audio === null ? stream.url(start) : stream.url(start, audio);
     }
 
     private setStreamLength(probe: StreamProbe | null): void {

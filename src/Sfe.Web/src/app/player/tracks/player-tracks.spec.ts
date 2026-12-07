@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LibraryItem } from '../../core/models/models';
+import { VideoStream } from '../../core/config.service';
 import { ApiMock, item, loadConfig, mockApi, settle, testProviders } from '../../../testing/fakes';
 import { ContextMenuComponent } from '../../menus/context-menu';
 import { VideoPlayerComponent } from '../video-player.component';
@@ -10,11 +11,23 @@ import { VideoDetails } from './video-tracks.models';
 
 @Component({
     imports: [VideoPlayerComponent, ContextMenuComponent],
-    template: `<sfe-video-player src="api/v1/files/raw?path=film.mkv" [playbackOf]="file()" /><sfe-context-menu />`,
+    template: `<sfe-video-player
+            src="api/v1/files/raw?path=film.mkv"
+            [playbackOf]="file()"
+            [stream]="stream()"
+        /><sfe-context-menu />`,
 })
 class HostComponent {
     readonly file = signal<LibraryItem | null>(null);
+    readonly stream = signal<VideoStream | null>(null);
 }
+
+/** The server's conversion, its address naming the position and the sound track. */
+const STREAM: VideoStream = {
+    always: false,
+    url: (start, audio) => `api/v1/streaming/play?t=${start}&audio=${audio}`,
+    probe: async () => ({ duration: 100, transcoded: true }),
+};
 
 const DETAILS: VideoDetails = {
     duration: 100,
@@ -22,7 +35,10 @@ const DETAILS: VideoDetails = {
         { start: 0, end: 40, title: 'Opening' },
         { start: 40, end: 100, title: null },
     ],
-    audio: [],
+    audio: [
+        { index: 0, codec: 'ac3', language: 'eng', title: 'Original', channels: '5.1(side)', default: true },
+        { index: 1, codec: 'aac', language: null, title: null, channels: null, default: false },
+    ],
     subtitles: [],
     subtitleFiles: [],
 };
@@ -33,9 +49,12 @@ describe('A video’s chapters in the player', () => {
     const element = () => fixture.nativeElement as HTMLElement;
     const video = () => element().querySelector('video') as HTMLVideoElement;
 
-    async function open(file: LibraryItem | null): Promise<void> {
+    const menuEntries = () => [...document.querySelectorAll<HTMLElement>('.item-menu-entry')];
+
+    async function open(file: LibraryItem | null, stream: VideoStream | null = null): Promise<void> {
         fixture = TestBed.createComponent(HostComponent);
         fixture.componentInstance.file.set(file);
+        fixture.componentInstance.stream.set(stream);
         await settle();
         Object.defineProperty(video(), 'duration', { value: 100, configurable: true });
         video().dispatchEvent(new Event('durationchange'));
@@ -65,11 +84,31 @@ describe('A video’s chapters in the player', () => {
 
         element().querySelector<HTMLButtonElement>('button[aria-label="Chapters"]')!.click();
         await settle();
-        const entries = [...document.querySelectorAll<HTMLElement>('.item-menu-entry')];
+        const entries = menuEntries();
         expect(entries.map((entry) => entry.textContent?.trim())).toEqual(['1. Opening', 'Chapter 2']);
         entries[1].click();
         await settle();
         expect(video().currentTime).toBe(40);
+    });
+
+    it('plays another sound track through the server’s conversion, from where the video is', async () => {
+        await open(item('Films/film.mkv'));
+        expect(element().querySelector('button[aria-label="Audio and subtitles"]')).toBeNull();
+
+        await open(item('Films/film.mkv'), STREAM);
+        video().currentTime = 12;
+        element().querySelector<HTMLButtonElement>('button[aria-label="Audio and subtitles"]')!.click();
+        await settle();
+        const entries = menuEntries();
+        expect(entries.map((entry) => entry.textContent?.trim())).toEqual([
+            'English · Original · 5.1(side)',
+            'Sound track 2',
+        ]);
+        expect(entries[0].querySelector('use')?.getAttribute('href')).toContain('check');
+
+        entries[1].click();
+        await settle();
+        expect(video().getAttribute('src')).toBe('api/v1/streaming/play?t=12&audio=1');
     });
 
     it('asks nothing for a video outside the library', async () => {

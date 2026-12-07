@@ -154,12 +154,26 @@
                 type="button"
                 class="player-button"
                 [sfeOverflowItem]="more.chapters"
-                [title]="tracks.chaptersEntry().title"
-                [attr.aria-label]="tracks.chaptersEntry().label"
+                [title]="tracks.texts.chaptersHint()"
+                [attr.aria-label]="tracks.texts.chapters()"
                 aria-haspopup="menu"
                 (click)="tracks.toggleMenu(more.chapters(), chaptersButton); showControls()"
             >
                 <svg sfeIcon="list"></svg>
+            </button>
+        }
+        @if (tracks.hasChoices()) {
+            <button
+                #tracksButton
+                type="button"
+                class="player-button"
+                [sfeOverflowItem]="more.tracks"
+                [title]="tracks.texts.tracksHint()"
+                [attr.aria-label]="tracks.texts.tracks()"
+                aria-haspopup="menu"
+                (click)="tracks.toggleMenu(more.tracks(), tracksButton); showControls()"
+            >
+                <svg sfeIcon="audio"></svg>
             </button>
         }
         @if (stream() && !playback().streamed) {

@@ -4,7 +4,8 @@ Code: `src/Sfe.Core/Streaming/` (`VideoStreamer`, `VideoStreams`), `Thumbnails/F
 `api/streaming/*`; client `ConfigService.videoStream(path)`, `VideoPlayerComponent`.
 
 - `Sfe:Streaming` (`Mode` Off/Fallback/Always is per library, the rest server keys).
-- `GET api/streaming/play?path=&t=&id=` (`files.stream` + `files.view`) runs ffmpeg from `-ss t` into the response
+- `GET api/streaming/play?path=&t=&id=&audio=` (`files.stream` + `files.view`; `audio`: the sound track,
+  [video-tracks](video-tracks.md)) runs ffmpeg from `-ss t` into the response
   (H.264/AAC fragmented MP4, `Accept-Ranges: none`, no length); H.264 8-bit 4:2:0 is copied when `CopyVideo`.
 - `VideoStreams` is a root singleton handed to each library (like `FfmpegLimits`): it counts `MaxStreams` over every
   library and a new request with the same `{user}:{id}` stops that player's previous stream (seeks race the browser's

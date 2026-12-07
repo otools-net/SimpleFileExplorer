@@ -162,6 +162,7 @@ export class VideoPlayerComponent {
         src: () => this.src(),
         stream: () => this.stream(),
         startAt: () => this.startAt() || this.kept.from(),
+        audio: () => this.tracks.audioToPlay(),
         waiting: () => this.waiting.set(true),
         unsupported: (converted) => this.unsupported.emit(converted),
         timeChanged: () => this.updateTime(),
@@ -173,6 +174,8 @@ export class VideoPlayerComponent {
         path: () => this.playbackOf()?.path ?? null,
         currentTime: () => this.currentTime(),
         seekTo: (seconds) => this.source.seekTo(seconds),
+        canConvert: () => Boolean(this.stream()),
+        changeAudio: () => this.source.changeAudio(),
     });
     /** What the video element plays: the file, or the conversion from `offset` seconds into the video. */
     protected readonly playback = this.source.playback;
@@ -195,6 +198,7 @@ export class VideoPlayerComponent {
         saveFrame: (): MenuEntry => saveFrameEntry(() => this.saveFrame()),
         cinema: (): MenuEntry => cinemaEntry(this.cinema(), () => this.toggleCinema()),
         chapters: (): MenuEntry => this.tracks.chaptersEntry(),
+        tracks: (): MenuEntry => this.tracks.tracksEntry(),
     };
 
     /** While a run of seek taps is going on. */

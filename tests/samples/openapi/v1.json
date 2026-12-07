@@ -5453,7 +5453,7 @@
           "Streaming"
         ],
         "summary": "A video converted by ffmpeg while it plays (H.264 and AAC in fragmented MP4), from `t` seconds.",
-        "description": "For browsers that can't play the file itself. The response has no length and no ranges: to seek, ask\nagain with another `t` (its times start at 0 there). `id` names the player: a new request with the same\n`id` stops its earlier stream. 503 while the server converts `Streaming:MaxStreams` videos already.",
+        "description": "For browsers that can't play the file itself. The response has no length and no ranges: to seek, ask\nagain with another `t` (its times start at 0 there). `id` names the player: a new request with the same\n`id` stops its earlier stream. `audio` picks the sound track (from 0, as `videos/tracks` lists them; the\nfirst by default). 503 while the server converts `Streaming:MaxStreams` videos already.",
         "operationId": "PlayVideoStream",
         "parameters": [
           {
@@ -5482,6 +5482,19 @@
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "audio",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 0
             }
           }
         ],

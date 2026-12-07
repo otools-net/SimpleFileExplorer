@@ -124,6 +124,31 @@ public sealed class VideoTrackTests : VideoTestBase
     }
 
     [TestMethod]
+    public async Task TheSecondSoundTrackPlaysConvertedWhenAsked()
+    {
+        await AddVideoAsync(TracksSample, "Films/film.mkv");
+        var admin = await ApiClients.SetUpAsync(Factory(), TestContext.CancellationToken);
+
+        foreach (var audio in new[] { 1, 7 })
+        {
+            using var response = await admin.GetAsync(
+                $"{V1}/streaming/play?path=Films/film.mkv&audio={audio}&id=test",
+                HttpCompletionOption.ResponseHeadersRead,
+                TestContext.CancellationToken
+            );
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, $"audio={audio}");
+            await using var body = await response.Content.ReadAsStreamAsync(TestContext.CancellationToken);
+            var head = new byte[8];
+            await body.ReadExactlyAsync(head, TestContext.CancellationToken);
+            Assert.AreEqual(
+                "ftyp",
+                System.Text.Encoding.ASCII.GetString(head, 4, 4),
+                "A track that isn't there plays the first"
+            );
+        }
+    }
+
+    [TestMethod]
     public async Task WithoutFfmpegAVideoHasNoTracksButItsSubtitleFiles()
     {
         Library.AddFile("Films/film.mkv", 100);

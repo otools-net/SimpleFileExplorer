@@ -10,10 +10,12 @@ namespace Otools.Net.Sfe.Core.Streaming;
 /// <param name="Lease">Its place among the streams running; disposed when it ends.</param>
 /// <param name="Cached">A connection's file in the connections' cache, held until the stream ends; null for a file
 /// of the library.</param>
+/// <param name="Audio">The sound track played, counted among the sound tracks from 0.</param>
 public sealed record VideoStream(
     string FullPath,
     double Start,
     bool Transcoded,
     VideoStreams.Lease Lease,
-    Connections.Previews.CachedContent? Cached = null
+    Connections.Previews.CachedContent? Cached = null,
+    int Audio = 0
 );

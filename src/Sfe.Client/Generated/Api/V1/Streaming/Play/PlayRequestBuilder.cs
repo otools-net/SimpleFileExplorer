@@ -21,7 +21,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Streaming.Play
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public PlayRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/streaming/play?path={path}{&id*,t*}", pathParameters)
+        public PlayRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/streaming/play?path={path}{&audio*,id*,t*}", pathParameters)
         {
         }
         /// <summary>
@@ -29,11 +29,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Streaming.Play
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public PlayRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/streaming/play?path={path}{&id*,t*}", rawUrl)
+        public PlayRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/streaming/play?path={path}{&audio*,id*,t*}", rawUrl)
         {
         }
         /// <summary>
-        /// For browsers that can&apos;t play the file itself. The response has no length and no ranges: to seek, askagain with another `t` (its times start at 0 there). `id` names the player: a new request with the same`id` stops its earlier stream. 503 while the server converts `Streaming:MaxStreams` videos already.
+        /// For browsers that can&apos;t play the file itself. The response has no length and no ranges: to seek, askagain with another `t` (its times start at 0 there). `id` names the player: a new request with the same`id` stops its earlier stream. `audio` picks the sound track (from 0, as `videos/tracks` lists them; thefirst by default). 503 while the server converts `Streaming:MaxStreams` videos already.
         /// </summary>
         /// <returns>A <see cref="Stream"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -51,7 +51,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Streaming.Play
             return await RequestAdapter.SendPrimitiveAsync<Stream>(requestInfo, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// For browsers that can&apos;t play the file itself. The response has no length and no ranges: to seek, askagain with another `t` (its times start at 0 there). `id` names the player: a new request with the same`id` stops its earlier stream. 503 while the server converts `Streaming:MaxStreams` videos already.
+        /// For browsers that can&apos;t play the file itself. The response has no length and no ranges: to seek, askagain with another `t` (its times start at 0 there). `id` names the player: a new request with the same`id` stops its earlier stream. `audio` picks the sound track (from 0, as `videos/tracks` lists them; thefirst by default). 503 while the server converts `Streaming:MaxStreams` videos already.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -78,11 +78,15 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Streaming.Play
             return new global::Otools.Net.Sfe.Client.Generated.Api.V1.Streaming.Play.PlayRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// For browsers that can&apos;t play the file itself. The response has no length and no ranges: to seek, askagain with another `t` (its times start at 0 there). `id` names the player: a new request with the same`id` stops its earlier stream. 503 while the server converts `Streaming:MaxStreams` videos already.
+        /// For browsers that can&apos;t play the file itself. The response has no length and no ranges: to seek, askagain with another `t` (its times start at 0 there). `id` names the player: a new request with the same`id` stops its earlier stream. `audio` picks the sound track (from 0, as `videos/tracks` lists them; thefirst by default). 503 while the server converts `Streaming:MaxStreams` videos already.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class PlayRequestBuilderGetQueryParameters 
         {
+            #pragma warning disable CS1591
+            [QueryParameter("audio")]
+            public int? Audio { get; set; }
+            #pragma warning restore CS1591
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
             #pragma warning disable CS1591

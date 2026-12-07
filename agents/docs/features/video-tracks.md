@@ -16,8 +16,8 @@ chapters are `data:` URLs in `media.json`). User docs: `docs/user-guide/video-pl
   or sound/subtitle stream seen (video, data and attachment streams reset it, so a font's title is no one's); the
   container's own title comes before any chapter and is dropped.
 - A track's `index` counts the tracks **of its kind** from 0, as ffmpeg's `0:a:N` / `0:s:N` specifiers do (a cover
-  picture or a data stream doesn't shift them). Transport streams print the stream id (`[0x1100]`) next to the language; the regex takes the id
-  before or after the language. `und` = no language. `default` / `forced` come from `(default)` / `(forced)`.
+  picture or a data stream doesn't shift them). Transport streams print the stream id (`[0x1100]`) next to the
+  language; the regex takes the id before or after the language. `und` = no language. `default` / `forced` come from `(default)` / `(forced)`.
 - Bounds: 500 chapters, 32 tracks of each kind, 120 characters per title (`VideoTracksParser.Max…`).
 - `text` subtitles: the formats ffmpeg turns into WebVTT (subrip, ass/ssa, webvtt, mov_text, …); pictures
   (`hdmv_pgs_subtitle`, `dvd_subtitle`, `dvb_subtitle`) are listed but not offered.
@@ -41,6 +41,15 @@ chapters are `data:` URLs in `media.json`). User docs: `docs/user-guide/video-pl
   placed like the thumb's centre (`7px` inset, `10px` on coarse pointers). The preview names the chapter
   (`SeekPreviewElements.caption`). The **Chapters** button is an overflow item whose list opens in the app's
   `ContextMenu` (`PlayerTracks.toggleMenu`), so it works in full screen like the "⋯".
+- **Sound tracks** (C3.2): `play?audio=N` (`StreamPlayQuery`) maps `0:a:N?` and copies the track when it is AAC
+  (`VideoProbe.AudioCodecs`, every sound track's codec, ≤ 32; a number that isn't a track plays the first).
+  `VideoStreamer.Arguments(input, StreamAsk(Start, Transcoded, Audio), probe, settings)`. The client's
+  `PlayerTracks.audioToPlay` = the track picked, else the file's `default` one, else the first; null until the tracks
+  are known (then the address carries no `audio`). Picking another track: `PlayerSource.changeAudio` asks the
+  conversion again from where the video is, or switches the file to the conversion (a browser plays only the
+  file's default track; `audioTracks` isn't in Chrome or Firefox). Offered only with a `VideoStream` (streaming on,
+  `files.stream`) and more than one track. `playback` reads the track `untracked`: in `always` mode a pick would
+  otherwise reset the linked signal to the start.
 - Playback speed already existed (0.5×–2×, `PlayerSpeed`): C3 added nothing there.
 - `video-player.component.ts` was at 399 lines: the speed button (`PlayerSpeed`) and the picture's click handlers
   (`PlayerGestures.click/doubleClick/contextMenu`) moved out first (refactoring commits).

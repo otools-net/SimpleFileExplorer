@@ -47,8 +47,11 @@ export interface Urls {
     external(fileUrl: string): string | null;
     /** Name of the external player, for its buttons. */
     externalName: string | null;
-    /** The video converted by the server from `start` seconds (`config.streaming`); `id` names the player asking. */
-    stream(path: string, start: number, id: string): string;
+    /**
+     * The video converted by the server from `start` seconds (`config.streaming`); `id` names the player asking,
+     * `audio` the sound track (from 0; the first when null).
+     */
+    stream(path: string, start: number, id: string, audio?: number | null): string;
 }
 
 /**
@@ -58,8 +61,11 @@ export interface Urls {
 export interface VideoStream {
     /** Every video plays converted, not only those the browser can't play. */
     always: boolean;
-    /** The conversion from `start` seconds on; each player's own (a new one replaces its previous on the server). */
-    url(start: number): string;
+    /**
+     * The conversion from `start` seconds on, with the sound track `audio` (from 0; the first when null); each
+     * player's own (a new one replaces its previous on the server).
+     */
+    url(start: number, audio?: number | null): string;
     /** Whether the server can convert it, and its length; null when it can't. */
     probe(): Promise<StreamProbe | null>;
 }
@@ -126,10 +132,11 @@ export function createUrls(config: ClientConfig, place: ConnectionPlace | null =
                 : template + url;
         },
         externalName: config.externalPlayer?.name ?? null,
-        stream: (path, start, id) => {
+        stream: (path, start, id, audio) => {
             const t = String(Math.max(0, Math.round(start * 1000) / 1000));
             // A connection's route has the connection's id in its path: the player is `player` there.
             const query = new URLSearchParams(place ? { path, t, player: id } : { path, t, id });
+            if (audio && !place) query.set('audio', String(audio));
             return `${base}streaming/play?${query}`;
         },
     };
@@ -240,7 +247,7 @@ export class ConfigService {
         const id = Math.random().toString(36).slice(2) + Date.now().toString(36);
         return {
             always: streaming.always,
-            url: (start) => this.links.stream(path, start, id),
+            url: (start, audio) => this.links.stream(path, start, id, audio),
             probe: () => this.probe(path).catch(() => null),
         };
     }

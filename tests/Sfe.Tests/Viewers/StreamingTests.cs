@@ -86,9 +86,8 @@ public sealed class StreamingTests
         var settings = new StreamingOptions { Quality = 26, MaxHeight = 720 };
         var copied = VideoStreamer.Arguments(
             ["-i", "film.mkv"],
-            61.5,
+            new StreamAsk(61.5, Transcoded: false),
             new VideoProbe(100, "h264", true, "aac"),
-            transcoded: false,
             settings
         );
         CollectionAssert.IsSubsetOf(new[] { "-ss", "61.5", "-i", "film.mkv", "copy", "pipe:1" }, copied);
@@ -98,9 +97,8 @@ public sealed class StreamingTests
 
         var converted = VideoStreamer.Arguments(
             ["-i", "film.avi"],
-            0,
+            new StreamAsk(0, Transcoded: true),
             new VideoProbe(100, "mpeg4", false, "mp3"),
-            transcoded: true,
             settings
         );
         CollectionAssert.DoesNotContain(converted, "-ss", "From the start: no seek");
@@ -110,22 +108,45 @@ public sealed class StreamingTests
 
         var keepSize = VideoStreamer.Arguments(
             ["-i", "film.avi"],
-            0,
+            new StreamAsk(0, Transcoded: true),
             new VideoProbe(100, "mpeg4", false, null),
-            transcoded: true,
             new StreamingOptions { MaxHeight = 0 }
         );
         Assert.AreEqual("scale=-2:trunc(ih/2)*2", keepSize[keepSize.IndexOf("-vf") + 1]);
 
         var soundOnly = VideoStreamer.Arguments(
             ["-i", "song.mkv"],
-            0,
+            new StreamAsk(0, Transcoded: true),
             new VideoProbe(100, null, false, "flac"),
-            transcoded: true,
             settings
         );
         CollectionAssert.Contains(soundOnly, "-vn");
         CollectionAssert.DoesNotContain(soundOnly, "-vf");
+    }
+
+    [TestMethod]
+    public void TheSoundTrackAskedForIsTheOnePlayed()
+    {
+        var probe = VideoStreamer.Parse(
+            """
+              Duration: 00:01:40.00, start: 0.000000, bitrate: 2000 kb/s
+              Stream #0:0(eng): Video: h264 (High), yuv420p(tv, progressive), 1280x720
+              Stream #0:1(eng): Audio: ac3, 48000 Hz, 5.1(side), fltp, 384 kb/s (default)
+              Stream #0:2(fre): Audio: aac (LC), 48000 Hz, stereo, fltp
+            """
+        );
+        CollectionAssert.AreEqual(new[] { "ac3", "aac" }, probe.AudioCodecs!.ToArray());
+        var settings = new StreamingOptions();
+
+        var first = VideoStreamer.Arguments(["-i", "film.mkv"], new StreamAsk(0, true), probe, settings);
+        Assert.AreEqual("0:a:0?", first[first.LastIndexOf("-map") + 1]);
+        CollectionAssert.Contains(first, "192k", "AC-3 is converted to AAC");
+
+        var second = VideoStreamer.Arguments(["-i", "film.mkv"], new StreamAsk(0, true, Audio: 1), probe, settings);
+        Assert.AreEqual("0:a:1?", second[second.LastIndexOf("-map") + 1]);
+        Assert.AreEqual("copy", second[second.IndexOf("-c:a") + 1], "The second track is AAC already: copied");
+        Assert.IsNull(probe.AudioCodecOf(2));
+        Assert.AreEqual(2, probe.AudioCount);
     }
 
     [TestMethod]

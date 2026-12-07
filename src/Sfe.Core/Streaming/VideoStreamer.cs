@@ -67,26 +67,33 @@ public sealed partial class VideoStreamer(
     }
 
     /// <summary>
-    /// Registers the stream of <paramref name="path"/> from <paramref name="start"/> seconds for
-    /// <paramref name="viewer"/>.
+    /// Registers the stream of <paramref name="path"/> from the position asked for <paramref name="viewer"/>.
     /// </summary>
     /// <param name="path">The video, relative to the library root.</param>
     /// <param name="probe">What ffmpeg read of it.</param>
-    /// <param name="start">Position in seconds.</param>
+    /// <param name="asked">Position in seconds, and the sound track played (from 0; another number plays the
+    /// first).</param>
     /// <param name="viewer">Who watches it.</param>
     /// <param name="client">The player asking (it replaces its own earlier stream), when it says.</param>
     /// <returns>Null when the server already converts <see cref="StreamingOptions.MaxStreams"/> videos.</returns>
-    public VideoStream? TryBegin(string path, VideoProbe probe, double start, StreamViewer viewer, string? client)
+    public VideoStream? TryBegin(
+        string path,
+        VideoProbe probe,
+        (double Start, int Audio) asked,
+        StreamViewer viewer,
+        string? client
+    )
     {
         if (!Resolve(path, out var fullPath))
             return null;
 
         var settings = options.CurrentValue.Streaming;
         var transcoded = !(settings.CopyVideo && probe.BrowserPictures);
-        start = Math.Max(0, probe.Duration is { } duration ? Math.Min(start, duration) : start);
+        var start = Math.Max(0, probe.Duration is { } duration ? Math.Min(asked.Start, duration) : asked.Start);
+        var audio = probe.AudioCodecOf(asked.Audio) is null ? 0 : asked.Audio;
         var listed = LibraryPaths.NormalizeRelative(path) ?? path;
         var lease = streams.TryBegin(new StreamStart(client, listed, viewer, start, transcoded), settings.MaxStreams);
-        return lease is null ? null : new VideoStream(fullPath, start, transcoded, lease);
+        return lease is null ? null : new VideoStream(fullPath, start, transcoded, lease, Audio: audio);
     }
 
     /// <summary>
@@ -153,7 +160,8 @@ public sealed partial class VideoStreamer(
         var input = cached is null
             ? await ffmpeg.LibraryInputAsync(stream.FullPath)
             : await ffmpeg.ConnectionInputAsync(cached);
-        var arguments = Arguments(input, stream.Start, probe, stream.Transcoded, options.CurrentValue.Streaming);
+        var asked = new StreamAsk(stream.Start, stream.Transcoded, stream.Audio);
+        var arguments = Arguments(input, asked, probe, options.CurrentValue.Streaming);
         try
         {
             // No time limit: a film plays for hours. The viewer leaving ends it.
@@ -185,16 +193,17 @@ public sealed partial class VideoStreamer(
 
     /// <summary>
     /// The ffmpeg command line converting the video opened by <paramref name="input"/>
-    /// (<see cref="Ffmpeg.LibraryInputAsync"/>) from <paramref name="start"/> seconds to standard output.
+    /// (<see cref="Ffmpeg.LibraryInputAsync"/>) from the position asked to standard output, with the sound track
+    /// asked.
     /// </summary>
     internal static List<string> Arguments(
         IReadOnlyList<string> input,
-        double start,
+        StreamAsk asked,
         VideoProbe probe,
-        bool transcoded,
         StreamingOptions settings
     )
     {
+        var (start, transcoded, audio) = asked;
         List<string> arguments = ["-hide_banner", "-nostdin", "-loglevel", "error"];
         // Before the input: a fast seek (to the key frame before when copying, exact when encoding).
         if (start > 0)
@@ -204,7 +213,7 @@ public sealed partial class VideoStreamer(
             "-map",
             "0:v:0?",
             "-map",
-            "0:a:0?",
+            $"0:a:{audio.ToString(CultureInfo.InvariantCulture)}?",
             "-sn",
             "-dn",
             "-map_metadata",
@@ -242,20 +251,22 @@ public sealed partial class VideoStreamer(
             arguments.AddRange(["-c:v", "copy"]);
         }
 
-        arguments.AddRange(probe.AudioCodec == "aac" ? ["-c:a", "copy"] : ["-c:a", "aac", "-ac", "2", "-b:a", "192k"]);
+        arguments.AddRange(
+            probe.AudioCodecOf(audio) == "aac" ? ["-c:a", "copy"] : ["-c:a", "aac", "-ac", "2", "-b:a", "192k"]
+        );
         arguments.AddRange(["-movflags", "frag_keyframe+empty_moov+default_base_moof", "-f", "mp4", "pipe:1"]);
         return arguments;
     }
 
     /// <summary>
-    /// Reads <see cref="MediaDimensions.ProbeAsync(string, CancellationToken)"/>'s output: duration, then the first
-    /// picture and sound streams.
+    /// Reads <see cref="MediaDimensions.ProbeAsync(string, CancellationToken)"/>'s output: duration, the first
+    /// picture stream and the codec of each sound stream.
     /// </summary>
     internal static VideoProbe Parse(string output)
     {
         var duration = MediaDimensions.ParseDuration(output);
-        string? video = null,
-            audio = null;
+        string? video = null;
+        List<string> audio = [];
         var browserPictures = false;
         foreach (Match stream in StreamLine().Matches(output))
         {
@@ -269,13 +280,13 @@ public sealed partial class VideoStreamer(
                 video = codec;
                 browserPictures = codec == "h264" && BrowserPixelFormat().IsMatch(details);
             }
-            else if (kind == "Audio")
+            else if (kind == "Audio" && audio.Count < VideoProbe.MaxAudioTracks)
             {
-                audio ??= codec;
+                audio.Add(codec);
             }
         }
 
-        return new VideoProbe(duration > 0 ? duration : null, video, browserPictures, audio);
+        return new VideoProbe(duration > 0 ? duration : null, video, browserPictures, audio.FirstOrDefault(), audio);
     }
 
     [GeneratedRegex(@"^\s*Stream #.*?: (?<kind>Video|Audio): (?<codec>\w+)(?<details>.*)$", RegexOptions.Multiline)]

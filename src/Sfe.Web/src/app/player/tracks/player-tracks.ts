@@ -2,7 +2,8 @@ import { afterNextRender, computed, DestroyRef, inject, signal } from '@angular/
 import { Api } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
 import { ContextMenu, MenuEntry } from '../../menus/context-menu';
-import { trackTexts as texts } from './track-texts';
+import { languageName } from './track-names';
+import { trackLabel, trackTexts as texts } from './track-texts';
 import { VideoChapter, VideoDetails } from './video-tracks.models';
 
 /** What the chapters and tracks of a player need from it. */
@@ -12,6 +13,10 @@ export interface PlayerTracksHost {
     /** Where the player is, in seconds. */
     currentTime(): number;
     seekTo(seconds: number): void;
+    /** The server can convert the video (`VideoStream`): only a conversion plays another sound track. */
+    canConvert(): boolean;
+    /** Plays the sound track now chosen (`audioToPlay`). */
+    changeAudio(): void;
 }
 
 /**
@@ -23,12 +28,28 @@ export class PlayerTracks {
     private readonly config = inject(ConfigService);
     private readonly menu = inject(ContextMenu);
     private readonly aborted = new AbortController();
+    /** The texts of the buttons, for the player's template. */
+    readonly texts = texts;
 
     /** What the server said of the video; null until it answered, or when it has nothing to say. */
     readonly details = signal<VideoDetails | null>(null);
     readonly chapters = computed(() => this.details()?.chapters ?? []);
     /** The video's length in seconds, set by the player as it learns it; 0 while unknown. */
     readonly length = signal(0);
+    readonly audio = computed(() => this.details()?.audio ?? []);
+    /** The sound track picked in the menu; null: the file's own choice (its default track). */
+    private readonly audioChosen = signal<number | null>(null);
+    /**
+     * The sound track to play: the one picked, else the one the file marks as default, else the first; null while
+     * the tracks aren't known (the server plays the first).
+     */
+    readonly audioToPlay = computed((): number | null => {
+        const audio = this.audio();
+        if (!audio.length) return null;
+        return this.audioChosen() ?? audio.find((track) => track.default)?.index ?? 0;
+    });
+    /** Audio and subtitles: offered when there is a choice to make. */
+    readonly hasChoices = computed(() => this.audio().length > 1 && this.host.canConvert());
 
     constructor(private readonly host: PlayerTracksHost) {
         afterNextRender(() => void this.load());
@@ -56,6 +77,39 @@ export class PlayerTracks {
             title: texts.chaptersHint(),
             submenu: () => this.chapterEntries(),
         };
+    }
+
+    /** Audio and subtitles › the sound tracks (when the server can convert the video), the one playing checked. */
+    tracksEntry(): MenuEntry {
+        return {
+            id: 'tracks',
+            label: texts.tracks(),
+            icon: 'audio',
+            title: texts.tracksHint(),
+            submenu: () => this.audioEntries(),
+        };
+    }
+
+    private audioEntries(): MenuEntry[] {
+        if (!this.hasChoices()) return [];
+        const playing = this.audioToPlay();
+        return this.audio().map((track) => ({
+            id: `audio-${track.index}`,
+            label: trackLabel(
+                [languageName(track.language), track.title, track.channels],
+                texts.soundTrack(track.index + 1),
+            ),
+            icon: track.index === playing ? 'check' : 'audio',
+            title: texts.soundTrackHint(),
+            group: 'audio',
+            run: () => this.chooseAudio(track.index),
+        }));
+    }
+
+    private chooseAudio(index: number): void {
+        if (index === this.audioToPlay()) return;
+        this.audioChosen.set(index);
+        this.host.changeAudio();
     }
 
     /** Opens (or closes) the list of an entry with a submenu (`chaptersEntry`…) under its button. */
