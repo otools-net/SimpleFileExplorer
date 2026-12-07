@@ -364,7 +364,7 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
 
 - [ ] **Administrators get the write rights by default** (owner, 2026-12-07): `files.upload` and the other write
   rights of `LibraryRights.cs` (now `new([], W, Writable)`) go to the built-in Administrators group; existing installs
-  get them through a `since:` revision (the next free one after C3); user docs (`managing-files.md`,
+  get them through a `since:` revision (28: C3 took 27); user docs (`managing-files.md`,
   `file-management.md`) and the e2e specs that give the right by hand updated; CHANGELOG.
 - [ ] **Line endings**: `* text=auto eol=lf` at the top of `.gitattributes` (the rules below it still win), then
   `git add --renormalize .` and fresh working copies; check that nothing but line endings changes.

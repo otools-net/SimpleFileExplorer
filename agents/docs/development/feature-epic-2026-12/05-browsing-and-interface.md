@@ -55,15 +55,26 @@ real Android/iPhone (install, share sheet, offline, upgrade, virtual directory).
 
 ## E5. Justified grid and tile size slider — S/M
 
-- [ ] **E5.1 Size slider** for every grid, kept per browser.
-- [ ] **E5.2 Justified rows** from the indexed width/height ([resolution](../../features/resolution.md)); unknown
+- [x] **E5.1 Size slider** for every grid, kept per browser.
+  Done 2026-12-07 ([tile-size](../../features/tile-size.md); `c12a2374`): `sfe.tileSize` 60–200 %, `--tile-scale`
+  scales the grid, folder cards and timeline cells; slider in the top bar from 1001 px, in the ⋮ menu below.
+- [x] **E5.2 Justified rows** from the indexed width/height ([resolution](../../features/resolution.md)); unknown
   sizes as squares; works with virtual scrolling and infinite pages.
+  Done 2026-12-07 ([grid-shapes](../../features/grid-shapes.md); `de6c4737`): justified rows from the indexed
+  width/height already existed (no API change); added a **Square tiles** option (`sfe.tileShape`). Unknown shapes keep
+  the folder's typical shape (`--ratio-guess`), not squares.
 
 ## E6. Rubber-band selection and touch gestures — S
 
-- [ ] **E6.1 Rectangle selection** with the mouse, auto-scroll near edges, Ctrl/Shift to add; no clash with drag
+- [x] **E6.1 Rectangle selection** with the mouse, auto-scroll near edges, Ctrl/Shift to add; no clash with drag
   and drop.
-- [ ] **E6.2 Touch**: long-press then slide selects a run; e2e on phones.
+  Done 2026-12-07 ([rubber-band-selection](../../features/rubber-band-selection.md); `8becd81f`, `bbeb9cac`):
+  mouse only, from the listing's empty space; Shift/Ctrl/⌘ add, Esc restores; auto-scroll within 56 px; not in the
+  timeline; lazy chunk `selection-gestures.ts`.
+- [x] **E6.2 Touch**: long-press then slide selects a run; e2e on phones.
+  Done 2026-12-07 ([touch-selection](../../features/touch-selection.md); `f8c95e90`): starts from a long press
+  that changed the selection; sliding back shrinks the run; e2e `holdAndSlide` (Chromium). A real iPhone still to
+  check. First download 966.9 kB.
 
 ## E4. Two panes side by side — M
 

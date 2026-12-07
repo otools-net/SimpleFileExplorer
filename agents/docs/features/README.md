@@ -86,6 +86,10 @@ Listing and getting around:
 | [folder-order](folder-order.md) | an order kept per folder | `FolderOrderService`, `folder-order.service.ts` |
 | [home-folder](home-folder.md) | each account's home folder per space | `HomeFolderService`, `app/library/home-folder/` |
 | [selection-and-keys](selection-and-keys.md) | selection, the selection bar, arrow keys | `ListingStore`, `listing-keys.ts` |
+| [tile-size](tile-size.md) | the grid views' tile size slider, kept per browser | `TileSize`, `TileSizeComponent`, `timeline-layout.ts` |
+| [grid-shapes](grid-shapes.md) | the grid's justified rows from the indexed shapes, or square tiles | `files/grid.css`, `PreviewsService.shapeOf`, `TileShape` |
+| [rubber-band-selection](rubber-band-selection.md) | selecting with a rectangle drawn with the mouse, auto-scroll | `RubberBand`, `ListingSelection.paint`, `selection-gestures.ts` |
+| [touch-selection](touch-selection.md) | a long press then a slide selects a run on phones | `TouchRun`, `ListingSelection.paint`, `holdAndSlide` |
 | [command-palette](command-palette.md) | key registries, the `?` sheet, the Ctrl+K palette | `app/keys/`, `*-key-bindings.ts` |
 | [overflow-menus](overflow-menus.md) | narrow screens: button rows with "⋯", phone layouts | `menus/overflow-row.ts`, `styles/overflow.css` |
 | [context-menu](context-menu.md) | the app's right-click menu | `menus/context-menu.ts`, `ItemMenu`, `FolderMenu` |
@@ -143,6 +147,8 @@ Media, viewers, players:
 | [viewer-follow](viewer-follow.md) | the viewer after its file is renamed, deleted or moved | `ViewerFollow`, `ListingStore.lastEdit` |
 | [picture-editor](picture-editor.md) | browser edits, server saves | `app/editor/`, `Core/Editing/`, `EditorEndpoints` |
 | [video-player](video-player.md) | shared player, size, cinema mode | `app/player/` |
+| [video-tracks](video-tracks.md) | a video's chapters, sound tracks and subtitles in the player | `VideoTracksParser`, `SubtitleExtractor`, `PlayerTracks` |
+| [video-markers](video-markers.md) | markers in videos (own or shared) and the A-B loop | `VideoMarkerService`, `MarkerEndpoints`, `PlayerMarkers` |
 | [audio-player](audio-player.md) | the audio player in the viewer and archives | `AudioPlayerComponent`, `audio-player-texts.ts` |
 | [video-streams](video-streams.md) | ffmpeg conversion while playing | `Core/Streaming/` |
 | [external-player](external-player.md) | external player links, file tokens | `FileLinks`, `PlayerOptions` |

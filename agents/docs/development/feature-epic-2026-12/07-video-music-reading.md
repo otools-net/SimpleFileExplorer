@@ -71,10 +71,25 @@ and past the middle, or ended; `PUT me/playback` and `me/playback/batch` (≤ 10
 
 ## C3. Video tracks, chapters, speed, markers — M
 
-- [ ] **C3.1 Streams and chapters** from ffprobe exposed; chapters on the seek bar.
-- [ ] **C3.2 Audio track choice** through the stream conversion ([video-streams](../../features/video-streams.md)).
-- [ ] **C3.3 Embedded subtitles** extracted to WebVTT by ffmpeg, cached like trickplay; a subtitle menu.
-- [ ] **C3.4 A-B loop and markers.** Markers table (file id, time, label, user or shared) on the trickplay bar.
+- [x] **C3.1 Streams and chapters** from ffprobe exposed; chapters on the seek bar.
+  Done 2026-12-07 ([video-tracks](../../features/video-tracks.md); `5378b427`, no migration): chapters and tracks
+  from `ffmpeg -i` (SFE only finds ffmpeg, not ffprobe); ≤ 500 chapters, 32 tracks a kind, 120-character titles, kept
+  in memory for the last 256 videos; `GET videos/tracks` (`files.view`) also lists `Film.srt`/`Film.vtt` beside the
+  video; chapter gaps and names on the seek bar. Speed was already there (0.5×–2×). Player split first
+  (`PlayerSpeed`, `PlayerGestures`).
+- [x] **C3.2 Audio track choice** through the stream conversion ([video-streams](../../features/video-streams.md)).
+  Done (`eda031b2`): `streaming/play?audio=N` maps `0:a:N?`; picking a track other than the default switches to the
+  conversion from where the video is; offered only with streaming on and more than one track.
+- [x] **C3.3 Embedded subtitles** extracted to WebVTT by ffmpeg, cached like trickplay; a subtitle menu.
+  Done (`45ca2ffb`): `SubtitleExtractor` caches WebVTT under `subtitles/{key}/…`, 2 runs at once; `GET
+  videos/subtitles` (`files.view`); media-captions (lazy) parses, cues on the player's own text track shifted by the
+  conversion's offset; off by default. Left: picture subtitles, `Film.en.srt` names, cache cleaning on delete.
+- [x] **C3.4 A-B loop and markers.** Markers table (file id, time, label, user or shared) on the trickplay bar.
+  Done (`1c2d7e2e`, `073732d8`, index migration `VideoMarkers`; [video-markers](../../features/video-markers.md)):
+  own markers (`account.playback`) or shared (new right `files.markers`, since 27); follow moves, go with deleted
+  files and accounts; Markers panel (a sheet on phones), dots on the seek bar, A-B loop. Fix `b0198a2f`: indexing
+  outside scans retries three times (a 500 found by e2e). Left: renaming in the panel, connections/archives/shares.
+  First download 964.7 kB.
 
 ## C4. Comic and manga reader — S/M
 

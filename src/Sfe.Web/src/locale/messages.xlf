@@ -1116,6 +1116,7 @@
         <note category="location">src/app/library/scan/exclusions-section.component.html:124,125</note>
         <note category="location">src/app/notifications/notifications.component.html:61</note>
         <note category="location">src/app/player/mini/mini-player-texts.ts:44</note>
+        <note category="location">src/app/player/tracks/marker-texts.ts:19</note>
         <note category="location">src/app/tracking/duplicate-group.component.html:16,17</note>
         <note category="location">src/app/tracking/similar-picture-group.component.html:34,35</note>
       </notes>
@@ -1489,7 +1490,7 @@
     <unit id="762864044091656147">
       <notes>
         <note category="location">src/app/access/folder-access.component.html:169,170</note>
-        <note category="location">src/app/library/items/listing.component.ts:101</note>
+        <note category="location">src/app/library/items/listing.component.ts:107</note>
       </notes>
       <segment>
         <source>Folder not found</source>
@@ -4114,7 +4115,7 @@ Space “Holiday photos”
         <note category="location">src/app/account/login-page.component.html:160,161</note>
         <note category="location">src/app/account/login-page.component.html:193,194</note>
         <note category="location">src/app/files/received/received-page.component.html:78,79</note>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:220</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:224</note>
         <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:133</note>
       </notes>
       <segment>
@@ -4993,7 +4994,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/account/password-change-page.component.html:62,63</note>
         <note category="location">src/app/account/second-step-page.component.ts:34,35</note>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:212</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:216</note>
       </notes>
       <segment>
         <source>Sign out</source>
@@ -5554,7 +5555,7 @@ Space “Holiday photos”
         <note category="location">src/app/admin/admin-page.component.html:242</note>
         <note category="location">src/app/dashboard/dashboard-page.component.html:52</note>
         <note category="location">src/app/help/help-page.component.html:6,8</note>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:161,163</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:165,167</note>
       </notes>
       <segment>
         <source>Help</source>
@@ -6001,7 +6002,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/activity/activity-page.component.html:9,10</note>
         <note category="location">src/app/admin/admin-sections-library-media.ts:160</note>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:149</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:153</note>
         <note category="location">src/app/settings/tabs/files-settings.ts:72</note>
       </notes>
       <segment>
@@ -6305,7 +6306,7 @@ Space “Holiday photos”
         <note category="location">src/app/admin/admin-page.component.ts:223</note>
         <note category="location">src/app/dashboard/dashboard-page.component.html:39,40</note>
         <note category="location">src/app/help/help-search.ts:59</note>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:156</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:160</note>
       </notes>
       <segment>
         <source>Administration</source>
@@ -10561,7 +10562,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2542803911675450798">
       <notes>
-        <note category="location">src/app/core/config.service.ts:300</note>
+        <note category="location">src/app/core/config.service.ts:307</note>
         <note category="description">mark of a high-resolution picture or video</note>
       </notes>
       <segment>
@@ -10570,7 +10571,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5139882716411342737">
       <notes>
-        <note category="location">src/app/core/config.service.ts:302,303</note>
+        <note category="location">src/app/core/config.service.ts:309,310</note>
       </notes>
       <segment>
         <source>High resolution: <ph id="0" equiv="size" disp="size"/> (at least <ph id="1" equiv="threshold" disp="threshold"/> pixels on the shorter side).</source>
@@ -10578,7 +10579,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2561517474553080273">
       <notes>
-        <note category="location">src/app/core/config.service.ts:306</note>
+        <note category="location">src/app/core/config.service.ts:313</note>
         <note category="description">mark of a low-resolution picture or video</note>
       </notes>
       <segment>
@@ -10587,7 +10588,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7166715564115939184">
       <notes>
-        <note category="location">src/app/core/config.service.ts:308,309</note>
+        <note category="location">src/app/core/config.service.ts:315,316</note>
       </notes>
       <segment>
         <source>Low resolution: <ph id="0" equiv="size" disp="size"/> (under <ph id="1" equiv="threshold" disp="threshold"/> pixels on the shorter side).</source>
@@ -10613,7 +10614,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/core/feedback/undo-history.ts:60</note>
         <note category="location">src/app/editor/image-editor.dialog.html:22</note>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:82</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:86</note>
       </notes>
       <segment>
         <source>Undo</source>
@@ -10654,6 +10655,7 @@ Space “Holiday photos”
     <unit id="2021928621838842498">
       <notes>
         <note category="location">src/app/core/format.ts:10</note>
+        <note category="location">src/app/player/tracks/marker-texts.ts:24</note>
         <note category="description">size unit, bytes</note>
       </notes>
       <segment>
@@ -10738,7 +10740,7 @@ Space “Holiday photos”
     <unit id="6570363013146073520">
       <notes>
         <note category="location">src/app/dashboard/dashboard-page.component.html:9,10</note>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:138</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:142</note>
         <note category="location">src/app/settings/tabs/browsing-settings.ts:51</note>
       </notes>
       <segment>
@@ -10780,7 +10782,7 @@ Space “Holiday photos”
     <unit id="1104901375659860006">
       <notes>
         <note category="location">src/app/dashboard/dashboard-page.component.html:49,50</note>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:160</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:164</note>
       </notes>
       <segment>
         <source>Open the help in a new tab: how to use SFE, its settings and its words.</source>
@@ -12483,6 +12485,7 @@ Space “Holiday photos”
         <note category="location">src/app/library/phone-link/phone-link.dialog.ts:22,23</note>
         <note category="location">src/app/library/topbar/search-help.dialog.html:59,60</note>
         <note category="location">src/app/library/viewer/viewer.component.html:76</note>
+        <note category="location">src/app/player/tracks/marker-texts.ts:7</note>
         <note category="location">src/app/share/share-viewer.component.html:36</note>
         <note category="location">src/app/shared/sheet.component.ts:28</note>
         <note category="location">src/app/sync/sync-dry-run.component.ts:38,39</note>
@@ -13764,7 +13767,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/files/commands/organising-commands.ts:146</note>
         <note category="location">src/app/library/folder-menu.ts:311</note>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:118</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:122</note>
       </notes>
       <segment>
         <source>Scans and previews…</source>
@@ -13774,7 +13777,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/files/commands/organising-commands.ts:148,149</note>
         <note category="location">src/app/library/folder-menu.ts:313,314</note>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:114,115</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:118,119</note>
       </notes>
       <segment>
         <source>Keep this folder out of scans, trickplay or thumbnails, for everyone using this space.</source>
@@ -18547,7 +18550,7 @@ Space “Holiday photos”
     <unit id="5474901734608805094">
       <notes>
         <note category="location">src/app/formats/epub/epub-view.component.html:37</note>
-        <note category="location">src/app/library/topbar/topbar.component.html:27</note>
+        <note category="location">src/app/library/topbar/topbar.component.html:30</note>
       </notes>
       <segment>
         <source>Layout</source>
@@ -18728,7 +18731,7 @@ Space “Holiday photos”
     <unit id="4088802997354529592">
       <notes>
         <note category="location">src/app/formats/flash/flash-view.component.html:68,69</note>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:175</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:179</note>
         <note category="location">src/app/library/viewer/slideshow/slideshow.component.html:80,81</note>
         <note category="location">src/app/player/player-texts.ts:22</note>
       </notes>
@@ -21261,7 +21264,7 @@ Space “Holiday photos”
     <unit id="5519250633997517497">
       <notes>
         <note category="location">src/app/health/health-page.component.html:9,10</note>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:143</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:147</note>
         <note category="location">src/app/library/topbar/search-help.dialog.ts:120</note>
       </notes>
       <segment>
@@ -21480,7 +21483,7 @@ Space “Holiday photos”
     <unit id="6814295386768519176">
       <notes>
         <note category="location">src/app/keys/sheet/key-sheet-texts.ts:20</note>
-        <note category="location">src/app/library/topbar/topbar.component.ts:24</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:25</note>
         <note category="description">keys of the timeline view</note>
       </notes>
       <segment>
@@ -22263,7 +22266,7 @@ Space “Holiday photos”
     <unit id="7005745151564974365">
       <notes>
         <note category="location">src/app/keys/sheet/key-sheet.component.html:3,4</note>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:167</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:171</note>
       </notes>
       <segment>
         <source>Keyboard shortcuts</source>
@@ -22338,7 +22341,7 @@ Space “Holiday photos”
     <unit id="5028777105388019087">
       <notes>
         <note category="location">src/app/library/details/details-frame.component.ts:19,20</note>
-        <note category="location">src/app/library/topbar/topbar.component.html:46,47</note>
+        <note category="location">src/app/library/topbar/topbar.component.html:49,50</note>
         <note category="location">src/app/tasks/tasks-section.component.html:58,59</note>
       </notes>
       <segment>
@@ -23413,7 +23416,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4938523461249415632">
       <notes>
-        <note category="location">src/app/library/items/listing.component.ts:55</note>
+        <note category="location">src/app/library/items/listing.component.ts:59</note>
       </notes>
       <segment>
         <source>It may have been moved or deleted.</source>
@@ -23421,7 +23424,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1707402501375484712">
       <notes>
-        <note category="location">src/app/library/items/listing.component.ts:89</note>
+        <note category="location">src/app/library/items/listing.component.ts:95</note>
       </notes>
       <segment>
         <source>This connection isn&apos;t in the index of this space yet: its index is being made.</source>
@@ -23429,7 +23432,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7811880417400166054">
       <notes>
-        <note category="location">src/app/library/items/listing.component.ts:91</note>
+        <note category="location">src/app/library/items/listing.component.ts:97</note>
       </notes>
       <segment>
         <source>The index of this connection is being brought up to date: some files may be missing.</source>
@@ -23437,7 +23440,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3164437282616551543">
       <notes>
-        <note category="location">src/app/library/items/listing.component.ts:96</note>
+        <note category="location">src/app/library/items/listing.component.ts:102</note>
       </notes>
       <segment>
         <source>Nothing in the index of this connection matches this search.</source>
@@ -23445,7 +23448,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4266662677830193025">
       <notes>
-        <note category="location">src/app/library/items/listing.component.ts:97</note>
+        <note category="location">src/app/library/items/listing.component.ts:103</note>
       </notes>
       <segment>
         <source>Nothing in the index matches this search. If files were added recently, scan this folder.</source>
@@ -23453,7 +23456,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6803665375021756703">
       <notes>
-        <note category="location">src/app/library/items/listing.component.ts:103</note>
+        <note category="location">src/app/library/items/listing.component.ts:109</note>
       </notes>
       <segment>
         <source>Search isn&apos;t available</source>
@@ -23461,7 +23464,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3723835965690400536">
       <notes>
-        <note category="location">src/app/library/items/listing.component.ts:104</note>
+        <note category="location">src/app/library/items/listing.component.ts:110</note>
       </notes>
       <segment>
         <source>Could not load this folder</source>
@@ -23469,7 +23472,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1720520322606769752">
       <notes>
-        <note category="location">src/app/library/items/listing.component.ts:110</note>
+        <note category="location">src/app/library/items/listing.component.ts:116</note>
       </notes>
       <segment>
         <source>Plug its drive in, or pick another folder.</source>
@@ -23477,10 +23480,58 @@ Space “Holiday photos”
     </unit>
     <unit id="3479097149341094130">
       <notes>
-        <note category="location">src/app/library/items/listing.component.ts:111</note>
+        <note category="location">src/app/library/items/listing.component.ts:117</note>
       </notes>
       <segment>
         <source>Ask an administrator to plug its drive in or pick another folder.</source>
+      </segment>
+    </unit>
+    <unit id="6721391250290773000">
+      <notes>
+        <note category="location">src/app/library/items/tile-size.component.ts:17</note>
+      </notes>
+      <segment>
+        <source>Make the tiles smaller or larger. This browser keeps the size.</source>
+      </segment>
+    </unit>
+    <unit id="5316070244995384485">
+      <notes>
+        <note category="location">src/app/library/items/tile-size.component.ts:21,22</note>
+      </notes>
+      <segment>
+        <source>Tile size</source>
+      </segment>
+    </unit>
+    <unit id="6102960449495992909">
+      <notes>
+        <note category="location">src/app/library/items/tile-size.component.ts:36,37</note>
+      </notes>
+      <segment>
+        <source>Square tiles</source>
+      </segment>
+    </unit>
+    <unit id="7579055394316792735">
+      <notes>
+        <note category="location">src/app/library/items/tile-size.component.ts:55</note>
+      </notes>
+      <segment>
+        <source>Show every tile as a square. The pictures are cropped to fill them.</source>
+      </segment>
+    </unit>
+    <unit id="367025170145025504">
+      <notes>
+        <note category="location">src/app/library/items/tile-size.component.ts:56</note>
+      </notes>
+      <segment>
+        <source>Show each picture whole, in rows of the same height.</source>
+      </segment>
+    </unit>
+    <unit id="8820775037181315213">
+      <notes>
+        <note category="location">src/app/library/items/tile-size.component.ts:59</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="percent" disp="this.tiles.size()"/> percent of the usual size</source>
       </segment>
     </unit>
     <unit id="5083853018913650507">
@@ -27718,7 +27769,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4484271963368011559">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:96</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:100</note>
       </notes>
       <segment>
         <source>Scan this folder</source>
@@ -27726,7 +27777,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3152531052287042537">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:107</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:111</note>
       </notes>
       <segment>
         <source>Remove from index…</source>
@@ -27734,7 +27785,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2076163243174576914">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:127,128</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:131,132</note>
       </notes>
       <segment>
         <source>Switch to the space “<ph id="0" equiv="INTERPOLATION" disp="{{ tenant.name }}"/>”: its own library, tags and settings.</source>
@@ -27742,7 +27793,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2663504939140134650">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:137</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:141</note>
       </notes>
       <segment>
         <source>Open the dashboard: your home folder, quick links, storage and more.</source>
@@ -27750,7 +27801,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5059380739214036693">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:142</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:146</note>
       </notes>
       <segment>
         <source>Find temporary files, unreadable media, wrong extensions and the biggest files.</source>
@@ -27758,7 +27809,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1591953311278992820">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:148</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:152</note>
       </notes>
       <segment>
         <source>See what was added, moved, renamed and deleted in this folder and the folders inside it.</source>
@@ -27766,7 +27817,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7444103529530945506">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:154,155</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:158,159</note>
       </notes>
       <segment>
         <source>Open the administration: settings, tags, duplicates, tasks, spaces, accounts, your account and more.</source>
@@ -27774,7 +27825,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2702853076118505312">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:164</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:168</note>
       </notes>
       <segment>
         <source>Command palette…</source>
@@ -27782,7 +27833,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7511633018413962253">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:172,173</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:176,177</note>
       </notes>
       <segment>
         <source>Show the page full screen, or leave full screen.</source>
@@ -27790,7 +27841,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7927501079839860996">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:180,181</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:184,185</note>
       </notes>
       <segment>
         <source>Show a QR code of this page, to open it on your phone.</source>
@@ -27798,7 +27849,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1456568970954248523">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:183</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:187</note>
       </notes>
       <segment>
         <source>Open on your phone…</source>
@@ -27806,7 +27857,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7628629368245412587">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:190,191</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:194,195</note>
       </notes>
       <segment>
         <source>Install SFE as an app on this device. It opens in its own window, with its own icon.</source>
@@ -27814,8 +27865,8 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4676444725246465836">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:193</note>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:203</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:197</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:207</note>
       </notes>
       <segment>
         <source>Install SFE</source>
@@ -27823,7 +27874,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4316383872727623833">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:200,201</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:204,205</note>
       </notes>
       <segment>
         <source>Open the help, which shows how to add SFE to the home screen from Safari&apos;s Share button.</source>
@@ -27831,7 +27882,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5391547839460262973">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:209,210</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:213,214</note>
       </notes>
       <segment>
         <source>Sign out on this browser.</source>
@@ -27839,7 +27890,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7796345692884547147">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:217,218</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:221,222</note>
       </notes>
       <segment>
         <source>Sign in with an account.</source>
@@ -27847,7 +27898,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8038549977004386948">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.ts:90</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.ts:93</note>
       </notes>
       <segment>
         <source>Network folder not answering</source>
@@ -27855,7 +27906,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4880366220057855644">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.ts:90</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.ts:93</note>
       </notes>
       <segment>
         <source>Network folder answering</source>
@@ -27863,8 +27914,8 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5841525798799437277">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.ts:95</note>
-        <note category="location">src/app/library/topbar/main-menu-list.component.ts:100</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.ts:98</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.ts:103</note>
       </notes>
       <segment>
         <source>A scan is in progress.</source>
@@ -27872,7 +27923,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6945611625735267266">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.ts:96</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.ts:99</note>
       </notes>
       <segment>
         <source>Bring the index of this folder and its sub-folders up to date, for search (asks first).</source>
@@ -27880,7 +27931,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1871527591521751416">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.ts:101,102</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.ts:104,105</note>
       </notes>
       <segment>
         <source>Take this folder and its sub-folders out of the index; the files stay on the disk (asks first).</source>
@@ -27888,7 +27939,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1104712005000603856">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.ts:107</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.ts:110</note>
       </notes>
       <segment>
         <source>Version <ph id="0" equiv="version" disp="config.version"/>, commit <ph id="1" equiv="commit" disp="config.commit"/></source>
@@ -27896,7 +27947,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2512296993220019688">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.ts:108</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.ts:111</note>
       </notes>
       <segment>
         <source>Version <ph id="0" equiv="version" disp="config?.version"/></source>
@@ -27904,7 +27955,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7445918153818710913">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.ts:119</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.ts:122</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="hint" disp="hint"/> Shortcut: Ctrl+Z.</source>
@@ -28583,7 +28634,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5737287568482767307">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:13</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:14</note>
       </notes>
       <segment>
         <source>Grid</source>
@@ -28591,7 +28642,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1549475824949822616">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:13</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:14</note>
       </notes>
       <segment>
         <source>Show the items as a grid of tiles.</source>
@@ -28599,7 +28650,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7906458871395232033">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:14</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:15</note>
         <note category="location">src/app/share/share-page.component.html:93</note>
       </notes>
       <segment>
@@ -28608,7 +28659,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7723337699857422596">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:14</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:15</note>
       </notes>
       <segment>
         <source>Show the items as a list, one per line.</source>
@@ -28616,7 +28667,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7774389819688766923">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:18</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:19</note>
       </notes>
       <segment>
         <source>One per row</source>
@@ -28624,7 +28675,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4075763914308719155">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:19</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:20</note>
       </notes>
       <segment>
         <source>Show one item per row, with large previews.</source>
@@ -28632,7 +28683,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4224410782257255347">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:25</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:26</note>
       </notes>
       <segment>
         <source>Show the pictures and videos of this folder and its subfolders by the date they were taken.</source>
@@ -28640,7 +28691,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="732713143617662315">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:47</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:59</note>
       </notes>
       <segment>
         <source>Hide the sidebar: quick links and tags.</source>
@@ -28648,7 +28699,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3092327461922072876">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:48</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:60</note>
       </notes>
       <segment>
         <source>Show the sidebar: quick links and tags.</source>
@@ -28656,7 +28707,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4267719550174547336">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:49</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:61</note>
       </notes>
       <segment>
         <source>Hide the details panel (I).</source>
@@ -28664,7 +28715,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4337044763033695557">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:50</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:62</note>
       </notes>
       <segment>
         <source>Show the details of the selected item in a panel on the right (I).</source>
@@ -29710,7 +29761,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="8276953537592451474">
       <notes>
         <note category="location">src/app/player/audio-player-texts.ts:25</note>
-        <note category="location">src/app/player/video-player.component.html:132,133</note>
+        <note category="location">src/app/player/video-player.component.html:143,144</note>
       </notes>
       <segment>
         <source>Playback speed</source>
@@ -30313,6 +30364,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="5319701530389694877">
       <notes>
         <note category="location">src/app/player/player-texts.ts:12</note>
+        <note category="location">src/app/player/tracks/marker-texts.ts:26</note>
       </notes>
       <segment>
         <source>Stop looping</source>
@@ -30552,9 +30604,289 @@ The search index is updated in the background. This can take a while on large fo
         <source>Play it in <ph id="0" equiv="player" disp="player"/> through a link that works without signing in, for a while.</source>
       </segment>
     </unit>
+    <unit id="2249942303022966073">
+      <notes>
+        <note category="location">src/app/player/tracks/marker-texts.ts:5</note>
+      </notes>
+      <segment>
+        <source>Markers</source>
+      </segment>
+    </unit>
+    <unit id="6053423279509549276">
+      <notes>
+        <note category="location">src/app/player/tracks/marker-texts.ts:6</note>
+      </notes>
+      <segment>
+        <source>Mark moments of the video, and play a part of it again and again.</source>
+      </segment>
+    </unit>
+    <unit id="7387921862700021886">
+      <notes>
+        <note category="location">src/app/player/tracks/marker-texts.ts:8</note>
+      </notes>
+      <segment>
+        <source>Name of the marker at <ph id="0" equiv="time" disp="formatDuration(seconds)"/></source>
+      </segment>
+    </unit>
+    <unit id="2043702601144340731">
+      <notes>
+        <note category="location">src/app/player/tracks/marker-texts.ts:9</note>
+      </notes>
+      <segment>
+        <source>Add for me</source>
+      </segment>
+    </unit>
+    <unit id="1095695882773870386">
+      <notes>
+        <note category="location">src/app/player/tracks/marker-texts.ts:10</note>
+      </notes>
+      <segment>
+        <source>Mark this moment of the video. Only you see this marker.</source>
+      </segment>
+    </unit>
+    <unit id="42782826587573495">
+      <notes>
+        <note category="location">src/app/player/tracks/marker-texts.ts:11</note>
+      </notes>
+      <segment>
+        <source>Add for everyone</source>
+      </segment>
+    </unit>
+    <unit id="8749972802931579671">
+      <notes>
+        <note category="location">src/app/player/tracks/marker-texts.ts:12</note>
+      </notes>
+      <segment>
+        <source>Mark this moment of the video for everyone who can see the video.</source>
+      </segment>
+    </unit>
+    <unit id="823078534522926141">
+      <notes>
+        <note category="location">src/app/player/tracks/marker-texts.ts:13</note>
+      </notes>
+      <segment>
+        <source>No markers yet.</source>
+      </segment>
+    </unit>
+    <unit id="9149814040886320229">
+      <notes>
+        <note category="location">src/app/player/tracks/marker-texts.ts:17</note>
+      </notes>
+      <segment>
+        <source>Go to this moment.</source>
+      </segment>
+    </unit>
+    <unit id="1088974310436714561">
+      <notes>
+        <note category="location">src/app/player/tracks/marker-texts.ts:18</note>
+      </notes>
+      <segment>
+        <source>Everyone sees this marker.</source>
+      </segment>
+    </unit>
+    <unit id="1454932870545001962">
+      <notes>
+        <note category="location">src/app/player/tracks/marker-texts.ts:20</note>
+      </notes>
+      <segment>
+        <source>Remove this marker.</source>
+      </segment>
+    </unit>
+    <unit id="3145622644112795828">
+      <notes>
+        <note category="location">src/app/player/tracks/marker-texts.ts:21</note>
+      </notes>
+      <segment>
+        <source>Loop from A to B</source>
+      </segment>
+    </unit>
+    <unit id="2405286474181510887">
+      <notes>
+        <note category="location">src/app/player/tracks/marker-texts.ts:22</note>
+      </notes>
+      <segment>
+        <source>A</source>
+      </segment>
+    </unit>
+    <unit id="315987539998431982">
+      <notes>
+        <note category="location">src/app/player/tracks/marker-texts.ts:23</note>
+      </notes>
+      <segment>
+        <source>Start the loop where the video is now.</source>
+      </segment>
+    </unit>
+    <unit id="3509738708856615630">
+      <notes>
+        <note category="location">src/app/player/tracks/marker-texts.ts:25</note>
+      </notes>
+      <segment>
+        <source>End the loop where the video is now: the video then goes back to A each time.</source>
+      </segment>
+    </unit>
+    <unit id="7248651947826718017">
+      <notes>
+        <note category="location">src/app/player/tracks/marker-texts.ts:27</note>
+      </notes>
+      <segment>
+        <source>Play the video on past B again.</source>
+      </segment>
+    </unit>
+    <unit id="8147727327973632398">
+      <notes>
+        <note category="location">src/app/player/tracks/marker-texts.ts:30</note>
+      </notes>
+      <segment>
+        <source>Set A, then B, to play that part again and again.</source>
+      </segment>
+    </unit>
+    <unit id="653198729254710719">
+      <notes>
+        <note category="location">src/app/player/tracks/marker-texts.ts:31</note>
+      </notes>
+      <segment>
+        <source>From <ph id="0" equiv="start" disp="moment(start)"/> to <ph id="1" equiv="end" disp="moment(end)"/></source>
+      </segment>
+    </unit>
+    <unit id="3220592607783531539">
+      <notes>
+        <note category="location">src/app/player/tracks/marker-texts.ts:32</note>
+      </notes>
+      <segment>
+        <source>Could not add the marker: <ph id="0" equiv="reason" disp="reason"/></source>
+      </segment>
+    </unit>
+    <unit id="8962008355777561069">
+      <notes>
+        <note category="location">src/app/player/tracks/marker-texts.ts:33</note>
+      </notes>
+      <segment>
+        <source>Could not remove the marker: <ph id="0" equiv="reason" disp="reason"/></source>
+      </segment>
+    </unit>
+    <unit id="5096495468612049743">
+      <notes>
+        <note category="location">src/app/player/tracks/track-texts.ts:5</note>
+      </notes>
+      <segment>
+        <source>Chapters</source>
+      </segment>
+    </unit>
+    <unit id="4497908515611268084">
+      <notes>
+        <note category="location">src/app/player/tracks/track-texts.ts:6</note>
+      </notes>
+      <segment>
+        <source>Go to a chapter of the video.</source>
+      </segment>
+    </unit>
+    <unit id="3184740681994363081">
+      <notes>
+        <note category="location">src/app/player/tracks/track-texts.ts:9</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="number" disp="number"/>. <ph id="1" equiv="title" disp="title"/></source>
+      </segment>
+    </unit>
+    <unit id="4451514838938807064">
+      <notes>
+        <note category="location">src/app/player/tracks/track-texts.ts:9</note>
+      </notes>
+      <segment>
+        <source>Chapter <ph id="0" equiv="number" disp="number"/></source>
+      </segment>
+    </unit>
+    <unit id="3485579446472498555">
+      <notes>
+        <note category="location">src/app/player/tracks/track-texts.ts:10</note>
+      </notes>
+      <segment>
+        <source>Go to this chapter, at <ph id="0" equiv="time" disp="formatDuration(start)"/>.</source>
+      </segment>
+    </unit>
+    <unit id="8074915599157090932">
+      <notes>
+        <note category="location">src/app/player/tracks/track-texts.ts:11</note>
+      </notes>
+      <segment>
+        <source>Audio and subtitles</source>
+      </segment>
+    </unit>
+    <unit id="3663332858977967849">
+      <notes>
+        <note category="location">src/app/player/tracks/track-texts.ts:12</note>
+      </notes>
+      <segment>
+        <source>Choose the sound track and the subtitles of the video.</source>
+      </segment>
+    </unit>
+    <unit id="7039557697276415361">
+      <notes>
+        <note category="location">src/app/player/tracks/track-texts.ts:14</note>
+      </notes>
+      <segment>
+        <source>Sound track <ph id="0" equiv="number" disp="number"/></source>
+      </segment>
+    </unit>
+    <unit id="1035425104984383763">
+      <notes>
+        <note category="location">src/app/player/tracks/track-texts.ts:16</note>
+      </notes>
+      <segment>
+        <source>Play this sound track. To play another track than the file&apos;s default one, the server converts the video.</source>
+      </segment>
+    </unit>
+    <unit id="2264010351397583668">
+      <notes>
+        <note category="location">src/app/player/tracks/track-texts.ts:19</note>
+      </notes>
+      <segment>
+        <source>Subtitles <ph id="0" equiv="number" disp="number"/></source>
+      </segment>
+    </unit>
+    <unit id="2861485098148554644">
+      <notes>
+        <note category="location">src/app/player/tracks/track-texts.ts:21</note>
+      </notes>
+      <segment>
+        <source>Forced</source>
+      </segment>
+    </unit>
+    <unit id="3143632966595117182">
+      <notes>
+        <note category="location">src/app/player/tracks/track-texts.ts:22</note>
+      </notes>
+      <segment>
+        <source>Subtitles off</source>
+      </segment>
+    </unit>
+    <unit id="6838071055038564959">
+      <notes>
+        <note category="location">src/app/player/tracks/track-texts.ts:23</note>
+      </notes>
+      <segment>
+        <source>Show no subtitles.</source>
+      </segment>
+    </unit>
+    <unit id="6272445515503894551">
+      <notes>
+        <note category="location">src/app/player/tracks/track-texts.ts:24</note>
+      </notes>
+      <segment>
+        <source>Show these subtitles on the video.</source>
+      </segment>
+    </unit>
+    <unit id="629374720250507272">
+      <notes>
+        <note category="location">src/app/player/tracks/track-texts.ts:25</note>
+      </notes>
+      <segment>
+        <source>Could not show the subtitles: the server could not read them.</source>
+      </segment>
+    </unit>
     <unit id="1400517879560211591">
       <notes>
-        <note category="location">src/app/player/video-player.component.html:57,58</note>
+        <note category="location">src/app/player/video-player.component.html:62,63</note>
       </notes>
       <segment>
         <source>Position in the video</source>
@@ -30562,7 +30894,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="96304467888824421">
       <notes>
-        <note category="location">src/app/player/video-player.component.html:73</note>
+        <note category="location">src/app/player/video-player.component.html:84</note>
       </notes>
       <segment>
         <source>Player controls</source>

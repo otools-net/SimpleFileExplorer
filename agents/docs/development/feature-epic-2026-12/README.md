@@ -96,7 +96,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 |---|---|---|---|---|
 | 0 | ~~QW3.6 favourites that last~~ done | 01 | index | QW3.5 |
 | 0 | ~~Fixes: initial bundle back under its warning~~ done | 01 | – | |
-| 0 | Fix: Administrators get the write rights (a `since:` revision), then line endings | 01 | accounts | C3 merged (its right's revision) |
+| 0 | Fix: Administrators get the write rights (revision 28), then line endings | 01 | accounts | |
 | 0 | ~~Fixes: e2e flakes, `postgres-check/run.sh`, `NG0750`~~ done (2026-12-07 batch: worktree e2e ports, flakes, rename race, kept-files count, scenes) | 01 | – | |
 | 1 | ~~A1.0–A1.5 public shares~~ done | 02 | accounts | fixes |
 | 1 | ~~F1.0–F1.4 WebDAV server~~ done | 03 | – | fixes |
@@ -118,13 +118,13 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | 5 | ~~D1 filter panel and autocomplete~~ done | 08 | – | |
 | 6 | ~~A3 collections~~ done | 02 | index, accounts | A1 |
 | 6 | ~~F5 quotas, F7 webhooks~~ done | 03 | accounts | |
-| 6 | E5 justified grid, E6 rubber band, E10 branding | 05 | – | |
+| 6 | ~~E5 justified grid, E6 rubber band~~ done; E10 branding | 05 | – | |
 | 6 | E13 filter the folder by name (owner, 2026-12-07) | 05 | – | E5/E6 merged (same listing code) |
 | 7 | ~~A5.1 descriptions, A6 activity~~ done | 02 | index | |
 | 7 | F8 health and metrics, F6.1 S3, F6.3 OneDrive | 03 | – | |
 | 7 | H1 Docker image on a newer base (current ffmpeg) | 03 | – | F8 (its `HEALTHCHECK`) |
 | – | ~~H2 exposure check for server administrators only~~ not needed (owner, 2026-12-06: a tester signed in as an administrator) | 03 | – | |
-| 7 | C3 tracks, chapters, markers | 07 | index (markers) | |
+| 7 | ~~C3 tracks, chapters, markers~~ done | 07 | index (markers) | |
 | 8 | D5 treemap, D7 XMP sidecars | 08 | index | B1 for D7 |
 | 8 | F4 LDAP | 03 | accounts | F2 |
 | 8 | E4 two panes, E11 accessibility, E12 statistics | 05 | – / index (E12) | |
@@ -144,9 +144,9 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | 02-sharing | A1, A2, A3, A5.1, A6 (all built) | – |
 | 03-protocols | F1, E8, F2, F3, F5, F7 | F4, F8, F6.1, F6.3, H1 |
 | 04-photo-metadata | B1, B2, B4 | B3 |
-| 05-browsing | E1, E2, E7 | E4, E5, E6, E10, E11, E12, E13 |
+| 05-browsing | E1, E2, E5, E6, E7 | E4, E10, E11, E12, E13 |
 | 06-pictures | B7.1–B7.5, B5 | B7.6–B7.7 |
-| 07-video-music | C1, C2 | C3, C4, C5, C6.1 |
+| 07-video-music | C1, C2, C3 | C4, C5, C6.1 |
 | 08-search | D1 | D3, D5, D6, D7 |
 | 09 to 10 | 0 | everything (B6 not built; E9 waits for the owner) |
 
@@ -204,7 +204,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
   personal); `-c user.email=…` on commits is no longer needed.
 - **Administrators get the write rights by default** (owner, 2026-12-07): `files.upload` and the other write rights
   of `LibraryRights.cs` go to the built-in Administrators group, given to existing installs by a `since:` revision
-  (the next free one after C3's). Fix step in [01-quick-wins](01-quick-wins.md); user docs that say "no group has
+  (28: C3 took 27 for `files.markers`). Fix step in [01-quick-wins](01-quick-wins.md); user docs that say "no group has
   them" change with it.
 - **Line endings** (owner, 2026-12-07): `* text=auto eol=lf` at the top of `.gitattributes` and the working copies
   renormalised, once the batch running on 2026-12-07 is merged (Git for Windows' `core.autocrlf=true` wrote CRLF on
