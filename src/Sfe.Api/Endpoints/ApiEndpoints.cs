@@ -66,11 +66,7 @@ public static class ApiEndpoints
         api.MapHomeFolderEndpoints();
         api.MapFolderOrderEndpoints();
         api.MapRecentFileEndpoints();
-        api.MapFavouriteEndpoints();
-        api.MapPlaybackEndpoints();
-        api.MapContinueEndpoints();
-        api.MapRatingEndpoints();
-        api.MapCollectionEndpoints();
+        MapMarkEndpoints(api);
         api.MapShareLinkEndpoints();
         api.MapPublicShareEndpoints();
         api.MapPublicShareAdminEndpoints();
@@ -89,6 +85,16 @@ public static class ApiEndpoints
         api.MapGettingStartedEndpoints();
         MapConnectionEndpoints(api);
         return api;
+    }
+
+    /// <summary>What accounts keep on files: favourites, playback, ratings and collections.</summary>
+    private static void MapMarkEndpoints(RouteGroupBuilder api)
+    {
+        api.MapFavouriteEndpoints();
+        api.MapPlaybackEndpoints();
+        api.MapContinueEndpoints();
+        api.MapRatingEndpoints();
+        api.MapCollectionEndpoints();
     }
 
     private static void MapConnectionEndpoints(RouteGroupBuilder api)

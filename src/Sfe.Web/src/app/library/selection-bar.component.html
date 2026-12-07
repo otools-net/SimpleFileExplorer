@@ -61,6 +61,30 @@
         <span i18n>My favourites</span>
     </button>
 }
+@if (actions().collectionRemove; as entry) {
+    <button
+        type="button"
+        class="button small selection-collection-remove"
+        [sfeOverflowItem]="more.collectionRemove"
+        [title]="entry.title"
+        (click)="entry.run()"
+    >
+        <svg [sfeIcon]="entry.icon"></svg>
+        <span i18n>Remove from collection</span>
+    </button>
+}
+@if (actions().collection; as entry) {
+    <button
+        type="button"
+        class="button small selection-collection"
+        [sfeOverflowItem]="more.collection"
+        [title]="entry.title"
+        (click)="entry.run()"
+    >
+        <svg [sfeIcon]="entry.icon"></svg>
+        <span i18n>Collection…</span>
+    </button>
+}
 @if (actions().rename; as entry) {
     <button
         type="button"

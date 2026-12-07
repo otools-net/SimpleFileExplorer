@@ -10,6 +10,7 @@ import { partialEntries } from '../partial-files';
 import { TransferCommands } from './transfer-commands';
 import { ShareCommands } from '../../sharing/share-commands';
 import { stackTitle } from './stack-titles';
+import { CollectionCommands } from '../../collections/collection-commands';
 
 /** Entries shown together under one entry ("Open as ▸"): flat when only one of them applies. */
 interface Submenu {
@@ -71,11 +72,13 @@ const LAYOUT: readonly { group: string; ids: readonly (ItemCommandId | Submenu)[
             'favourite',
             'rating',
             'watched',
+            'collection',
             'homeFolder',
             'exclusions',
             'folderAccess',
         ],
     },
+    { group: 'collection', ids: ['collectionUp', 'collectionDown', 'collectionCover', 'collectionRemove'] },
     { group: 'archive', ids: [ARCHIVE] },
     { group: 'save', ids: ['download', 'share', 'copyPath'] },
     { group: 'delete', ids: ['delete'] },
@@ -97,6 +100,7 @@ export class ItemCommands {
         ...inject(OrganisingCommands).commands,
         ...inject(MarkCommands).commands,
         ...inject(ShareCommands).commands,
+        ...inject(CollectionCommands).commands,
     };
 
     /** The entry of command `id` for `scope`; null where it doesn't apply. */

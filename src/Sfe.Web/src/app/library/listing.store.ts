@@ -71,7 +71,6 @@ export class ListingStore {
 
     /** The one folder that folder rules lead the session to (`access.start`), with all it sees; '' for the top. */
     readonly start = signal('');
-
     private loading: Promise<boolean> | null = null;
     private readonly pages = new ListingPages(this, this.loaded);
 
@@ -80,11 +79,13 @@ export class ListingStore {
     readonly folders = computed(() => this.items().filter((item) => item.kind === 'directory'));
     /** The loaded files (not folders), in listing order. */
     readonly files = computed(() => this.items().filter((item) => item.kind !== 'directory'));
-    readonly searching = computed(() => Boolean(this.route().q));
+    readonly searching = computed(() => Boolean(this.route().q || this.route().col));
     /** Pairs and stacks shown as one tile (picture-stacks.md): not in the timeline nor the search everywhere. */
     readonly stacks = new ListingStacks({ files: this.files, flat: () => this.timeline() || this.everywhere() });
-    /** The timeline view (timeline.md): pictures and videos by date taken; not for connections, nor everywhere. */
-    readonly timeline = computed(() => this.view() === 'timeline' && !this.route().c && !this.everywhere());
+    /** The timeline view (timeline.md): pictures and videos by date; not in connections, collections, everywhere. */
+    readonly timeline = computed(
+        () => this.view() === 'timeline' && !this.route().c && !this.route().col && !this.everywhere(),
+    );
     /** What the timeline view needs of the listing: starting at a month, reading back, going back to a place. */
     readonly timelineRun = new ListingTimeline(this.generation, this.loaded, this.pages, () => (this.loading = null));
     /** The search runs in every location the session uses, each apart (`EverywhereComponent`), not in the listing. */
@@ -214,7 +215,6 @@ export class ListingStore {
             .catch((error: Error) => {
                 if (generation !== this.generation()) return false; // cancelled by navigating away
                 this.toasts.error($localize`Could not load more items: ${error.message}:reason:`);
-
                 this.hasMore.set(false);
                 return false;
             })
@@ -231,7 +231,7 @@ export class ListingStore {
      */
     async refresh(): Promise<void> {
         const route = this.route();
-        if (route.q || route.c || this.timeline() || this.status() !== 'ready' || this.loading) return;
+        if (this.searching() || route.c || this.timeline() || this.status() !== 'ready' || this.loading) return;
         const generation = this.generation();
         const wanted = Math.max(this.pageSize(), this.items().length);
         const folder = { path: route.path, sort: this.sort(), desc: this.descending() };
@@ -331,7 +331,7 @@ export class ListingStore {
     applyAdded(item: LibraryItem): void {
         const route = this.route();
         if (
-            route.q ||
+            this.searching() ||
             this.timeline() ||
             parentPath(item.path) !== route.path ||
             this.items().some((existing) => existing.path === item.path)

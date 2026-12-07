@@ -36,6 +36,7 @@ Each right is of one of two kinds (column **Kind**):
 | `tags.view` | see tags, the tag sidebar | Read | yes | all |
 | `tags.assign` | tag files, folders and searches | Write | no | Administrators, Users |
 | `files.rate` | give files a [rating](../user-guide/browsing.md#favourites-and-ratings), the same for everyone in the space (seeing a rating needs no right) | Write | no | Administrators, Users |
+| `collections.edit` | make [collections](../user-guide/collections.md) of files, change one's own and share them with the space (seeing a shared collection needs only `library.browse`) | Write | no | Administrators, Users |
 | `tags.manage` | create, edit, delete tags; clear the tag history | Write | no | Administrators |
 | `tags.folderDefaults` | set the default tags of folders (files put there get them) | Write | no | Administrators, Users |
 | `index.scan`, `index.remove` | scan; remove folders from the index | Write | no | Administrators |

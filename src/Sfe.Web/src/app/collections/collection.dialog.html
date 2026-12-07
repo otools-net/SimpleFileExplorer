@@ -1,0 +1,70 @@
+<sfe-sheet #sheet [heading]="heading()" [subtitle]="subtitle()" variant="collection-dialog">
+    @let current = mode();
+    @if (current?.kind === 'add') {
+        @if (own().length) {
+            <p class="collection-dialog-intro" i18n>Choose a collection, or make a new one below.</p>
+            <ul class="collection-pick-list">
+                @for (collection of own(); track collection.id) {
+                    <li>
+                        <button
+                            type="button"
+                            class="collection-pick"
+                            [disabled]="busy()"
+                            title="Put the files into “{{ collection.name }}”."
+                            i18n-title
+                            (click)="pick(collection)"
+                        >
+                            <svg sfeIcon="album"></svg><span class="collection-pick-name">{{ collection.name }}</span>
+                            @if (collection.shared) {
+                                <span class="collection-pick-shared" i18n>shared</span>
+                            }
+                        </button>
+                    </li>
+                }
+            </ul>
+        } @else if (state.list()) {
+            <p class="collection-dialog-intro" i18n>You don't have a collection yet. Give the new one a name.</p>
+        }
+    }
+    @if (current?.kind === 'delete') {
+        <p class="collection-dialog-intro" i18n>
+            The collection is deleted for everyone who sees it. Its files stay where they are in the library.
+        </p>
+    } @else {
+        <form id="collection-form" class="collection-form" novalidate (submit)="submit($event)">
+            <label class="field">
+                <span class="field-label">
+                    @if (current?.kind === 'add') {
+                        <ng-container i18n>New collection</ng-container>
+                    } @else {
+                        <ng-container i18n>Name</ng-container>
+                    }
+                </span>
+                <input #input type="text" name="name" autocomplete="off" [attr.maxlength]="maxLength"
+                       placeholder="For example: Summer 2026" i18n-placeholder
+                       [value]="name()" (input)="name.set(input.value)">
+            </label>
+        </form>
+    }
+    <span sheetFooter class="spacer"></span>
+    <button sheetFooter type="button" class="button" title="Close without changing anything (Esc)." i18n-title
+            (click)="sheet.close()" i18n>Cancel</button>
+    @switch (current?.kind) {
+        @case ('delete') {
+            <button sheetFooter type="button" class="button danger" [sfeBusy]="busy()"
+                    [disabled]="busy()" (click)="submit($event)" i18n>Delete the collection</button>
+        }
+        @case ('rename') {
+            <button sheetFooter type="submit" form="collection-form" class="button primary" [sfeBusy]="busy()"
+                    [disabled]="busy() || !name().trim()" i18n>Rename</button>
+        }
+        @case ('add') {
+            <button sheetFooter type="submit" form="collection-form" class="button primary" [sfeBusy]="busy()"
+                    [disabled]="busy() || !name().trim()" i18n>Make it and add</button>
+        }
+        @default {
+            <button sheetFooter type="submit" form="collection-form" class="button primary" [sfeBusy]="busy()"
+                    [disabled]="busy() || !name().trim()" i18n>Make the collection</button>
+        }
+    }
+</sfe-sheet>

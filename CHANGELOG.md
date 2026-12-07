@@ -22,6 +22,17 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   the library, in an order of their own. The update adds three tables to the index database and the right
   `collections.edit` (Make collections), which the Administrators and Users groups get. For programs that use the
   API, the routes under `api/v1/collections` are new.
+- **Collections**: you can now gather files from anywhere in the library into collections, which are albums with
+  an order of your own. Choose **Add to collection…** in a file's menu, or **Collection…** in the selection bar, to
+  put files into one of your collections or into a new one. The sidebar lists your collections under
+  **Collections**. A collection's page shows its files as a folder does, and the viewer goes through them in the
+  collection's order. To change the order, drag a file onto another one, or use **Move up** and **Move down** in
+  its menu on a phone. You can choose the file that the collection shows as its cover, rename the collection, and
+  share it with everyone in your space. Only the person who made a collection can change it, and each person sees
+  only the files that they may see. A file stays in its collections when you rename or move it, and when a scan
+  finds it in another place. The update adds three tables to the index database and the right
+  `collections.edit` (**Make collections**), which the Administrators and Users groups get. For programs that use
+  the API, the routes under `api/v1/collections` are new.
 - **Music tags**: scans now read the tags of audio files: the title, the artist, the album and its artist, the track
   and disc numbers, the year and the genre. SFE reads them in MP3, FLAC, Ogg Vorbis, Opus, M4A, WAV and WMA files, with
   its own reader, and never changes them. The audio player shows the title, with the artist and the album under it,

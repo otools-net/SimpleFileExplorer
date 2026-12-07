@@ -20,6 +20,7 @@ import { SearchLinkDialog } from './quick-links/search-link.dialog';
 import { PhoneLinkDialog } from './phone-link/phone-link.dialog';
 import { FolderTreeSheetDialog } from './folder-tree/folder-tree-sheet.dialog';
 import { ShareDialog } from '../sharing/share.dialog';
+import { CollectionDialog } from '../collections/collection.dialog';
 
 /**
  * The dialogs of the listing page (each registers itself in `Dialogs`). The page shows them in a `@defer` block, so
@@ -50,6 +51,7 @@ import { ShareDialog } from '../sharing/share.dialog';
         PhoneLinkDialog,
         FolderTreeSheetDialog,
         ShareDialog,
+        CollectionDialog,
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
@@ -72,6 +74,7 @@ import { ShareDialog } from '../sharing/share.dialog';
         <sfe-phone-link-dialog />
         <sfe-folder-tree-sheet />
         <sfe-share-dialog />
+        <sfe-collection-dialog />
         <!-- Shown after the viewer (this component follows it): it opens over it. -->
         <sfe-image-editor />
     `,

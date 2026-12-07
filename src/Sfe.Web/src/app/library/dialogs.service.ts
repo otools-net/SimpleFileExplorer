@@ -21,6 +21,7 @@ import type { SearchLinkDialog } from './quick-links/search-link.dialog';
 import type { PhoneLinkDialog } from './phone-link/phone-link.dialog';
 import type { FolderTreeSheetDialog } from './folder-tree/folder-tree-sheet.dialog';
 import type { ShareDialog } from '../sharing/share.dialog';
+import type { CollectionDialog } from '../collections/collection.dialog';
 
 /**
  * The dialogs of the listing page, which register themselves here when they are created, so that any part of the
@@ -61,6 +62,8 @@ export class Dialogs {
     readonly folderTree = signal<FolderTreeSheetDialog | null>(null);
     /** Share…: a public link to items, a folder or a search's results. */
     readonly share = signal<ShareDialog | null>(null);
+    /** Add to collection…, and the name of a new or renamed collection, and its deletion. */
+    readonly collection = signal<CollectionDialog | null>(null);
 
     /**
      * Closes the open dialogs, e.g. before searching for a tag picked in one; none when the viewer shows a file with

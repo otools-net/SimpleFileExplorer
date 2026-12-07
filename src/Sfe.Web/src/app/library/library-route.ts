@@ -3,9 +3,12 @@ import { FolderOrder } from '../core/models/models';
 import { ListingPage, SortField } from './library.models';
 
 /**
- * What the listing page shows; the URL's query string is the source of truth (`?c=&path=&q=&all=1&sort=&desc=1`).
+ * What the listing page shows; the URL's query string is the source of truth (`?c=&path=&q=&all=1&sort=&desc=1`,
+ * `?col=` for a collection).
  */
 export interface LibraryRoute {
+    /** The collection listed, in its own order (collections.md); null or absent otherwise. */
+    col?: number | null;
     /** The connection whose files are listed (`path` relative to its root); null or absent for the library. */
     c?: number | null;
     path: string;
@@ -40,6 +43,8 @@ export const SEARCH_SORTS = new Set<SortField>(['path', 'duration', 'resolution'
 export function readRoute(params: ParamMap): LibraryRoute {
     const sort = params.get('sort') ?? '';
     const connection = Number(params.get('c'));
+    const collection = Number(params.get('col'));
+    if (Number.isInteger(collection) && collection > 0) return { ...COLLECTION_ROUTE, col: collection };
     return {
         c: Number.isInteger(connection) && connection > 0 ? connection : null,
         path: params.get('path') || '',
@@ -52,6 +57,7 @@ export function readRoute(params: ParamMap): LibraryRoute {
 
 /** The query parameters of a route; the empty ones are left out of the URL (`c` only for a connection). */
 export function routeParams(route: LibraryRoute): Params {
+    if (route.col) return { col: route.col, path: null, q: null, sort: null, desc: null };
     return {
         ...(route.c ? { c: route.c } : {}),
         path: route.path || null,
@@ -60,6 +66,14 @@ export function routeParams(route: LibraryRoute): Params {
         sort: route.sort || null,
         desc: route.desc ? '1' : null,
     };
+}
+
+/** A collection's route: no folder, no search, one order (its own). */
+const COLLECTION_ROUTE: LibraryRoute = { c: null, path: '', q: '', sort: '', desc: false };
+
+/** The address of the listing page showing the collection `id` (collections.md). */
+export function collectionParams(id: number): Params {
+    return routeParams({ ...COLLECTION_ROUTE, col: id });
 }
 
 /** The default sort: searches group results by folder (path order), a folder is listed by name. */

@@ -47,7 +47,7 @@ export class LibraryPageKeys {
     /** New folders can be made in the folder listed. */
     private canCreateFolder(): boolean {
         return (
-            !this.store.route().q &&
+            !this.store.searching() &&
             this.store.status() === 'ready' &&
             !this.store.folderAccess()?.pathOnly &&
             this.store.can(Rights.createFolders)

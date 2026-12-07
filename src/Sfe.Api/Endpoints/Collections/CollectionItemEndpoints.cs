@@ -6,7 +6,6 @@ using Otools.Net.Sfe.Api.Security.RightChecks;
 using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Collections;
 using Otools.Net.Sfe.Core.Library;
-using Otools.Net.Sfe.Core.Marking;
 
 namespace Otools.Net.Sfe.Api.Endpoints.Collections;
 
@@ -69,14 +68,12 @@ public static class CollectionItemEndpoints
 
     private static async Task<Results<Ok<SearchResults>, NotFound, ValidationProblem>> PageAsync(
         [AsParameters] CollectionServices services,
-        AccountMarks marks,
-        ILoggerFactory loggerFactory,
+        [AsParameters] CollectionPageAsk ask,
         int id,
-        string? after,
-        int? limit,
         CancellationToken cancellationToken
     )
     {
+        var (after, limit, marks, loggerFactory) = ask;
         var state = await services.Current.GetAsync();
         if (await CollectionAccess.SeenAsync(services.Store, state, id, cancellationToken) is null)
             return TypedResults.NotFound();
@@ -179,7 +176,9 @@ public static class CollectionItemEndpoints
         return files is null ? (null, MarkRoutes.Refused(errors)) : (files, null);
     }
 
-    /// <summary>The index id of the file named to go before; null when none is named, or it isn't one the asker sees.</summary>
+    /// <summary>
+    /// The index id of the file named to go before; null when none is named, or it isn't one the asker sees.
+    /// </summary>
     private static async Task<int?> BeforeAsync(
         CollectionServices services,
         AccessState state,

@@ -113,6 +113,7 @@ export class FolderMenu {
 
     entries(): MenuEntry[] {
         if (this.store.status() !== 'ready') return [];
+        if (this.store.route().col) return []; // A collection has its own actions, in its heading.
         return this.store.route().q ? this.searchEntries() : this.folderEntries();
     }
 

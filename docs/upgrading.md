@@ -81,6 +81,10 @@ to the earlier version by installing it again.
 - **What you read.** A second migration adds an empty column, `Place`, to `PlaybackStates` (on SQLite, SFE adds it
   at start). It keeps the exact place where each account stopped in an EPUB book. The same rows keep how far each
   account read each PDF. Nothing else changes until someone reads a document.
+- **Collections.** The update's migration adds three tables to each space's database: `Collections`,
+  `CollectionItems` and `MissingFileCollectionItems` (on SQLite, SFE adds them at start). The Administrators and Users
+  groups of every space get the new right `collections.edit` once. Nothing else changes until someone makes a
+  collection.
 - **Scans check the health of files.** The update adds an empty column, `HealthFlags`, to the `Files` table of
   every space (on SQLite, SFE adds it at start). Scans fill it as they go: they check each file's name, and the first
   bytes of its content when the file is a picture, a video or an audio file. A file that is already in the index gets

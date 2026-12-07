@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { AccessRoutes } from './api-access';
 import { withQuery } from './api-query';
-import { BrowseAsk } from '../../library/library.models';
 import { FolderPicker } from '../models/models';
+import { CollectionView } from '../../collections/collection.models';
+import { BrowseAsk, SearchResults } from '../../library/library.models';
 import {
     ConnectionChange,
     ConnectionIndexStatus,
@@ -63,4 +64,24 @@ export class Api extends AccessRoutes {
         this.put<void>(`connections/providers/${kind}/secret`, { secret });
     readonly removeProviderSecret = (kind: string) => this.delete<void>(`connections/providers/${kind}/secret`);
     readonly testProvider = (kind: string) => this.post<ProviderTest>(`connections/providers/${kind}/test`);
+    /** The collections the account sees: its own, then those shared with the space (collections.md). */
+    readonly collections = () => this.get<CollectionView[]>('collections');
+    readonly collection = (id: number) => this.get<CollectionView>(`collections/${id}`);
+    /** A page of a collection's files in its order, shaped as search results (`after`: the page before's `next`). */
+    readonly collectionItems = (id: number, page: { after: string | null; limit: number }, signal?: AbortSignal) =>
+        this.get<SearchResults>(`collections/${id}/items`, page, signal);
+    readonly createCollection = (input: { name: string; shared?: boolean; paths?: string[] }) =>
+        this.post<CollectionView>('collections', input);
+    readonly updateCollection = (id: number, change: { name?: string; shared?: boolean }) =>
+        this.put<CollectionView>(`collections/${id}`, change);
+    readonly deleteCollection = (id: number) => this.delete<void>(`collections/${id}`);
+    readonly setCollectionCover = (id: number, path: string | null) =>
+        this.put<CollectionView>(`collections/${id}/cover`, { path });
+    readonly addToCollection = (id: number, paths: string[], before: string | null = null) =>
+        this.post<CollectionView>(`collections/${id}/items`, { paths, before });
+    readonly removeFromCollection = (id: number, paths: string[]) =>
+        this.post<CollectionView>(`collections/${id}/items/remove`, { paths });
+    /** Moves `paths`, together and in their order, before `before` (null: to the end). */
+    readonly moveInCollection = (id: number, paths: string[], before: string | null) =>
+        this.put<void>(`collections/${id}/order`, { paths, before });
 }

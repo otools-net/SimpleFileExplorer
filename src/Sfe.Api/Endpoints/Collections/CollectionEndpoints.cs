@@ -105,9 +105,7 @@ public static class CollectionEndpoints
         return TypedResults.Ok(await FullViewAsync(services, collection, cancellationToken));
     }
 
-    private static async Task<
-        Results<Created<CollectionView>, ValidationProblem, NotFound, ForbidHttpResult>
-    > CreateAsync(
+    private static async Task<Results<Created<CollectionView>, ValidationProblem, ForbidHttpResult>> CreateAsync(
         [AsParameters] CollectionServices services,
         CollectionCreateInput input,
         CancellationToken cancellationToken
@@ -118,28 +116,20 @@ public static class CollectionEndpoints
             return TypedResults.Forbid();
         if (CollectionAccess.ValidName(input.Name) is not { } name)
             return CollectionAccess.BadName();
-        var requested = input.Paths ?? [];
-        List<int> fileIds = [];
-        if (requested.Count > 0)
-        {
-            var (files, errors) = await CollectionItemEndpoints.FilesToAddAsync(
-                services,
-                state,
-                requested,
-                cancellationToken
-            );
-            if (files is null)
-                return errors!;
-            fileIds = files;
-        }
+        (List<int>? fileIds, ValidationProblem? errors) = input.Paths is { Count: > 0 } paths
+            ? await CollectionItemEndpoints.FilesToAddAsync(services, state, paths, cancellationToken)
+            : ([], null);
+        if (fileIds is null)
+            return errors!;
         if (await services.Store.CreateAsync(user.Id, name, input.Shared ?? false, cancellationToken) is not { } made)
             return CollectionAccess.TooManyCollections();
-        if (
-            fileIds.Count > 0
-            && (await services.Writer.AddAsync(made.Id, fileIds, null, cancellationToken)).Status
-                is CollectionChange.Full
-        )
+        var added =
+            fileIds.Count == 0
+                ? CollectionChange.Done
+                : (await services.Writer.AddAsync(made.Id, fileIds, null, cancellationToken)).Status;
+        if (added is CollectionChange.Full)
         {
+            // More files than a collection holds: nothing is made.
             await services.Store.DeleteAsync(made.Id, cancellationToken);
             return CollectionAccess.Full();
         }

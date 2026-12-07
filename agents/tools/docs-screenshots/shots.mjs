@@ -1026,6 +1026,37 @@ const scenes = {
         await b.close();
     },
     /**
+     * A collection of photos from two folders, shared with the space and given a cover: its page, then the Add to
+     * collection dialog of a file. Deleted after, so the other scenes' sidebars don't list it.
+     */
+    async collections() {
+        const b = await session();
+        await b.open('?path=Photos');
+        const paths = [
+            'Photos/2024 Beach trip/Sunset over the bay.jpg',
+            'Photos/2025 Mountains/Blue hour.jpg',
+            'Photos/2024 Beach trip/Lighthouse.jpg',
+            'Photos/2025 Mountains/Summit.jpg',
+            'Photos/Sunrise.jpg',
+        ];
+        const make = { name: 'Best of the year', shared: true, paths };
+        const id = await b.eval(
+            `fetch('api/v1/collections', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-SFE-Request': '1' }, body: ${JSON.stringify(JSON.stringify(make))} }).then(r => r.json()).then(c => c.id)`,
+        );
+        await b.eval(api('PUT', `api/v1/collections/${id}/cover`, { path: paths[1] }));
+        await b.open(`?col=${id}`, 3500);
+        await b.shot(OUT + 'collection-page.png');
+        await b.open('?path=Photos%2F2025%20Mountains', 3000);
+        await b.click('.files > *:nth-child(2) .item-menu-button');
+        await sleep(500);
+        await b.click('[data-entry="collection"]');
+        await sleep(1000);
+        await b.shot(OUT + 'collection-add.png');
+        await b.key('Escape', 'Escape', 27);
+        await b.eval(api('DELETE', `api/v1/collections/${id}`));
+        await b.close();
+    },
+    /**
      * The Library health page, once every search has its count (they are read one after the other). Three empty junk
      * files are made in Documents first (indexed as its listing opens), and deleted for good after.
      */

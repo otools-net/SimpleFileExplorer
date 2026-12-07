@@ -137,7 +137,7 @@ export class FileTransfers {
 
     /** The folder a zip of `items` goes into: the one listed, or in search results the first item's. */
     compressTarget(items: LibraryItem[]): string {
-        return this.store.route().q ? parentPath(items[0]?.path ?? '') : this.store.route().path;
+        return this.store.searching() ? parentPath(items[0]?.path ?? '') : this.store.route().path;
     }
 
     /** Starts a compression and follows it. */
@@ -196,7 +196,7 @@ export class FileTransfers {
 
     /** The session may move or copy into the folder listed (`folder` of it, when given). */
     canInto(kind: FileJobKind, folder?: LibraryItem | null): boolean {
-        if ((this.store.route().q && !folder) || this.config.place()?.access === 'read') return false;
+        if ((this.store.searching() && !folder) || this.config.place()?.access === 'read') return false;
         const right = kind === 'move' ? Rights.moveFiles : Rights.copyFiles;
         return folder
             ? this.store.can(right, folder) && this.config.can(right)

@@ -65,7 +65,15 @@
                     <p class="search-coverage-note">{{ note }}</p>
                 }
                 @if (!store.items().length) {
-                    @if (store.searching()) {
+                    @if (store.route().col) {
+                        <sfe-empty-state
+                            icon="album"
+                            heading="This collection is empty"
+                            i18n-heading
+                            text="To add files, right-click them in a folder or a search and choose Add to collection."
+                            i18n-text
+                        />
+                    } @else if (store.searching()) {
                         <sfe-empty-state icon="search" heading="No results" i18n-heading [text]="noResultsText()" />
                     } @else {
                         <sfe-empty-state icon="folder" heading="This folder is empty" i18n-heading />

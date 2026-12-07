@@ -66,7 +66,9 @@ public sealed class CollectionReader(
         return new CollectionItemPage(ordered, next);
     }
 
-    /// <summary>How many of the collection's files the reader sees (at most <see cref="CollectionLimits.MaxItems"/>).</summary>
+    /// <summary>
+    /// How many of the collection's files the reader sees (at most <see cref="CollectionLimits.MaxItems"/>).
+    /// </summary>
     public async Task<int> CountAsync(
         int collectionId,
         PathFilter? visible,

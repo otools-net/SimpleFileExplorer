@@ -1,0 +1,139 @@
+/* Collections (agents/docs/features/collections.md): the heading of one listed, its dialog, the sidebar's list. */
+
+.collection-head-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.collection-cover {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+    background: var(--surface);
+}
+.collection-cover.empty {
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+}
+.collection-cover.empty svg {
+    width: 28px;
+    height: 28px;
+}
+
+.collection-title {
+    flex: 1;
+    min-width: 0;
+}
+.collection-name {
+    margin: 0 0 2px;
+    font-size: 1.25rem;
+    overflow-wrap: anywhere;
+}
+
+.collection-actions {
+    display: flex;
+    flex: none;
+    gap: 4px;
+}
+.collection-actions .icon-button {
+    flex-shrink: 0;
+}
+.collection-share.active {
+    color: var(--accent);
+}
+
+.collection-hint {
+    margin: 8px 0 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+/* Dragging needs a mouse: phones move files with Move up and Move down. */
+@media (hover: none) {
+    .collection-hint {
+        display: none;
+    }
+}
+
+/* Where a dragged file goes: a line along the left of the file it goes before. */
+.collection-drop-before {
+    position: relative;
+}
+.collection-drop-before::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    bottom: 0;
+    left: -5px;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--accent);
+}
+.files.list .collection-drop-before::before {
+    top: -2px;
+    right: 0;
+    bottom: auto;
+    left: 0;
+    width: auto;
+    height: 3px;
+}
+
+.collection-dialog-intro {
+    margin: 0 0 10px;
+}
+.collection-pick-list {
+    display: grid;
+    gap: 4px;
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+    max-height: 40vh;
+    overflow-y: auto;
+}
+.collection-pick {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.collection-pick:hover:not(:disabled),
+.collection-pick:focus-visible {
+    border-color: var(--accent);
+}
+.collection-pick svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+}
+.collection-pick-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.collection-pick-shared {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.collection-links .collection-shared-mark {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-left: auto;
+    color: var(--text-muted);
+}

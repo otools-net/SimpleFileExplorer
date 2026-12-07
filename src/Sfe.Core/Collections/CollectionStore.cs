@@ -35,7 +35,9 @@ public sealed class CollectionStore(IDbContextFactory<SfeDbContext> dbFactory)
         return await Infos(db.Collections.Where(c => c.Id == id)).FirstOrDefaultAsync(cancellationToken);
     }
 
-    /// <summary>Makes an empty collection; null when the account has <see cref="CollectionLimits.MaxPerAccount"/>.</summary>
+    /// <summary>
+    /// Makes an empty collection; null when the account has <see cref="CollectionLimits.MaxPerAccount"/> already.
+    /// </summary>
     public async Task<CollectionInfo?> CreateAsync(
         int ownerId,
         string name,
@@ -44,10 +46,8 @@ public sealed class CollectionStore(IDbContextFactory<SfeDbContext> dbFactory)
     )
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        if (
-            await db.Collections.CountAsync(c => c.OwnerId == ownerId, cancellationToken)
-            >= CollectionLimits.MaxPerAccount
-        )
+        var owned = await db.Collections.CountAsync(c => c.OwnerId == ownerId, cancellationToken);
+        if (owned >= CollectionLimits.MaxPerAccount)
             return null;
         var now = DateTime.UtcNow;
         var collection = new Collection

@@ -7,7 +7,14 @@
         <sfe-sidebar />
         <main class="page">
             <sfe-location-strip />
-            <section sfeLocation></section>
+            @if (store.route().col) {
+                <!-- A collection's heading, in place of the location: a chunk of its own. -->
+                @defer (on immediate) {
+                    <section sfeCollectionHead></section>
+                }
+            } @else {
+                <section sfeLocation></section>
+            }
             @if (store.timeline()) {
                 <!-- The timeline is a chunk of its own, fetched when it is first shown. -->
                 @defer (on immediate) {

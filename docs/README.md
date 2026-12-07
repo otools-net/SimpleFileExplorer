@@ -32,6 +32,7 @@ Everything about installing, using and administering **SFE — Simple File Explo
 | [Search](user-guide/search.md) | The search box, the query language, explanations, history |
 | [Library health](user-guide/library-health.md) | Temporary and empty files, media that can't be read, wrong extensions and names, the biggest files |
 | [Sharing](user-guide/sharing.md) | What a person without an account sees when they open a share link: the password, the shared files, the viewer and downloads |
+| [Collections](user-guide/collections.md) | Albums of files from anywhere in the library, in an order of your own: making them, adding files, changing the order, the cover, sharing them with the space |
 | [Tags](user-guide/tags.md) | Tagging files, selections, folders and searches; the tag sidebar |
 | [Scanning](user-guide/scanning.md) | Keeping the index current, removing folders from it |
 | [Phones and the installed app](user-guide/phones.md) | Installing SFE as an app, adding it to an iPhone's home screen, what the app keeps on the device, sharing files to SFE from Android |

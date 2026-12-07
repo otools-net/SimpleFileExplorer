@@ -103,7 +103,9 @@ public sealed class CollectionItemWriter(IDbContextFactory<SfeDbContext> dbFacto
             )
         ).Status;
 
-    /// <summary>Takes <paramref name="fileIds"/> out of the collection (the files stay); the cover too if it was one.</summary>
+    /// <summary>
+    /// Takes <paramref name="fileIds"/> out of the collection (the files stay); the cover too if it was one.
+    /// </summary>
     /// <returns>The files taken out; null when the collection isn't there.</returns>
     public async Task<int?> RemoveAsync(
         int collectionId,

@@ -48,7 +48,8 @@ export class ListingPages {
     /** Items loaded at a time: the search and browse page sizes are separate settings. */
     pageSize(): number {
         const config = this.config.value;
-        return this.host.route().q || this.host.timeline() ? config.searchPageSize : config.pageSize;
+        const { q, col } = this.host.route();
+        return q || col || this.host.timeline() ? config.searchPageSize : config.pageSize;
     }
 
     /** The first page, or the one following `previous` (the last page received). */
@@ -59,6 +60,7 @@ export class ListingPages {
         const signal = this.requests.signal;
         const after = previous && 'next' in previous ? previous.next : null;
         if (this.host.timeline()) return this.fetchAfter(after, limit);
+        if (route.col) return this.api.collectionItems(route.col, { after, limit }, signal);
         if (q) return searchPage(this.api, this.config, route, { q, path, after, limit, sort, desc }, signal);
         const offset = this.loaded.nextOffset(previous);
         return c

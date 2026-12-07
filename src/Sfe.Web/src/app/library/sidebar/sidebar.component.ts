@@ -15,6 +15,7 @@ import { Dialogs } from '../dialogs.service';
 import { QuickLinksComponent } from '../quick-links/quick-links.component';
 import { HomeLinkComponent } from '../home-folder/home-link.component';
 import { FavouritesLinkComponent } from '../marks/favourites-link.component';
+import { CollectionLinksComponent } from '../../collections/collection-links.component';
 import { ConnectionLinksComponent } from './connection-links.component';
 import { FolderTreePaneComponent } from '../folder-tree/folder-tree-pane.component';
 import { StorageBarComponent } from './storage-bar.component';
@@ -73,6 +74,7 @@ const SECTIONS: Section[] = [
         TagChipComponent,
         HomeLinkComponent,
         FavouritesLinkComponent,
+        CollectionLinksComponent,
         QuickLinksComponent,
         ConnectionLinksComponent,
         FolderTreePaneComponent,

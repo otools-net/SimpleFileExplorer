@@ -36,13 +36,16 @@ import { ListingDialogsComponent } from './listing-dialogs.component';
 import { TopbarComponent } from './topbar/topbar.component';
 import { ViewerComponent } from './viewer/viewer.component';
 import { DetailsFrameComponent } from './details/details-frame.component';
+import { CollectionHeadComponent } from '../collections/collection-head.component';
+import { CollectionState } from '../collections/collection-state';
 
 /** Whether the page was shown before (see ngOnInit). */
 let created = false;
 
 /**
- * The listing page: a folder of the library or a search (`?path=&q=&sort=&desc=1`), with the tag sidebar, the
- * viewer and the dialogs. Loads the configuration first; a navigation loads the listing of its route.
+ * The listing page: a folder of the library, a search (`?path=&q=&sort=&desc=1`) or a collection (`?col=`), with
+ * the tag sidebar, the viewer and the dialogs. Loads the configuration first; a navigation loads the listing of its
+ * route.
  */
 @Component({
     selector: 'sfe-library-page',
@@ -60,6 +63,7 @@ let created = false;
         ListingDialogsComponent,
         OperationsPanelComponent,
         DetailsFrameComponent,
+        CollectionHeadComponent,
     ],
     providers: [LibraryPageKeys, ListingNavigation],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -89,10 +93,12 @@ export class LibraryPageComponent implements OnInit {
         const title = inject(Title);
         // A right click on the background, or on what has no menu of its own: the folder listed, or the search.
         usePageMenu(inject(FolderMenu).target());
+        const collection = inject(CollectionState).current;
         effect(() => {
-            const { path, q } = this.store.route();
+            const { path, q, col } = this.store.route();
             const config = this.config.config();
-            if (config) title.setTitle(q ? `“${q}” – SFE` : `${baseName(path) || config.rootName} – SFE`);
+            const name = col ? (collection()?.name ?? '') : q ? `“${q}”` : baseName(path) || config?.rootName;
+            if (config) title.setTitle(`${name} – SFE`);
         });
     }
 

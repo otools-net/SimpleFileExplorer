@@ -41,6 +41,8 @@ export class SelectionBarComponent {
     protected readonly more = {
         quickLink: () => this.inMore('quickLink'),
         favourite: () => this.inMore('favourite'),
+        collection: () => this.inMore('collection'),
+        collectionRemove: () => this.inMore('collectionRemove'),
         rename: () => this.inMore('rename'),
         delete: () => this.inMore('delete'),
         moveTo: () => this.inMore('moveTo'),
@@ -96,6 +98,8 @@ other {Select the # items loaded so far (Ctrl+A). Scroll down to load more.}}`,
     protected readonly actions = computed(() => ({
         quickLink: this.usable('quickLink'),
         favourite: this.usable('favourite'),
+        collection: this.usable('collection'),
+        collectionRemove: this.usable('collectionRemove'),
         rename: this.usable('rename'),
         delete: this.usable('delete'),
         moveTo: this.usable('moveTo'),

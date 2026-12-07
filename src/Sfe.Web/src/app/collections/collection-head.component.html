@@ -1,0 +1,55 @@
+@let shown = collection();
+<div class="collection-head-row">
+    @if (cover(); as src) {
+        <img class="collection-cover" [src]="src" alt="" loading="lazy">
+    } @else {
+        <span class="collection-cover empty" aria-hidden="true"><svg sfeIcon="album"></svg></span>
+    }
+    <div class="collection-title">
+        <h1 class="collection-name">{{ shown?.name ?? '' }}</h1>
+        <p class="summary">{{ summary() }}</p>
+    </div>
+    @if (state.editable()) {
+        <div class="collection-actions">
+            <button
+                type="button"
+                class="icon-button small ghost"
+                aria-label="Rename the collection"
+                i18n-aria-label
+                title="Give this collection another name."
+                i18n-title
+                (click)="rename()"
+            >
+                <svg sfeIcon="edit"></svg>
+            </button>
+            <button
+                type="button"
+                class="icon-button small ghost collection-share"
+                [class.active]="shown?.shared"
+                [attr.aria-pressed]="!!shown?.shared"
+                aria-label="Shared with the space"
+                i18n-aria-label
+                [title]="shareTitle()"
+                (click)="toggleShared()"
+            >
+                <svg sfeIcon="group"></svg>
+            </button>
+            <button
+                type="button"
+                class="icon-button small ghost"
+                aria-label="Delete the collection"
+                i18n-aria-label
+                title="Delete this collection (asks first). Its files stay in the library."
+                i18n-title
+                (click)="remove()"
+            >
+                <svg sfeIcon="trash"></svg>
+            </button>
+        </div>
+    }
+</div>
+@if (state.editable() && store.items().length > 1) {
+    <p class="collection-hint" i18n>
+        Drag the files to change their order, or use Move up and Move down in a file's menu.
+    </p>
+}

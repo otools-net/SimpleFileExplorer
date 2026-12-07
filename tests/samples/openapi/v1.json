@@ -9902,9 +9902,6 @@
                 }
               }
             }
-          },
-          "404": {
-            "description": "Not Found"
           }
         },
         "x-sfe-rights": [
@@ -10117,16 +10114,6 @@
         "operationId": "GetCollectionItems",
         "parameters": [
           {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
             "name": "after",
             "in": "query",
             "schema": {
@@ -10142,6 +10129,16 @@
                 "integer",
                 "string"
               ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
               "format": "int32"
             }
           }

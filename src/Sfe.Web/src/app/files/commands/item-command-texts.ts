@@ -19,6 +19,7 @@ export type RefusedAction =
     | 'compress'
     | 'download'
     | 'share'
+    | 'collection'
     | 'delete';
 
 /** "the selected items", or the one item's name quoted. */
@@ -41,6 +42,7 @@ extract {You may not extract {what}.} \
 compress {You may not put {what} in a zip.} \
 download {You may not download {what}.} \
 share {You may not share {what}.} \
+collection {You may not put {what} into a collection.} \
 delete {You may not delete {what}.} \
 other {You may not do this here.}}`,
         { action, what: what(names) },

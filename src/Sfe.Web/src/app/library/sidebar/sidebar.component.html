@@ -3,6 +3,10 @@
     <section sfeFavouritesLink></section>
 }
 <section sfeQuickLinks></section>
+<!-- A chunk of its own, fetched right after the page. -->
+@defer (on immediate) {
+    <section sfeCollectionLinks></section>
+}
 <section sfeConnectionLinks></section>
 <!-- A chunk of its own, fetched right after the page: the first download stays as it was. -->
 @defer (on immediate) {

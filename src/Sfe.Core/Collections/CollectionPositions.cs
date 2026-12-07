@@ -19,7 +19,9 @@ public static class CollectionPositions
     /// <paramref name="current"/> is every item of the collection, in order; files of the block may be among them
     /// (they move) or not (they are added).
     /// </summary>
-    /// <returns>The position of each file that changes: the block's, or every file's when they were numbered again.</returns>
+    /// <returns>
+    /// The position of each file that changes: the block's, or every file's when they were numbered again.
+    /// </returns>
     public static Dictionary<int, long> Place(
         IReadOnlyList<(int FileId, long Position)> current,
         IReadOnlyList<int> block,
