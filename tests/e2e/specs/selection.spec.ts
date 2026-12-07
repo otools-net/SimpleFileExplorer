@@ -1,7 +1,7 @@
 // Selecting on a phone: agents/docs/features/selection-and-keys.md.
 import { expect, item, openFolder, test } from '../fixtures/test';
 import { expectFitsScreen, expectNothingCut, expectTapTargets } from '../fixtures/layout';
-import { longPress, needsTouchGestures, swipe } from '../fixtures/touch';
+import { holdAndSlide, longPress, needsTouchGestures, swipe } from '../fixtures/touch';
 import { expectClearOfInsets, setSafeArea } from '../fixtures/viewport';
 
 const bar = '.selection-dock .selection-bar';
@@ -84,6 +84,46 @@ test.describe('selection', () => {
             expect(height - (box.y + box.height), `gap under the bar at height ${height}`).toBeGreaterThanOrEqual(8);
             expect(height - (box.y + box.height)).toBeLessThanOrEqual(40);
         }
+    });
+
+    test('a long press then a slide selects the run of items under the finger', async ({ page, browserName }) => {
+        needsTouchGestures(browserName);
+        await openFolder(page, 'Photos/2025 Mountains');
+        const tiles = page.locator('sfe-listing .files > [data-path]');
+        const paths = await tiles.evaluateAll((all) => all.map((tile) => tile.getAttribute('data-path')!));
+        await tiles.first().evaluate((tile) => tile.scrollIntoView({ block: 'center' }));
+        await page.waitForTimeout(300);
+        // The furthest of the next three tiles whose centre is on the screen, clear of the edges where the page scrolls.
+        const reach = await tiles.evaluateAll((all) => {
+            const centres = all.slice(1, 4).map((tile) => {
+                const box = tile.getBoundingClientRect();
+                return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+            });
+            const shown = centres.filter((centre) => centre.y > 100 && centre.y < innerHeight - 70);
+            return { index: centres.indexOf(shown[shown.length - 1]) + 1, centre: shown[shown.length - 1] };
+        });
+        const scrolled = await page.evaluate(() => scrollY);
+
+        if (reach.index > 0) {
+            await holdAndSlide(page, tiles.first(), reach.centre);
+            const run = paths.slice(0, reach.index + 1);
+            for (const path of run) await expect(item(page, path)).toHaveClass(/selected/);
+            for (const path of paths.slice(reach.index + 1)) await expect(item(page, path)).not.toHaveClass(/selected/);
+            await expect(page.locator('.selection-count-short, .selection-count').first()).toContainText(
+                `${run.length}`,
+            );
+            expect(Math.abs((await page.evaluate(() => scrollY)) - scrolled), 'the page held still').toBeLessThan(40);
+        } else {
+            // One tile per screen (a phone turned sideways): the finger held at the bottom edge scrolls the page.
+            const first = (await tiles.first().boundingBox())!;
+            const edge = { x: first.x + first.width / 2, y: page.viewportSize()!.height - 12 };
+            await holdAndSlide(page, tiles.first(), edge, 400, 10, 1200);
+            await expect(item(page, paths[0])).toHaveClass(/selected/);
+            await expect(item(page, paths[1])).toHaveClass(/selected/);
+            expect(await page.evaluate(() => scrollY)).toBeGreaterThan(scrolled + 100);
+        }
+        await expect(page.locator('dialog.viewer[open]')).toHaveCount(0);
+        await expect(page.locator('.item-menu[role="menu"]')).toBeHidden();
     });
 
     test('a swipe scrolls the listing and selects nothing', async ({ page, browserName }) => {

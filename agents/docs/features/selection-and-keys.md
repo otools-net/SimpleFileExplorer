@@ -28,3 +28,5 @@ Code: `ListingStore` (`selection`, `select`, `selectAll`, `selectedItems`, `sele
   count is read out by a `.visually-hidden` live region (the two visible ones are `aria-hidden`).
 - Its buttons are 30 px with a mouse, 36 px on touch screens (`pointer: coarse`, `selection.css`; e2e
   `selection.spec.ts`).
+- Several at once: a rectangle drawn with the mouse ([rubber-band-selection](rubber-band-selection.md)), a long press
+  then a slide on phones ([touch-selection](touch-selection.md)); both go through `ListingSelection.paint`.

@@ -363,6 +363,11 @@ SFE also removes it at the next copy, extraction or compression into that folder
 
 - **Press and hold** a file or folder to select it (as phone file managers do), on Android and iPhones; press and
   hold others, or tick their boxes, to add them, then use the selection bar.
+- To select several items in a row, press and hold the first one until it is selected. Then, without lifting your
+  finger, slide it to the last one. Every item between the two is selected. If you slide back, the items that you
+  leave are no longer selected. Near the top or the bottom of the screen, the page scrolls on its own, so you can
+  reach items further away. This works the other way too: if you hold an item that was already selected, the items
+  that you slide over are taken out of the selection.
 - Press and hold a tag, a folder of the path, a recent search or a row of a list to open its menu.
 - The **⋮** button of each item opens its menu, as a sheet at the bottom of the screen. Android's **Back** closes it
   (and stays on the page); it stays open when you turn the phone.

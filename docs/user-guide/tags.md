@@ -53,6 +53,8 @@ follows the rectangle while you drag. If you drag near the top or the bottom of 
 rectangle can reach items that were not shown. Hold <kbd>Shift</kbd> or <kbd>Ctrl</kbd> while you start to keep the
 items that were already selected and add the new ones. Press <kbd>Esc</kbd> before you release the button to go back to
 the selection that you had. A drag that starts on a file or a folder still moves it, as before.
+On a phone, press and hold the first item and slide your finger to the last one
+([On phones](managing-files.md#on-phones)).
 
 The bar stays on one line. On a phone or in a narrow window, the count gets shorter first (`5 selected`), then the
 buttons that don't fit leave from the right (Download first, Quick links last) into a **⋯ More actions** button at the

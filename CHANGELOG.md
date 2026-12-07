@@ -39,6 +39,9 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   button on an empty part of the listing and drag. The page scrolls when you reach the top or the bottom of the
   window. Hold **Shift** or **Ctrl** to add the items to the ones that are already selected, and press **Esc** to go
   back to the selection that you had.
+- **Selecting a run on a phone**: press and hold an item until it is selected, then slide your finger to another
+  item without lifting it. Every item between the two is selected. Near the top or the bottom of the screen, the page
+  scrolls on its own.
 - **Square tiles**: the **Grid** layout shows each picture whole, in rows of the same height. A new button next to
   the tile size slider shows every tile as a square instead, with the picture cropped to fill it. Your browser keeps
   this choice.

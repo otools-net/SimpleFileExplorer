@@ -23,12 +23,14 @@ import { FileRowComponent, FileTileComponent } from './file-tile.component';
 import { FolderItemComponent } from './folder-item.component';
 import { PreviewsService } from './previews.service';
 import { RubberBand } from './rubber-band';
+import { TouchRun } from './touch-run';
 import { ScrollProgressComponent } from './scroll-progress.component';
 import { TileSize } from './tile-size';
 
 /**
  * The listed folders and files: tiles (grid and one-per-row views) or rows (list view), more pages loading as the
- * end of the list comes near. A drag on its empty space selects the items of a rectangle (`RubberBand`).
+ * end of the list comes near. A drag on its empty space selects the items of a rectangle (`RubberBand`); a long press
+ * then a slide selects a run of items (`TouchRun`).
  */
 @Component({
     selector: 'sfe-listing',
@@ -123,12 +125,14 @@ export class ListingComponent {
         destroyRef.onDestroy(() => this.observer.disconnect());
         const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
         const store = this.store;
-        new RubberBand({
+        const listing = {
             picked: store.picked,
             selection: () => store.selection(),
             items: () => store.items(),
             host: () => host,
-        }).attach(destroyRef);
+        };
+        new RubberBand(listing).attach(destroyRef);
+        new TouchRun(listing).attach(destroyRef);
         // New files listed: the typical shape of their previews may change.
         effect(() => {
             this.store.files();

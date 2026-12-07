@@ -99,6 +99,50 @@ export async function longPress(page: Page, locator: Locator, ms = 800): Promise
     }
 }
 
+/**
+ * A finger held on `locator` until its long press, then slid to `to` (page coordinates) without lifting, then lifted:
+ * raw `Input.dispatchTouchEvent` (the moves of one touch, which a tap gesture can't make), with the long press's
+ * `contextmenu` (`pointerType: 'touch'`) dispatched from the page at 500 ms, as `longPress` does; held still at `to`
+ * for `holdAtEnd` ms before the lift. Chromium only.
+ */
+export async function holdAndSlide(
+    page: Page,
+    locator: Locator,
+    to: { x: number; y: number },
+    ms = 400,
+    steps = 10,
+    holdAtEnd = 0,
+): Promise<void> {
+    const from = await centre(locator);
+    const cdp = await page.context().newCDPSession(page);
+    try {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] });
+        await page.waitForTimeout(LONG_PRESS_MS);
+        await page.evaluate(({ x, y }) => {
+            document.elementFromPoint(x, y)?.dispatchEvent(
+                new PointerEvent('contextmenu', {
+                    bubbles: true,
+                    cancelable: true,
+                    composed: true,
+                    clientX: x,
+                    clientY: y,
+                    pointerType: 'touch',
+                    isPrimary: true,
+                }),
+            );
+        }, from);
+        for (let i = 1; i <= steps; i++) {
+            await page.waitForTimeout(ms / steps);
+            const point = { x: from.x + ((to.x - from.x) * i) / steps, y: from.y + ((to.y - from.y) * i) / steps };
+            await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point] });
+        }
+        if (holdAtEnd) await page.waitForTimeout(holdAtEnd);
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    } finally {
+        await cdp.detach();
+    }
+}
+
 /** A finger moved from `from` to `to` (page coordinates) in `steps` moves over about `ms`. */
 export async function swipe(
     page: Page,
