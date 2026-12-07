@@ -36,6 +36,10 @@ Code: `src/Sfe.Web/angular.json` (`budgets`, `styles`), `app/app.routes.ts`, `ap
 - 2026-12-07 (B7.5, 3D models): 962.2 kB raw / 248.7 kB gzipped with the format's entry (`model-files.ts`);
   three.js and its loaders are the `model-scene` chunk, 664 kB raw / 137 kB gzipped, fetched when a model is first
   shown ([model-viewer](../features/model-viewer.md)).
+- 2026-12-07 (C3, video tracks, chapters and markers): 961.6 → 964.7 kB raw: 0.8 kB of script (the API's routes,
+  the subtitles icon, the right) and ~2.3 kB of CSS (`video-player/seek-marks.css`, `markers.css`: the player's
+  styles are global); the tracks, the subtitles (media-captions by `import()`) and the Markers panel are in the
+  player's lazy chunk ([video-tracks](../features/video-tracks.md)).
 - **Style bundles linked later** (`"inject": false` in angular.json, not in `styles.css`): `reader.css` (27 kB: the
   text views of formats/ and the help) `editor.css` (9 kB: the picture editor) and `share.css` (2 kB: the page of a
   share link, linked by its route's guard), through `LazyStyles`. A view waits for its bundle before it shows

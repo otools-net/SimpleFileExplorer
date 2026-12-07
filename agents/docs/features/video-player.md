@@ -32,4 +32,7 @@ Streams: [video-streams.md](video-streams.md).
   `screen.orientation` `change` to portrait (`keepLandscape`, removed when fullscreen ends).
   The iPhone path (`webkitEnterFullscreen`) turns by itself.
 - The player page stays dark ([theme.md](theme.md)) and opts out of the scrollbar gutter.
+- Chapters, sound tracks and subtitles: [video-tracks](video-tracks.md); markers and the A-B loop:
+  [video-markers](video-markers.md) (`PlayerTracks` owns both, made in the component's injection context). The speed
+  button is `PlayerSpeed`; the picture's click, double click and context menu handlers are `PlayerGestures`'.
 - Tests stub `HTMLMediaElement` ([testing-client.md](../development/testing-client.md)).

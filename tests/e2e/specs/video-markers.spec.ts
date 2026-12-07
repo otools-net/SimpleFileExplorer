@@ -70,7 +70,9 @@ test.describe('@desktop video markers', () => {
         }
         await expectFitsScreen(page);
         await page.locator(`${panel} input`).fill('The fire');
-        const added = page.waitForResponse((r) => r.url().includes('videos/markers') && r.request().method() === 'POST');
+        const added = page.waitForResponse(
+            (response) => response.url().includes('videos/markers') && response.request().method() === 'POST',
+        );
         await page.locator(panel).getByRole('button', { name: 'Add for me' }).click();
         expect((await added).status()).toBe(201);
         await expect(page.locator(`${panel} .marker-go`)).toHaveText(['0:12 · The fire']);

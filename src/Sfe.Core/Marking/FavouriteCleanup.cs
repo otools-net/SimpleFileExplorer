@@ -6,8 +6,8 @@ namespace Otools.Net.Sfe.Core.Marking;
 /// <summary>
 /// Removes the favourites of deleted accounts from a library's index: those of its files (<see cref="FileMark"/>), of
 /// its missing files and of its trash, how far they played its files (<see cref="PlaybackState"/>), their
-/// collections (<see cref="Collection"/>) and their own markers in videos (<see cref="VideoMarker"/>). By batches, so that an account with many rows never holds the tables in one
-/// long statement.
+/// collections (<see cref="Collection"/>) and their own markers in videos (<see cref="VideoMarker"/>). By batches,
+/// so that an account with many rows never holds the tables in one long statement.
 /// </summary>
 public sealed class FavouriteCleanup(IDbContextFactory<SfeDbContext> dbFactory)
 {
