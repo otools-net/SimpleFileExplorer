@@ -121,3 +121,18 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+.search-filters-syntax {
+    margin: 0 0 12px;
+}
+.search-filters-form input[type='text'] {
+    width: 100%;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    outline: none;
+}
+.search-filters-form input[type='text']:focus {
+    border-color: var(--accent);
+}

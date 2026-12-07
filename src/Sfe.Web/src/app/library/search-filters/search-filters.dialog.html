@@ -2,7 +2,7 @@
     #sheet
     heading="Filters"
     i18n-heading
-    subtitle="The filters are written into the search, so you can also change them in the search box."
+    subtitle="You can also change the filters in the search box."
     i18n-subtitle
     variant="search-filters"
 >
@@ -10,6 +10,10 @@
         <p class="search-filters-note" i18n>This search has alternatives that are separated by commas. The filters
             can't be added to a search like that, so remove the commas first.</p>
     }
+    <p class="search-filters-syntax">
+        <button type="button" class="button ghost small" title="Show the search syntax and its examples." i18n-title
+                (click)="openSyntax()" i18n>Search syntax…</button>
+    </p>
     <form id="search-filters-form" class="search-filters-form" novalidate (submit)="$event.preventDefault(); apply()">
         <fieldset class="search-filters-group" [disabled]="!readable()">
             <legend i18n>Type</legend>
@@ -82,7 +86,8 @@
                 <label class="field">
                     <span class="field-label" i18n>Width at least</span>
                     <input #widthMin type="text" inputmode="numeric" name="width-min" placeholder="1920"
-                           autocomplete="off" [value]="filters().widthMin" (input)="setText('widthMin', widthMin.value)">
+                           autocomplete="off" [value]="filters().widthMin"
+                           (input)="setText('widthMin', widthMin.value)">
                 </label>
                 <label class="field">
                     <span class="field-label" i18n>Height at least</span>
@@ -150,7 +155,9 @@
                 <select #rating name="rating" (change)="setText('rating', rating.value)">
                     <option value="" [selected]="!filters().rating" i18n>Any rating</option>
                     @for (value of ratings; track value) {
-                        <option [value]="value" [selected]="filters().rating === value">{{ ratingLabel(value) }}</option>
+                        <option [value]="value" [selected]="filters().rating === value">
+                            {{ ratingLabel(value) }}
+                        </option>
                     }
                 </select>
             </label>
@@ -236,7 +243,7 @@
                             <li>
                                 <button type="button" class="search-filters-count" [title]="narrowTitle"
                                         (click)="narrow(count)">
-                                    <span>{{ group.values === found.kinds ? kindLabel(count.value) : count.value }}</span>
+                                    <span>{{ countLabel(group.values, found, count) }}</span>
                                     <span class="search-filters-count-number">{{ count.count.toLocaleString() }}</span>
                                 </button>
                             </li>

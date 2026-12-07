@@ -3,7 +3,7 @@ import { Api, ApiError } from '../../core/api/api.service';
 import { icu } from '../../core/i18n/icu';
 import { IconComponent } from '../../shared/icon.component';
 import { SheetComponent } from '../../shared/sheet.component';
-import { registerDialog } from '../dialogs.service';
+import { Dialogs, registerDialog } from '../dialogs.service';
 import { ListingStore } from '../listing.store';
 import { SearchBoxState } from '../search-explain/search-box-state';
 import {
@@ -40,6 +40,7 @@ export class SearchFiltersDialog {
     private readonly api = inject(Api);
     private readonly store = inject(ListingStore);
     private readonly box = inject(SearchBoxState);
+    private readonly dialogs = inject(Dialogs);
     private readonly sheet = viewChild.required<SheetComponent>('sheet');
 
     protected readonly kinds = FILE_KINDS;
@@ -77,6 +78,11 @@ export class SearchFiltersDialog {
 
     protected kindLabel(kind: string): string {
         return KIND_LABELS[kind as FileKind]?.() ?? kind;
+    }
+
+    /** A count's value as the panel names it: the kinds in words, the rest as found. */
+    protected countLabel(group: FacetCount[], found: SearchFacets, count: FacetCount): string {
+        return group === found.kinds ? this.kindLabel(count.value) : count.value;
     }
 
     protected ratingLabel(rating: string): string {
@@ -128,6 +134,11 @@ export class SearchFiltersDialog {
     protected clear(): void {
         this.filters.set(noFilters());
         this.counts.set(null);
+    }
+
+    /** The syntax help, over the panel (its button in the search box is hidden on phones). */
+    protected openSyntax(): void {
+        this.dialogs.searchHelp()?.open();
     }
 
     /** Searches with the filters, and closes the panel. */

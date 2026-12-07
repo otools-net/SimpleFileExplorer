@@ -39,6 +39,21 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   folder. The network drive's quota properties now tell the room that the limit leaves. The update adds a table and a
   column to the accounts database, and no account has a limit until an administrator sets one. For programs that use
   the API, the routes are `api/v1/access/quotas` and `api/v1/me/quota`.
+- **Search suggestions**: while you type a word in the search box, SFE now suggests what can complete it. It
+  suggests the names of the search terms, such as `taken:` or `artist:`, with a few words about each one, and the
+  tags and the folders whose names start with the word. After a term's name, it suggests the values of the term:
+  `type:video`, `fav:yes`, the artists and the extensions that the files in the library have. Use the arrow keys
+  and Enter to pick a suggestion, or Tab to complete the word with the first one. On a phone, tap the suggestion. A
+  folder that you pick opens instead of being searched. For programs that use the API, the route
+  `api/v1/search/suggest` is new.
+- **Filter panel**: the new **Filters** button in the search box opens a panel where you can build a search without
+  typing its terms: the type of file, the date taken, the size, the resolution, the duration, the tags, the rating,
+  your favourites, what you have watched or read, the camera and the music. The panel writes the usual terms into
+  the search, and it reads them back when you open it again, so the words and the other terms of the search stay
+  as they are. **Show counts** counts the files that the search finds by type, extension, year taken and tag, and a
+  tap on a count keeps only those files. SFE counts only searches that find at most 10,000 files. On a phone, the
+  panel opens as a sheet, and the syntax help opens from the panel. For programs that use the API, the route
+  `api/v1/search/facets` is new.
 - **Webhooks**: SFE can now tell other programs, such as Home Assistant, ntfy, Gotify or n8n, what happens in a
   space. A webhook is an address that SFE calls with a short JSON message when files are added, when a scan or a sync
   of a connection ends, or when a background task fails. Files that arrive together make one message, with how many

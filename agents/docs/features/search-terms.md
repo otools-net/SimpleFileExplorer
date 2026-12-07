@@ -38,3 +38,6 @@ complement: `-w:1920` includes unknown resolutions). A new filter term goes thro
   there (the provider's listing doesn't tell them): `w:`, `h:`, `r:`, `d:` don't match them, `-w:`… do.
 - A new term is written once, on `ISearchableFile<T>` members (mapped columns only); a tag condition goes through
   `T.HasAnyTag` / `T.IsTagged` (the link tables differ).
+- A new term is also suggested by name in the search box: add it to `Search/Suggestions/SearchTermNames` (fixed
+  values there too) and its hint to the client's `search-suggest.ts`; the filter panel reads only the forms in
+  `filter-query.ts` ([search-filters](search-filters.md)).

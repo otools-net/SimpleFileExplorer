@@ -26,6 +26,9 @@ Code: `src/Sfe.Web/angular.json` (`budgets`, `styles`), `app/app.routes.ts`, `ap
 - 2026-12-07 (C2.2–C2.3, music player and playlists): 941.9 → 946.1 kB raw (`MiniPlayerShell`, the menu entries
   and their texts, `isPlayable` in a file of its own, the playlist format's entry, one icon); the player, its queue
   and the playlist view are lazy chunks ([mini-player](../features/mini-player.md)).
+- 2026-12-07 (D1, search suggestions and filter panel): 952.6 → 956.8 kB raw (the suggestion list's template and
+  keys, `SearchBoxSuggestions`, the funnel icon); `search-suggest.ts` is loaded by `import()` on the first
+  keystroke, the filter panel is deferred in the search box ([search-filters](../features/search-filters.md)).
 - **Style bundles linked later** (`"inject": false` in angular.json, not in `styles.css`): `reader.css` (27 kB: the
   text views of formats/ and the help) `editor.css` (9 kB: the picture editor) and `share.css` (2 kB: the page of a
   share link, linked by its route's guard), through `LazyStyles`. A view waits for its bundle before it shows

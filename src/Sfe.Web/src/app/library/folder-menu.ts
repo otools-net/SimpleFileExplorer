@@ -256,6 +256,16 @@ another order.`,
             });
         const searchIn = this.scopeMenu.entry();
         if (searchIn) entries.push({ ...searchIn, group: 'organise' });
+        // The filter panel's own button gives way to others on narrow phones.
+        if (this.dialogs.searchFilters())
+            entries.push({
+                id: 'filters',
+                label: $localize`Filters…`,
+                icon: 'filter',
+                title: $localize`Filter this search by type, date, size, tags and more, and count what it finds.`,
+                run: () => this.dialogs.searchFilters()?.open(),
+                group: 'organise',
+            });
         const href = this.store.pageUrl(routeParams(this.store.route()));
         entries.push(...saveSearchEntry(this.store.route(), this.config, this.dialogs));
         entries.push(...this.sharing.searchEntry(this.store.route().q, this.store.route().path));

@@ -1205,6 +1205,36 @@ const scenes = {
         await b.shot(OUT + 'search-help.png');
         await b.close();
     },
+    /**
+     * The suggestions for a word typed (term names, tags, folders), the filter panel with its counts, and the panel as
+     * a sheet on a phone.
+     */
+    async searchFilters() {
+        const b = await session();
+        // A folder: the library's root opens the dashboard.
+        await b.open('?path=Photos');
+        await b.realClick('input[aria-label="Search"]');
+        await b.type('fa');
+        await sleep(1500);
+        await b.shot(OUT + 'search-suggestions.png', { x: 0, y: 0, width: 1280, height: 420 });
+        await b.key('Escape', 'Escape', 27);
+        await b.open('?path=Photos');
+        await b.clickTitle('Filter the search by type');
+        await b.clickText('dialog.search-filters label.check', 'Photos');
+        await b.clickText('dialog.search-filters button', 'Show counts');
+        await sleep(1500);
+        // The counts, at the end of the panel.
+        await b.eval(`document.querySelector('dialog.search-filters .search-filters-counts').scrollIntoView(); 1`);
+        await sleep(500);
+        await b.shot(OUT + 'search-filters.png');
+        await b.close();
+        const phone = await session({ width: 390, height: 844, mobile: true });
+        await phone.open('?path=Photos');
+        await phone.clickTitle('Filter the search by type');
+        await sleep(800);
+        await phone.shot(OUT + 'phone-search-filters.png');
+        await phone.close();
+    },
     async removeFromIndex() {
         const b = await session();
         await b.open('?path=Inbox');

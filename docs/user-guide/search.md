@@ -37,7 +37,8 @@ Search is case-insensitive. Every term, its units and the fine print are in the
 [search syntax reference](../reference/search-syntax.md). The **?** button in the box opens a summary by theme, with a few
 tips; click an example to add it to your search. You can also open it with **Search syntax** in the list of keys,
 which the `?` key shows ([Keyboard](keyboard.md)).
-On narrow phones it gives way to the explain button while a search shows: clear the box to get it back.
+On phones, the **?** button is hidden to leave room for the query: open the summary with **Search syntax…** at the
+top of the [filter panel](#filters-and-counts).
 Press `/` to jump to the search box.
 
 ![The search syntax summary](../images/search-help.png)
@@ -114,6 +115,52 @@ come in groups, one per place, headed by its name and its count of matches, with
   menu (right click, or a long press) opens that folder in a new tab too.
 - Only the places you may use appear, and folder rules apply as everywhere else. No search sorts the files of several
   places together: the sort you chose applies inside each group.
+
+## Suggestions
+
+![Suggestions for a word typed in the search box](../images/search-suggestions.png)
+
+While you type a word, the search box suggests what can complete it:
+
+- the names of the search terms that start with the word, such as `taken:` or `type:`, with a few words about what
+  each one finds;
+- the tags whose name, shorthand or alias starts with the word, as a `t:` term;
+- the folders below the folder that you search whose names start with the word. A folder that you pick opens
+  instead of being searched.
+
+After the name of a term, the box suggests its values: `type:video`, `fav:yes`, `rating:>=4`, the artists of your
+music for `artist:` and the extensions of your files for `e:`. Cameras, albums and genres are not suggested. A `-`
+before the word stays in front of the term that you pick.
+
+Use the arrow keys and Enter to pick a suggestion, or press Tab to complete the word with the highlighted
+suggestion, or with the first one. Enter alone still searches what you typed, and Esc closes the list. On a phone,
+tap the suggestion. The searches that you made before follow the suggestions in the list.
+
+## Filters and counts
+
+![The filter panel with the counts of a search](../images/search-filters.png)
+
+The **Filters** button in the search box (the funnel) opens a panel where you can build a search without typing its
+terms. You can choose the type of file, the date taken, the size, the resolution, the duration, the tags, the
+rating, your favourites, the files that you have watched or read, the camera, and the artist, album, genre and year
+of music. Click **Search** to run the search. The panel writes the usual terms into the search box, so you can also
+change them there, and the bottom of the panel shows the search that it will run.
+
+When you open the panel again, it reads the search back into its fields. The words and the terms that the panel has
+no field for, such as `e:mp4` or a term with a `-` before it, stay in the search as they are. The panel can't read a
+search with alternatives (`cat, dog`): remove the commas first. If SFE can't read a value that you typed, such as a
+size without a number, the panel says so and leaves that value out of the search. **Clear the filters** empties the
+fields and keeps the rest of the search.
+
+**Show counts** counts the files that the search finds by type, by extension, by the year when they were taken and
+by tag. Click a count to keep only those files: SFE adds the term to the search, runs it, and counts again. SFE
+counts the files only when the search finds 10,000 files or fewer, and it stops when counting takes too long. In
+both cases the panel says so, and a filter that finds fewer files helps.
+
+On a phone, the panel opens as a sheet from the bottom of the screen. On narrow phones, while a search shows, the
+explain button takes the place of the **Filters** button: open the panel with **Filters…** in the folder's ⋯ menu.
+
+![The filter panel on a phone](../images/phone-search-filters.png)
 
 ## Tag suggestions
 

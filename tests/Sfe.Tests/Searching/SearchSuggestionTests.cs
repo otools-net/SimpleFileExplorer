@@ -29,7 +29,8 @@ namespace Otools.Net.Sfe.Tests.Searching;
 /// Photos/Home/p2.JPG          taken 2023, tag Home made
 /// Photos/Hobbies/p3.jpeg
 /// Caps/Cap01 … Caps/Cap12   one file each
-/// </code> With <see cref="TestLibrary"/>'s files (Media/photo.jpg among them). Tags: Holiday, Home made, Vacation (alias Hols), Hidden one (hidden), Cap01 … Cap12.
+/// </code> With <see cref="TestLibrary"/>'s files (Media/photo.jpg among them). Tags: Holiday, Home made, Vacation
+/// (alias Hols), Hidden one (hidden), Cap01 … Cap12.
 /// </remarks>
 [TestClass]
 public sealed class SearchSuggestionTests
@@ -301,7 +302,9 @@ public sealed class SearchSuggestionTests
         StringAssert.Contains(plan, $"USING COVERING INDEX {index} (", plan);
     }
 
-    /// <summary>SQLite's plan of the query EF writes, its parameters bound as <c>ToQueryString</c> gives them.</summary>
+    /// <summary>
+    /// SQLite's plan of the query EF writes, its parameters bound as <c>ToQueryString</c> gives them.
+    /// </summary>
     private async Task<string> QueryPlanAsync(SfeDbContext db, string sql)
     {
         var lines = sql.ReplaceLineEndings("\n").Split('\n');
