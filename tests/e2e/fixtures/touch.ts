@@ -2,7 +2,7 @@
 // Long presses and swipes go through the DevTools protocol (`Input.dispatchTouchEvent`), which makes the browser's own
 // gestures (a long press's `contextmenu`, scrolling): Chromium only. WebKit has no such protocol in Playwright, and
 // iOS Safari sends no `contextmenu` anyway; specs needing them skip on WebKit with `needsTouchGestures`.
-import { test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 export function needsTouchGestures(browserName: string): void {
     test.skip(browserName !== 'chromium', 'long presses and swipes need the DevTools protocol (Chromium)');
@@ -162,6 +162,28 @@ export async function pinch(
 export async function tapWhenSettled(page: Page, locator: Locator): Promise<void> {
     await settled(locator);
     await locator.tap();
+}
+
+/**
+ * `locator.tap()` that WebKit's load can't stop. Playwright taps once the element's box is the same over two animation
+ * frames ("stable"); WebKit (Playwright on Windows) under a full run's load never got there for a still button
+ * (accounts.spec.ts, iPhone, 2026-12): the tap waited until the test timed out. After `wait` ms of "not stable" only,
+ * the same checks are made here: visible, enabled, its box the same over two frames with no scroll for 200 ms, nothing
+ * over its centre; then the tap is sent without Playwright's. Waiting for anything else goes on as `tap()` does.
+ */
+export async function tapSteady(locator: Locator, wait = 5_000): Promise<void> {
+    try {
+        return await locator.tap({ timeout: wait });
+    } catch (error) {
+        // Waiting for something else (shown, enabled, uncovered): Playwright's own tap goes on waiting.
+        if (!(error instanceof Error) || !/not stable/.test(error.message)) return await locator.tap();
+        test.info().annotations.push({ type: 'tap not stable', description: `${locator}` });
+    }
+    await expect(locator).toBeVisible();
+    await expect(locator).toBeEnabled();
+    await settled(locator);
+    await uncovered(locator);
+    await locator.tap({ force: true });
 }
 
 /** `locator` scrolled into view, the page still (no scroll for 200 ms, its box the same over two frames). */

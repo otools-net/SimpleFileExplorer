@@ -8,21 +8,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { accounts, auth, baseURL, mailFolder } from '../paths';
 import { totp } from '../fixtures/totp';
+import { tapSteady } from '../fixtures/touch';
 
 /** Signs `sam` (or `account`) in through the page, by finger. */
 async function signIn(page: Page, account: { userName: string; password: string } = accounts.sam): Promise<void> {
     const name = page.getByLabel(/user name|name/i).first();
     await expect(name).toBeVisible();
-    await name.tap();
+    await tapSteady(name);
     await name.fill(account.userName);
     await page
         .getByLabel(/password/i)
         .first()
         .fill(account.password);
-    await page
-        .getByRole('button', { name: /sign in/i })
-        .first()
-        .tap();
+    await tapSteady(page.getByRole('button', { name: /sign in/i }).first());
 }
 
 /**
@@ -91,8 +89,8 @@ test.describe('accounts', () => {
         await page.goto('./');
         await signIn(page);
         await expect(page.locator('sfe-listing [data-path]').first()).toBeVisible();
-        await page.getByRole('button', { name: 'More', exact: true }).tap();
-        await page.locator('sfe-main-menu #menu').getByRole('menuitem', { name: 'Sign out' }).tap();
+        await tapSteady(page.getByRole('button', { name: 'More', exact: true }));
+        await tapSteady(page.locator('sfe-main-menu #menu').getByRole('menuitem', { name: 'Sign out' }));
         await expect(page.getByLabel(/password/i).first()).toBeVisible();
         await expectFitsScreen(page);
     });
@@ -122,11 +120,11 @@ test.describe('accounts', () => {
         await expect(code).toBeVisible();
         await expectFitsScreen(page);
         await expectTapTargets(page, '.account-form');
-        await code.tap();
+        await tapSteady(code);
         // The next time step's code: the step that turned the second step on has been used (the server takes one
         // step either side of its own).
         await code.fill(totp(secret, Date.now(), 1));
-        await page.getByRole('button', { name: 'Sign in', exact: true }).tap();
+        await tapSteady(page.getByRole('button', { name: 'Sign in', exact: true }));
         await expect(page.locator('sfe-listing [data-path]').first()).toBeVisible();
     });
 
@@ -135,11 +133,11 @@ test.describe('accounts', () => {
         const name = `reset-${testInfo.project.name}-${Date.now() % 1_000_000}`;
         await makeAccount(name, 'old-password-1');
         await page.goto('./login');
-        await page.getByRole('link', { name: 'Reset the password' }).tap();
+        await tapSteady(page.getByRole('link', { name: 'Reset the password' }));
         const field = page.locator('#reset-name');
-        await field.tap();
+        await tapSteady(field);
         await field.fill(name);
-        await page.getByRole('button', { name: 'Send a code by e-mail' }).tap();
+        await tapSteady(page.getByRole('button', { name: 'Send a code by e-mail' }));
         await expect(page.locator('#reset-code')).toBeVisible();
         await expectFitsScreen(page);
         await expectTapTargets(page, '.account-form');
@@ -148,7 +146,7 @@ test.describe('accounts', () => {
         await page.locator('#reset-code').fill(code);
         await page.locator('#reset-password').fill('new-password-2');
         await page.locator('#reset-confirm').fill('new-password-2');
-        await page.getByRole('button', { name: 'Set the password and sign in' }).tap();
+        await tapSteady(page.getByRole('button', { name: 'Set the password and sign in' }));
         // A new account is in no space: signed in, the page says so (the reset and the sign-in worked).
         await expect(page.getByRole('alert')).toContainText("isn't in any space");
     });
@@ -167,7 +165,7 @@ test.describe('accounts', () => {
         await page.locator('#change-current').fill('given-by-admin-1');
         await page.locator('#change-password').fill('my-own-password-2');
         await page.locator('#change-confirm').fill('my-own-password-2');
-        await page.getByRole('button', { name: 'Change the password' }).tap();
+        await tapSteady(page.getByRole('button', { name: 'Change the password' }));
         await expect(page.locator('sfe-listing [data-path]').first()).toBeVisible();
     });
 
@@ -190,7 +188,7 @@ test.describe('accounts', () => {
         await expect(page.locator('sfe-listing [data-path]').first()).toBeVisible();
         await page.goto('./admin?section=account&page=password');
         page.once('dialog', (dialog) => void dialog.accept());
-        await page.getByRole('button', { name: 'Sign out everywhere' }).tap();
+        await tapSteady(page.getByRole('button', { name: 'Sign out everywhere' }));
         await expect(page.locator('.toast').filter({ hasText: 'other browsers' })).toBeVisible();
         await expectTapTargets(page, 'sfe-sign-out-everywhere');
 
@@ -213,7 +211,7 @@ test.describe('the connection', () => {
         const more = page.getByRole('button', { name: /^More/ }).first();
         await page.clock.fastForward(11_000);
         await expect(more.locator('.menu-keep-alive.failing')).toBeVisible();
-        await more.tap();
+        await tapSteady(more);
         await expect(page.locator('sfe-main-menu .menu-server-lost')).toBeVisible();
         await expectFitsScreen(page);
         await expectTapTargets(page, 'sfe-main-menu');
@@ -242,7 +240,7 @@ test.describe('preferences', () => {
             await loaded;
             await expect(page.locator('.admin-head')).toBeVisible();
             const all = page.getByRole('button', { name: 'Show all settings' });
-            if (await all.isVisible()) await all.tap();
+            if (await all.isVisible()) await tapSteady(all);
             const box = id
                 ? page.locator(`input#${id}`)
                 : page.locator('main .setting-check input[type=checkbox]:enabled').first();
@@ -257,21 +255,21 @@ test.describe('preferences', () => {
                 (response) =>
                     response.url().includes('api/v1/me/preferences') && response.request().method() === 'PATCH',
             );
-            await button.tap();
+            await tapSteady(button);
             expect((await saved).ok()).toBe(true);
             await expect(button).toBeDisabled();
         };
         let box = await open();
         await expectFitsScreen(page);
         const before = await box.isChecked();
-        await box.tap();
+        await tapSteady(box);
         await expect(button).toBeEnabled();
         await save();
 
         box = await open();
         await expect(box).toBeChecked({ checked: !before });
         // Back as it was: the account is shared with other specs.
-        await box.tap();
+        await tapSteady(box);
         await save();
     });
 });

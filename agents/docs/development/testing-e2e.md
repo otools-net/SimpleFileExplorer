@@ -50,6 +50,10 @@ emulation can't see is checked on real phones by hand ([below](#by-hand-on-real-
 - WebKit (Playwright on Windows) sends a tap's `click` to what was under the finger before a scroll that just happened,
   Playwright's own retry scrolls included: use `tapWhenSettled` after scrolling (`fixtures/touch.ts`). Not known for a
   real iPhone.
+- WebKit under a full run's load can leave a still button "not stable" for Playwright until the test times out
+  (`accounts.spec.ts` on iPhone, 2026-12): `tapSteady` (`fixtures/touch.ts`) taps, and after 5 s of "not stable"
+  only makes the same checks itself (visible, enabled, still over two frames, uncovered) and taps with `force`; an
+  annotation `tap not stable` marks it. Used in `accounts.spec.ts`; use it where WebKit shows the same.
 - `expectOpensWithin` prints the tap's events when nothing shows (`pointerdown`/`touchend`/`click` targets, the
   element in and out): a `click` on another element than the `pointerdown` means the page moved under the finger.
 - `android-slow` (the `@timing` budgets) runs after the other devices, one test at a time (`dependencies`,
