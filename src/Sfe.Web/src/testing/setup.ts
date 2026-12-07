@@ -154,6 +154,9 @@ beforeEach(() => {
     // Storage outlives a spec file too: each test starts with none (preferences, search history, theme).
     localStorage.clear();
     sessionStorage.clear();
+    // And the page's address: a test that left it at `/reset` (account.spec) gave PhoneCardComponent, which reads
+    // `document.baseURI`, the address `…:5000/reset` in the next spec file.
+    history.replaceState(null, '', '/');
     savedGlobals = patchedGlobals.map(([target, key]) => Object.getOwnPropertyDescriptor(target, key));
 });
 afterEach(() => {
