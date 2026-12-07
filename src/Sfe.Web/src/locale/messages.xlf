@@ -12411,8 +12411,8 @@ Space “Holiday photos”
     <unit id="6162693758764653365">
       <notes>
         <note category="location">src/app/editor/edits.ts:177</note>
-        <note category="location">src/app/formats/formats.ts:93</note>
-        <note category="location">src/app/formats/formats.ts:104</note>
+        <note category="location">src/app/formats/formats.ts:94</note>
+        <note category="location">src/app/formats/formats.ts:105</note>
         <note category="location">src/app/formats/text/text-view.component.html:5</note>
         <note category="location">src/app/formats/text/text-view.component.html:7</note>
         <note category="location">src/app/logs/logs-section.component.html:11,12</note>
@@ -13356,6 +13356,7 @@ Space “Holiday photos”
         <note category="location">src/app/files/commands/archive-commands.ts:104</note>
         <note category="location">src/app/files/properties/access-texts.ts:21</note>
         <note category="location">src/app/formats/archive/archive-texts.ts:76</note>
+        <note category="location">src/app/formats/design/design-view.component.ts:29,30</note>
         <note category="location">src/app/formats/epub/epub-view.component.html:78</note>
         <note category="location">src/app/formats/flash/flash-view.component.html:85</note>
         <note category="location">src/app/formats/office/office-thumbnail-view.component.ts:35,36</note>
@@ -13454,7 +13455,7 @@ Space “Holiday photos”
         <note category="location">src/app/files/commands/item-commands.ts:36</note>
         <note category="location">src/app/formats/archive/archive-view.component.html:1</note>
         <note category="location">src/app/formats/archive/archive-view.component.html:2</note>
-        <note category="location">src/app/formats/formats.ts:221</note>
+        <note category="location">src/app/formats/formats.ts:222</note>
       </notes>
       <segment>
         <source>Archive</source>
@@ -17949,7 +17950,7 @@ Space “Holiday photos”
         <note category="location">src/app/formats/csv/csv-texts.ts:17</note>
         <note category="location">src/app/formats/csv/csv-view.component.html:5</note>
         <note category="location">src/app/formats/csv/csv-view.component.html:7</note>
-        <note category="location">src/app/formats/formats.ts:156</note>
+        <note category="location">src/app/formats/formats.ts:157</note>
         <note category="description">show a CSV file as a table</note>
       </notes>
       <segment>
@@ -18397,6 +18398,30 @@ Space “Holiday photos”
         <source>Copy cell</source>
       </segment>
     </unit>
+    <unit id="3929385191007653423">
+      <notes>
+        <note category="location">src/app/formats/design/design-view.component.ts:18</note>
+      </notes>
+      <segment>
+        <source>The picture saved in the file</source>
+      </segment>
+    </unit>
+    <unit id="7414550961874373422">
+      <notes>
+        <note category="location">src/app/formats/design/design-view.component.ts:20,21</note>
+      </notes>
+      <segment>
+        <source> SFE shows the picture that is saved in this file, without its layers. Download the file to work on it in its program. </source>
+      </segment>
+    </unit>
+    <unit id="6323953554019438678">
+      <notes>
+        <note category="location">src/app/formats/design/design-view.component.ts:25</note>
+      </notes>
+      <segment>
+        <source> This file holds no picture that SFE can show. Download it to open it in its program. </source>
+      </segment>
+    </unit>
     <unit id="1407560924967345762">
       <notes>
         <note category="location">src/app/formats/epub/epub-texts.ts:9</note>
@@ -18486,7 +18511,7 @@ Space “Holiday photos”
     <unit id="4335548177977692221">
       <notes>
         <note category="location">src/app/formats/epub/epub-view.component.html:1</note>
-        <note category="location">src/app/formats/formats.ts:192</note>
+        <note category="location">src/app/formats/formats.ts:193</note>
       </notes>
       <segment>
         <source>Book</source>
@@ -18741,7 +18766,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3392209594183402175">
       <notes>
-        <note category="location">src/app/formats/formats.ts:69</note>
+        <note category="location">src/app/formats/formats.ts:70</note>
         <note category="description">a kind of file</note>
       </notes>
       <segment>
@@ -18750,7 +18775,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6549265851868599441">
       <notes>
-        <note category="location">src/app/formats/formats.ts:76</note>
+        <note category="location">src/app/formats/formats.ts:77</note>
         <note category="description">a kind of file</note>
       </notes>
       <segment>
@@ -18759,7 +18784,7 @@ Space “Holiday photos”
     </unit>
     <unit id="347407180135731058">
       <notes>
-        <note category="location">src/app/formats/formats.ts:83</note>
+        <note category="location">src/app/formats/formats.ts:84</note>
         <note category="location">src/app/settings/tabs/scanning-settings.ts:84</note>
         <note category="description">a kind of file</note>
       </notes>
@@ -18769,7 +18794,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7153255681393081191">
       <notes>
-        <note category="location">src/app/formats/formats.ts:118</note>
+        <note category="location">src/app/formats/formats.ts:119</note>
         <note category="description">a kind of file</note>
       </notes>
       <segment>
@@ -18778,7 +18803,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2742664813202759813">
       <notes>
-        <note category="location">src/app/formats/formats.ts:142</note>
+        <note category="location">src/app/formats/formats.ts:143</note>
         <note category="description">a kind of file</note>
       </notes>
       <segment>
@@ -18787,7 +18812,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2631340539474479416">
       <notes>
-        <note category="location">src/app/formats/formats.ts:170</note>
+        <note category="location">src/app/formats/formats.ts:171</note>
         <note category="location">src/app/formats/subtitles/subtitles-view.component.html:4,5</note>
         <note category="location">src/app/formats/subtitles/subtitles-view.component.html:6,7</note>
         <note category="description">a kind of file</note>
@@ -18798,7 +18823,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6437441283465569103">
       <notes>
-        <note category="location">src/app/formats/formats.ts:182</note>
+        <note category="location">src/app/formats/formats.ts:183</note>
         <note category="description">a kind of file</note>
       </notes>
       <segment>
@@ -18807,7 +18832,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1889285841762768492">
       <notes>
-        <note category="location">src/app/formats/formats.ts:211</note>
+        <note category="location">src/app/formats/formats.ts:212</note>
         <note category="description">a kind of file</note>
       </notes>
       <segment>
@@ -18816,7 +18841,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7898834083088095358">
       <notes>
-        <note category="location">src/app/formats/formats.ts:231</note>
+        <note category="location">src/app/formats/formats.ts:232</note>
         <note category="description">a kind of file</note>
       </notes>
       <segment>
@@ -18825,7 +18850,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6801023204965215367">
       <notes>
-        <note category="location">src/app/formats/formats.ts:241</note>
+        <note category="location">src/app/formats/formats.ts:242</note>
         <note category="description">a kind of file</note>
       </notes>
       <segment>
@@ -18834,16 +18859,25 @@ Space “Holiday photos”
     </unit>
     <unit id="2196302576824333115">
       <notes>
-        <note category="location">src/app/formats/formats.ts:251</note>
+        <note category="location">src/app/formats/formats.ts:252</note>
         <note category="description">a kind of file</note>
       </notes>
       <segment>
         <source>Office document</source>
       </segment>
     </unit>
+    <unit id="7693052359134515529">
+      <notes>
+        <note category="location">src/app/formats/formats.ts:264</note>
+        <note category="description">a kind of file</note>
+      </notes>
+      <segment>
+        <source>Design file</source>
+      </segment>
+    </unit>
     <unit id="1354892669590821402">
       <notes>
-        <note category="location">src/app/formats/formats.ts:263</note>
+        <note category="location">src/app/formats/formats.ts:274</note>
         <note category="location">src/app/formats/model/model-view.component.html:1</note>
         <note category="description">a kind of file</note>
       </notes>
@@ -18853,7 +18887,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5344791164491756179">
       <notes>
-        <note category="location">src/app/formats/formats.ts:273</note>
+        <note category="location">src/app/formats/formats.ts:284</note>
         <note category="description">a kind of file</note>
       </notes>
       <segment>

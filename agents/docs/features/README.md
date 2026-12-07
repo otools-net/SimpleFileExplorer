@@ -114,6 +114,7 @@ Index, search, tags:
 | [picture-stacks](picture-stacks.md) | a RAW file and its JPEG, Live Photos and bursts shown as one tile, acting on all their files | `stack-rules.ts`, `ListingStacks`, `StackPartsComponent` |
 | [office-previews](office-previews.md) | thumbnails from the picture office documents hold, Word documents and spreadsheets in the viewer | `OfficeThumbnails`, `WordViewComponent`, `SpreadsheetViewComponent` |
 | [model-viewer](model-viewer.md) | 3D models (glTF, GLB, STL, OBJ) turned and zoomed in the viewer | `ModelViewComponent`, `model-resources.ts`, `model-scene.ts` |
+| [design-files](design-files.md) | Photoshop, Illustrator, EPS and SVG files shown by the picture SFE takes out of them; SVG cleaned before drawing | `DesignPictures`, `SvgCleaner`, `DesignViewComponent` |
 | [heic-and-raw](heic-and-raw.md) | HEIC through ffmpeg from extracted tiles, RAW through the camera's JPEG preview, the pictures route and cache | `PictureDecoding`, `ShownPictures`, `HeifReader` |
 | [timeline](timeline.md) | the timeline view by date taken, its counts per month, On this day | `TimelineService`, `library/timeline/`, `ListingTimeline` |
 | [search-terms](search-terms.md) | query language, negation rule, quirks | `Core/Search/` |
@@ -150,6 +151,7 @@ Media, viewers, players:
 | [video-tracks](video-tracks.md) | a video's chapters, sound tracks and subtitles in the player | `VideoTracksParser`, `SubtitleExtractor`, `PlayerTracks` |
 | [video-markers](video-markers.md) | markers in videos (own or shared) and the A-B loop | `VideoMarkerService`, `MarkerEndpoints`, `PlayerMarkers` |
 | [audio-player](audio-player.md) | the audio player in the viewer and archives | `AudioPlayerComponent`, `audio-player-texts.ts` |
+| [audio-thumbnails](audio-thumbnails.md) | an audio file's cover as its thumbnail, else its waveform | `AudioThumbnails`, `ThumbnailRenderer`, `PreviewsService` |
 | [video-streams](video-streams.md) | ffmpeg conversion while playing | `Core/Streaming/` |
 | [external-player](external-player.md) | external player links, file tokens | `FileLinks`, `PlayerOptions` |
 | [data-server](data-server.md) | serving files from another server | `DataServerUrl` |

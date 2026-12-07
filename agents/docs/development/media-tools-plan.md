@@ -92,6 +92,8 @@ Mute and volume.
   player show it; Media Session `artwork` gets it. Needs: [thumbnails](../features/thumbnails.md) read first, both
   providers untouched (no schema) or a migration if "has no cover" is remembered, a sample mp3 with a cover, Linux
   run of the new .NET tests, the connection previews path decided (likely not at first).
+  Server part done 2026-12-07 by epic step B7.7 ([audio-thumbnails](../features/audio-thumbnails.md)): tiles show
+  the cover, else a waveform. Left: the cover in the players and Media Session `artwork`.
 
 Not in this plan: playing on while the viewer is closed (a mini player in the page), playlists, the server converting
 audio formats the browser can't play (video streams only do videos; the external player link stays the way out).

@@ -61,9 +61,21 @@ camera files untested.
   route (no scheme, no `..`; 64 MB model, 128 MB of files, 256 files); three.js's GLTFParser loaders replaced because
   the CSP refuses `fetch(blob:/data:)` (internal fields: re-check on updates). No thumbnails, Draco, meshopt, KTX2,
   `.mtl` or animations. First download 962.2 kB.
-- [ ] **B7.6 PSD/AI/EPS** embedded preview; **SVG** thumbnails rasterised on the server safely (no scripts, no
+- [x] **B7.6 PSD/AI/EPS** embedded preview; **SVG** thumbnails rasterised on the server safely (no scripts, no
   external refs).
-- [ ] **B7.7 Audio waveform/spectrogram thumbnail** through ffmpeg (cover art is the media-tools plan's A.4).
+  Done 2026-12-07 ([design-files](../../features/design-files.md); `0488e46a`, refactor `807ef286`; no migration,
+  no dependency): PSD/PSB composite drawn by SFE as raw pixels for ffmpeg (8/16-bit RGB, gray, indexed, CMYK; sampled
+  to 4096 px reading only the rows needed), else resource 1036; AI: XMP thumbnail; EPS: DOS-header TIFF,
+  `%BeginPhotoshop`, XMP (PostScript never run); viewer picture through `pictures` (`DesignViewComponent`). SVG:
+  thumbnails only, by ffmpeg's librsvg from a copy cleaned by `SvgCleaner` (scripts, foreign content, external
+  href/url()/@import/xml:base, DTD entities removed; 8 MB, 50 000 elements, 5 000 `use`), only when ffmpeg has
+  librsvg (Docker yes, Windows gyan no). Trap: `-frame_size` for `tiff_pipe`/`svg_pipe` on stdin. Left: EPSI/WMF,
+  Lab/32-bit, colour profiles, SVG in the viewer, `.ai` in the PDF viewer, connections.
+- [x] **B7.7 Audio waveform/spectrogram thumbnail** through ffmpeg (cover art is the media-tools plan's A.4).
+  Done 2026-12-07 ([audio-thumbnails](../../features/audio-thumbnails.md); `d6de8a6e`): the cover first
+  (`-map 0:v:0`), else a square waveform (`showwavespic`); the tile is square before load (a wide waveform re-packed
+  rows and detached open menus); a timeout is cached as none. Server part of media-tools A.4. Left: the cover in the
+  players and Media Session, a spectrogram. First download 963.6 kB before E13.
 
 ## B5. Similar pictures (perceptual hash) — M
 
