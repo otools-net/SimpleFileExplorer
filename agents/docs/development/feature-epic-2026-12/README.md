@@ -210,6 +210,11 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 - **Line endings** (owner, 2026-12-07): `* text=auto eol=lf` at the top of `.gitattributes` and the working copies
   renormalised, once the batch running on 2026-12-07 is merged (Git for Windows' `core.autocrlf=true` wrote CRLF on
   every checkout: noise in baselines, `measure.mjs`, generated files).
+- **Screenshots wait for the fine-tuning session** (owner, 2026-12-07): once the epic's developments are done, a
+  session of fine-tuning, testing and changing some functions follows, and the interface will change in places. Until
+  then, retaking the whole screenshot list is not worth it: a step takes only the screenshots of what it adds or
+  changes, and out-of-date images elsewhere (the sidebar, `group-editor.png`, the connection images…) wait for that
+  session.
 - **No WebDAV client-checks step** (owner, 2026-12-07): litmus, Linux clients in Docker, `net use` and request
   replays are not added; the untried apps stay marked in the user guide.
 

@@ -436,6 +436,7 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
   so FTP's optional `certificate` and its unticked `plain` box keep **Next** disabled. Optional fields must not block.
 - [ ] **Connection screenshots out of date**: a fresh `connections` scene changes 6 images (the sidebar changed); retake
   them, and `group-editor.png` (Administrators now have the file rights).
+  Deferred (owner, 2026-12-07) to the fine-tuning session after the epic: the interface will change in places.
 
 ## Done
 
