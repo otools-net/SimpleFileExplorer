@@ -8,6 +8,7 @@ using Otools.Net.Sfe.Api.Endpoints.ConnectionFiles;
 using Otools.Net.Sfe.Api.Endpoints.ConnectionSetup;
 using Otools.Net.Sfe.Api.Endpoints.ConnectionWrites;
 using Otools.Net.Sfe.Api.Endpoints.FileManagement;
+using Otools.Net.Sfe.Api.Endpoints.FileNotes;
 using Otools.Net.Sfe.Api.Endpoints.FileRating;
 using Otools.Net.Sfe.Api.Endpoints.FileTagging;
 using Otools.Net.Sfe.Api.Endpoints.FolderRights;
@@ -90,6 +91,7 @@ public static class ApiEndpoints
         api.MapPlaybackEndpoints();
         api.MapContinueEndpoints();
         api.MapRatingEndpoints();
+        api.MapFileNoteEndpoints();
         api.MapCollectionEndpoints();
     }
 

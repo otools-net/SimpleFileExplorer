@@ -97,6 +97,12 @@
                     </dd>
                 }
             </dl>
+            @if (file && showNote(d.note)) {
+                <section class="properties-section" aria-label="Description" i18n-aria-label>
+                    <h3 i18n>Description</h3>
+                    <sfe-file-note [item]="file" [initial]="d.note ?? null" />
+                </section>
+            }
             @if (file && isFile() && showTags()) {
                 <section class="properties-section" aria-label="Tags" i18n-aria-label>
                     <h3 i18n>Tags</h3>

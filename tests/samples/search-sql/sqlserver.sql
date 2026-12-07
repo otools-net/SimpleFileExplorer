@@ -1575,6 +1575,150 @@ LEFT JOIN [SFE].[FileTags] AS [f1] ON [f2].[Id] = [f1].[FileId]
 ORDER BY [f2].[FullName], [f2].[Id], [f1].[FileId]
 ;
 
+## q=desc:beach
+SELECT [t].[Id], [t].[Name], [t].[Shorthand], [t].[Color], [t].[IsCategory], [t].[IsHidden], [t].[DisambiguationId]
+FROM [SFE].[TagDefinitions] AS [t]
+;
+SELECT [t].[TagId], [t].[Name]
+FROM [SFE].[TagAliases] AS [t]
+;
+SELECT [t].[ParentId], [t].[ChildId]
+FROM [SFE].[TagParents] AS [t]
+;
+SELECT COUNT(*)
+FROM (
+    SELECT TOP(@p) 1 AS empty
+    FROM [SFE].[Files] AS [f]
+    LEFT JOIN [SFE].[FileNotes] AS [f0] ON [f].[Id] = [f0].[FileId]
+    WHERE [f0].[FileId] IS NOT NULL AND [f0].[Text] LIKE @pattern ESCAPE N'\' AND ([f].[FullName] LIKE @selfPattern ESCAPE N'\' OR [f].[FullName] LIKE @nestedPattern ESCAPE N'\') AND ([f].[FullName] = @self OR SUBSTRING([f].[FullName], 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM [SFE].[FileTags] AS [f1]
+        WHERE [f].[Id] = [f1].[FileId] AND [f1].[TagId] = @hiddenIds1)
+) AS [s]
+;
+SELECT [s].[FullName], [s].[Name], [s].[Extension], [s].[Size], [s].[LastWriteTime], [s].[Width], [s].[Height], [s].[Duration], [s].[Pixels], [s].[Rating], [s].[TakenAt], [s].[MusicTagsVersion], [s].[TrackTitle], [s].[Artist], [s].[AlbumArtist], [s].[Album], [s].[TrackNumber], [s].[DiscNumber], [s].[ReleaseYear], [s].[Genre], [s].[Id], [s].[FileId], [f2].[TagId], [f2].[FileId]
+FROM (
+    SELECT TOP(@p) [f].[FullName], [f].[Name], [f].[Extension], [f].[Size], [f].[LastWriteTime], [f].[Width], [f].[Height], [f].[Duration], [f].[Pixels], [f].[Rating], [f].[TakenAt], [f].[MusicTagsVersion], [f].[TrackTitle], [f].[Artist], [f].[AlbumArtist], [f].[Album], [f].[TrackNumber], [f].[DiscNumber], [f].[ReleaseYear], [f].[Genre], [f].[Id], [f0].[FileId]
+    FROM [SFE].[Files] AS [f]
+    LEFT JOIN [SFE].[FileNotes] AS [f0] ON [f].[Id] = [f0].[FileId]
+    WHERE [f0].[FileId] IS NOT NULL AND [f0].[Text] LIKE @pattern ESCAPE N'\' AND ([f].[FullName] LIKE @selfPattern ESCAPE N'\' OR [f].[FullName] LIKE @nestedPattern ESCAPE N'\') AND ([f].[FullName] = @self OR SUBSTRING([f].[FullName], 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM [SFE].[FileTags] AS [f1]
+        WHERE [f].[Id] = [f1].[FileId] AND [f1].[TagId] = @hiddenIds1)
+    ORDER BY [f].[FullName]
+) AS [s]
+LEFT JOIN [SFE].[FileTags] AS [f2] ON [s].[Id] = [f2].[FileId]
+ORDER BY [s].[FullName], [s].[Id], [s].[FileId], [f2].[FileId]
+;
+
+## q=-desc:"by the sea"
+SELECT [t].[Id], [t].[Name], [t].[Shorthand], [t].[Color], [t].[IsCategory], [t].[IsHidden], [t].[DisambiguationId]
+FROM [SFE].[TagDefinitions] AS [t]
+;
+SELECT [t].[TagId], [t].[Name]
+FROM [SFE].[TagAliases] AS [t]
+;
+SELECT [t].[ParentId], [t].[ChildId]
+FROM [SFE].[TagParents] AS [t]
+;
+SELECT COUNT(*)
+FROM (
+    SELECT TOP(@p) 1 AS empty
+    FROM [SFE].[Files] AS [f]
+    LEFT JOIN [SFE].[FileNotes] AS [f0] ON [f].[Id] = [f0].[FileId]
+    WHERE ([f0].[FileId] IS NULL OR [f0].[Text] NOT LIKE @pattern ESCAPE N'\' OR [f0].[Text] IS NULL) AND ([f].[FullName] LIKE @selfPattern ESCAPE N'\' OR [f].[FullName] LIKE @nestedPattern ESCAPE N'\') AND ([f].[FullName] = @self OR SUBSTRING([f].[FullName], 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM [SFE].[FileTags] AS [f1]
+        WHERE [f].[Id] = [f1].[FileId] AND [f1].[TagId] = @hiddenIds1)
+) AS [s]
+;
+SELECT [s].[FullName], [s].[Name], [s].[Extension], [s].[Size], [s].[LastWriteTime], [s].[Width], [s].[Height], [s].[Duration], [s].[Pixels], [s].[Rating], [s].[TakenAt], [s].[MusicTagsVersion], [s].[TrackTitle], [s].[Artist], [s].[AlbumArtist], [s].[Album], [s].[TrackNumber], [s].[DiscNumber], [s].[ReleaseYear], [s].[Genre], [s].[Id], [s].[FileId], [f2].[TagId], [f2].[FileId]
+FROM (
+    SELECT TOP(@p) [f].[FullName], [f].[Name], [f].[Extension], [f].[Size], [f].[LastWriteTime], [f].[Width], [f].[Height], [f].[Duration], [f].[Pixels], [f].[Rating], [f].[TakenAt], [f].[MusicTagsVersion], [f].[TrackTitle], [f].[Artist], [f].[AlbumArtist], [f].[Album], [f].[TrackNumber], [f].[DiscNumber], [f].[ReleaseYear], [f].[Genre], [f].[Id], [f0].[FileId]
+    FROM [SFE].[Files] AS [f]
+    LEFT JOIN [SFE].[FileNotes] AS [f0] ON [f].[Id] = [f0].[FileId]
+    WHERE ([f0].[FileId] IS NULL OR [f0].[Text] NOT LIKE @pattern ESCAPE N'\' OR [f0].[Text] IS NULL) AND ([f].[FullName] LIKE @selfPattern ESCAPE N'\' OR [f].[FullName] LIKE @nestedPattern ESCAPE N'\') AND ([f].[FullName] = @self OR SUBSTRING([f].[FullName], 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM [SFE].[FileTags] AS [f1]
+        WHERE [f].[Id] = [f1].[FileId] AND [f1].[TagId] = @hiddenIds1)
+    ORDER BY [f].[FullName]
+) AS [s]
+LEFT JOIN [SFE].[FileTags] AS [f2] ON [s].[Id] = [f2].[FileId]
+ORDER BY [s].[FullName], [s].[Id], [s].[FileId], [f2].[FileId]
+;
+
+## q=desc:yes
+SELECT [t].[Id], [t].[Name], [t].[Shorthand], [t].[Color], [t].[IsCategory], [t].[IsHidden], [t].[DisambiguationId]
+FROM [SFE].[TagDefinitions] AS [t]
+;
+SELECT [t].[TagId], [t].[Name]
+FROM [SFE].[TagAliases] AS [t]
+;
+SELECT [t].[ParentId], [t].[ChildId]
+FROM [SFE].[TagParents] AS [t]
+;
+SELECT COUNT(*)
+FROM (
+    SELECT TOP(@p) 1 AS empty
+    FROM [SFE].[Files] AS [f]
+    LEFT JOIN [SFE].[FileNotes] AS [f0] ON [f].[Id] = [f0].[FileId]
+    WHERE [f0].[FileId] IS NOT NULL AND ([f].[FullName] LIKE @selfPattern ESCAPE N'\' OR [f].[FullName] LIKE @nestedPattern ESCAPE N'\') AND ([f].[FullName] = @self OR SUBSTRING([f].[FullName], 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM [SFE].[FileTags] AS [f1]
+        WHERE [f].[Id] = [f1].[FileId] AND [f1].[TagId] = @hiddenIds1)
+) AS [s]
+;
+SELECT [s].[FullName], [s].[Name], [s].[Extension], [s].[Size], [s].[LastWriteTime], [s].[Width], [s].[Height], [s].[Duration], [s].[Pixels], [s].[Rating], [s].[TakenAt], [s].[MusicTagsVersion], [s].[TrackTitle], [s].[Artist], [s].[AlbumArtist], [s].[Album], [s].[TrackNumber], [s].[DiscNumber], [s].[ReleaseYear], [s].[Genre], [s].[Id], [s].[FileId], [f2].[TagId], [f2].[FileId]
+FROM (
+    SELECT TOP(@p) [f].[FullName], [f].[Name], [f].[Extension], [f].[Size], [f].[LastWriteTime], [f].[Width], [f].[Height], [f].[Duration], [f].[Pixels], [f].[Rating], [f].[TakenAt], [f].[MusicTagsVersion], [f].[TrackTitle], [f].[Artist], [f].[AlbumArtist], [f].[Album], [f].[TrackNumber], [f].[DiscNumber], [f].[ReleaseYear], [f].[Genre], [f].[Id], [f0].[FileId]
+    FROM [SFE].[Files] AS [f]
+    LEFT JOIN [SFE].[FileNotes] AS [f0] ON [f].[Id] = [f0].[FileId]
+    WHERE [f0].[FileId] IS NOT NULL AND ([f].[FullName] LIKE @selfPattern ESCAPE N'\' OR [f].[FullName] LIKE @nestedPattern ESCAPE N'\') AND ([f].[FullName] = @self OR SUBSTRING([f].[FullName], 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM [SFE].[FileTags] AS [f1]
+        WHERE [f].[Id] = [f1].[FileId] AND [f1].[TagId] = @hiddenIds1)
+    ORDER BY [f].[FullName]
+) AS [s]
+LEFT JOIN [SFE].[FileTags] AS [f2] ON [s].[Id] = [f2].[FileId]
+ORDER BY [s].[FullName], [s].[Id], [s].[FileId], [f2].[FileId]
+;
+
+## q=desc:no
+SELECT [t].[Id], [t].[Name], [t].[Shorthand], [t].[Color], [t].[IsCategory], [t].[IsHidden], [t].[DisambiguationId]
+FROM [SFE].[TagDefinitions] AS [t]
+;
+SELECT [t].[TagId], [t].[Name]
+FROM [SFE].[TagAliases] AS [t]
+;
+SELECT [t].[ParentId], [t].[ChildId]
+FROM [SFE].[TagParents] AS [t]
+;
+SELECT COUNT(*)
+FROM (
+    SELECT TOP(@p) 1 AS empty
+    FROM [SFE].[Files] AS [f]
+    LEFT JOIN [SFE].[FileNotes] AS [f0] ON [f].[Id] = [f0].[FileId]
+    WHERE [f0].[FileId] IS NULL AND ([f].[FullName] LIKE @selfPattern ESCAPE N'\' OR [f].[FullName] LIKE @nestedPattern ESCAPE N'\') AND ([f].[FullName] = @self OR SUBSTRING([f].[FullName], 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM [SFE].[FileTags] AS [f1]
+        WHERE [f].[Id] = [f1].[FileId] AND [f1].[TagId] = @hiddenIds1)
+) AS [s]
+;
+SELECT [s].[FullName], [s].[Name], [s].[Extension], [s].[Size], [s].[LastWriteTime], [s].[Width], [s].[Height], [s].[Duration], [s].[Pixels], [s].[Rating], [s].[TakenAt], [s].[MusicTagsVersion], [s].[TrackTitle], [s].[Artist], [s].[AlbumArtist], [s].[Album], [s].[TrackNumber], [s].[DiscNumber], [s].[ReleaseYear], [s].[Genre], [s].[Id], [s].[FileId], [f2].[TagId], [f2].[FileId]
+FROM (
+    SELECT TOP(@p) [f].[FullName], [f].[Name], [f].[Extension], [f].[Size], [f].[LastWriteTime], [f].[Width], [f].[Height], [f].[Duration], [f].[Pixels], [f].[Rating], [f].[TakenAt], [f].[MusicTagsVersion], [f].[TrackTitle], [f].[Artist], [f].[AlbumArtist], [f].[Album], [f].[TrackNumber], [f].[DiscNumber], [f].[ReleaseYear], [f].[Genre], [f].[Id], [f0].[FileId]
+    FROM [SFE].[Files] AS [f]
+    LEFT JOIN [SFE].[FileNotes] AS [f0] ON [f].[Id] = [f0].[FileId]
+    WHERE [f0].[FileId] IS NULL AND ([f].[FullName] LIKE @selfPattern ESCAPE N'\' OR [f].[FullName] LIKE @nestedPattern ESCAPE N'\') AND ([f].[FullName] = @self OR SUBSTRING([f].[FullName], 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM [SFE].[FileTags] AS [f1]
+        WHERE [f].[Id] = [f1].[FileId] AND [f1].[TagId] = @hiddenIds1)
+    ORDER BY [f].[FullName]
+) AS [s]
+LEFT JOIN [SFE].[FileTags] AS [f2] ON [s].[Id] = [f2].[FileId]
+ORDER BY [s].[FullName], [s].[Id], [s].[FileId], [f2].[FileId]
+;
+
 ## in Media
 SELECT [t].[Id], [t].[Name], [t].[Shorthand], [t].[Color], [t].[IsCategory], [t].[IsHidden], [t].[DisambiguationId]
 FROM [SFE].[TagDefinitions] AS [t]

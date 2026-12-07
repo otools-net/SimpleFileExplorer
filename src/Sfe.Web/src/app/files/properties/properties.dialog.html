@@ -85,7 +85,12 @@
         }
     </dl>
 
-    @if (!p.details.isFolder && (p.item.kind === 'image' || p.item.kind === 'video')) {
+    @if (!p.details.isFolder && showNote(p)) {
+    <section class="properties-section" aria-label="Description" i18n-aria-label>
+        <h3 i18n>Description</h3>
+        <sfe-file-note [item]="p.item" [initial]="p.note ?? null" />
+    </section>
+    } @if (!p.details.isFolder && (p.item.kind === 'image' || p.item.kind === 'video')) {
     <sfe-photo-details [path]="p.item.path" [video]="p.item.kind === 'video'" />
     } @if (!p.details.isFolder && p.item.kind === 'audio') {
     <sfe-music-details [tags]="p.item.music" />

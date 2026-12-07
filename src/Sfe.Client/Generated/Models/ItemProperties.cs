@@ -40,6 +40,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public global::Otools.Net.Sfe.Client.Generated.Models.LibraryItem Item { get; set; }
 #endif
+        /// <summary>The note property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Otools.Net.Sfe.Client.Generated.Models.FileNoteView? Note { get; set; }
+#nullable restore
+#else
+        public global::Otools.Net.Sfe.Client.Generated.Models.FileNoteView Note { get; set; }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Otools.Net.Sfe.Client.Generated.Models.ItemProperties"/> and sets the default values.
         /// </summary>
@@ -69,6 +77,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "canChecksum", n => { CanChecksum = n.GetBoolValue(); } },
                 { "details", n => { Details = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ItemDetails>(global::Otools.Net.Sfe.Client.Generated.Models.ItemDetails.CreateFromDiscriminatorValue); } },
                 { "item", n => { Item = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.LibraryItem>(global::Otools.Net.Sfe.Client.Generated.Models.LibraryItem.CreateFromDiscriminatorValue); } },
+                { "note", n => { Note = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.FileNoteView>(global::Otools.Net.Sfe.Client.Generated.Models.FileNoteView.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -82,6 +91,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteBoolValue("canChecksum", CanChecksum);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ItemDetails>("details", Details);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.LibraryItem>("item", Item);
+            writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.FileNoteView>("note", Note);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

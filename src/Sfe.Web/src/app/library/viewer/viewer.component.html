@@ -190,6 +190,10 @@
             }
         }
     </div>
+    <!-- The file's description under the media (descriptions.md): a small chunk, fetched once the viewer shows. -->
+    @defer (on immediate) {
+        <sfe-viewer-note [item]="item()" />
+    }
     <button
         type="button"
         class="viewer-nav prev"

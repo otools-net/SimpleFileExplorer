@@ -22,6 +22,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public List<global::Otools.Net.Sfe.Client.Generated.Models.TagSummary> DefaultTags { get; set; }
 #endif
+        /// <summary>The described property</summary>
+        public bool? Described { get; set; }
         /// <summary>The directory property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -136,6 +138,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "defaultTags", n => { DefaultTags = n.GetCollectionOfObjectValues<global::Otools.Net.Sfe.Client.Generated.Models.TagSummary>(global::Otools.Net.Sfe.Client.Generated.Models.TagSummary.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "described", n => { Described = n.GetBoolValue(); } },
                 { "directory", n => { Directory = n.GetStringValue(); } },
                 { "duration", n => { Duration = n.GetDoubleValue(); } },
                 { "excluded", n => { Excluded = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.FolderExclusionState>(global::Otools.Net.Sfe.Client.Generated.Models.FolderExclusionState.CreateFromDiscriminatorValue); } },
@@ -166,6 +169,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfObjectValues<global::Otools.Net.Sfe.Client.Generated.Models.TagSummary>("defaultTags", DefaultTags);
+            writer.WriteBoolValue("described", Described);
             writer.WriteStringValue("directory", Directory);
             writer.WriteDoubleValue("duration", Duration);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.FolderExclusionState>("excluded", Excluded);

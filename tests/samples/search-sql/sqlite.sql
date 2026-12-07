@@ -1657,6 +1657,158 @@ LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
 ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
 ;
 
+## q=desc:beach
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT COUNT(*)
+FROM (
+    SELECT 1
+    FROM "Files" AS "f"
+    LEFT JOIN "FileNotes" AS "f0" ON "f"."Id" = "f0"."FileId"
+    WHERE "f0"."FileId" IS NOT NULL AND "f0"."Text" LIKE @pattern ESCAPE '\' AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f1"
+        WHERE "f"."Id" = "f1"."FileId" AND "f1"."TagId" = @hiddenIds1)
+    LIMIT @p
+) AS "s"
+;
+SELECT "s"."FullName", "s"."Name", "s"."Extension", "s"."Size", "s"."LastWriteTime", "s"."Width", "s"."Height", "s"."Duration", "s"."Pixels", "s"."Rating", "s"."TakenAt", "s"."MusicTagsVersion", "s"."TrackTitle", "s"."Artist", "s"."AlbumArtist", "s"."Album", "s"."TrackNumber", "s"."DiscNumber", "s"."ReleaseYear", "s"."Genre", "s"."Id", "s"."FileId", "f2"."TagId", "f2"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."MusicTagsVersion", "f"."TrackTitle", "f"."Artist", "f"."AlbumArtist", "f"."Album", "f"."TrackNumber", "f"."DiscNumber", "f"."ReleaseYear", "f"."Genre", "f"."Id", "f0"."FileId"
+    FROM "Files" AS "f"
+    LEFT JOIN "FileNotes" AS "f0" ON "f"."Id" = "f0"."FileId"
+    WHERE "f0"."FileId" IS NOT NULL AND "f0"."Text" LIKE @pattern ESCAPE '\' AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f1"
+        WHERE "f"."Id" = "f1"."FileId" AND "f1"."TagId" = @hiddenIds1)
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "s"
+LEFT JOIN "FileTags" AS "f2" ON "s"."Id" = "f2"."FileId"
+ORDER BY "s"."FullName", "s"."Id", "s"."FileId", "f2"."FileId"
+;
+
+## q=-desc:"by the sea"
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT COUNT(*)
+FROM (
+    SELECT 1
+    FROM "Files" AS "f"
+    LEFT JOIN "FileNotes" AS "f0" ON "f"."Id" = "f0"."FileId"
+    WHERE ("f0"."FileId" IS NULL OR "f0"."Text" NOT LIKE @pattern ESCAPE '\' OR "f0"."Text" IS NULL) AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f1"
+        WHERE "f"."Id" = "f1"."FileId" AND "f1"."TagId" = @hiddenIds1)
+    LIMIT @p
+) AS "s"
+;
+SELECT "s"."FullName", "s"."Name", "s"."Extension", "s"."Size", "s"."LastWriteTime", "s"."Width", "s"."Height", "s"."Duration", "s"."Pixels", "s"."Rating", "s"."TakenAt", "s"."MusicTagsVersion", "s"."TrackTitle", "s"."Artist", "s"."AlbumArtist", "s"."Album", "s"."TrackNumber", "s"."DiscNumber", "s"."ReleaseYear", "s"."Genre", "s"."Id", "s"."FileId", "f2"."TagId", "f2"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."MusicTagsVersion", "f"."TrackTitle", "f"."Artist", "f"."AlbumArtist", "f"."Album", "f"."TrackNumber", "f"."DiscNumber", "f"."ReleaseYear", "f"."Genre", "f"."Id", "f0"."FileId"
+    FROM "Files" AS "f"
+    LEFT JOIN "FileNotes" AS "f0" ON "f"."Id" = "f0"."FileId"
+    WHERE ("f0"."FileId" IS NULL OR "f0"."Text" NOT LIKE @pattern ESCAPE '\' OR "f0"."Text" IS NULL) AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f1"
+        WHERE "f"."Id" = "f1"."FileId" AND "f1"."TagId" = @hiddenIds1)
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "s"
+LEFT JOIN "FileTags" AS "f2" ON "s"."Id" = "f2"."FileId"
+ORDER BY "s"."FullName", "s"."Id", "s"."FileId", "f2"."FileId"
+;
+
+## q=desc:yes
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT COUNT(*)
+FROM (
+    SELECT 1
+    FROM "Files" AS "f"
+    LEFT JOIN "FileNotes" AS "f0" ON "f"."Id" = "f0"."FileId"
+    WHERE "f0"."FileId" IS NOT NULL AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f1"
+        WHERE "f"."Id" = "f1"."FileId" AND "f1"."TagId" = @hiddenIds1)
+    LIMIT @p
+) AS "s"
+;
+SELECT "s"."FullName", "s"."Name", "s"."Extension", "s"."Size", "s"."LastWriteTime", "s"."Width", "s"."Height", "s"."Duration", "s"."Pixels", "s"."Rating", "s"."TakenAt", "s"."MusicTagsVersion", "s"."TrackTitle", "s"."Artist", "s"."AlbumArtist", "s"."Album", "s"."TrackNumber", "s"."DiscNumber", "s"."ReleaseYear", "s"."Genre", "s"."Id", "s"."FileId", "f2"."TagId", "f2"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."MusicTagsVersion", "f"."TrackTitle", "f"."Artist", "f"."AlbumArtist", "f"."Album", "f"."TrackNumber", "f"."DiscNumber", "f"."ReleaseYear", "f"."Genre", "f"."Id", "f0"."FileId"
+    FROM "Files" AS "f"
+    LEFT JOIN "FileNotes" AS "f0" ON "f"."Id" = "f0"."FileId"
+    WHERE "f0"."FileId" IS NOT NULL AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f1"
+        WHERE "f"."Id" = "f1"."FileId" AND "f1"."TagId" = @hiddenIds1)
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "s"
+LEFT JOIN "FileTags" AS "f2" ON "s"."Id" = "f2"."FileId"
+ORDER BY "s"."FullName", "s"."Id", "s"."FileId", "f2"."FileId"
+;
+
+## q=desc:no
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT COUNT(*)
+FROM (
+    SELECT 1
+    FROM "Files" AS "f"
+    LEFT JOIN "FileNotes" AS "f0" ON "f"."Id" = "f0"."FileId"
+    WHERE "f0"."FileId" IS NULL AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f1"
+        WHERE "f"."Id" = "f1"."FileId" AND "f1"."TagId" = @hiddenIds1)
+    LIMIT @p
+) AS "s"
+;
+SELECT "s"."FullName", "s"."Name", "s"."Extension", "s"."Size", "s"."LastWriteTime", "s"."Width", "s"."Height", "s"."Duration", "s"."Pixels", "s"."Rating", "s"."TakenAt", "s"."MusicTagsVersion", "s"."TrackTitle", "s"."Artist", "s"."AlbumArtist", "s"."Album", "s"."TrackNumber", "s"."DiscNumber", "s"."ReleaseYear", "s"."Genre", "s"."Id", "s"."FileId", "f2"."TagId", "f2"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."MusicTagsVersion", "f"."TrackTitle", "f"."Artist", "f"."AlbumArtist", "f"."Album", "f"."TrackNumber", "f"."DiscNumber", "f"."ReleaseYear", "f"."Genre", "f"."Id", "f0"."FileId"
+    FROM "Files" AS "f"
+    LEFT JOIN "FileNotes" AS "f0" ON "f"."Id" = "f0"."FileId"
+    WHERE "f0"."FileId" IS NULL AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f1"
+        WHERE "f"."Id" = "f1"."FileId" AND "f1"."TagId" = @hiddenIds1)
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "s"
+LEFT JOIN "FileTags" AS "f2" ON "s"."Id" = "f2"."FileId"
+ORDER BY "s"."FullName", "s"."Id", "s"."FileId", "f2"."FileId"
+;
+
 ## in Media
 SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
 FROM "TagDefinitions" AS "t"

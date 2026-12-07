@@ -12,7 +12,7 @@ import { RouterLink } from '@angular/router';
 import { Api } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
 import { formatDate, formatDuration, formatResolution, joinParts } from '../../core/format';
-import { FileDetails, LibraryItem } from '../../core/models/models';
+import { FileDetails, FileNote, LibraryItem } from '../../core/models/models';
 import { FolderTotals } from '../../files/file.models';
 import { PhotoDetailsComponent } from '../../files/properties/photo-details.component';
 import { MusicDetailsComponent } from '../../files/properties/music-details.component';
@@ -24,6 +24,8 @@ import { Dialogs } from '../dialogs.service';
 import { PreviewsService } from '../items/previews.service';
 import { ListingStore } from '../listing.store';
 import { ViewerMarksComponent } from '../marks/viewer-marks.component';
+import { FileNoteComponent } from '../notes/file-note.component';
+import { FileNotes } from '../notes/file-notes.service';
 import { DetailsTagsComponent } from './details-tags.component';
 import { DetailsPanel } from './details-panel.service';
 import { DetailsResizeDirective } from './details-resize.directive';
@@ -62,6 +64,7 @@ interface Loaded {
         ViewerMarksComponent,
         DetailsTagsComponent,
         DetailsResizeDirective,
+        FileNoteComponent,
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
@@ -75,6 +78,7 @@ export class DetailsPanelComponent {
     private readonly previews = inject(PreviewsService);
     protected readonly store = inject(ListingStore);
     protected readonly panel = inject(DetailsPanel);
+    private readonly notes = inject(FileNotes);
 
     protected readonly target = computed<DetailsTarget>(() => {
         const selected = this.store.selectedItems();
@@ -175,6 +179,14 @@ export class DetailsPanelComponent {
                 request.abort();
             });
         });
+    }
+
+    /** The description's section: the file has one (as the answer or this tab knows), or the session may write one. */
+    protected showNote(note: FileNote | null | undefined): boolean {
+        const file = this.item();
+        if (!this.notes.isLibraryFile(file)) return false;
+        const given = this.notes.known(file.path) === undefined && Boolean(note?.text);
+        return given || this.notes.isDescribed(file) || this.notes.canDescribe(file);
     }
 
     protected size(bytes: number | null | undefined): string {

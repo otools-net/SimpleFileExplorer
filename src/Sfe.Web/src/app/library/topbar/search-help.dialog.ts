@@ -77,13 +77,18 @@ year, or between two years.`,
         ],
     },
     {
-        title: $localize`Tags`,
+        title: $localize`Tags and descriptions`,
         rows: [
             {
                 examples: ['t:beach', 't:"two words"'],
                 meaning: $localize`Files with this tag, or with a tag inheriting from it; typing t: suggests tags.`,
             },
             { examples: ['special:untagged'], meaning: $localize`Files without tags.` },
+            {
+                examples: ['desc:beach', 'desc:"by the sea"', 'desc:yes'],
+                meaning: $localize`Files whose description contains these words, or files that have a description. \
+desc:no finds the files without one. A file has one description, which is the same for everyone in this space.`,
+            },
         ],
     },
     {

@@ -94,6 +94,15 @@ public class SfeDbContext(DbContextOptions<SfeDbContext> options) : DbContext(op
     /// <summary>The collections that held missing files.</summary>
     public DbSet<MissingFileCollectionItem> MissingFileCollectionItems => Set<MissingFileCollectionItem>();
 
+    /// <summary>The descriptions of files.</summary>
+    public DbSet<FileNote> FileNotes => Set<FileNote>();
+
+    /// <summary>The descriptions of missing files.</summary>
+    public DbSet<MissingFileNote> MissingFileNotes => Set<MissingFileNote>();
+
+    /// <summary>The descriptions of files in the trash.</summary>
+    public DbSet<TrashNote> TrashNotes => Set<TrashNote>();
+
     /// <summary>The saved sync jobs.</summary>
     public DbSet<SyncJob> SyncJobs => Set<SyncJob>();
 
@@ -157,6 +166,7 @@ public class SfeDbContext(DbContextOptions<SfeDbContext> options) : DbContext(op
         SyncModel.Configure(modelBuilder);
         FileMarkModel.Configure(modelBuilder);
         CollectionModel.Configure(modelBuilder);
+        FileNoteModel.Configure(modelBuilder);
         if (dialect.IsPostgres)
             PostgresDates.Configure(modelBuilder);
     }

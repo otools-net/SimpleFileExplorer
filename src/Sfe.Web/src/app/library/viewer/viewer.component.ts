@@ -44,13 +44,13 @@ import { SlideshowComponent } from './slideshow/slideshow.component';
 import { ViewerMarksComponent } from '../marks/viewer-marks.component';
 import { ViewerSlideshow } from './slideshow/viewer-slideshow';
 import { StackPartsComponent } from '../stacks/stack-parts.component';
+import { ViewerNoteComponent } from '../notes/viewer-note.component';
 
 /**
  * Full-screen preview for the files of the listing that have a viewer (images, videos, audio, and the formats of
- * `formats/formats.ts`, whose components it shows), with keyboard, swipe and wheel navigation;
- * reaching the end loads the next page. Large images show their thumbnail while the original downloads. A video can
- * move to a window of its own (W), where it goes on from the same position. A picture shown smaller than it is can
- * be seen at its actual size (click it, or Z) and dragged around, as browsers do with a big picture on its own.
+ * `formats/formats.ts`, whose components it shows), with keyboard, swipe and wheel navigation; reaching the end loads
+ * the next page. Large images show their thumbnail while the original downloads. A video can move to a window of its
+ * own (W). A picture shown smaller than it is can be seen at its actual size (click it, or Z) and dragged around.
  */
 @Component({
     selector: 'sfe-viewer',
@@ -64,6 +64,7 @@ import { StackPartsComponent } from '../stacks/stack-parts.component';
         ContextMenuDirective,
         ViewerMarksComponent,
         StackPartsComponent,
+        ViewerNoteComponent,
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { '(window:resize)': 'onResize()' },
@@ -259,8 +260,7 @@ export class ViewerComponent {
             show: (item) => this.show(item),
             close: () => this.dialog().nativeElement.close(),
         });
-        // Two fingers zoom a picture (@use-gesture: touch, pointer and Safari's gesture events alike). Not the wheel
-        // with Ctrl: the browser's own zoom, as over a video or a document.
+        // Two fingers zoom a picture (@use-gesture). Not the wheel with Ctrl: the browser's own zoom, as elsewhere.
         afterNextRender(() => {
             const pinch = new PinchGesture(this.stage().nativeElement, (state) => this.onPinch(state), {
                 pinchOnWheel: false,

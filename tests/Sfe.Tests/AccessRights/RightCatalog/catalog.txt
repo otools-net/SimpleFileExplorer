@@ -22,6 +22,7 @@ webhooks.manage | Tenant | False | Administrators | Background tasks | Manage we
 tags.view | Tenant | True | Administrators,Users,Guests | Tags | See tags | See the tags of files, the tag list and the tag sidebar. | 0 | Read | Read
 tags.assign | Tenant | False | Administrators,Users | Tags | Tag files | Add tags to files and remove them, also on whole folders and searches. | 0 | Write | Read
 files.rate | Tenant | False | Administrators,Users | Tags | Rate files | Give files a rating of one to five stars. A file has one rating, which everyone in the space sees. | 20 | Write | Read
+files.describe | Tenant | False | Administrators,Users | Tags | Describe files | Write, change and remove the description of files. A file has one description, which everyone who can see the file can read. | 25 | Write | Read
 collections.edit | Tenant | False | Administrators,Users | Tags | Make collections | Put files into collections of your own, in the order you choose, and share a collection with everyone in the space. Each person sees only the files that they may see. | 24 | Write | Read
 tags.manage | Tenant | False | Administrators | Tags | Manage tags | Create, rename, colour and delete tags, and clear the tag history. | 0 | Write | -
 tags.folderDefaults | Tenant | False | Administrators,Users | Tags | Set folders' default tags | Give folders tags that every file put into them or their sub-folders gets, whether it is scanned, created, uploaded, copied or moved there. | 12 | Write | Read

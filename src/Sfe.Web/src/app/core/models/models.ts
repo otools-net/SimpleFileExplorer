@@ -47,6 +47,19 @@ export interface LibraryItem {
     takenAt?: string | null;
     /** What an indexed audio file's tags say (agents/docs/features/music-tags.md); absent when not read or empty. */
     music?: MusicTags | null;
+    /** A file of the library that has a description (agents/docs/features/descriptions.md); absent otherwise. */
+    described?: boolean | null;
+}
+
+/** A file's description, the same for everyone in the space (`GET file-notes`, agents/docs/features/descriptions.md). */
+export interface FileNote {
+    path: string;
+    /** The description, in Markdown; null when the file has none. */
+    text: string | null;
+    /** Who wrote it last; null for visitors, and when that account no longer exists. */
+    author: string | null;
+    /** When it was written last (ISO 8601, UTC); null without a description. */
+    updatedAt: string | null;
 }
 
 /** The tags of an audio file, as the index keeps them (MusicTags in Sfe.Core); each value null when not known. */
@@ -224,6 +237,8 @@ export interface ItemProperties {
     canChecksum: boolean;
     /** What the session may do with it and what the disk allows (the Access section). */
     access?: ItemAccess | null;
+    /** A file's description; null for a folder and for a file without one. */
+    note?: FileNote | null;
 }
 
 /**

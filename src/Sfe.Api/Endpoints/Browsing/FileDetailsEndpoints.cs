@@ -60,7 +60,8 @@ public static class FileDetailsEndpoints
                 properties.Access,
                 file ? await VersionsAsync(state, services.Paths, more.Versions, canonical, cancellationToken) : null,
                 await SharesAsync(state, services.Paths, more.Shares, canonical, cancellationToken),
-                file ? await more.Photos.IndexedAsync(full, cancellationToken) : null
+                file ? await more.Photos.IndexedAsync(full, cancellationToken) : null,
+                properties.Note
             )
         );
     }

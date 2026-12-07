@@ -39,13 +39,15 @@ namespace Otools.Net.Sfe.Core.Search;
 /// <item><c>artist:"Nina Simone"</c>, <c>album:blue</c>, <c>genre:jazz</c>, <c>year:1994</c>, <c>year:&lt;2000</c>,
 /// <c>year:1990..1999</c> find audio files by their tags (<see cref="MusicFilter"/>, <see cref="SearchMusicTerms"/>).
 /// </item>
+/// <item><c>desc:beach</c>, <c>desc:"by the sea"</c>, <c>desc:yes</c>, <c>desc:no</c> find files by their description
+/// (<see cref="NoteFilter"/>, <see cref="SearchNoteTerms"/>).</item>
 /// <item>double quotes keep spaces and commas in a term: <c>t:"Science Fiction"</c>. In tag names, <c>_</c> also
 /// stands for a space.</item>
 /// </list>
 /// The web client's <c>search-explain.ts</c> (src/Sfe.Web/src/app/library/search-explain) mirrors this parser to
 /// put a query into words: change both.
 /// </summary>
-public sealed record SearchQuery(bool MatchFullPath, IReadOnlyList<SearchGroup> Groups)
+public sealed partial record SearchQuery(bool MatchFullPath, IReadOnlyList<SearchGroup> Groups)
 {
     /// <summary>Separates alternatives (groups).</summary>
     public const char Or = ',';
@@ -221,6 +223,7 @@ public sealed record SearchQuery(bool MatchFullPath, IReadOnlyList<SearchGroup> 
         public List<HealthFilter> Health { get; } = [];
         public List<PhotoFilter> Photos { get; } = [];
         public List<MusicFilter> Music { get; } = [];
+        public List<NoteFilter> Notes { get; } = [];
 
         public SearchGroup ToGroup(
             List<string> include,
@@ -234,6 +237,7 @@ public sealed record SearchQuery(bool MatchFullPath, IReadOnlyList<SearchGroup> 
                 Health = Health,
                 Photos = Photos,
                 Music = Music,
+                Notes = Notes,
             };
     }
 
@@ -253,36 +257,21 @@ public sealed record SearchQuery(bool MatchFullPath, IReadOnlyList<SearchGroup> 
         || MarkFilter.IsMarkTerm(token)
         || HealthFilter.IsHealthTerm(token)
         || PhotoFilter.IsPhotoTerm(token)
-        || MusicFilter.IsMusicTerm(token);
+        || MusicFilter.IsMusicTerm(token)
+        || NoteFilter.IsNoteTerm(token);
 
     /// <summary>
-    /// Adds a size, resolution, duration, extension, type, mark, health, photo details or music filter; false when the
-    /// token is none. Malformed ones are ignored.
+    /// Adds a size, resolution, duration, extension, type, mark, health, photo details, music or description filter;
+    /// false when the token is none. Malformed ones are ignored.
     /// </summary>
     private static bool AddFilter(string token, Filters filters)
     {
         if (!IsFilter(token))
             return false;
 
-        if (MarkFilter.IsMarkTerm(token))
+        if (AddTermOfItsOwn(token, filters))
         {
-            if (MarkFilter.TryParse(token, out var mark))
-                filters.Marks.Add(mark);
-        }
-        else if (HealthFilter.IsHealthTerm(token))
-        {
-            if (HealthFilter.TryParse(token, out var health))
-                filters.Health.Add(health);
-        }
-        else if (PhotoFilter.IsPhotoTerm(token))
-        {
-            if (PhotoFilter.TryParse(token, out var photo))
-                filters.Photos.Add(photo);
-        }
-        else if (MusicFilter.IsMusicTerm(token))
-        {
-            if (MusicFilter.TryParse(token, out var music))
-                filters.Music.Add(music);
+            // A mark, health, photo details, music or description term.
         }
         else if (token.StartsWith(SizePrefix, StringComparison.OrdinalIgnoreCase))
         {

@@ -1,15 +1,20 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Otools.Net.Sfe.Core.Data;
 
 namespace Otools.Net.Sfe.Core.FileTracking;
 
 /// <summary>
-/// Removes files from the index, keeping those with tags, a rating, favourites or collections as <see cref="MissingFile"/>s first so
-/// that these can follow them to where they turn up (<see cref="RelinkService"/>). Static, for the indexer: the relink
-/// service depends on the tag service, which depends on the indexer.
+/// Removes files from the index, keeping those with tags, a rating, favourites, collections or a description as
+/// <see cref="MissingFile"/>s first so that these can follow them to where they turn up (<see cref="RelinkService"/>).
+/// Static, for the indexer: the relink service depends on the tag service, which depends on the indexer.
 /// </summary>
 internal static class MissingFileRecorder
 {
+    /// <summary>The files with something that follows them when they turn up elsewhere.</summary>
+    private static readonly Expression<Func<FileEntry, bool>> HasWhatFollows = f =>
+        f.TagLinks.Any() || f.Rating != null || f.Marks.Any() || f.CollectionItems.Any() || f.Note != null;
+
     /// <summary>
     /// Deletes <paramref name="delete"/> (files, or folders whose files go with them through cascade), after recording
     /// those among <paramref name="files"/> with tags, a rating or favourites as missing when <paramref
@@ -56,7 +61,7 @@ internal static class MissingFileRecorder
     )
     {
         var tagged = await files
-            .Where(f => f.TagLinks.Any() || f.Rating != null || f.Marks.Any() || f.CollectionItems.Any())
+            .Where(HasWhatFollows)
             .Select(f => new
             {
                 f.FullName,
@@ -70,6 +75,14 @@ internal static class MissingFileRecorder
                 TagIds = f.TagLinks.Select(l => l.TagId).ToList(),
                 UserIds = f.Marks.Select(m => m.UserId).ToList(),
                 Places = f.CollectionItems.Select(i => new { i.CollectionId, i.Position }).ToList(),
+                Note = f.Note == null
+                    ? null
+                    : new MissingFileNote
+                    {
+                        Text = f.Note.Text,
+                        AuthorId = f.Note.AuthorId,
+                        UpdatedAt = f.Note.UpdatedAt,
+                    },
             })
             .ToListAsync(cancellationToken);
         if (tagged.Count == 0)
@@ -99,6 +112,7 @@ internal static class MissingFileRecorder
                             Position = p.Position,
                         })
                         .ToList(),
+                    Note = file.Note,
                 }
             );
         }

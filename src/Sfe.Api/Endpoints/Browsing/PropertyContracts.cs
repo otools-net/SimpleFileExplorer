@@ -1,5 +1,6 @@
 using Otools.Net.Sfe.Core.Files.PropertyReads;
 using Otools.Net.Sfe.Core.Library;
+using Otools.Net.Sfe.Core.Notes;
 
 namespace Otools.Net.Sfe.Api.Endpoints.Browsing;
 
@@ -8,7 +9,14 @@ namespace Otools.Net.Sfe.Api.Endpoints.Browsing;
 /// <param name="Details">What the disk says of it.</param>
 /// <param name="CanChecksum">The caller may read the file whole for a checksum (right `files.download`).</param>
 /// <param name="Access">What the caller may do with it and what the disk allows (Properties' Access section).</param>
-public sealed record ItemProperties(LibraryItem Item, ItemDetails Details, bool CanChecksum, ItemAccess? Access = null);
+/// <param name="Note">The file's description; null for a folder, and for a file without one.</param>
+public sealed record ItemProperties(
+    LibraryItem Item,
+    ItemDetails Details,
+    bool CanChecksum,
+    ItemAccess? Access = null,
+    FileNoteView? Note = null
+);
 
 /// <param name="Actions">The actions that apply to the item (a file, a folder, the top), each allowed or not.</param>
 /// <param name="RuleFolder">

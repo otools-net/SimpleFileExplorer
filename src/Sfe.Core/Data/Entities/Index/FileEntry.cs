@@ -155,6 +155,9 @@ public sealed class FileEntry : IndexEntry, ISearchableFile<FileEntry>
     /// <summary>The collections it is in (agents/docs/features/collections.md).</summary>
     public List<CollectionItem> CollectionItems { get; set; } = [];
 
+    /// <summary>Its description (agents/docs/features/descriptions.md); null when it has none.</summary>
+    public FileNote? Note { get; set; }
+
     /// <inheritdoc/>
     public static Expression<Func<FileEntry, int?>> SortRating { get; } = f => f.Rating;
 
@@ -220,4 +223,7 @@ public sealed class FileEntry : IndexEntry, ISearchableFile<FileEntry>
 
     /// <inheritdoc/>
     public static Expression<Func<FileEntry, bool>> MusicTag(MusicFilter filter) => SearchMusicTerms.Of(filter);
+
+    /// <inheritdoc/>
+    public static Expression<Func<FileEntry, bool>> Described(NoteFilter filter) => SearchNoteTerms.Of(filter);
 }

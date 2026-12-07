@@ -202,6 +202,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Collections.CollectionReader>();
         services.AddSingleton<Marking.AccountMarks>();
         services.AddSingleton<Marking.RatingService>();
+        services.AddSingleton<Notes.FileNoteService>();
+        services.AddSingleton<Notes.FileNoteViews>();
         services.AddSingleton<Marking.FavouriteCleanup>();
         services.AddSingleton<ScopeTagger>();
     }

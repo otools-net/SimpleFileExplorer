@@ -123,6 +123,9 @@ public enum SortField
 /// For an indexed audio file of the library, what its tags say (artist, album, title…); null when they weren't read
 /// yet or say nothing (agents/docs/features/music-tags.md).
 /// </param>
+/// <param name="Described">
+/// True when a file of the library has a description (agents/docs/features/descriptions.md); null otherwise.
+/// </param>
 public sealed record LibraryItem(
     string Name,
     string Path,
@@ -144,7 +147,8 @@ public sealed record LibraryItem(
     int? Rating = null,
     DateTime? TakenAt = null,
     Marking.PlaybackSummary? Playback = null,
-    Indexing.Music.MusicTags? Music = null
+    Indexing.Music.MusicTags? Music = null,
+    bool? Described = null
 );
 
 /// <summary>A step of the way from the library root to a folder.</summary>

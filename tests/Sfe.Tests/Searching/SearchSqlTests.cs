@@ -75,6 +75,10 @@ public class SearchSqlTests
         "genre:jazz",
         "year:1990..1999",
         "-year:<2000",
+        "desc:beach",
+        "-desc:\"by the sea\"",
+        "desc:yes",
+        "desc:no",
     ];
 
     public TestContext TestContext { get; set; } = null!;

@@ -116,6 +116,7 @@ public sealed partial class SearchCombinationTests
         await MarkLibraryAsync();
         await SetPhotoDetailsAsync();
         await SetMusicTagsAsync();
+        await DescribeLibraryAsync();
     }
 
     [TestCleanup]

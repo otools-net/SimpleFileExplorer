@@ -97,4 +97,9 @@ public interface ISearchableFile<TSelf>
     /// <c>year:</c>); never those whose tags don't say.
     /// </summary>
     static abstract Expression<Func<TSelf, bool>> MusicTag(MusicFilter filter);
+
+    /// <summary>
+    /// Files whose description matches <paramref name="filter"/> (<c>desc:</c>): has one, has none, holds a text.
+    /// </summary>
+    static abstract Expression<Func<TSelf, bool>> Described(NoteFilter filter);
 }

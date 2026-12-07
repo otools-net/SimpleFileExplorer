@@ -348,6 +348,10 @@ public sealed partial class SearchCombinationTests
             "year:<1960",
             "year:1970..1989",
             "year:>=1980",
+            "desc:beach",
+            "desc:\"by the sea\"",
+            "desc:yes",
+            "desc:no",
         ];
         foreach (var term in terms)
         {

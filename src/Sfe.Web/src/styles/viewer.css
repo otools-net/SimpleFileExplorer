@@ -18,7 +18,8 @@
 /* minmax(0, 1fr): an auto column would grow to the whole (unwrapped) file name and push the buttons off screen. */
 .viewer[open] {
     display: grid;
-    grid-template-rows: auto 1fr;
+    /* The third row: a file's description, under the media (sfe-viewer-note, notes.css); empty without one. */
+    grid-template-rows: auto 1fr auto;
     grid-template-columns: minmax(0, 1fr);
     --viewer-stage-bottom: 24px;
 }

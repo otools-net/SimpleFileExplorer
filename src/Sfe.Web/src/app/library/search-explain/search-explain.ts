@@ -3,6 +3,7 @@ import { icu } from '../../core/i18n/icu';
 import { healthPhrase } from './search-health';
 import { markPhrase } from './search-marks';
 import { MusicClause, musicNotes, musicPhrase } from './search-music';
+import { DescClause, descNotes, descPhrase } from './search-desc';
 import { PhotoClause, photoNotes, photoPhrase } from './search-photo';
 import { Clause, Group, parseQuery } from './search-query';
 import { list, not, OPS, phrase, Segment, slot, term, text } from './search-segments';
@@ -124,8 +125,7 @@ page. Both count when you marked them so.`),
             text($localize`Scans check the names and the content of files. A file that no scan has checked since \
 SFE was updated isn't found yet.`),
         ]);
-    notes.push(...photoNotes(groups.flatMap((group) => group.clauses.filter(isPhoto))));
-    notes.push(...musicNotes(groups.flatMap((group) => group.clauses.filter(isMusic))));
+    notes.push(...readNotes(groups));
     if (has((clause) => clause.kind === 'type'))
         notes.push([
             text($localize`The type of a file comes from its extension, \
@@ -157,6 +157,16 @@ one for photos and one for videos (Administration › Interface › Browsing).`)
             ),
         );
     return notes;
+}
+
+/** The notes on what scans read from files (photo details, music tags) and on descriptions. */
+function readNotes(groups: Group[]): Segment[][] {
+    const clauses = groups.flatMap((group) => group.clauses);
+    return [
+        ...photoNotes(clauses.filter(isPhoto)),
+        ...musicNotes(clauses.filter(isMusic)),
+        ...descNotes(clauses.filter((clause): clause is DescClause => clause.kind === 'desc')),
+    ];
 }
 
 function isMusic(clause: Clause): clause is MusicClause {
@@ -209,6 +219,8 @@ function clausePhrase(clause: Clause, fullPath: boolean): Segment[] {
         case 'genre':
         case 'year':
             return musicPhrase(clause);
+        case 'desc':
+            return descPhrase(clause);
         case 'untagged':
             // special:untagged is "no tag at all", -special:untagged "at least one".
             return clause.negated

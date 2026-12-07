@@ -105,6 +105,11 @@ public static class Rights
     public const string RateFiles = "files.rate";
 
     /// <summary>
+    /// Write the description of files, one per file for the whole space (agents/docs/features/descriptions.md).
+    /// </summary>
+    public const string DescribeFiles = "files.describe";
+
+    /// <summary>
     /// Make collections (albums) of the space's files, change one's own and share them with the space
     /// (agents/docs/features/collections.md).
     /// </summary>

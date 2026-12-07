@@ -318,6 +318,27 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.ToTable("FileMarks", "SFE");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.FileNote", b =>
+                {
+                    b.Property<int>("FileId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("AuthorId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(10000)
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("FileId");
+
+                    b.ToTable("FileNotes", "SFE");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.FileTag", b =>
                 {
                     b.Property<int>("FileId")
@@ -445,6 +466,27 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("MissingFileFavourites", "SFE");
+                });
+
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.MissingFileNote", b =>
+                {
+                    b.Property<int>("MissingFileId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("AuthorId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(10000)
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("MissingFileId");
+
+                    b.ToTable("MissingFileNotes", "SFE");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.MissingFileTag", b =>
@@ -1252,6 +1294,39 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.ToTable("TrashFavourites", "SFE");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TrashNote", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AuthorId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(10000)
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TrashEntryId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrashEntryId");
+
+                    b.ToTable("TrashNotes", "SFE");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TrashTag", b =>
                 {
                     b.Property<int>("Id")
@@ -1330,6 +1405,17 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.Navigation("File");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.FileNote", b =>
+                {
+                    b.HasOne("Otools.Net.Sfe.Core.Data.FileEntry", "File")
+                        .WithOne("Note")
+                        .HasForeignKey("Otools.Net.Sfe.Core.Data.FileNote", "FileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("File");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.FileTag", b =>
                 {
                     b.HasOne("Otools.Net.Sfe.Core.Data.FileEntry", "File")
@@ -1384,6 +1470,17 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.HasOne("Otools.Net.Sfe.Core.Data.MissingFile", "MissingFile")
                         .WithMany("Favourites")
                         .HasForeignKey("MissingFileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MissingFile");
+                });
+
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.MissingFileNote", b =>
+                {
+                    b.HasOne("Otools.Net.Sfe.Core.Data.MissingFile", "MissingFile")
+                        .WithOne("Note")
+                        .HasForeignKey("Otools.Net.Sfe.Core.Data.MissingFileNote", "MissingFileId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -1533,6 +1630,17 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.Navigation("Entry");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TrashNote", b =>
+                {
+                    b.HasOne("Otools.Net.Sfe.Core.Data.TrashEntry", "Entry")
+                        .WithMany("Notes")
+                        .HasForeignKey("TrashEntryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Entry");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TrashTag", b =>
                 {
                     b.HasOne("Otools.Net.Sfe.Core.Data.Tag", "Tag")
@@ -1570,6 +1678,8 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
 
                     b.Navigation("Marks");
 
+                    b.Navigation("Note");
+
                     b.Navigation("PlaybackStates");
 
                     b.Navigation("TagLinks");
@@ -1580,6 +1690,8 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.Navigation("CollectionItems");
 
                     b.Navigation("Favourites");
+
+                    b.Navigation("Note");
 
                     b.Navigation("TagLinks");
                 });
@@ -1617,6 +1729,8 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TrashEntry", b =>
                 {
                     b.Navigation("Favourites");
+
+                    b.Navigation("Notes");
 
                     b.Navigation("Tags");
                 });

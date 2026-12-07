@@ -6,7 +6,7 @@ import { ChecksumAlgorithm, FolderTotals, PhotoProperties, PropertyJob } from '.
 import { ArchiveAnswer, TextFile, TextPart, TextToSave } from '../../formats/format.models';
 import { ArchiveSearchAnswer, ArchiveUnlockAnswer } from '../models/archive.models';
 import { TextVersion, SubtitleVideo, SaveTextResult, EditedImage, SaveImageResult } from '../models/config.models';
-import { FileDetails, ItemProperties, FileOperationResult } from '../models/models';
+import { FileDetails, FileNote, ItemProperties, FileOperationResult } from '../models/models';
 import { placeRoute } from '../connection-place';
 import type { PlaylistView } from '../../formats/playlist/playlist.models';
 
@@ -25,6 +25,10 @@ export abstract class FileContentRoutes extends FileRoutes {
     /** The details that a picture or video holds, read from the file now. */
     readonly photoProperties = (path: string, signal?: AbortSignal) =>
         this.get<PhotoProperties>('files/properties/photo', { path }, signal);
+    /** A file's description (`text` null when it has none). */
+    readonly fileNote = (path: string, signal?: AbortSignal) => this.get<FileNote>('file-notes', { path }, signal);
+    /** Writes a file's description; a text of spaces only takes it away. */
+    readonly setFileNote = (path: string, text: string) => this.put<FileNote>('file-notes', { path, text });
     readonly countFolder = (path: string) => this.post<PropertyJob>('files/properties/count', { path });
     readonly startChecksum = (path: string, algorithm: ChecksumAlgorithm) =>
         this.post<PropertyJob>('files/properties/checksum', { path, algorithm });

@@ -3,15 +3,16 @@ using Microsoft.EntityFrameworkCore;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Marking;
+using Otools.Net.Sfe.Core.Notes;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Search;
 
 namespace Otools.Net.Sfe.Core.Files.TrashBin;
 
 /// <summary>
-/// The index side of the trash: what is deleted is measured from its index rows, the tags, ratings and favourites of
-/// its files kept in its entry and its rows forgotten (not as missing files); a restored entry's files are indexed and
-/// get them back.
+/// The index side of the trash: what is deleted is measured from its index rows, the tags, ratings, favourites and
+/// descriptions of its files kept in its entry and its rows forgotten (not as missing files); a restored entry's files
+/// are indexed and get them back.
 /// </summary>
 public sealed class TrashIndex(IDbContextFactory<SfeDbContext> dbFactory, DirectoryIndexer indexer)
 {
@@ -80,6 +81,7 @@ public sealed class TrashIndex(IDbContextFactory<SfeDbContext> dbFactory, Direct
             await db.SaveChangesAsync(cancellationToken);
             await KeepRatingsAsync(db, entryId, full, cancellationToken);
             await KeepFavouritesAsync(db, entryId, full, cancellationToken);
+            await KeepNotesAsync(db, entryId, full, cancellationToken);
             await ForgetRowsAsync(db, full, cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             db.ChangeTracker.Clear();
@@ -143,6 +145,44 @@ public sealed class TrashIndex(IDbContextFactory<SfeDbContext> dbFactory, Direct
     }
 
     /// <summary>
+    /// The descriptions of the files at or below <paramref name="full"/>, into the entry (<see cref="TrashNote"/>).
+    /// </summary>
+    private static async Task KeepNotesAsync(
+        SfeDbContext db,
+        int entryId,
+        string full,
+        CancellationToken cancellationToken
+    )
+    {
+        var notes = await db
+            .FileNotes.AsNoTracking()
+            .Where(SearchPredicateBuilder.InTree<FileNote>(db, n => n.File!.FullName, full))
+            .Select(n => new
+            {
+                n.File!.FullName,
+                n.Text,
+                n.AuthorId,
+                n.UpdatedAt,
+            })
+            .ToListAsync(cancellationToken);
+        foreach (var note in notes)
+        {
+            db.TrashNotes.Add(
+                new TrashNote
+                {
+                    TrashEntryId = entryId,
+                    Path = Inside(full, note.FullName),
+                    Text = note.Text,
+                    AuthorId = note.AuthorId,
+                    UpdatedAt = note.UpdatedAt,
+                }
+            );
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
     /// The path of <paramref name="file"/> inside the trashed item <paramref name="full"/> ('/' separated).
     /// </summary>
     private static string Inside(string full, string file) =>
@@ -166,6 +206,7 @@ public sealed class TrashIndex(IDbContextFactory<SfeDbContext> dbFactory, Direct
         await GiveTagsBackAsync(entry, target, CancellationToken.None);
         await GiveRatingsBackAsync(entry, target, CancellationToken.None);
         await GiveFavouritesBackAsync(entry, target, CancellationToken.None);
+        await GiveNotesBackAsync(entry, target, CancellationToken.None);
     }
 
     private static async Task ForgetRowsAsync(SfeDbContext db, string full, CancellationToken cancellationToken)
@@ -212,6 +253,27 @@ public sealed class TrashIndex(IDbContextFactory<SfeDbContext> dbFactory, Direct
         {
             if (ids.TryGetValue(file, out var fileId))
                 await FavouriteRows.GiveAsync(db, fileId, userIds, cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// The descriptions kept in the entry, given back to the restored files that have none meanwhile.
+    /// </summary>
+    private async Task GiveNotesBackAsync(TrashEntry entry, string target, CancellationToken cancellationToken)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var kept = await db
+            .TrashNotes.Where(n => n.TrashEntryId == entry.Id)
+            .Select(n => new { n.Path, Note = new FileNoteRecord(n.Text, n.AuthorId, n.UpdatedAt) })
+            .ToListAsync(cancellationToken);
+        if (kept.Count == 0)
+            return;
+        var byFile = kept.ToDictionary(n => At(target, n.Path), n => n.Note, LibraryPaths.PathComparer);
+        var ids = await indexer.IndexFilesAsync([.. byFile.Keys], cancellationToken);
+        foreach (var (file, note) in byFile)
+        {
+            if (ids.TryGetValue(file, out var fileId))
+                await FileNoteRows.GiveAsync(db, fileId, note, cancellationToken);
         }
     }
 

@@ -9,6 +9,7 @@ using Otools.Net.Sfe.Client.Generated.Api.V1.Config;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Connections;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Duplicates;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Editor;
+using Otools.Net.Sfe.Client.Generated.Api.V1.FileNotes;
 using Otools.Net.Sfe.Client.Generated.Api.V1.FileRatings;
 using Otools.Net.Sfe.Client.Generated.Api.V1.FileTags;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Files;
@@ -90,6 +91,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Editor.EditorRequestBuilder Editor
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Editor.EditorRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The fileNotes property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.FileNotes.FileNotesRequestBuilder FileNotes
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.FileNotes.FileNotesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The fileRatings property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.FileRatings.FileRatingsRequestBuilder FileRatings

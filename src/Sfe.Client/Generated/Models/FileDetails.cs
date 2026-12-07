@@ -40,6 +40,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public global::Otools.Net.Sfe.Client.Generated.Models.LibraryItem Item { get; set; }
 #endif
+        /// <summary>The note property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Otools.Net.Sfe.Client.Generated.Models.FileNoteView? Note { get; set; }
+#nullable restore
+#else
+        public global::Otools.Net.Sfe.Client.Generated.Models.FileNoteView Note { get; set; }
+#endif
         /// <summary>The photo property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -81,6 +89,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "canChecksum", n => { CanChecksum = n.GetBoolValue(); } },
                 { "details", n => { Details = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ItemDetails>(global::Otools.Net.Sfe.Client.Generated.Models.ItemDetails.CreateFromDiscriminatorValue); } },
                 { "item", n => { Item = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.LibraryItem>(global::Otools.Net.Sfe.Client.Generated.Models.LibraryItem.CreateFromDiscriminatorValue); } },
+                { "note", n => { Note = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.FileNoteView>(global::Otools.Net.Sfe.Client.Generated.Models.FileNoteView.CreateFromDiscriminatorValue); } },
                 { "photo", n => { Photo = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.PhotoProperties>(global::Otools.Net.Sfe.Client.Generated.Models.PhotoProperties.CreateFromDiscriminatorValue); } },
                 { "shares", n => { Shares = n.GetIntValue(); } },
                 { "versions", n => { Versions = n.GetIntValue(); } },
@@ -97,6 +106,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteBoolValue("canChecksum", CanChecksum);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ItemDetails>("details", Details);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.LibraryItem>("item", Item);
+            writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.FileNoteView>("note", Note);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.PhotoProperties>("photo", Photo);
             writer.WriteIntValue("shares", Shares);
             writer.WriteIntValue("versions", Versions);

@@ -1,0 +1,83 @@
+@if (draft() !== null) {
+    <textarea
+        #editor
+        class="note-editor"
+        rows="6"
+        aria-label="Description of the file"
+        i18n-aria-label
+        placeholder="Write what this file is about. You can use Markdown, such as **bold**, lists and links."
+        i18n-placeholder
+        [value]="draft()"
+        [attr.aria-invalid]="tooLong() || null"
+        (input)="draft.set($any($event.target).value)"
+        (keydown)="onKeydown($event)"
+    ></textarea>
+    <p class="note-hint muted" i18n>Everyone who can see this file can read its description.</p>
+    @if (tooLong()) {
+        <p class="form-error" role="alert">{{ tooLongText }}</p>
+    }
+    @if (saveError(); as error) {
+        <p class="form-error" role="alert">{{ error }}</p>
+    }
+    <div class="note-actions">
+        <span class="note-length muted" [class.over]="tooLong()">{{ length() }}</span>
+        @if (draft()) {
+            <button
+                type="button"
+                class="button small ghost"
+                title="Empty the text. When you save, the file no longer has a description."
+                i18n-title
+                (click)="clear()"
+                i18n
+                >Remove</button
+            >
+        }
+        <button
+            type="button"
+            class="button small ghost"
+            title="Stop writing without saving (Esc)."
+            i18n-title
+            (click)="cancel()"
+            i18n
+            >Cancel</button
+        >
+        <button
+            type="button"
+            class="button small primary"
+            title="Save the description (Ctrl+Enter)."
+            i18n-title
+            [disabled]="saving() || tooLong() || unchanged()"
+            (click)="save()"
+            i18n
+            >Save</button
+        >
+    </div>
+} @else if (text()) {
+    <div #body class="note-body"></div>
+    <div class="note-foot">
+        <span class="note-byline muted">{{ byline() }}</span>
+        @if (canEdit()) {
+            <button
+                type="button"
+                class="button small ghost"
+                title="Change the description of this file."
+                i18n-title
+                (click)="edit()"
+                i18n
+                >Edit</button
+            >
+        }
+    </div>
+} @else if (loadError(); as error) {
+    <p class="form-error">{{ error }}</p>
+} @else if (canEdit()) {
+    <button
+        type="button"
+        class="button small note-add"
+        title="Write a description of this file, which everyone who can see the file can read."
+        i18n-title
+        (click)="edit()"
+        i18n
+        >Add a description</button
+    >
+}

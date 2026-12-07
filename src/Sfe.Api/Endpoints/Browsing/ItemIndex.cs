@@ -14,6 +14,7 @@ namespace Otools.Net.Sfe.Api.Endpoints.Browsing;
 internal sealed record ItemIndex(
     TagService IndexTags,
     AccountMarks IndexMarks,
+    Core.Notes.FileNoteViews IndexNotes,
     CurrentAccess Asker,
     ILogger<ItemIndex> IndexLogger
 )

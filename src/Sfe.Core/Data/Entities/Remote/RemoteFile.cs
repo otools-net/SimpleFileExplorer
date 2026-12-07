@@ -140,5 +140,10 @@ public sealed class RemoteFile : ISearchableFile<RemoteFile>
     public static Expression<Func<RemoteFile, bool>> MusicTag(MusicFilter filter) => _ => false;
 
     /// <inheritdoc/>
+    /// <remarks>A connection's files have no descriptions: only <c>desc:no</c> finds them.</remarks>
+    public static Expression<Func<RemoteFile, bool>> Described(NoteFilter filter) =>
+        filter.Described ? _ => false : _ => true;
+
+    /// <inheritdoc/>
     public override string ToString() => DisplayPath;
 }

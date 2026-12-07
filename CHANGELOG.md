@@ -7,6 +7,17 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Descriptions**: a file can now have a description, written in Markdown, which everyone who can see the file can
+  read. The details panel and the properties sheet show it with who wrote it and when, and you can write or change it
+  there with **Add a description** or **Edit**. In the viewer, a file's description shows in a strip under the
+  picture or the video, which you can open and fold; the strip takes its own room, so it never covers the media. The
+  description stays with the file when you rename or move it, when a scan finds it in another place, and in the trash
+  until you restore it. Links in a description open in a new tab, and pictures from other sites are never loaded. New
+  search terms find files by their description: `desc:beach`, `desc:"by the sea"`, `desc:yes` and `desc:no`. The
+  update adds three tables to the index database and the right `files.describe` (**Describe files**), which the
+  Administrators and Users groups get. For programs that use the API, the routes `GET` and `PUT api/v1/file-notes` are
+  new, listings and searches mark the files with a description with `described`, and the properties and details give
+  it as `note`.
 - **Webhooks**: SFE can now tell other programs, such as Home Assistant, ntfy, Gotify or n8n, what happens in a
   space. A webhook is an address that SFE calls with a short JSON message when files are added, when a scan or a sync
   of a connection ends, or when a background task fails. Files that arrive together make one message, with how many

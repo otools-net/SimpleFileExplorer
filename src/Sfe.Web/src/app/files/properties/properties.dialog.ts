@@ -20,6 +20,8 @@ import { versionCount } from './version-texts';
 import { ItemAccessComponent } from './item-access.component';
 import { PhotoDetailsComponent } from './photo-details.component';
 import { MusicDetailsComponent } from './music-details.component';
+import { FileNoteComponent } from '../../library/notes/file-note.component';
+import { FileNotes } from '../../library/notes/file-notes.service';
 import {
     attributesText,
     checksumText,
@@ -52,7 +54,14 @@ const ALGORITHMS: [ChecksumAlgorithm, string][] = [
  */
 @Component({
     selector: 'sfe-properties-dialog',
-    imports: [SheetComponent, TagChipComponent, ItemAccessComponent, PhotoDetailsComponent, MusicDetailsComponent],
+    imports: [
+        SheetComponent,
+        TagChipComponent,
+        ItemAccessComponent,
+        PhotoDetailsComponent,
+        MusicDetailsComponent,
+        FileNoteComponent,
+    ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './properties.dialog.html',
 })
@@ -62,6 +71,7 @@ export class PropertiesDialog {
     private readonly toasts = inject(ToastService);
     protected readonly copyPaths = inject(CopyPathService);
     private readonly dialogs = inject(Dialogs);
+    private readonly notes = inject(FileNotes);
 
     private readonly sheet = viewChild.required<SheetComponent>('sheet');
 
@@ -86,6 +96,13 @@ export class PropertiesDialog {
     protected readonly counting = computed(() => this.count()?.done === false);
     protected readonly summing = computed(() => this.checksum()?.done === false);
     protected readonly showTags = computed(() => this.config.can(Rights.viewTags));
+
+    /** The description's section: the file has one, or the session may write one. */
+    protected showNote(p: ItemProperties): boolean {
+        if (!this.notes.isLibraryFile(p.item)) return false;
+        const given = this.notes.known(p.item.path) === undefined && Boolean(p.note?.text);
+        return given || this.notes.isDescribed(p.item) || this.notes.canDescribe(p.item);
+    }
 
     protected readonly kind = computed(() => {
         const p = this.properties();

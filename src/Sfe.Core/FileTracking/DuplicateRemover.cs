@@ -7,6 +7,7 @@ using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Files.TrashBin;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Marking;
+using Otools.Net.Sfe.Core.Notes;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Options.FileHandling;
 using Otools.Net.Sfe.Core.Paths;
@@ -169,7 +170,7 @@ public sealed class DuplicateRemover(
     /// <summary>
     /// Gives the copy kept the tags, favourites and collections of the one removed that it lacks (each account's
     /// favourites joined; in a collection, the place of the copy removed),
-    /// and its rating when the copy kept has none (a rating someone gave the copy kept stays).
+    /// and its rating and description when the copy kept has none (those someone gave the copy kept stay).
     /// </summary>
     private async Task GiveTagsAsync(int removeId, int keepId, CancellationToken cancellationToken)
     {
@@ -200,6 +201,7 @@ public sealed class DuplicateRemover(
             [.. places.Select(p => (p.CollectionId, p.Position))],
             cancellationToken
         );
+        await FileNoteRows.GiveFromFileAsync(db, removeId, keepId, cancellationToken);
 
         var rating = await db
             .Files.Where(f => f.Id == removeId)

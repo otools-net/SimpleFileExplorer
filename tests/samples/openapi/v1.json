@@ -9875,6 +9875,93 @@
         ]
       }
     },
+    "/api/v1/file-notes": {
+      "get": {
+        "tags": [
+          "Descriptions"
+        ],
+        "summary": "The description of a file.",
+        "description": "A file has one description, in Markdown, which everyone who sees the file can read. `text` is null when the\nfile has none; `author` is null for visitors without an account. Listings and searches give `described: true` on each file that has one, and the search terms\n`desc:word`, `desc:\"some words\"`, `desc:yes` and `desc:no` find them. `GET files/properties` and\n`GET files/details` give it as `note`. Files of the library only, not of connections.",
+        "operationId": "GetFileNote",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileNoteView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "library.browse"
+          ]
+        ]
+      },
+      "put": {
+        "tags": [
+          "Descriptions"
+        ],
+        "summary": "Writes, changes or takes away the description of a file.",
+        "description": "Writes the description of a file, at most 10000 characters, and keeps who wrote it and when.\nA `text` that holds only spaces takes the description away. A file not indexed yet is indexed (its folder only)\nfirst. The description follows the file when it is renamed or moved, waits with it in the trash and while it is\nmissing, and goes when the file is deleted for good.",
+        "operationId": "SetFileNote",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FileNoteInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileNoteView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.describe"
+          ]
+        ]
+      }
+    },
     "/api/v1/collections": {
       "get": {
         "tags": [
@@ -18315,6 +18402,16 @@
                 "$ref": "#/components/schemas/PhotoProperties"
               }
             ]
+          },
+          "note": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FileNoteView"
+              }
+            ]
           }
         }
       },
@@ -18611,6 +18708,59 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "FileNoteInput": {
+        "required": [
+          "path"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "FileNoteView": {
+        "required": [
+          "path",
+          "text",
+          "author",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "author": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "updatedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -20363,6 +20513,16 @@
                 "$ref": "#/components/schemas/ItemAccess"
               }
             ]
+          },
+          "note": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FileNoteView"
+              }
+            ]
           }
         }
       },
@@ -20693,6 +20853,12 @@
               {
                 "$ref": "#/components/schemas/MusicTags"
               }
+            ]
+          },
+          "described": {
+            "type": [
+              "null",
+              "boolean"
             ]
           }
         }
@@ -29906,6 +30072,9 @@
     },
     {
       "name": "Ratings"
+    },
+    {
+      "name": "Descriptions"
     },
     {
       "name": "Collections"

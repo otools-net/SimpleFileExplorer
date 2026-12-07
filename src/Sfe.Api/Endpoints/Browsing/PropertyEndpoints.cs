@@ -9,6 +9,7 @@ using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Files.PropertyReads;
 using Otools.Net.Sfe.Core.Library;
+using Otools.Net.Sfe.Core.Notes;
 using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Api.Endpoints.Browsing;
@@ -133,7 +134,8 @@ public static class PropertyEndpoints
             item,
             details,
             !details.IsFolder && state.Check(paths, found.Path, Rights.Download) == PathVerdict.Allowed,
-            access.Of(found.Path, details)
+            access.Of(found.Path, details),
+            details.IsFolder ? null : await TryFindNoteAsync(index, state, found, logger, cancellationToken)
         );
         return (described, found.Full);
     }
@@ -158,6 +160,26 @@ public static class PropertyEndpoints
         {
             logger.LogWarning(ex, "Cannot read what the index knows of {Path}", path);
             return item;
+        }
+    }
+
+    /// <summary>The file's description; none when the index can't be read (logged).</summary>
+    private static async Task<FileNoteView?> TryFindNoteAsync(
+        ItemIndex index,
+        AccessState state,
+        (string Path, string Full) found,
+        ILogger logger,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            return await index.IndexNotes.FindAsync(found.Full, found.Path, state.User is not null, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Cannot read the description of {Path}", found.Path);
+            return null;
         }
     }
 

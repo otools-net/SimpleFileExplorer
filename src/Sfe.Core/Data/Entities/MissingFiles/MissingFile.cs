@@ -46,6 +46,9 @@ public sealed class MissingFile
     /// <summary>The collections it was in, and where.</summary>
     public List<MissingFileCollectionItem> CollectionItems { get; set; } = [];
 
+    /// <summary>Its description; null when it had none.</summary>
+    public MissingFileNote? Note { get; set; }
+
     /// <inheritdoc/>
     public override string ToString() => FullName;
 }

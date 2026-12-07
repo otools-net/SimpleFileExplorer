@@ -66,6 +66,9 @@ public sealed class TrashEntry
     /// <summary>The accounts that had its files among their favourites, given back by a restore.</summary>
     public List<TrashFavourite> Favourites { get; set; } = [];
 
+    /// <summary>The descriptions of its files.</summary>
+    public List<TrashNote> Notes { get; set; } = [];
+
     /// <summary>
     /// Null: something deleted. <see cref="TrashEntryKind.PreviousVersion"/>: a copy of a file's content before it was
     /// saved over (the file itself stays where it is, with its tags and previews).

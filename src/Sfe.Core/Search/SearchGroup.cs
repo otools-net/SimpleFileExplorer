@@ -44,6 +44,9 @@ public sealed record SearchGroup(
     /// <summary>Terms of the music tags (<c>artist:</c>, <c>album:</c>, <c>genre:</c>, <c>year:</c>).</summary>
     public IReadOnlyList<MusicFilter> Music { get; init; } = [];
 
+    /// <summary>Terms of the files' descriptions (<c>desc:</c>).</summary>
+    public IReadOnlyList<NoteFilter> Notes { get; init; } = [];
+
     /// <summary>The group has no term.</summary>
     public bool IsEmpty =>
         Include.Count == 0
@@ -59,5 +62,6 @@ public sealed record SearchGroup(
         && Marks.Count == 0
         && Health.Count == 0
         && Photos.Count == 0
-        && Music.Count == 0;
+        && Music.Count == 0
+        && Notes.Count == 0;
 }

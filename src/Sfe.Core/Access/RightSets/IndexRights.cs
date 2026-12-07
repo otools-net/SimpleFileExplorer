@@ -30,6 +30,17 @@ internal static class IndexRights
             ),
             since: 20
         ),
+        Tenant(
+            Rights.DescribeFiles,
+            new(Members, W, Readable),
+            new(
+                "Tags",
+                "Describe files",
+                "Write, change and remove the description of files. A file has one description, which everyone who "
+                    + "can see the file can read."
+            ),
+            since: 25
+        ),
         // Not for guests: a collection belongs to an account, and a guest account is often shared by several people.
         Tenant(
             Rights.EditCollections,

@@ -1,5 +1,6 @@
 using Otools.Net.Sfe.Core.Files.PropertyReads;
 using Otools.Net.Sfe.Core.Library;
+using Otools.Net.Sfe.Core.Notes;
 
 namespace Otools.Net.Sfe.Api.Endpoints.Browsing;
 
@@ -23,6 +24,7 @@ namespace Otools.Net.Sfe.Api.Endpoints.Browsing;
 /// The details of a picture or video that the index kept (date taken, camera, ISO, place), without reading the file;
 /// null for other items, and until a scan has read them. `GET files/properties/photo` reads the file for the rest.
 /// </param>
+/// <param name="Note">The file's description; null for a folder, and for a file without one.</param>
 public sealed record FileDetails(
     LibraryItem Item,
     ItemDetails Details,
@@ -30,5 +32,6 @@ public sealed record FileDetails(
     ItemAccess? Access,
     int? Versions,
     int? Shares,
-    PhotoProperties? Photo
+    PhotoProperties? Photo,
+    FileNoteView? Note = null
 );

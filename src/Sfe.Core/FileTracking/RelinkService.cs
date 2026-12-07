@@ -7,6 +7,7 @@ using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Marking;
+using Otools.Net.Sfe.Core.Notes;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Options.FileHandling;
 using Otools.Net.Sfe.Core.Paths;
@@ -306,8 +307,8 @@ public sealed class RelinkService(
     }
 
     /// <summary>
-    /// Moves the tags, favourites and collections of the missing file to <paramref name="target"/>, with its rating (unless the
-    /// target has one) and its cached previews, and forgets it.
+    /// Moves the tags, favourites and collections of the missing file to <paramref name="target"/>, with its rating and
+    /// description (unless the target has them) and its cached previews, and forgets it.
     /// </summary>
     private async Task RelinkAsync(
         SfeDbContext db,
@@ -349,6 +350,7 @@ public sealed class RelinkService(
                     [.. places.Select(p => (p.CollectionId, p.Position))],
                     cancellationToken
                 );
+                await FileNoteRows.GiveFromMissingAsync(db, missingId, target.Id, cancellationToken);
                 if (missing.Rating is { } rating)
                 {
                     await db
