@@ -392,6 +392,11 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
   mouse calls without a `// mouse:` comment in specs from the epic (`collections.spec.ts`, `descriptions.spec.ts`…).
   Add the comments or use taps (found 2026-12-07).
 
+- [ ] **.NET flake: `MigrationTests.TheUpdatePageMakesABackupWithTheSetupCodeDownloadedOnce`** (line 306): in the
+  full suite on the combined `pre-release` (2026-12-07, `3c19ae30`) the backup link answered 200 `text/html` (the
+  client's page, so the download route didn't match) instead of the zip; the class passed alone (13/13). Check
+  whether the link can expire or be taken by the fallback under load.
+
 ## Done
 
 (Steps move here as one line each when the feature is finished.)
