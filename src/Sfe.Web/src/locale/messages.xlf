@@ -4114,7 +4114,7 @@ Space “Holiday photos”
         <note category="location">src/app/account/login-page.component.html:160,161</note>
         <note category="location">src/app/account/login-page.component.html:193,194</note>
         <note category="location">src/app/files/received/received-page.component.html:78,79</note>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:214</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:220</note>
         <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:133</note>
       </notes>
       <segment>
@@ -4548,6 +4548,7 @@ Space “Holiday photos”
     <unit id="7215101881367554791">
       <notes>
         <note category="location">src/app/account/my-share-links.component.ts:54,55</note>
+        <note category="location">src/app/activity/activity-page.component.html:62,63</note>
         <note category="location">src/app/library/everywhere/everywhere.component.html:71,72</note>
         <note category="location">src/app/sharing/share-list.component.html:97,98</note>
         <note category="location">src/app/sync/sync-dry-run.component.ts:35,36</note>
@@ -4992,7 +4993,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/account/password-change-page.component.html:62,63</note>
         <note category="location">src/app/account/second-step-page.component.ts:34,35</note>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:206</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:212</note>
       </notes>
       <segment>
         <source>Sign out</source>
@@ -5553,7 +5554,7 @@ Space “Holiday photos”
         <note category="location">src/app/admin/admin-page.component.html:242</note>
         <note category="location">src/app/dashboard/dashboard-page.component.html:52</note>
         <note category="location">src/app/help/help-page.component.html:6,8</note>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:155,157</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:161,163</note>
       </notes>
       <segment>
         <source>Help</source>
@@ -5949,6 +5950,328 @@ Space “Holiday photos”
         <source>Change your password on My account</source>
       </segment>
     </unit>
+    <unit id="4009346316314759974">
+      <notes>
+        <note category="location">src/app/activity/activity-line.component.html:7</note>
+      </notes>
+      <segment>
+        <source>Open the folder where this happened.</source>
+      </segment>
+    </unit>
+    <unit id="6954503667500942405">
+      <notes>
+        <note category="location">src/app/activity/activity-line.component.html:29</note>
+      </notes>
+      <segment>
+        <source>Open this folder.</source>
+      </segment>
+    </unit>
+    <unit id="5719962667022161954">
+      <notes>
+        <note category="location">src/app/activity/activity-line.component.html:32</note>
+      </notes>
+      <segment>
+        <source>Open this file.</source>
+      </segment>
+    </unit>
+    <unit id="8300600606768002646">
+      <notes>
+        <note category="location">src/app/activity/activity-page.component.html:2</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:2</note>
+        <note category="location">src/app/files/received/received-page.component.html:21</note>
+        <note category="location">src/app/health/health-page.component.html:2</note>
+      </notes>
+      <segment>
+        <source>The server is not reachable</source>
+      </segment>
+    </unit>
+    <unit id="8417177278759545638">
+      <notes>
+        <note category="location">src/app/activity/activity-page.component.html:5</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:5</note>
+        <note category="location">src/app/files/received/received-page.component.html:2</note>
+        <note category="location">src/app/health/health-page.component.html:5</note>
+        <note category="location">src/app/library/topbar/topbar.component.html:17,18</note>
+      </notes>
+      <segment>
+        <source>Go to the top of the library.</source>
+      </segment>
+    </unit>
+    <unit id="5306473977542913614">
+      <notes>
+        <note category="location">src/app/activity/activity-page.component.html:9,10</note>
+        <note category="location">src/app/admin/admin-sections-library-media.ts:160</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:149</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:72</note>
+      </notes>
+      <segment>
+        <source>Activity</source>
+      </segment>
+    </unit>
+    <unit id="4125959495786645688">
+      <notes>
+        <note category="location">src/app/activity/activity-page.component.html:15,16</note>
+      </notes>
+      <segment>
+        <source>Browse the files of the folder that this page shows.</source>
+      </segment>
+    </unit>
+    <unit id="4116911651502837995">
+      <notes>
+        <note category="location">src/app/activity/activity-page.component.html:18,21</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:17,19</note>
+        <note category="location">src/app/dashboard/dashboard-widgets.ts:25</note>
+        <note category="location">src/app/files/received/received-page.component.html:14,18</note>
+        <note category="location">src/app/health/health-page.component.html:17,20</note>
+        <note category="location">src/app/library/items/listing.component.html:93,94</note>
+        <note category="location">src/app/share/share-texts.ts:37</note>
+        <note category="description">the button opening the library&apos;s listing</note>
+      </notes>
+      <segment>
+        <source>Files</source>
+      </segment>
+    </unit>
+    <unit id="3370630435739042923">
+      <notes>
+        <note category="location">src/app/activity/activity-page.component.html:28,29</note>
+      </notes>
+      <segment>
+        <source>In the folder <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/&quot; [queryParams]=&quot;folderParams(path)&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ path }}"/></pc> and the folders inside it.</source>
+      </segment>
+    </unit>
+    <unit id="6171181660732218819">
+      <notes>
+        <note category="location">src/app/activity/activity-page.component.html:32,33</note>
+      </notes>
+      <segment>
+        <source>Show the whole space</source>
+      </segment>
+    </unit>
+    <unit id="8461842260159597706">
+      <notes>
+        <note category="location">src/app/activity/activity-page.component.html:37,38</note>
+        <note category="location">src/app/files/archives/archive-job-toasts.ts:43</note>
+        <note category="location">src/app/formats/archive/archive-password.component.html:27</note>
+        <note category="location">src/app/formats/csv/csv-view.component.html:16</note>
+        <note category="location">src/app/formats/json/json-view.component.html:28</note>
+        <note category="location">src/app/formats/markdown/markdown-view.component.html:16</note>
+        <note category="location">src/app/formats/markdown/markdown-view.component.html:147,150</note>
+        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:44</note>
+      </notes>
+      <segment>
+        <source>Show</source>
+      </segment>
+    </unit>
+    <unit id="6373335544082971585">
+      <notes>
+        <note category="location">src/app/activity/activity-page.component.html:51,52</note>
+      </notes>
+      <segment>
+        <source>The activity could not be read. Reload the page to try again.</source>
+      </segment>
+    </unit>
+    <unit id="7780451438339944536">
+      <notes>
+        <note category="location">src/app/activity/activity-page.component.html:55,56</note>
+      </notes>
+      <segment>
+        <source>Nothing has happened here yet</source>
+      </segment>
+    </unit>
+    <unit id="31106141246060129">
+      <notes>
+        <note category="location">src/app/activity/activity-page.component.html:67,68</note>
+      </notes>
+      <segment>
+        <source>You can&apos;t see the activity</source>
+      </segment>
+    </unit>
+    <unit id="199925624848472753">
+      <notes>
+        <note category="location">src/app/activity/activity-page.component.html:69,70</note>
+      </notes>
+      <segment>
+        <source>Your account isn&apos;t allowed to see what happens in this space.</source>
+      </segment>
+    </unit>
+    <unit id="8450719421449793892">
+      <notes>
+        <note category="location">src/app/activity/activity-page.component.ts:48,49</note>
+      </notes>
+      <segment>
+        <source>When files are added, moved, renamed, deleted or tagged in the folders that you can see, they show here.</source>
+      </segment>
+    </unit>
+    <unit id="2328716091403519291">
+      <notes>
+        <note category="location">src/app/activity/activity-page.component.ts:59</note>
+      </notes>
+      <segment>
+        <source>Activity – SFE</source>
+      </segment>
+    </unit>
+    <unit id="5398065907114229376">
+      <notes>
+        <note category="location">src/app/activity/activity-texts.ts:11</note>
+        <note category="location">src/app/library/location/location.component.ts:114</note>
+        <note category="location">src/app/tags/default-tags-badge.component.ts:23</note>
+      </notes>
+      <segment>
+        <source>the top of the library</source>
+      </segment>
+    </unit>
+    <unit id="720557322859638078">
+      <notes>
+        <note category="location">src/app/activity/activity-texts.ts:16</note>
+      </notes>
+      <segment>
+        <source>You</source>
+      </segment>
+    </unit>
+    <unit id="3334908254318541410">
+      <notes>
+        <note category="location">src/app/activity/activity-texts.ts:17</note>
+      </notes>
+      <segment>
+        <source>Someone</source>
+      </segment>
+    </unit>
+    <unit id="6831518424679906384">
+      <notes>
+        <note category="location">src/app/activity/activity-texts.ts:18</note>
+      </notes>
+      <segment>
+        <source>Someone without an account</source>
+      </segment>
+    </unit>
+    <unit id="3398718945036876300">
+      <notes>
+        <note category="location">src/app/activity/activity-texts.ts:55</note>
+      </notes>
+      <segment>
+        <source>A scan found {count, plural, =1 {the new file <ph id="0" equiv="first"/>} other {# new files}} in {folder}.</source>
+      </segment>
+    </unit>
+    <unit id="1670911085338655424">
+      <notes>
+        <note category="location">src/app/activity/activity-texts.ts:58,59</note>
+      </notes>
+      <segment>
+        <source>{who} added {count, plural, =1 {{folders, select, yes {the folder <ph id="0" equiv="first"/>} other {<ph id="1" equiv="first"/>}}} other {# {folders, select, yes {folders} other {files}}}} to {folder}.</source>
+      </segment>
+    </unit>
+    <unit id="1172500372849465662">
+      <notes>
+        <note category="location">src/app/activity/activity-texts.ts:63,64</note>
+      </notes>
+      <segment>
+        <source>{who} moved {count, plural, =1 {{folders, select, yes {the folder <ph id="0" equiv="first"/>} other {<ph id="1" equiv="first"/>}}} other {# {folders, select, yes {folders} other {files}}}} to {folder}.</source>
+      </segment>
+    </unit>
+    <unit id="7231504579406297137">
+      <notes>
+        <note category="location">src/app/activity/activity-texts.ts:68,69</note>
+      </notes>
+      <segment>
+        <source>{who} moved {count, plural, =1 {{folders, select, yes {the folder <ph id="0" equiv="first"/>} other {<ph id="1" equiv="first"/>}}} other {# {folders, select, yes {folders} other {files}}}} from {from} to {folder}.</source>
+      </segment>
+    </unit>
+    <unit id="6632241279729612339">
+      <notes>
+        <note category="location">src/app/activity/activity-texts.ts:73,74</note>
+      </notes>
+      <segment>
+        <source>{who} copied {count, plural, =1 {{folders, select, yes {the folder <ph id="0" equiv="first"/>} other {<ph id="1" equiv="first"/>}}} other {# {folders, select, yes {folders} other {files}}}} to {folder}.</source>
+      </segment>
+    </unit>
+    <unit id="4077866166188115737">
+      <notes>
+        <note category="location">src/app/activity/activity-texts.ts:78,79</note>
+      </notes>
+      <segment>
+        <source>{who} copied {count, plural, =1 {{folders, select, yes {the folder <ph id="0" equiv="first"/>} other {<ph id="1" equiv="first"/>}}} other {# {folders, select, yes {folders} other {files}}}} from {from} to {folder}.</source>
+      </segment>
+    </unit>
+    <unit id="1408552606578939911">
+      <notes>
+        <note category="location">src/app/activity/activity-texts.ts:82</note>
+      </notes>
+      <segment>
+        <source>{who} renamed {detail} to {first} in {folder}.</source>
+      </segment>
+    </unit>
+    <unit id="4525643031736573701">
+      <notes>
+        <note category="location">src/app/activity/activity-texts.ts:85,86</note>
+      </notes>
+      <segment>
+        <source>{who} renamed {count, plural, =1 {{folders, select, yes {the folder <ph id="0" equiv="first"/>} other {<ph id="1" equiv="first"/>}}} other {# {folders, select, yes {folders} other {files}}}} in {folder}.</source>
+      </segment>
+    </unit>
+    <unit id="4296135625568534990">
+      <notes>
+        <note category="location">src/app/activity/activity-texts.ts:90,91</note>
+      </notes>
+      <segment>
+        <source>{who} deleted {count, plural, =1 {{folders, select, yes {the folder <ph id="0" equiv="first"/>} other {<ph id="1" equiv="first"/>}}} other {# {folders, select, yes {folders} other {files}}}} from {folder}.</source>
+      </segment>
+    </unit>
+    <unit id="247224628823385637">
+      <notes>
+        <note category="location">src/app/activity/activity-texts.ts:95,96</note>
+      </notes>
+      <segment>
+        <source>{who} restored {count, plural, =1 {{folders, select, yes {the folder <ph id="0" equiv="first"/>} other {<ph id="1" equiv="first"/>}}} other {# {folders, select, yes {folders} other {files}}}} from the trash to {folder}.</source>
+      </segment>
+    </unit>
+    <unit id="559461019438222882">
+      <notes>
+        <note category="location">src/app/activity/activity-texts.ts:100</note>
+      </notes>
+      <segment>
+        <source>{who} gave the tag {detail} to {count, plural, =1 {<ph id="0" equiv="first"/>} other {# files}} in {folder}.</source>
+      </segment>
+    </unit>
+    <unit id="7689081267731130533">
+      <notes>
+        <note category="location">src/app/activity/activity-texts.ts:105</note>
+      </notes>
+      <segment>
+        <source>Everything</source>
+      </segment>
+    </unit>
+    <unit id="2320353673425810448">
+      <notes>
+        <note category="location">src/app/activity/activity-texts.ts:106</note>
+      </notes>
+      <segment>
+        <source>Added and copied</source>
+      </segment>
+    </unit>
+    <unit id="9062414884450227360">
+      <notes>
+        <note category="location">src/app/activity/activity-texts.ts:107</note>
+      </notes>
+      <segment>
+        <source>Moved and renamed</source>
+      </segment>
+    </unit>
+    <unit id="3997571906523714929">
+      <notes>
+        <note category="location">src/app/activity/activity-texts.ts:108</note>
+      </notes>
+      <segment>
+        <source>Deleted and put back</source>
+      </segment>
+    </unit>
+    <unit id="1729401121966516050">
+      <notes>
+        <note category="location">src/app/activity/activity-texts.ts:109</note>
+      </notes>
+      <segment>
+        <source>Tagged</source>
+      </segment>
+    </unit>
     <unit id="5268577827874422507">
       <notes>
         <note category="location">src/app/admin/admin-page.component.html:2</note>
@@ -5982,7 +6305,7 @@ Space “Holiday photos”
         <note category="location">src/app/admin/admin-page.component.ts:223</note>
         <note category="location">src/app/dashboard/dashboard-page.component.html:39,40</note>
         <note category="location">src/app/help/help-search.ts:59</note>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:150</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:156</note>
       </notes>
       <segment>
         <source>Administration</source>
@@ -6548,7 +6871,7 @@ Space “Holiday photos”
         <note category="location">src/app/admin/admin-sections-access-server.ts:76</note>
         <note category="location">src/app/admin/admin-sections-account-viewing.ts:54</note>
         <note category="location">src/app/connections/connection-settings.ts:10</note>
-        <note category="location">src/app/dashboard/dashboard-widgets.ts:95</note>
+        <note category="location">src/app/dashboard/dashboard-widgets.ts:102</note>
         <note category="location">src/app/library/sidebar/connection-links.component.ts:25</note>
       </notes>
       <segment>
@@ -6598,7 +6921,7 @@ Space “Holiday photos”
     <unit id="3015544348988736098">
       <notes>
         <note category="location">src/app/admin/admin-sections-access-server.ts:93</note>
-        <note category="location">src/app/dashboard/dashboard-widgets.ts:116</note>
+        <note category="location">src/app/dashboard/dashboard-widgets.ts:123</note>
       </notes>
       <segment>
         <source>Background tasks</source>
@@ -7258,7 +7581,7 @@ Space “Holiday photos”
     <unit id="1604823060459595401">
       <notes>
         <note category="location">src/app/admin/admin-sections-library-media.ts:58</note>
-        <note category="location">src/app/dashboard/dashboard-widgets.ts:81</note>
+        <note category="location">src/app/dashboard/dashboard-widgets.ts:88</note>
       </notes>
       <segment>
         <source>Uploads</source>
@@ -7283,7 +7606,7 @@ Space “Holiday photos”
     <unit id="3237669241623156165">
       <notes>
         <note category="location">src/app/admin/admin-sections-library-media.ts:72</note>
-        <note category="location">src/app/dashboard/dashboard-widgets.ts:123</note>
+        <note category="location">src/app/dashboard/dashboard-widgets.ts:130</note>
         <note category="location">src/app/settings/tabs/system-settings.ts:95</note>
       </notes>
       <segment>
@@ -7498,14 +7821,6 @@ Space “Holiday photos”
       </notes>
       <segment>
         <source>Frames along each video, shown above the player&apos;s seek bar and when the pointer is over a video.</source>
-      </segment>
-    </unit>
-    <unit id="5306473977542913614">
-      <notes>
-        <note category="location">src/app/admin/admin-sections-library-media.ts:160</note>
-      </notes>
-      <segment>
-        <source>Activity</source>
       </segment>
     </unit>
     <unit id="6443611490933727190">
@@ -10420,27 +10735,6 @@ Space “Holiday photos”
         <source>Could not switch to another space: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
       </segment>
     </unit>
-    <unit id="8300600606768002646">
-      <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:2</note>
-        <note category="location">src/app/files/received/received-page.component.html:21</note>
-        <note category="location">src/app/health/health-page.component.html:2</note>
-      </notes>
-      <segment>
-        <source>The server is not reachable</source>
-      </segment>
-    </unit>
-    <unit id="8417177278759545638">
-      <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:5</note>
-        <note category="location">src/app/files/received/received-page.component.html:2</note>
-        <note category="location">src/app/health/health-page.component.html:5</note>
-        <note category="location">src/app/library/topbar/topbar.component.html:17,18</note>
-      </notes>
-      <segment>
-        <source>Go to the top of the library.</source>
-      </segment>
-    </unit>
     <unit id="6570363013146073520">
       <notes>
         <note category="location">src/app/dashboard/dashboard-page.component.html:9,10</note>
@@ -10457,20 +10751,6 @@ Space “Holiday photos”
       </notes>
       <segment>
         <source>Browse the files of <ph id="0" equiv="INTERPOLATION" disp="{{ libraryName() }}"/>, from the top.</source>
-      </segment>
-    </unit>
-    <unit id="4116911651502837995">
-      <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:17,19</note>
-        <note category="location">src/app/dashboard/dashboard-widgets.ts:25</note>
-        <note category="location">src/app/files/received/received-page.component.html:14,18</note>
-        <note category="location">src/app/health/health-page.component.html:17,20</note>
-        <note category="location">src/app/library/items/listing.component.html:93,94</note>
-        <note category="location">src/app/share/share-texts.ts:37</note>
-        <note category="description">the button opening the library&apos;s listing</note>
-      </notes>
-      <segment>
-        <source>Files</source>
       </segment>
     </unit>
     <unit id="3572917870862231765">
@@ -10500,7 +10780,7 @@ Space “Holiday photos”
     <unit id="1104901375659860006">
       <notes>
         <note category="location">src/app/dashboard/dashboard-page.component.html:49,50</note>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:154</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:160</note>
       </notes>
       <segment>
         <source>Open the help in a new tab: how to use SFE, its settings and its words.</source>
@@ -10722,9 +11002,17 @@ Space “Holiday photos”
         <source>Recent files</source>
       </segment>
     </unit>
-    <unit id="4970601808153021045">
+    <unit id="2431286785954354122">
       <notes>
         <note category="location">src/app/dashboard/dashboard-widgets.ts:60</note>
+      </notes>
+      <segment>
+        <source>Recently added</source>
+      </segment>
+    </unit>
+    <unit id="4970601808153021045">
+      <notes>
+        <note category="location">src/app/dashboard/dashboard-widgets.ts:67</note>
       </notes>
       <segment>
         <source>On this day</source>
@@ -10732,7 +11020,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8468781523488279821">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-widgets.ts:67</note>
+        <note category="location">src/app/dashboard/dashboard-widgets.ts:74</note>
         <note category="location">src/app/library/marks/favourites-link.component.ts:30,31</note>
         <note category="location">src/app/library/marks/favourites-link.component.ts:40</note>
         <note category="location">src/app/library/search-filters/search-filters.dialog.html:169,170</note>
@@ -10744,7 +11032,7 @@ Space “Holiday photos”
     </unit>
     <unit id="57403663622654391">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-widgets.ts:74</note>
+        <note category="location">src/app/dashboard/dashboard-widgets.ts:81</note>
         <note category="location">src/app/files/properties/properties.dialog.html:14</note>
       </notes>
       <segment>
@@ -10753,7 +11041,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5851560788527570644">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-widgets.ts:88</note>
+        <note category="location">src/app/dashboard/dashboard-widgets.ts:95</note>
         <note category="location">src/app/notifications/notifications.component.html:29,30</note>
       </notes>
       <segment>
@@ -10762,7 +11050,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6107582405090544953">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-widgets.ts:102</note>
+        <note category="location">src/app/dashboard/dashboard-widgets.ts:109</note>
       </notes>
       <segment>
         <source>Tag history</source>
@@ -10770,7 +11058,7 @@ Space “Holiday photos”
     </unit>
     <unit id="847124162117254237">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-widgets.ts:109</note>
+        <note category="location">src/app/dashboard/dashboard-widgets.ts:116</note>
         <note category="location">src/app/tasks/tasks.ts:12</note>
       </notes>
       <segment>
@@ -11143,6 +11431,30 @@ Space “Holiday photos”
       </notes>
       <segment>
         <source>Could not forget your recent files: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
+      </segment>
+    </unit>
+    <unit id="2946624699882754313">
+      <notes>
+        <note category="location">src/app/dashboard/widgets/recently-added-widget.component.ts:31,32</note>
+      </notes>
+      <segment>
+        <source>Show all</source>
+      </segment>
+    </unit>
+    <unit id="6833596279488688845">
+      <notes>
+        <note category="location">src/app/dashboard/widgets/recently-added-widget.component.ts:34,35</note>
+      </notes>
+      <segment>
+        <source>What was added could not be read.</source>
+      </segment>
+    </unit>
+    <unit id="775444794624574276">
+      <notes>
+        <note category="location">src/app/dashboard/widgets/recently-added-widget.component.ts:36,37</note>
+      </notes>
+      <segment>
+        <source>Nothing was added yet. When files are uploaded, copied or found by a scan in the folders that you can see, they show here.</source>
       </segment>
     </unit>
     <unit id="2232400188881910500">
@@ -12409,20 +12721,6 @@ Space “Holiday photos”
       </notes>
       <segment>
         <source><ph id="0" equiv="zip" disp="quoted(baseName(zip))"/> made in <ph id="1" equiv="where" disp="where"/>.</source>
-      </segment>
-    </unit>
-    <unit id="8461842260159597706">
-      <notes>
-        <note category="location">src/app/files/archives/archive-job-toasts.ts:43</note>
-        <note category="location">src/app/formats/archive/archive-password.component.html:27</note>
-        <note category="location">src/app/formats/csv/csv-view.component.html:16</note>
-        <note category="location">src/app/formats/json/json-view.component.html:28</note>
-        <note category="location">src/app/formats/markdown/markdown-view.component.html:16</note>
-        <note category="location">src/app/formats/markdown/markdown-view.component.html:147,150</note>
-        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:44</note>
-      </notes>
-      <segment>
-        <source>Show</source>
       </segment>
     </unit>
     <unit id="7893072212619491994">
@@ -18430,7 +18728,7 @@ Space “Holiday photos”
     <unit id="4088802997354529592">
       <notes>
         <note category="location">src/app/formats/flash/flash-view.component.html:68,69</note>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:169</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:175</note>
         <note category="location">src/app/library/viewer/slideshow/slideshow.component.html:80,81</note>
         <note category="location">src/app/player/player-texts.ts:22</note>
       </notes>
@@ -21754,7 +22052,7 @@ Space “Holiday photos”
     <unit id="7005745151564974365">
       <notes>
         <note category="location">src/app/keys/sheet/key-sheet.component.html:3,4</note>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:161</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:167</note>
       </notes>
       <segment>
         <source>Keyboard shortcuts</source>
@@ -23293,15 +23591,6 @@ Space “Holiday photos”
       </notes>
       <segment>
         <source><ph id="0" equiv="hint" disp="this.exclusionTitle()"/> Click to change it.</source>
-      </segment>
-    </unit>
-    <unit id="5398065907114229376">
-      <notes>
-        <note category="location">src/app/library/location/location.component.ts:114</note>
-        <note category="location">src/app/tags/default-tags-badge.component.ts:23</note>
-      </notes>
-      <segment>
-        <source>the top of the library</source>
       </segment>
     </unit>
     <unit id="515860243307577709">
@@ -27252,9 +27541,17 @@ The search index is updated in the background. This can take a while on large fo
         <source>Find temporary files, unreadable media, wrong extensions and the biggest files.</source>
       </segment>
     </unit>
+    <unit id="1591953311278992820">
+      <notes>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:148</note>
+      </notes>
+      <segment>
+        <source>See what was added, moved, renamed and deleted in this folder and the folders inside it.</source>
+      </segment>
+    </unit>
     <unit id="7444103529530945506">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:148,149</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:154,155</note>
       </notes>
       <segment>
         <source>Open the administration: settings, tags, duplicates, tasks, spaces, accounts, your account and more.</source>
@@ -27262,7 +27559,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2702853076118505312">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:158</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:164</note>
       </notes>
       <segment>
         <source>Command palette…</source>
@@ -27270,7 +27567,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7511633018413962253">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:166,167</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:172,173</note>
       </notes>
       <segment>
         <source>Show the page full screen, or leave full screen.</source>
@@ -27278,7 +27575,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7927501079839860996">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:174,175</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:180,181</note>
       </notes>
       <segment>
         <source>Show a QR code of this page, to open it on your phone.</source>
@@ -27286,7 +27583,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1456568970954248523">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:177</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:183</note>
       </notes>
       <segment>
         <source>Open on your phone…</source>
@@ -27294,7 +27591,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7628629368245412587">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:184,185</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:190,191</note>
       </notes>
       <segment>
         <source>Install SFE as an app on this device. It opens in its own window, with its own icon.</source>
@@ -27302,8 +27599,8 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4676444725246465836">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:187</note>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:197</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:193</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:203</note>
       </notes>
       <segment>
         <source>Install SFE</source>
@@ -27311,7 +27608,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4316383872727623833">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:194,195</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:200,201</note>
       </notes>
       <segment>
         <source>Open the help, which shows how to add SFE to the home screen from Safari&apos;s Share button.</source>
@@ -27319,7 +27616,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5391547839460262973">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:203,204</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:209,210</note>
       </notes>
       <segment>
         <source>Sign out on this browser.</source>
@@ -27327,7 +27624,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7796345692884547147">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.html:211,212</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.html:217,218</note>
       </notes>
       <segment>
         <source>Sign in with an account.</source>
@@ -27335,7 +27632,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8038549977004386948">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.ts:84</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.ts:90</note>
       </notes>
       <segment>
         <source>Network folder not answering</source>
@@ -27343,7 +27640,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4880366220057855644">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.ts:84</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.ts:90</note>
       </notes>
       <segment>
         <source>Network folder answering</source>
@@ -27351,8 +27648,8 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5841525798799437277">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.ts:89</note>
-        <note category="location">src/app/library/topbar/main-menu-list.component.ts:94</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.ts:95</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.ts:100</note>
       </notes>
       <segment>
         <source>A scan is in progress.</source>
@@ -27360,7 +27657,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6945611625735267266">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.ts:90</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.ts:96</note>
       </notes>
       <segment>
         <source>Bring the index of this folder and its sub-folders up to date, for search (asks first).</source>
@@ -27368,7 +27665,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1871527591521751416">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.ts:95,96</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.ts:101,102</note>
       </notes>
       <segment>
         <source>Take this folder and its sub-folders out of the index; the files stay on the disk (asks first).</source>
@@ -27376,7 +27673,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1104712005000603856">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.ts:101</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.ts:107</note>
       </notes>
       <segment>
         <source>Version <ph id="0" equiv="version" disp="config.version"/>, commit <ph id="1" equiv="commit" disp="config.commit"/></source>
@@ -27384,7 +27681,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2512296993220019688">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.ts:102</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.ts:108</note>
       </notes>
       <segment>
         <source>Version <ph id="0" equiv="version" disp="config?.version"/></source>
@@ -27392,7 +27689,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7445918153818710913">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu-list.component.ts:113</note>
+        <note category="location">src/app/library/topbar/main-menu-list.component.ts:119</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="hint" disp="hint"/> Shortcut: Ctrl+Z.</source>
@@ -31157,9 +31454,57 @@ The search index is updated in the background. This can take a while on large fo
         <source>A background task does it: Background tasks › Trash purge.</source>
       </segment>
     </unit>
+    <unit id="6588813936050882872">
+      <notes>
+        <note category="location">src/app/settings/tabs/files-settings.ts:76</note>
+      </notes>
+      <segment>
+        <source>Keep the activity</source>
+      </segment>
+    </unit>
+    <unit id="8672997413596001959">
+      <notes>
+        <note category="location">src/app/settings/tabs/files-settings.ts:78</note>
+      </notes>
+      <segment>
+        <source>SFE keeps a list of the files that are added, moved, renamed, deleted and tagged in this space, and shows it on the Activity page.</source>
+      </segment>
+    </unit>
+    <unit id="1710977290431672435">
+      <notes>
+        <note category="location">src/app/settings/tabs/files-settings.ts:80</note>
+      </notes>
+      <segment>
+        <source>Each person sees only the folders that they can see. When you turn the activity off, SFE stops adding to the list, and the lines that it kept go away with age.</source>
+      </segment>
+    </unit>
+    <unit id="5215967307896371928">
+      <notes>
+        <note category="location">src/app/settings/tabs/files-settings.ts:85</note>
+      </notes>
+      <segment>
+        <source>Days the activity is kept</source>
+      </segment>
+    </unit>
+    <unit id="6620339965381135648">
+      <notes>
+        <note category="location">src/app/settings/tabs/files-settings.ts:89</note>
+      </notes>
+      <segment>
+        <source>SFE removes the lines of the activity that are older than this many days. 0 keeps them until the space has 50,000 lines.</source>
+      </segment>
+    </unit>
+    <unit id="2014429381294849205">
+      <notes>
+        <note category="location">src/app/settings/tabs/files-settings.ts:91</note>
+      </notes>
+      <segment>
+        <source>A space keeps 50,000 lines of activity at most, whatever this setting says. SFE removes the oldest lines first.</source>
+      </segment>
+    </unit>
     <unit id="4309161194291010148">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:72</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:97</note>
       </notes>
       <segment>
         <source>Copies, uploads and downloads</source>
@@ -31167,7 +31512,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8083204422744924677">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:76</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:101</note>
       </notes>
       <segment>
         <source>Free space kept by copies and uploads (MB)</source>
@@ -31175,7 +31520,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8502477136221413947">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:80</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:105</note>
       </notes>
       <segment>
         <source>A copy or an upload is refused when it would leave less free space than this on the drive it goes to. 0: they may fill the drive.</source>
@@ -31183,7 +31528,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4506461304951357506">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:85</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:110</note>
       </notes>
       <segment>
         <source>Largest file to upload (MB)</source>
@@ -31191,7 +31536,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2500431459048952771">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:89</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:114</note>
       </notes>
       <segment>
         <source>Larger files are refused before they are sent. 0: no limit (only the free space kept counts).</source>
@@ -31199,7 +31544,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4436628930043218118">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:94</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:119</note>
       </notes>
       <segment>
         <source>Keep unfinished uploads for (hours)</source>
@@ -31207,7 +31552,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8515085791651858912">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:98</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:123</note>
       </notes>
       <segment>
         <source>An upload that receives nothing for this long is removed, with what it received.</source>
@@ -31215,7 +31560,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3514672766599937499">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:100</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:125</note>
       </notes>
       <segment>
         <source>Until then, picking the same file again carries on where it stopped.</source>
@@ -31223,7 +31568,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1965724137773267569">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:104</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:129</note>
       </notes>
       <segment>
         <source>Largest zip to download (MB)</source>
@@ -31231,7 +31576,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1701102362771773401">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:108</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:133</note>
       </notes>
       <segment>
         <source>Downloading several files or a folder makes one zip; a larger one is refused before it starts. 0: no limit.</source>
@@ -31239,7 +31584,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6651222988998406724">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:110</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:135</note>
       </notes>
       <segment>
         <source>The size is what the index knows of the files: folders not in the index count for nothing.</source>
@@ -31247,7 +31592,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2128800934734769071">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:116</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:141</note>
       </notes>
       <segment>
         <source>Names</source>
@@ -31255,7 +31600,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6261071322630016650">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:120</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:145</note>
       </notes>
       <segment>
         <source>Only names Windows accepts</source>
@@ -31263,7 +31608,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3332789250026515713">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:122</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:147</note>
       </notes>
       <segment>
         <source>New names must also work on Windows. Keep it on when the library is shared with Windows computers or may move to one.</source>
@@ -31271,7 +31616,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2710821826341713541">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:124</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:149</note>
       </notes>
       <segment>
         <source>That means no &lt; &gt; : &quot; \ | ? *, no name ending with a dot or a space, and no CON, NUL, COM1… A Windows server always refuses them.</source>
@@ -31279,7 +31624,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4209431662338428816">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:130</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:155</note>
       </notes>
       <segment>
         <source>Network drive</source>
@@ -31287,7 +31632,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="950615456334913618">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:134</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:159</note>
       </notes>
       <segment>
         <source>Open the space as a network drive (WebDAV)</source>
@@ -31295,7 +31640,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1075305422700166652">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:136,137</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:161,162</note>
       </notes>
       <segment>
         <source>When this is on, people can open the space&apos;s files from Windows Explorer, macOS Finder or a WebDAV app. They sign in with an access token, so access tokens must be allowed too.</source>
@@ -31303,7 +31648,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6454750174195327748">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:138</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:163</note>
       </notes>
       <segment>
         <source>Only the groups that have the right “Use the space as a network drive” can do it, and folder rules apply as in the browser. The address is shown when someone makes an access token for WebDAV (My account › Access tokens).</source>
@@ -31311,7 +31656,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5636522000436382650">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:144</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:169</note>
       </notes>
       <segment>
         <source>macOS Finder&apos;s own files</source>
@@ -31319,7 +31664,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="9214619953827166370">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:147</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:172</note>
       </notes>
       <segment>
         <source>Throw them away</source>
@@ -31327,7 +31672,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1108756942070987846">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:148</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:173</note>
       </notes>
       <segment>
         <source>Keep them</source>
@@ -31335,7 +31680,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1592596067163074898">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:150</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:175</note>
       </notes>
       <segment>
         <source>This decides what SFE should do with the files that Finder writes beside each file (._name) and in each folder (.DS_Store).</source>
@@ -31343,7 +31688,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7319849244156112783">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:152</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:177</note>
       </notes>
       <segment>
         <source>When SFE throws them away, Finder is told that they were saved, but they never reach the space, so other apps and people don&apos;t see them. Finder tags are lost then. When SFE keeps them, they are saved and listed like any other file.</source>
@@ -31351,7 +31696,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="950860681335757777">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:158</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:183</note>
       </notes>
       <segment>
         <source>Longest lock (minutes)</source>
@@ -31359,7 +31704,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2680505323370090841">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:162</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:187</note>
       </notes>
       <segment>
         <source>This sets how long a file that a network drive locks can stay locked before the app renews the lock. It is 1 to 1440 minutes.</source>
@@ -31367,7 +31712,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4783132947232617537">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:164</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:189</note>
       </notes>
       <segment>
         <source>Apps such as Microsoft Office lock a file while they edit it, so that other apps on the network drive can&apos;t change it. An app that asks for a longer lock gets this length. If the app stops without removing its lock, the file is free again after this time. Locks don&apos;t stop changes made in the browser, and they end when the server restarts.</source>
@@ -31375,7 +31720,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4402257673365313847">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:172</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:197</note>
       </notes>
       <segment>
         <source>Work folder</source>
@@ -31383,7 +31728,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6800212647328599643">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:176</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:201</note>
       </notes>
       <segment>
         <source>Where SFE keeps its work files</source>
@@ -31391,7 +31736,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3908714584994423187">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:179</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:204</note>
       </notes>
       <segment>
         <source>In the library</source>
@@ -31399,7 +31744,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1042331568228799602">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:180</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:205</note>
       </notes>
       <segment>
         <source>On the server</source>
@@ -31407,7 +31752,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7379723664601997943">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:182</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:207</note>
       </notes>
       <segment>
         <source>Where the trash and unfinished uploads are kept.</source>
@@ -31415,7 +31760,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="65645295710573845">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:183</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:208</note>
       </notes>
       <segment>
         <source>In the library (a hidden .sfe folder at its top), they stay on the library&apos;s drive, so moving a file there is instant. In the server&apos;s data folder, the library holds nothing of SFE&apos;s, but large files are copied from one drive to the other. The name .sfe at the top of the library stays reserved either way.</source>

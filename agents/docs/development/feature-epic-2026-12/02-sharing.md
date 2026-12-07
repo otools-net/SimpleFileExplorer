@@ -142,8 +142,20 @@ A1 opens SFE to people with no account: read [security](../security.md) and the
 
 ## A6. Activity feed — M
 
-- [ ] **A6.1 Data.** `Activity` table per space (kind, path, actor, time, count for grouped events), written by file
+- [x] **A6.1 Data.** `Activity` table per space (kind, path, actor, time, count for grouped events), written by file
   jobs, uploads, tags and trash; capped and pruned by a scheduled task; reading filtered by the reader's folder
   rights at read time (keyset pages, a cap per page).
-- [ ] **A6.2 Page and widget.** "Activity" page per folder and space, a dashboard widget "Recently added", grouped
+- [x] **A6.2 Page and widget.** "Activity" page per folder and space, a dashboard widget "Recently added", grouped
   ("Ana added 120 files to Photos/2026"). Kept apart from the admin log. Docs.
+
+A6 done 2026-12-07 ([activity](../../features/activity.md); `59f7b4c2`…`2bff60e1`, index migration `Activity`:
+`ActivityEntries`): recorded: added (uploads, drops, new files and folders, network drive, extractions, zips),
+moved, copied, renamed, deleted, restored, tagged, scans (one line per folder, the 200 with most new files; not the
+scans SFE starts itself). Not recorded: descriptions, ratings, favourites, collections, tags removed, folder-wide
+tagging, overwrites, duplicate removal, connection transfers, purges. Grouped in memory over 10 minutes (kind,
+person, folder, source folder, tag; a restart starts new lines); writes queued and saved once a second by
+`ActivityWorker`; kept 90 days (`files.activity.retentionDays`, 0 = by count) and 50 000 lines per space, pruned
+hourly; `files.activity.enabled` (on); lines follow folder moves; `GET activity` filtered by folder rules when read
+(source folder and folder names only if visible, counts reduced to what is seen; tags need `tags.view`), keyset on
+(time, id) with a path-prefix filter, ≤ 1 000 lines read per request; right `activity.view` (since 26, not guests);
+lazy page (`?path=`, `?kinds=`) from the ⋮ menu; card `recentlyAdded` in the default layout. +0.2 kB first download.
