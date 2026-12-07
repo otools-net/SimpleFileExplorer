@@ -66,6 +66,11 @@ the same as B7's "audio cover art" and is done there, not twice.
   never two of the same. Two client-heavy steps in one batch must not touch the same component.
 - An agent runs its own tests on its branch (`node agents/tools/tests/run.mjs`; runs share 2 slots machine-wide)
   and ends with a report: commits, checklist items done and left, traps, lines for this plan.
+- **Targeted tests while developing (owner, 2026-12-07):** run only the tests of the parts a change touches (the
+  changed .NET classes with a filter, the area's client specs, the area's e2e specs, Linux and PostgreSQL for the
+  changed classes); the full suites (`run.mjs dotnet`, `web`, the e2e set) only once the feature is finalized. After
+  a merge the coordinator runs the feature's affected tests and the generated-file checks, and the full suites once
+  per finished feature (or once at the end of a batch).
 - **Clean room:** an agent's prompt carries the step's functional description from this folder and the line
   "do not open the source of other projects (`<tmp>/sfe-research/` or online)"; it builds from SFE's code and public
   specifications only ([clean-room](../clean-room.md)).
