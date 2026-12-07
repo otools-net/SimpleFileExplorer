@@ -388,18 +388,31 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
   everywhere deferred (~9 kB). Candidates left in the note: the video player's CSS, the notification panel, the icon
   sprite.
 
-- [ ] **e2e `harness.spec.ts:97`** ("no mouse in the specs, unless a line says why") fails on `pre-release`: 81
+- [x] **e2e `harness.spec.ts:97`** ("no mouse in the specs, unless a line says why") fails on `pre-release`: 81
   mouse calls without a `// mouse:` comment in specs from the epic (`collections.spec.ts`, `descriptions.spec.ts`…).
   Add the comments or use taps (found 2026-12-07).
+  Fixed 2026-12-07 (`6e709f70`): `press()` in `fixtures/touch.ts` (a settled tap on touch, a click on desktop),
+  `// mouse:` on desktop-only lines, swipes for finger drags on Chromium, `quietToasts` in specs that tap; heic-raw
+  allows the SVG thumbnail 404.
 
-- [ ] **.NET flake: `MigrationTests.TheUpdatePageMakesABackupWithTheSetupCodeDownloadedOnce`** (line 306): in the
+- [x] **.NET flake: `MigrationTests.TheUpdatePageMakesABackupWithTheSetupCodeDownloadedOnce`** (line 306): in the
   full suite on the combined `pre-release` (2026-12-07, `3c19ae30`) the backup link answered 200 `text/html` (the
   client's page, so the download route didn't match) instead of the zip; the class passed alone (13/13). Check
   whether the link can expire or be taken by the fallback under load.
+  Fixed 2026-12-07 (`e26dff11`, CHANGELOG Fixed): a real bug. The SQLite online backup had no busy handler, so a
+  moment's lock gave a 500 (update page and Administration › System); the test then fetched `/` from an empty link.
+  `SqliteCopy` sets `busy_timeout` and retries up to 30 s; `BackupWriterTests`.
 
 - [ ] **.NET test `VideoSubtitleTests.ATextTrackComesAsWebVttAndIsKeptUntilTheVideoChanges`** fails wherever Ubuntu's
   ffmpeg (6.1 and 8.0) is installed: the cues come 23 ms later (`00:00.523`) because the sample starts at −0.023 s
   (AAC priming); the Windows build gives `.500`. Accept the shift or use a sample without priming (found by H1).
+
+- [ ] **e2e: `similar-pictures.spec.ts` floods every admin page with toasts** ("search for similar pictures is done")
+  when it runs beside other specs (5 devices at once), covering taps and breaking `picture-editor.spec.ts`. Give it its
+  own account or stop the broadcast before the next full e2e run (found 2026-12-07).
+- [ ] **e2e iPhone flakes**: `stacks.spec.ts:48` opens the DNG of a pair; `folder-filter.spec.ts:39/42`'s crumb tap
+  doesn't always navigate; a tile tap sometimes doesn't open the viewer (models, design, office); `harness.spec.ts:38`
+  on iPhone and landscape; WebKit logs "ResizeObserver loop completed…" as a console error now and then.
 
 ## Done
 
