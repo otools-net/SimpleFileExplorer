@@ -375,6 +375,11 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
 - [ ] **Line endings**: `* text=auto eol=lf` at the top of `.gitattributes` (the rules below it still win), then
   `git add --renormalize .` and fresh working copies; check that nothing but line endings changes.
 
+- [ ] **.NET flake: `QuotaLimitTests.AChunkIsRefusedWhenTheLimitWasLowered`** failed once in a full suite under load
+  (E13's run, 2026-12-07), passed alone.
+- [ ] **First download near its warning**: 973.4 kB of 980 kB after E13 (2026-12-07). Find what grew in the epic and
+  defer it before the next client-heavy step ([bundle-size](../bundle-size.md)).
+
 ## Done
 
 (Steps move here as one line each when the feature is finished.)

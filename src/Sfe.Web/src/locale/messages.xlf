@@ -1490,7 +1490,7 @@
     <unit id="762864044091656147">
       <notes>
         <note category="location">src/app/access/folder-access.component.html:169,170</note>
-        <note category="location">src/app/library/items/listing.component.ts:107</note>
+        <note category="location">src/app/library/items/listing.component.ts:112</note>
       </notes>
       <segment>
         <source>Folder not found</source>
@@ -1802,7 +1802,7 @@
         <note category="location">src/app/files/properties/properties.dialog.html:13</note>
         <note category="location">src/app/files/properties/properties.dialog.html:48</note>
         <note category="location">src/app/formats/archive/archive-view.component.html:159,160</note>
-        <note category="location">src/app/library/location/location.component.ts:35</note>
+        <note category="location">src/app/library/location/location.component.ts:37</note>
         <note category="location">src/app/library/quick-links/search-link.dialog.ts:25,26</note>
         <note category="location">src/app/player/mini/save-playlist.dialog.html:6,7</note>
         <note category="location">src/app/sync/sync-job-editor.component.html:4,5</note>
@@ -6024,7 +6024,7 @@ Space “Holiday photos”
         <note category="location">src/app/dashboard/dashboard-widgets.ts:25</note>
         <note category="location">src/app/files/received/received-page.component.html:14,18</note>
         <note category="location">src/app/health/health-page.component.html:17,20</note>
-        <note category="location">src/app/library/items/listing.component.html:93,94</note>
+        <note category="location">src/app/library/items/listing.component.html:95,96</note>
         <note category="location">src/app/share/share-texts.ts:37</note>
         <note category="description">the button opening the library&apos;s listing</note>
       </notes>
@@ -6114,7 +6114,7 @@ Space “Holiday photos”
     <unit id="5398065907114229376">
       <notes>
         <note category="location">src/app/activity/activity-texts.ts:11</note>
-        <note category="location">src/app/library/location/location.component.ts:114</note>
+        <note category="location">src/app/library/location/location.component.ts:118</note>
         <note category="location">src/app/tags/default-tags-badge.component.ts:23</note>
       </notes>
       <segment>
@@ -9385,7 +9385,7 @@ Space “Holiday photos”
         <note category="location">src/app/collections/collection-head.component.ts:53</note>
         <note category="location">src/app/collections/collection.dialog.ts:61</note>
         <note category="location">src/app/files/deleting/trash-texts.ts:60</note>
-        <note category="location">src/app/library/location/location.component.ts:139</note>
+        <note category="location">src/app/library/location/location.component.ts:143</note>
         <note category="location">src/app/tags/files-tags.dialog.ts:50</note>
       </notes>
       <segment>
@@ -12539,7 +12539,7 @@ Space “Holiday photos”
     <unit id="944767796496567082">
       <notes>
         <note category="location">src/app/editor/image-editor.dialog.html:175,176</note>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:140</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:141</note>
       </notes>
       <segment>
         <source>Zoom out</source>
@@ -12556,7 +12556,7 @@ Space “Holiday photos”
     <unit id="6500061599200357251">
       <notes>
         <note category="location">src/app/editor/image-editor.dialog.html:188,189</note>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:139</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:140</note>
       </notes>
       <segment>
         <source>Zoom in</source>
@@ -14531,6 +14531,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/files/file-dialog-texts.ts:36</note>
         <note category="location">src/app/formats/json/json-texts.ts:44</note>
+        <note category="location">src/app/library/folder-filter/folder-filter-box.component.ts:82</note>
         <note category="location">src/app/sharing/share-status.ts:14</note>
         <note category="location">src/app/sharing/share.dialog.ts:179</note>
       </notes>
@@ -14726,7 +14727,7 @@ Space “Holiday photos”
     <unit id="2433094695892425022">
       <notes>
         <note category="location">src/app/files/file-dialog-texts.ts:173</note>
-        <note category="location">src/app/library/location/location.component.ts:134</note>
+        <note category="location">src/app/library/location/location.component.ts:138</note>
       </notes>
       <segment>
         <source>{count, plural, one {# folder} other {# folders}}</source>
@@ -15306,7 +15307,7 @@ Space “Holiday photos”
     <unit id="2492300395471245755">
       <notes>
         <note category="location">src/app/files/properties/music-details.component.html:9</note>
-        <note category="location">src/app/library/location/location.component.ts:43</note>
+        <note category="location">src/app/library/location/location.component.ts:45</note>
         <note category="location">src/app/library/search-filters/search-filters.dialog.html:195,196</note>
       </notes>
       <segment>
@@ -15739,7 +15740,7 @@ Space “Holiday photos”
     <unit id="8911059720204770105">
       <notes>
         <note category="location">src/app/files/properties/properties.dialog.html:18,19</note>
-        <note category="location">src/app/library/location/location.component.ts:44</note>
+        <note category="location">src/app/library/location/location.component.ts:46</note>
       </notes>
       <segment>
         <source>Path</source>
@@ -15753,7 +15754,7 @@ Space “Holiday photos”
         <note category="location">src/app/formats/reading/reading-panel.component.html:43,44</note>
         <note category="location">src/app/library/details/details-panel.component.html:44</note>
         <note category="location">src/app/library/details/details-panel.component.html:58</note>
-        <note category="location">src/app/library/location/location.component.ts:37</note>
+        <note category="location">src/app/library/location/location.component.ts:39</note>
         <note category="location">src/app/library/search-filters/search-filters.dialog.html:56,57</note>
       </notes>
       <segment>
@@ -17780,7 +17781,7 @@ Space “Holiday photos”
         <note category="location">src/app/library/folder-tree/folder-tree-pane.component.ts:31</note>
         <note category="location">src/app/library/folder-tree/folder-tree-sheet.dialog.ts:16</note>
         <note category="location">src/app/library/folder-tree/folder-tree.component.ts:73</note>
-        <note category="location">src/app/library/items/listing.component.html:83,84</note>
+        <note category="location">src/app/library/items/listing.component.html:85,86</note>
         <note category="location">src/app/library/location/tree-button.component.ts:25</note>
         <note category="location">src/app/settings/tabs/preview-settings.ts:127</note>
         <note category="location">src/app/share/share-page.component.html:105</note>
@@ -21718,9 +21719,17 @@ Space “Holiday photos”
         <source>Go to the search box</source>
       </segment>
     </unit>
-    <unit id="168650080273203944">
+    <unit id="2480717544184974633">
       <notes>
         <note category="location">src/app/keys/sheet/key-sheet-texts.ts:48</note>
+      </notes>
+      <segment>
+        <source>Filter the folder by name</source>
+      </segment>
+    </unit>
+    <unit id="168650080273203944">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:49</note>
       </notes>
       <segment>
         <source>Open the parent folder</source>
@@ -21728,7 +21737,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4304591421974529164">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:49</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:50</note>
       </notes>
       <segment>
         <source>Open the folder before this one</source>
@@ -21736,7 +21745,7 @@ Space “Holiday photos”
     </unit>
     <unit id="936301790223034518">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:50</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:51</note>
       </notes>
       <segment>
         <source>Open the folder after this one</source>
@@ -21744,7 +21753,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8841423449064807541">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:51</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:52</note>
         <note category="location">src/app/library/selection-bar.component.html:8,9</note>
       </notes>
       <segment>
@@ -21753,7 +21762,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2044405068961902207">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:55</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:56</note>
       </notes>
       <segment>
         <source>Go to the month after the one shown</source>
@@ -21761,7 +21770,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5972534443550803890">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:56</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:57</note>
       </notes>
       <segment>
         <source>Go to the month before the one shown</source>
@@ -21769,7 +21778,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7457941304024211324">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:57</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:58</note>
       </notes>
       <segment>
         <source>Go to the year after the one shown</source>
@@ -21777,7 +21786,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7220277325267369154">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:58</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:59</note>
       </notes>
       <segment>
         <source>Go to the year before the one shown</source>
@@ -21785,7 +21794,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8296332406909867574">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:62</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:63</note>
       </notes>
       <segment>
         <source>Go to the folder above (once a folder of the tree has the focus)</source>
@@ -21793,7 +21802,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3811755439623595520">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:63</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:64</note>
       </notes>
       <segment>
         <source>Go to the folder below</source>
@@ -21801,7 +21810,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2191084270381657103">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:64</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:65</note>
       </notes>
       <segment>
         <source>Open the folder in the tree, or go to the first folder in it</source>
@@ -21809,7 +21818,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6376618006068448671">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:65</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:66</note>
       </notes>
       <segment>
         <source>Close the folder in the tree, or go to the folder it is in</source>
@@ -21817,7 +21826,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7009319638187458359">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:66</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:67</note>
       </notes>
       <segment>
         <source>Go to the top of the tree</source>
@@ -21825,7 +21834,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1673517412628103410">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:67</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:68</note>
       </notes>
       <segment>
         <source>Go to the last folder shown</source>
@@ -21833,7 +21842,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5737828627306835891">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:68</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:69</note>
       </notes>
       <segment>
         <source>List the folder</source>
@@ -21841,7 +21850,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7965769018276702912">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:72</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:73</note>
       </notes>
       <segment>
         <source>Show the previous file</source>
@@ -21849,7 +21858,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1189642920964779471">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:73</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:74</note>
       </notes>
       <segment>
         <source>Show the next file</source>
@@ -21857,7 +21866,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2410228382491456525">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:74</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:75</note>
       </notes>
       <segment>
         <source>Fit the picture to the screen again, else close the viewer</source>
@@ -21865,7 +21874,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2088011781191944189">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:75</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:76</note>
       </notes>
       <segment>
         <source>Show the picture at its actual size, or fit it to the screen</source>
@@ -21873,7 +21882,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3428238947790733422">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:76</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:77</note>
       </notes>
       <segment>
         <source>Move the video to a window of its own</source>
@@ -21881,7 +21890,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2275766627731566958">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:77</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:78</note>
       </notes>
       <segment>
         <source>Show the tags of the file</source>
@@ -21889,7 +21898,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8557487980735363385">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:78</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:79</note>
       </notes>
       <segment>
         <source>Edit the picture</source>
@@ -21897,7 +21906,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8460745061405314078">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:79</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:80</note>
       </notes>
       <segment>
         <source>Start the slideshow</source>
@@ -21905,7 +21914,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3972503923123426679">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:80</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:81</note>
       </notes>
       <segment>
         <source>Add the file to your favourites, or take it out</source>
@@ -21913,7 +21922,7 @@ Space “Holiday photos”
     </unit>
     <unit id="310473224783503959">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:81</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:82</note>
       </notes>
       <segment>
         <source>Give the file that many stars</source>
@@ -21921,7 +21930,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4697774603277330822">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:82</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:83</note>
       </notes>
       <segment>
         <source>Take the rating away</source>
@@ -21929,7 +21938,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4903401901228628842">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:83</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:84</note>
       </notes>
       <segment>
         <source>Cut the file, to move it with a paste</source>
@@ -21937,7 +21946,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8056024583727757918">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:84</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:85</note>
       </notes>
       <segment>
         <source>Copy the file, to copy it with a paste</source>
@@ -21945,7 +21954,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8940368473123359942">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:85</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:86</note>
       </notes>
       <segment>
         <source>Move the file to the trash</source>
@@ -21953,7 +21962,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2289096341189954283">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:86</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:87</note>
       </notes>
       <segment>
         <source>Delete the file for good</source>
@@ -21961,7 +21970,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2695900707953076902">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:87</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:88</note>
       </notes>
       <segment>
         <source>Show the properties</source>
@@ -21969,7 +21978,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2409815896384012550">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:88</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:89</note>
       </notes>
       <segment>
         <source>Rename the file</source>
@@ -21977,7 +21986,7 @@ Space “Holiday photos”
     </unit>
     <unit id="135805190112615331">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:92</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:93</note>
       </notes>
       <segment>
         <source>Pause the slideshow, or play it on</source>
@@ -21985,7 +21994,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6250996913749422257">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:93</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:94</note>
       </notes>
       <segment>
         <source>Show the previous picture</source>
@@ -21993,7 +22002,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1231466514945099807">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:94</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:95</note>
       </notes>
       <segment>
         <source>Show the next picture</source>
@@ -22001,7 +22010,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5489972402824825305">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:95</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:96</note>
         <note category="location">src/app/library/viewer/slideshow/slideshow.component.html:91,92</note>
         <note category="location">src/app/library/viewer/viewer-menu.ts:162</note>
       </notes>
@@ -22011,7 +22020,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7508572113868993153">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:99</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:100</note>
       </notes>
       <segment>
         <source>Play or pause</source>
@@ -22019,7 +22028,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8985865398448017061">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:100</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:101</note>
       </notes>
       <segment>
         <source>Go back a few seconds</source>
@@ -22027,7 +22036,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3075306356201203506">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:101</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:102</note>
       </notes>
       <segment>
         <source>Go forward a few seconds</source>
@@ -22035,7 +22044,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6105784136320829239">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:102</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:103</note>
       </notes>
       <segment>
         <source>Turn the sound off or on</source>
@@ -22043,7 +22052,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5739816417147270482">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:103</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:104</note>
       </notes>
       <segment>
         <source>Play in a loop, or stop looping</source>
@@ -22051,7 +22060,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1760849920923075242">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:104</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:105</note>
       </notes>
       <segment>
         <source>Show the video full screen, or leave full screen</source>
@@ -22059,7 +22068,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4290091212733037361">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:105</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:106</note>
       </notes>
       <segment>
         <source>Save the picture shown as a PNG file</source>
@@ -22067,7 +22076,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8012915042708509768">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:106</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:107</note>
       </notes>
       <segment>
         <source>Turn cinema mode on or off</source>
@@ -22075,7 +22084,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4007306708872879427">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:107</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:108</note>
       </notes>
       <segment>
         <source>Close the list of speeds</source>
@@ -22083,7 +22092,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5201137377822054982">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:120</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:121</note>
       </notes>
       <segment>
         <source>Start editing the file</source>
@@ -22091,7 +22100,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5037866954170893113">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:121</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:122</note>
       </notes>
       <segment>
         <source>Save the file</source>
@@ -22099,7 +22108,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3211617624664066027">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:122</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:123</note>
       </notes>
       <segment>
         <source>Save a copy of the file</source>
@@ -22107,7 +22116,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7101647233505118890">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:123</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:124</note>
       </notes>
       <segment>
         <source>Find a word in the text</source>
@@ -22115,7 +22124,7 @@ Space “Holiday photos”
     </unit>
     <unit id="9118989778058038337">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:124</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:125</note>
       </notes>
       <segment>
         <source>Go to a line</source>
@@ -22123,7 +22132,7 @@ Space “Holiday photos”
     </unit>
     <unit id="9112773279836460640">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:125</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:126</note>
       </notes>
       <segment>
         <source>Go to the next match</source>
@@ -22131,7 +22140,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4184193983078786877">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:126</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:127</note>
       </notes>
       <segment>
         <source>Go to the previous match</source>
@@ -22139,7 +22148,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6817274028239889157">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:127</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:128</note>
       </notes>
       <segment>
         <source>Make the text larger</source>
@@ -22147,7 +22156,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7913995554781591338">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:128</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:129</note>
       </notes>
       <segment>
         <source>Make the text smaller</source>
@@ -22155,7 +22164,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1858828930307704526">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:129</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:130</note>
       </notes>
       <segment>
         <source>Give the text its usual size again</source>
@@ -22163,7 +22172,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8519697431703749789">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:134</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:135</note>
       </notes>
       <segment>
         <source>Save a copy of the picture where you saved the last one</source>
@@ -22171,7 +22180,7 @@ Space “Holiday photos”
     </unit>
     <unit id="790987586651098060">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:135</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:136</note>
       </notes>
       <segment>
         <source>Save over the picture, if you may</source>
@@ -22179,7 +22188,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3122781425700052092">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:136</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:137</note>
       </notes>
       <segment>
         <source>Undo the last edit</source>
@@ -22187,7 +22196,7 @@ Space “Holiday photos”
     </unit>
     <unit id="9199608925192330846">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:137</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:138</note>
       </notes>
       <segment>
         <source>Redo the edit undone</source>
@@ -22195,7 +22204,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3226571419582598152">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:138</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:139</note>
       </notes>
       <segment>
         <source>Crop the picture to the frame</source>
@@ -22203,7 +22212,7 @@ Space “Holiday photos”
     </unit>
     <unit id="547154979912865864">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:141</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:142</note>
       </notes>
       <segment>
         <source>Fit the picture to the window</source>
@@ -22211,7 +22220,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4342016207703730628">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:142</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:143</note>
       </notes>
       <segment>
         <source>Turn the crop&apos;s ratio round</source>
@@ -22219,7 +22228,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7101441016068102139">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:143</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:144</note>
       </notes>
       <segment>
         <source>Take out the shape or the text selected</source>
@@ -22227,7 +22236,7 @@ Space “Holiday photos”
     </unit>
     <unit id="710076130899971069">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:147</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:148</note>
       </notes>
       <segment>
         <source>Play or pause the music player</source>
@@ -22235,7 +22244,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1002390728444808662">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:148</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:149</note>
       </notes>
       <segment>
         <source>Play the previous track of the queue</source>
@@ -22243,7 +22252,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2550261203738811557">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:149</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:150</note>
       </notes>
       <segment>
         <source>Play the next track of the queue</source>
@@ -22251,7 +22260,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4263509522916613241">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:150</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:151</note>
       </notes>
       <segment>
         <source>Show or hide the queue</source>
@@ -22259,7 +22268,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4717509207383830978">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:151</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:152</note>
       </notes>
       <segment>
         <source>Close the queue</source>
@@ -22267,7 +22276,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8255964175150429687">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:155</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:156</note>
       </notes>
       <segment>
         <source>Undo your last action</source>
@@ -22275,7 +22284,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8040531619576536116">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:156</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:157</note>
       </notes>
       <segment>
         <source>Open the menu of the item that has the focus</source>
@@ -22283,7 +22292,7 @@ Space “Holiday photos”
     </unit>
     <unit id="125458657805406279">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:157</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:158</note>
       </notes>
       <segment>
         <source>Show the keys that you can use on the page</source>
@@ -22291,7 +22300,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2276380015527098088">
       <notes>
-        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:158</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:159</note>
       </notes>
       <segment>
         <source>Find a folder, an action or a page of the administration</source>
@@ -22699,6 +22708,47 @@ Space “Holiday photos”
         <source>Open its folder in a tab of its own.</source>
       </segment>
     </unit>
+    <unit id="3346494996581283472">
+      <notes>
+        <note category="location">src/app/library/folder-filter/folder-filter-box.component.ts:67</note>
+      </notes>
+      <segment>
+        <source>Show only the items whose name contains this text</source>
+      </segment>
+    </unit>
+    <unit id="457717191269286888">
+      <notes>
+        <note category="location">src/app/library/folder-filter/folder-filter-box.component.ts:68</note>
+        <note category="location">src/app/library/location/location.component.html:161,162</note>
+      </notes>
+      <segment>
+        <source>Filter by name</source>
+      </segment>
+    </unit>
+    <unit id="242779261005860028">
+      <notes>
+        <note category="location">src/app/library/folder-filter/folder-filter-box.component.ts:69</note>
+      </notes>
+      <segment>
+        <source>Clear the filter</source>
+      </segment>
+    </unit>
+    <unit id="6569760860345638407">
+      <notes>
+        <note category="location">src/app/library/folder-filter/folder-filter-box.component.ts:70</note>
+      </notes>
+      <segment>
+        <source>Clear the filter and show the whole folder again (Esc).</source>
+      </segment>
+    </unit>
+    <unit id="8284997341561757383">
+      <notes>
+        <note category="location">src/app/library/folder-filter/folder-filter-box.component.ts:83</note>
+      </notes>
+      <segment>
+        <source>{whole, plural, one {<ph id="0" equiv="shown"/> of # item} other {<ph id="1" equiv="shown"/> of # items}}</source>
+      </segment>
+    </unit>
     <unit id="1335845239451696989">
       <notes>
         <note category="location">src/app/library/folder-link-menu.ts:61</note>
@@ -22809,7 +22859,7 @@ Space “Holiday photos”
     <unit id="6474193716509012892">
       <notes>
         <note category="location">src/app/library/folder-menu.ts:215</note>
-        <note category="location">src/app/library/location/location.component.ts:82</note>
+        <note category="location">src/app/library/location/location.component.ts:86</note>
       </notes>
       <segment>
         <source>Keep this order for this folder</source>
@@ -22826,7 +22876,7 @@ Space “Holiday photos”
     <unit id="2033099132712325075">
       <notes>
         <note category="location">src/app/library/folder-menu.ts:220,221</note>
-        <note category="location">src/app/library/location/location.component.ts:83,84</note>
+        <note category="location">src/app/library/location/location.component.ts:87,88</note>
       </notes>
       <segment>
         <source>Keep this order for this folder only. It stays when you list the other folders in another order.</source>
@@ -22868,7 +22918,7 @@ Space “Holiday photos”
     <unit id="4356314757855843027">
       <notes>
         <note category="location">src/app/library/folder-menu.ts:253</note>
-        <note category="location">src/app/library/location/location.component.ts:150</note>
+        <note category="location">src/app/library/location/location.component.ts:154</note>
       </notes>
       <segment>
         <source>Add or remove tags on all the results of this search (asks first).</source>
@@ -23439,9 +23489,17 @@ Space “Holiday photos”
         <source>No results</source>
       </segment>
     </unit>
-    <unit id="3236038141119189531">
+    <unit id="5193772560040785218">
       <notes>
         <note category="location">src/app/library/items/listing.component.html:79</note>
+      </notes>
+      <segment>
+        <source>No name matches</source>
+      </segment>
+    </unit>
+    <unit id="3236038141119189531">
+      <notes>
+        <note category="location">src/app/library/items/listing.component.html:81</note>
         <note category="location">src/app/share/share-texts.ts:33</note>
       </notes>
       <segment>
@@ -23450,7 +23508,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4938523461249415632">
       <notes>
-        <note category="location">src/app/library/items/listing.component.ts:59</note>
+        <note category="location">src/app/library/items/listing.component.ts:61</note>
       </notes>
       <segment>
         <source>It may have been moved or deleted.</source>
@@ -23458,7 +23516,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1707402501375484712">
       <notes>
-        <note category="location">src/app/library/items/listing.component.ts:95</note>
+        <note category="location">src/app/library/items/listing.component.ts:97</note>
       </notes>
       <segment>
         <source>This connection isn&apos;t in the index of this space yet: its index is being made.</source>
@@ -23466,7 +23524,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7811880417400166054">
       <notes>
-        <note category="location">src/app/library/items/listing.component.ts:97</note>
+        <note category="location">src/app/library/items/listing.component.ts:99</note>
       </notes>
       <segment>
         <source>The index of this connection is being brought up to date: some files may be missing.</source>
@@ -23474,7 +23532,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3164437282616551543">
       <notes>
-        <note category="location">src/app/library/items/listing.component.ts:102</note>
+        <note category="location">src/app/library/items/listing.component.ts:104</note>
       </notes>
       <segment>
         <source>Nothing in the index of this connection matches this search.</source>
@@ -23482,15 +23540,23 @@ Space “Holiday photos”
     </unit>
     <unit id="4266662677830193025">
       <notes>
-        <note category="location">src/app/library/items/listing.component.ts:103</note>
+        <note category="location">src/app/library/items/listing.component.ts:105</note>
       </notes>
       <segment>
         <source>Nothing in the index matches this search. If files were added recently, scan this folder.</source>
       </segment>
     </unit>
+    <unit id="2272297224179523487">
+      <notes>
+        <note category="location">src/app/library/items/listing.component.ts:108</note>
+      </notes>
+      <segment>
+        <source>No item in this folder has a name that contains “<ph id="0" equiv="text" disp="this.filter.applied()"/>”.</source>
+      </segment>
+    </unit>
     <unit id="6803665375021756703">
       <notes>
-        <note category="location">src/app/library/items/listing.component.ts:109</note>
+        <note category="location">src/app/library/items/listing.component.ts:114</note>
       </notes>
       <segment>
         <source>Search isn&apos;t available</source>
@@ -23498,7 +23564,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3723835965690400536">
       <notes>
-        <note category="location">src/app/library/items/listing.component.ts:110</note>
+        <note category="location">src/app/library/items/listing.component.ts:115</note>
       </notes>
       <segment>
         <source>Could not load this folder</source>
@@ -23506,7 +23572,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1720520322606769752">
       <notes>
-        <note category="location">src/app/library/items/listing.component.ts:116</note>
+        <note category="location">src/app/library/items/listing.component.ts:121</note>
       </notes>
       <segment>
         <source>Plug its drive in, or pick another folder.</source>
@@ -23514,7 +23580,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3479097149341094130">
       <notes>
-        <note category="location">src/app/library/items/listing.component.ts:117</note>
+        <note category="location">src/app/library/items/listing.component.ts:122</note>
       </notes>
       <segment>
         <source>Ask an administrator to plug its drive in or pick another folder.</source>
@@ -23764,9 +23830,17 @@ Space “Holiday photos”
         <source>Copy the full path of this folder on the server.</source>
       </segment>
     </unit>
+    <unit id="1265159548298847008">
+      <notes>
+        <note category="location">src/app/library/location/location.component.html:163,164</note>
+      </notes>
+      <segment>
+        <source>Show only the items whose name contains a text you type (F).</source>
+      </segment>
+    </unit>
     <unit id="7699622144571229146">
       <notes>
-        <note category="location">src/app/library/location/location.component.html:155,156</note>
+        <note category="location">src/app/library/location/location.component.html:170,171</note>
       </notes>
       <segment>
         <source>Sort by</source>
@@ -23774,7 +23848,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4386296856930513376">
       <notes>
-        <note category="location">src/app/library/location/location.component.html:167,168</note>
+        <note category="location">src/app/library/location/location.component.html:182,183</note>
       </notes>
       <segment>
         <source>Sort direction</source>
@@ -23782,7 +23856,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1826652001816486190">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:36</note>
+        <note category="location">src/app/library/location/location.component.ts:38</note>
         <note category="description">sort by</note>
       </notes>
       <segment>
@@ -23791,7 +23865,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8650499415827640724">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:38</note>
+        <note category="location">src/app/library/location/location.component.ts:40</note>
         <note category="location">src/app/library/search-filters/search-filters.dialog.html:19,20</note>
         <note category="description">sort by</note>
       </notes>
@@ -23801,7 +23875,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7410432243549869948">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:39</note>
+        <note category="location">src/app/library/location/location.component.ts:41</note>
         <note category="location">src/app/library/search-filters/search-filters.dialog.html:107,108</note>
         <note category="description">sort by</note>
       </notes>
@@ -23811,7 +23885,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1963136290621768454">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:40</note>
+        <note category="location">src/app/library/location/location.component.ts:42</note>
         <note category="location">src/app/library/search-filters/search-filters.dialog.html:77,78</note>
         <note category="description">sort by</note>
       </notes>
@@ -23821,7 +23895,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3706222784708785028">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:41</note>
+        <note category="location">src/app/library/location/location.component.ts:43</note>
         <note category="location">src/app/library/marks/mark-commands.ts:102</note>
         <note category="location">src/app/library/marks/viewer-marks.component.ts:61</note>
         <note category="location">src/app/library/search-filters/search-filters.dialog.html:158,159</note>
@@ -23833,7 +23907,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6051929944138964829">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:42</note>
+        <note category="location">src/app/library/location/location.component.ts:44</note>
         <note category="location">src/app/library/search-filters/search-filters.dialog.html:32,33</note>
         <note category="description">sort by</note>
       </notes>
@@ -23843,7 +23917,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3319935011626673303">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:80</note>
+        <note category="location">src/app/library/location/location.component.ts:84</note>
       </notes>
       <segment>
         <source>Ascending order (A to Z, smallest first). Click to reverse it.</source>
@@ -23851,7 +23925,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4327271727314590085">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:81</note>
+        <note category="location">src/app/library/location/location.component.ts:85</note>
       </notes>
       <segment>
         <source>Descending order (Z to A, largest first). Click to reverse it.</source>
@@ -23859,7 +23933,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7659321276211865123">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:85,86</note>
+        <note category="location">src/app/library/location/location.component.ts:89,90</note>
       </notes>
       <segment>
         <source>This folder keeps its own order. Click to list it in the order of the other folders again.</source>
@@ -23867,7 +23941,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6758609140014513003">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:95</note>
+        <note category="location">src/app/library/location/location.component.ts:99</note>
       </notes>
       <segment>
         <source>Actions on this search.</source>
@@ -23875,7 +23949,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4303219403340452645">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:96</note>
+        <note category="location">src/app/library/location/location.component.ts:100</note>
       </notes>
       <segment>
         <source>Actions on this folder: new folder, upload, tags, quick link and more.</source>
@@ -23883,7 +23957,7 @@ Space “Holiday photos”
     </unit>
     <unit id="381473371299356146">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:105</note>
+        <note category="location">src/app/library/location/location.component.ts:109</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="hint" disp="this.exclusionTitle()"/> Click to change it.</source>
@@ -23891,7 +23965,7 @@ Space “Holiday photos”
     </unit>
     <unit id="515860243307577709">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:151</note>
+        <note category="location">src/app/library/location/location.component.ts:155</note>
       </notes>
       <segment>
         <source>Add or remove tags on all the files of this folder, or of its sub-folders too (asks first).</source>
@@ -23899,7 +23973,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7340205217055436682">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:221</note>
+        <note category="location">src/app/library/location/location.component.ts:239</note>
       </notes>
       <segment>
         <source>{count, plural, one {#+ result in <ph id="0" equiv="path"/>} other {#+ results in <ph id="1" equiv="path"/>}}</source>
@@ -23907,7 +23981,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3514959794210909585">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:222</note>
+        <note category="location">src/app/library/location/location.component.ts:240</note>
       </notes>
       <segment>
         <source>{count, plural, one {# result in <ph id="0" equiv="path"/>} other {# results in <ph id="1" equiv="path"/>}}</source>
@@ -23915,7 +23989,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1391361389226793179">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:224</note>
+        <note category="location">src/app/library/location/location.component.ts:242</note>
       </notes>
       <segment>
         <source>{count, plural, one {#+ result} other {#+ results}}</source>
@@ -23923,7 +23997,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8866964221918555270">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:225</note>
+        <note category="location">src/app/library/location/location.component.ts:243</note>
       </notes>
       <segment>
         <source>{count, plural, one {# result} other {# results}}</source>

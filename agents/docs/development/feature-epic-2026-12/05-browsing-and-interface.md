@@ -103,17 +103,27 @@ Owner, 2026-12-07: a box that narrows what the open folder shows to the items wh
 like the folder filter of a desktop file manager (GNOME Files on Ubuntu). Names only: no tags, terms or search syntax.
 Folders only: never in search results, the timeline, collections or other listings that are not a folder.
 
-- [ ] **E13.1 Server.** The folder listing route takes an optional name filter (contains, case- and accent-insensitive
+- [x] **E13.1 Server.** The folder listing route takes an optional name filter (contains, case- and accent-insensitive
   the way search compares names; wildcards and the search syntax not interpreted), applied before paging so infinite
   pages and `total` count only the matches; works with every sort, the folder rules (`ListingFilter`), connections
   (their index) and the folders that are listed from the disk. Scale: no read of the whole folder per request beyond
   what the database does with its index; measure on a folder of 100 000 items and write the cost in the note.
   OpenAPI baseline and generated client (an added parameter is allowed in v1). No new right (`files.view`).
-- [ ] **E13.2 Client.** A filter box in the folder's toolbar (and on phones), opened by a button and a key that
+  Done 2026-12-07 ([folder-filter](../../features/folder-filter.md); `c2616b4c`, no migration, no right):
+  `nameFilter` on `GET browse` and `connections/{id}/browse`, literal (no wildcards), before paging, every sort and
+  folder rules; library folders keep the matches with the cached listing (7–8 ms for a new text on 100 000 items);
+  connection index by `LIKE` in the key-paged queries (9–139 ms SQLite, 35–87 ms PostgreSQL; accents ignored only on
+  SQL Server, as search); provider reads keep a snapshot per text. Trap: `CachedListing` is a record holding
+  caches, never `with`.
+- [x] **E13.2 Client.** A filter box in the folder's toolbar (and on phones), opened by a button and a key that
   does not clash with the existing keys ([selection-and-keys](../../features/selection-and-keys.md)); the listing
   updates as the user types (debounced, the earlier request cancelled); "N of M items" and a clear button; Esc clears
   and closes; an empty result says that no name matches. The filter belongs to the folder: it ends when the user opens
   another folder or a search, and is not in the address. Selection, Select all, keyboard moves, the viewer's
   next/previous, drag and drop and the change feed act on the filtered items only. Grid, list, tile size and
   justified rows unchanged. User docs with a screenshot, e2e on phones and a computer.
+  Done 2026-12-07 (`32d2eb98`): a funnel button next to the sort (phones too) and the F key; a lazy box, 250 ms
+  pause then `store.load()`; "N of M items"; Esc and × close; "No name matches"; listing another place closes it, not
+  in the address. First download 973.4 kB (6.6 kB left under the warning). Left: accent-insensitive matching on a
+  connection's index on SQLite/PostgreSQL (needs a folded column: a migration).
 

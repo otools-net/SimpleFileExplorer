@@ -119,7 +119,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | 6 | ~~A3 collections~~ done | 02 | index, accounts | A1 |
 | 6 | ~~F5 quotas, F7 webhooks~~ done | 03 | accounts | |
 | 6 | ~~E5 justified grid, E6 rubber band~~ done; E10 branding | 05 | – | |
-| 6 | E13 filter the folder by name (owner, 2026-12-07) | 05 | – | E5/E6 merged (same listing code) |
+| 6 | ~~E13 filter the folder by name (owner, 2026-12-07)~~ done | 05 | – | |
 | 7 | ~~A5.1 descriptions, A6 activity~~ done | 02 | index | |
 | 7 | F8 health and metrics, F6.1 S3, F6.3 OneDrive | 03 | – | |
 | 7 | H1 Docker image on a newer base (current ffmpeg) | 03 | – | F8 (its `HEALTHCHECK`) |
@@ -145,7 +145,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | 02-sharing | A1, A2, A3, A5.1, A6 (all built) | – |
 | 03-protocols | F1, E8, F2, F3, F5, F7 | F4, F8, F6.1, F6.3, H1 |
 | 04-photo-metadata | B1, B2, B4 | B3 |
-| 05-browsing | E1, E2, E5, E6, E7 | E4, E10, E11, E12, E13 |
+| 05-browsing | E1, E2, E5, E6, E7, E13 | E4, E10, E11, E12 |
 | 06-pictures | B7, B5 (all built) | – |
 | 07-video-music | C1, C2, C3 | C4, C6.1 |
 | 08-search | D1 | D3, D5, D6, D7 |

@@ -90,6 +90,7 @@ Listing and getting around:
 | [grid-shapes](grid-shapes.md) | the grid's justified rows from the indexed shapes, or square tiles | `files/grid.css`, `PreviewsService.shapeOf`, `TileShape` |
 | [rubber-band-selection](rubber-band-selection.md) | selecting with a rectangle drawn with the mouse, auto-scroll | `RubberBand`, `ListingSelection.paint`, `selection-gestures.ts` |
 | [touch-selection](touch-selection.md) | a long press then a slide selects a run on phones | `TouchRun`, `ListingSelection.paint`, `holdAndSlide` |
+| [folder-filter](folder-filter.md) | narrowing the folder listed to the names that contain a text, before paging | `NameFilter`, `FolderFilter`, `FolderFilterBoxComponent` |
 | [command-palette](command-palette.md) | key registries, the `?` sheet, the Ctrl+K palette | `app/keys/`, `*-key-bindings.ts` |
 | [overflow-menus](overflow-menus.md) | narrow screens: button rows with "⋯", phone layouts | `menus/overflow-row.ts`, `styles/overflow.css` |
 | [context-menu](context-menu.md) | the app's right-click menu | `menus/context-menu.ts`, `ItemMenu`, `FolderMenu` |
