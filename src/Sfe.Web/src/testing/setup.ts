@@ -6,6 +6,8 @@
  * after each test (which files share a worker changes from run to run).
  */
 
+import { setPlaceFormatsOnly } from '../app/formats/formats';
+
 if (!HTMLDialogElement.prototype.showModal) {
     HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
         this.open = true;
@@ -157,6 +159,8 @@ beforeEach(() => {
     // And the page's address: a test that left it at `/reset` (account.spec) gave PhoneCardComponent, which reads
     // `document.baseURI`, the address `…:5000/reset` in the next spec file.
     history.replaceState(null, '', '/');
+    // And every format: a spec that listed a connection left only its formats (no EPUB), seen by a later spec file.
+    setPlaceFormatsOnly(false);
     savedGlobals = patchedGlobals.map(([target, key]) => Object.getOwnPropertyDescriptor(target, key));
 });
 afterEach(() => {
