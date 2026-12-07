@@ -56,7 +56,9 @@ export class PreviewsService {
      * out right at once instead of re-packing as previews arrive (a tap then lands on another item).
      */
     shapeOf(item: LibraryItem): number | null {
-        return this.ratios.get(item.path) ?? (item.width && item.height ? item.width / item.height : null);
+        const indexed = item.width && item.height ? item.width / item.height : null;
+        // An audio file's thumbnail is square: its cover (most are), else its waveform, made square for that.
+        return this.ratios.get(item.path) ?? indexed ?? (item.kind === 'audio' ? 1 : null);
     }
 
     learn(path: string, ratio: number): void {
@@ -81,7 +83,10 @@ export class PreviewsService {
     }
 }
 
-/** An office document or a design file: the server may take a thumbnail out of it (not on a connection). */
+/**
+ * An office document, a design file or an audio file: the server may take a thumbnail out of it (an audio file's
+ * cover, else its waveform), not on a connection.
+ */
 function hasPictureInside(item: LibraryItem): boolean {
-    return isOfficeDocument(item) || hasDesignThumbnail(item);
+    return item.kind === 'audio' || isOfficeDocument(item) || hasDesignThumbnail(item);
 }

@@ -32,6 +32,7 @@
     "mandelbrot-cropped.jpg": "22bffcee9739a026",
     "testsrc2-640x480.jpg": "f3b54fd8f5c9098e",
     "grey-64x48.jpg": "9e289bdeb55bab86",
+    "cover.mp3": "056afff7a94a1631",
     "tags-id3v24.mp3": "4f56ba4e27dda4ee",
     "tags-id3v23.mp3": "c6fdd8624abd4c93",
     "tags.flac": "637f53d63825d3c4",
@@ -46,6 +47,6 @@
     "generator": "cc783da6fb7bfe70"
   },
   "formats": {
-    "generator": "6142add0f5f41a34"
+    "generator": "0e22924560ef4da8"
   }
 }

@@ -404,6 +404,14 @@ corner of its preview instead.
 
 ![Audio files in the list layout, with their durations](../images/library-audio.png)
 
+An audio file shows its **cover** as its thumbnail: the picture of the album that is saved in the file, as music
+programs save it in MP3, FLAC, Ogg and M4A files. A file without a cover shows a picture of its **waveform**, so that
+you can see where the music is loud and where it is quiet. SFE makes these pictures with
+[ffmpeg](../administration/thumbnails.md), as it does for photos, and keeps them. Without ffmpeg, audio files show
+their file icon. SFE reads the whole file to draw its waveform. If that takes longer than the time limit for
+thumbnails, which can happen with a long recording on a slow server, the file shows its file icon. SFE then doesn't
+try again until the file changes.
+
 Resting the mouse on a video that has [trickplay](../administration/trickplay.md) plays its frames over the thumbnail
 (on a phone: press and hold it).
 

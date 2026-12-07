@@ -52,6 +52,16 @@ describe('PreviewsService', () => {
             expect(previews.sources(item(name)), name).toEqual([`api/v1/thumbnails/${name}`]);
     });
 
+    it("shows an audio file by the server's thumbnail (its cover, else its waveform), square at first", async () => {
+        await setUp();
+        const previews = TestBed.inject(PreviewsService);
+
+        expect(previews.sources(item('song.mp3', { kind: 'audio' }))).toEqual(['api/v1/thumbnails/song.mp3']);
+        // Square before it loads, as covers and the waveforms are: the rows don't move when it comes.
+        expect(previews.shapeOf(item('song.mp3', { kind: 'audio' }))).toBe(1);
+        expect(previews.shapeOf(item('wide.mp3', { kind: 'audio', width: 640, height: 480 }))).toBeCloseTo(4 / 3);
+    });
+
     it('tries a large image itself when asked for the original', async () => {
         await setUp(fakeConfig({ largeImageSize: 1000 }));
         const previews = TestBed.inject(PreviewsService);

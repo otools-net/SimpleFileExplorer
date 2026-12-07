@@ -45,6 +45,9 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 - **Square tiles**: the **Grid** layout shows each picture whole, in rows of the same height. A new button next to
   the tile size slider shows every tile as a square instead, with the picture cropped to fill it. Your browser keeps
   this choice.
+- **Audio thumbnails**: audio files now show their cover in the listings, the picture of the album that is saved in
+  the file. A file without a cover shows a picture of its waveform instead. SFE makes these pictures with ffmpeg and
+  keeps them with the other thumbnails. Without ffmpeg, audio files show their file icon as before.
 - **Design files**: Photoshop documents (`.psd`, `.psb`), Illustrator files (`.ai`) and EPS files (`.eps`) now show
   a picture in the listings and in the viewer. For a Photoshop document, SFE shows the picture of the whole document
   that Photoshop saved, or its small preview when the document has no such picture. For Illustrator and EPS files,

@@ -24,13 +24,14 @@ public sealed class ThumbnailRenderer(
     private ThumbnailOptions Options => options.CurrentValue.Thumbnails;
 
     /// <summary>
-    /// The files that get a thumbnail: pictures, videos, and the office documents (<see cref="OfficeFormats"/>) and
-    /// design files (<see cref="DesignFormats"/>) that may hold a picture of their own.
+    /// The files that get a thumbnail: pictures, videos, audio files (their cover, else their waveform:
+    /// <see cref="AudioThumbnails"/>), and the office documents (<see cref="OfficeFormats"/>) and design files
+    /// (<see cref="DesignFormats"/>) that may hold a picture of their own.
     /// </summary>
     /// <param name="kind">The file's kind, from its extension.</param>
     /// <param name="extension">With or without the leading dot.</param>
     public static bool HasThumbnail(ItemKind kind, string extension) =>
-        kind is ItemKind.Video or ItemKind.Image
+        kind is ItemKind.Video or ItemKind.Image or ItemKind.Audio
         || (kind == ItemKind.File && (OfficeFormats.IsOffice(extension) || DesignFormats.IsDesign(extension)));
 
     /// <summary>
@@ -44,7 +45,8 @@ public sealed class ThumbnailRenderer(
     /// The thumbnail of a library file: HEIC and RAW files through what SFE takes out of them
     /// (<see cref="PictureDecoding"/>); a HEIC file SFE doesn't understand is still given to ffmpeg, which may read it
     /// (7.1 and later read HEIF files); a RAW file without preview has none; an office document through the picture
-    /// it holds (<see cref="OfficeThumbnails"/>), none without one.
+    /// it holds (<see cref="OfficeThumbnails"/>), none without one; an audio file through its cover, else its
+    /// waveform.
     /// </summary>
     /// <returns>The JPEG; empty when there is none.</returns>
     public async Task<byte[]> RenderLibraryFileAsync(string source, ItemKind kind, CancellationToken cancellationToken)
@@ -55,7 +57,35 @@ public sealed class ThumbnailRenderer(
         if (PictureFormats.IsRaw(extension) || kind == ItemKind.File)
             return [];
         var input = await ffmpeg.LibraryInputAsync(source);
-        return await RenderFrameAsync(input, source, kind, cancellationToken);
+        return kind == ItemKind.Audio
+            ? await RenderAudioAsync(input, source, cancellationToken)
+            : await RenderFrameAsync(input, source, kind, cancellationToken);
+    }
+
+    /// <summary>
+    /// The picture attached to an audio file (its cover), else its waveform. A waveform reads the whole file: one that
+    /// takes longer than the time limit (a long recording on a slow server) is given none, cached as such, so that
+    /// each listing doesn't decode it again.
+    /// </summary>
+    private async Task<byte[]> RenderAudioAsync(
+        IReadOnlyList<string> input,
+        string source,
+        CancellationToken cancellationToken
+    )
+    {
+        var cover = await RunAsync(AudioThumbnails.Cover(input, Options.Width), source, null, cancellationToken);
+        if (cover.Length > 0)
+            return cover;
+        try
+        {
+            var waveform = AudioThumbnails.Waveform(input, Options.Width);
+            return await RunAsync(waveform, source, null, cancellationToken);
+        }
+        catch (TimeoutException ex)
+        {
+            logger.LogInformation(ex, "The waveform of {File} took too long: it has no thumbnail", source);
+            return [];
+        }
     }
 
     /// <summary>A picture, or a video's frame at <c>VideoSeekSeconds</c> (else its first), as JPEG.</summary>

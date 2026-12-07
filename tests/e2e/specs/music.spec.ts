@@ -36,6 +36,26 @@ test.describe('@desktop music tags', () => {
     });
 });
 
+test.describe('@desktop audio thumbnails', () => {
+    test('@ffmpeg an audio file without a cover shows its waveform on its tile', async ({ page }) => {
+        test.skip(
+            !process.env.SFE_E2E_FFMPEG,
+            'no ffmpeg: set SFE_E2E_FFMPEG (or SFE_TEST_FFMPEG), or put it on the PATH',
+        );
+        await openFolder(page, 'Music');
+        const preview = item(page, 'Music/Lullaby.wav').locator('img').first();
+
+        await expect
+            .poll(() => preview.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth), {
+                timeout: 30_000,
+            })
+            .toBe(480);
+        // Square, as the tile was before it arrived: the listing doesn't move.
+        expect(await preview.evaluate((img: HTMLImageElement) => img.naturalHeight)).toBe(480);
+        await expect(preview).toHaveAttribute('src', /api\/v1\/thumbnails\/Music\/Lullaby\.wav/);
+    });
+});
+
 test.describe('@desktop-only music tags in the details panel', () => {
     test('the panel shows the tags of the selected audio file', async ({ page }) => {
         await openFolder(page, 'Music');
