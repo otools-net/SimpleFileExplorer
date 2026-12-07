@@ -26,7 +26,11 @@ export const MAX_SPREADSHEET_BYTES = 20 * 1024 * 1024;
 @Component({
     selector: 'sfe-spreadsheet-view',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { class: 'text-view spreadsheet-view' },
+    host: {
+        class: 'text-view spreadsheet-view',
+        // The wheel and arrow keys scroll the document: they don't step through the files.
+        'data-owns-keys': '',
+    },
     templateUrl: './spreadsheet-view.component.html',
     styleUrl: './spreadsheet-view.component.css',
 })

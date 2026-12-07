@@ -38,7 +38,11 @@ const RENDERING = {
 @Component({
     selector: 'sfe-word-view',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { class: 'text-view word-view' },
+    host: {
+        class: 'text-view word-view',
+        // The wheel and arrow keys scroll the document: they don't step through the files.
+        'data-owns-keys': '',
+    },
     template: `
         @switch (state()) {
             @case ('loading') {

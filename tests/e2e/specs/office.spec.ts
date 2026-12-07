@@ -46,6 +46,11 @@ test.describe('@desktop office documents', () => {
         await expect(view.locator('table')).toContainText('Summit');
         await expect(view.locator('a', { hasText: "The hut's page" })).toHaveAttribute('target', '_blank');
         await expect(view.locator('script, iframe')).toHaveCount(0);
+        if (!hasTouch) {
+            await view.hover();
+            await page.mouse.wheel(0, 400);
+            await expect(page.locator('dialog.viewer[open] .viewer-title strong')).toHaveText('report.docx');
+        }
         // The document's own links are its text, sized as it says: the check of the app's tap targets leaves them.
         await page.keyboard.press('Escape');
         await expect(page.locator('dialog.viewer[open]')).toHaveCount(0);
@@ -60,11 +65,19 @@ test.describe('@desktop office documents', () => {
         // The value saved for the formula, never the formula.
         await expect(view.locator('td.numeric', { hasText: '255' })).toBeVisible();
         await expect(view.locator('table')).not.toContainText('SUM');
+        // The wheel scrolls the sheet: it doesn't go to the next file.
+        if (!hasTouch) {
+            await view.locator('table').hover();
+            await page.mouse.wheel(0, 400);
+            await expect(page.locator('dialog.viewer[open] .viewer-title strong')).toHaveText('budget.xlsx');
+        }
         const people = view.getByRole('button', { name: 'People' });
         if (hasTouch) await tapWhenSettled(page, people);
         else await people.click();
         await expect(people).toHaveAttribute('aria-pressed', 'true');
         await expect(view.locator('table')).toContainText('Ana');
+        // The view keeps its keys: Esc leaves the tab focused in it first, then closes the viewer.
+        await page.keyboard.press('Escape');
         await page.keyboard.press('Escape');
         await expect(page.locator('dialog.viewer[open]')).toHaveCount(0);
     });

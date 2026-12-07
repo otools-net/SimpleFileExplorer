@@ -39,6 +39,9 @@ from ECMA-376 (OOXML packages) and ISO/IEC 26300 (OpenDocument).
   `@import` outside the document in styles; links to http(s)/mailto open in a new tab with `noopener noreferrer`,
   others lose their `href`) before they enter the page. CSP (`SecurityHeaders.AppPolicy`) refuses remote pictures,
   fonts and styles anyway. Files over 50 MB are not read (a note says to download). Has its page (`page: true`).
+- Word and spreadsheet views have `data-owns-keys` (2026-12-07): before, the viewer's wheel over a Word document's
+  pages went to the next file instead of scrolling (`viewer-gestures.ts`); arrows scroll too, and Esc first leaves the
+  view, then closes the viewer. `office.spec.ts` checks the wheel on both (not on touch projects).
 - `OFFICE_FORMAT` (presentations, OpenDocument texts): `OfficeThumbnailViewComponent` shows the server's thumbnail,
   a sentence saying it is only the saved picture, and Download; without one, a sentence. Not offered on connections
   (`PLACE_FORMATS`).
