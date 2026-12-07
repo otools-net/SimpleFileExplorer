@@ -1,12 +1,14 @@
 // Similar pictures (similar-pictures.md): a picture made smaller is grouped with the original on the page of
 // Administration › Duplicates & moves, which fits a phone, and the copy can be removed from there. `@ffmpeg`: the
-// fingerprints are made from thumbnails, which need ffmpeg.
+// fingerprints are made from thumbnails, which need ffmpeg. The test signs in as an administrator of its own: each
+// search it starts ends with a toast to the account that started it, which as `admin` covered other tests' pages.
 import fs from 'node:fs';
 import path from 'node:path';
 import { expectFitsScreen, expectTapTargets } from '../fixtures/layout';
 import { expect, test } from '../fixtures/test';
 import { library, repo } from '../paths';
 import { press } from '../fixtures/touch';
+import { signInAsOwnAdministrator } from '../fixtures/accounts';
 
 const headers = { 'X-SFE-Request': '1' };
 const samples = path.join(repo, 'tests/samples/media');
@@ -16,12 +18,13 @@ test.describe('@ffmpeg @desktop similar pictures', () => {
     // Other tests' scratch folders come and go while the page lists the whole library: their thumbnails can 404.
     test.use({ allowedErrors: /status of 404/ });
 
-    test('a copy is grouped with its original, and can be removed', async ({ page, scratch, isMobile }) => {
+    test('a copy is grouped with its original, and can be removed', async ({ page, scratch, isMobile }, testInfo) => {
         // The first run fingerprints every picture of the library (and makes their thumbnails).
         test.setTimeout(240_000);
         fs.copyFileSync(path.join(samples, 'mandelbrot-640x480.jpg'), path.join(library, scratch, 'zoom.jpg'));
         fs.copyFileSync(path.join(samples, 'mandelbrot-320x240.jpg'), path.join(library, scratch, 'zoom small.jpg'));
         const copy = `${scratch}/zoom small.jpg`;
+        await signInAsOwnAdministrator(page, `similar-${testInfo.project.name}-${Date.now() % 1_000_000}`);
         await page.goto('./');
         // Scanned, fingerprinted and compared; again until this test's pictures are in (other tests run the same
         // tasks meanwhile).

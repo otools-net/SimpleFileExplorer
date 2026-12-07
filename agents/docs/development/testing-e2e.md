@@ -116,9 +116,11 @@ emulation can't see is checked on real phones by hand ([below](#by-hand-on-real-
   screen, a click on the desktop. A drag by finger is `swipe` (Chromium only); WebKit has none, and pointer events
   sent from the page can't be captured (`setPointerCapture` throws): `picture-editor.spec.ts` drags with the mouse
   there, saying so.
-- `similar-pictures.spec.ts` (5 devices at once) ends each search with a toast in every admin page: run beside other
-  specs it covered taps in collections, folder-filter, heic-raw, video-markers… (2026-12-07). Specs that tap and check
-  no toast call `quietToasts` in a `beforeEach`; `picture-editor.spec.ts` reads `.toast` last and still fails then.
+- The end of a task is told to the account that started it, in all its pages (by design: notifications.md). A spec
+  starting tasks over and over signs in as its own server administrator (`signInAsOwnAdministrator`,
+  `fixtures/accounts.ts`): `similar-pictures.spec.ts` as `admin` (a search every 2 s, 5 devices) flooded the other
+  tests' pages with "The search for similar pictures is done." (2026-12-07), covering taps (`picture-editor.spec.ts`
+  read `.toast` and failed). Specs that tap and check no toast still call `quietToasts` in a `beforeEach`.
 - ffmpeg (`@ffmpeg` specs): `paths.ts` finds it once (`SFE_E2E_FFMPEG`, else `SFE_TEST_FFMPEG`, else `ffmpeg` on the
   PATH); the config sets `SFE_E2E_FFMPEG` for the server and the workers. With it the server gets `FfmpegPath` and
   trickplay of `Videos/Timelapses` only (1 s frames); without it the specs skip. CI installs it for the full runs.

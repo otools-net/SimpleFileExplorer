@@ -6,32 +6,17 @@ import { request, type Page } from '@playwright/test';
 import { expect, openFolder, test } from '../fixtures/test';
 import { auth, baseURL } from '../paths';
 import { press } from '../fixtures/touch';
+import { signInAsOwnAdministrator } from '../fixtures/accounts';
 
 const headers = { 'X-SFE-Request': '1' };
 
 /** A server administrator of its own (every right), signed in on `page`, its home `folder`. */
 async function limitedAccount(page: Page, folder: string): Promise<void> {
     const name = `quota-${folder.split('/').pop()!.slice(0, 40)}`.toLowerCase();
-    const password = `${name}-password-1`;
-    const admin = await request.newContext({ baseURL, storageState: auth('admin'), extraHTTPHeaders: headers });
-    const made = await admin.post('api/v1/access/users', {
-        data: {
-            userName: name,
-            password,
-            kind: 'user',
-            isServerAdmin: true,
-            disabled: false,
-            groupIds: [],
-        },
-    });
-    expect(made.status(), await made.text()).toBe(201);
-    const { id } = (await made.json()) as { id: number };
-
-    await page.context().clearCookies();
-    const signedIn = await page.request.post('api/v1/session/login', { data: { userName: name, password }, headers });
-    expect(signedIn.status(), await signedIn.text()).toBe(200);
+    const id = await signInAsOwnAdministrator(page, name);
     const home = await page.request.put('api/v1/me/home-folder', { data: { path: folder }, headers });
     expect(home.status(), await home.text()).toBe(200);
+    const admin = await request.newContext({ baseURL, storageState: auth('admin'), extraHTTPHeaders: headers });
     const limited = await admin.put(`api/v1/access/quotas/${id}`, { data: { limitMegabytes: 1 } });
     expect(limited.status(), await limited.text()).toBe(200);
     await admin.dispose();
