@@ -45,6 +45,12 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 - **Square tiles**: the **Grid** layout shows each picture whole, in rows of the same height. A new button next to
   the tile size slider shows every tile as a square instead, with the picture cropped to fill it. Your browser keeps
   this choice.
+- **Design files**: Photoshop documents (`.psd`, `.psb`), Illustrator files (`.ai`) and EPS files (`.eps`) now show
+  a picture in the listings and in the viewer. For a Photoshop document, SFE shows the picture of the whole document
+  that Photoshop saved, or its small preview when the document has no such picture. For Illustrator and EPS files,
+  SFE shows the preview that their program saved in them. SVG drawings get a thumbnail in the listings when the
+  server's ffmpeg can draw SVG, as the ffmpeg of the Docker image can. SFE removes scripts and links to other files
+  and sites from a drawing before ffmpeg draws it. Nothing changes in the database or the settings.
 - **Activity**: the new **Activity** page shows what is done to the files of a space: files that are uploaded, made,
   extracted or found by a scan, and items that are moved, copied, renamed, deleted, put back from the trash or
   tagged, with who did it and when. Open it from the **⋮** menu: it shows the folder that is listed and the folders

@@ -20,10 +20,22 @@ public sealed record PictureSource(
 {
     /// <summary>
     /// ffmpeg's input for a stream of <paramref name="format"/> on its standard input (no other protocol), its own
-    /// rotation metadata ignored: <see cref="Filters"/> turn it.
+    /// rotation metadata ignored: <see cref="Filters"/> turn it. <paramref name="options"/> go before the input
+    /// (a raw picture's size, a decoder's options).
     /// </summary>
-    internal static IReadOnlyList<string> PipeInput(string format) =>
-        ["-noautorotate", "-protocol_whitelist", "pipe", "-f", format, "-i", "pipe:0"];
+    internal static IReadOnlyList<string> PipeInput(string format, params IReadOnlyList<string> options) =>
+        ["-noautorotate", "-protocol_whitelist", "pipe", "-f", format, .. options, "-i", "pipe:0"];
+
+    /// <summary>
+    /// A picture SFE holds in memory (a preview taken out of a file), read by ffmpeg's <paramref name="format"/>.
+    /// </summary>
+    internal static PictureSource Of(byte[] bytes, string format, params IReadOnlyList<string> options) =>
+        new(
+            PipeInput(format, options),
+            [],
+            (input, cancellationToken) => input.WriteAsync(bytes, cancellationToken).AsTask(),
+            PixelSize.Unknown
+        );
 
     /// <summary><see cref="Filters"/> followed by <paramref name="more"/>, as one <c>-vf</c> value.</summary>
     public string FilterChain(string more) => string.Join(',', [.. Filters, more]);

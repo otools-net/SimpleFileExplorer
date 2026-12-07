@@ -18,7 +18,8 @@ from ECMA-376 (OOXML packages) and ISO/IEC 26300 (OpenDocument).
   `office-files.ts` keeps the same list). Classified `File` (no setting, no index change, no migration):
   `ThumbnailService.GetAsync` takes a `File` whose extension is one of them; `PictureDecoding.Open` gives the picture
   as ffmpeg's stdin input (`jpeg_pipe` / `png_pipe`), so it goes through the thumbnails' usual scale, cache, `no-store`
-  and ffmpeg turns. The `pictures` route stays HEIC/RAW only (`ShownPictures` checks `IsConverted`).
+  and ffmpeg turns. The `pictures` route serves HEIC/RAW and design files ([design-files](design-files.md)), not
+  office documents (`ShownPictures.HasShownPicture`).
 - OOXML: the package relationship whose type ends `/metadata/thumbnail` in `_rels/.rels` (XmlReader, DTD prohibited,
   no resolver, ≤ 64 KB), else `docProps/thumbnail.jpeg`; ODF: `Thumbnails/thumbnail.png`. Names compared ignoring
   case. Only JPEG and PNG by their bytes: Word's EMF/WMF thumbnails give none.

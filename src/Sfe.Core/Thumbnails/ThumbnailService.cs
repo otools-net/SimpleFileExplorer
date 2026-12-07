@@ -7,7 +7,6 @@ using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Options.Viewing;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Pictures;
-using Otools.Net.Sfe.Core.Pictures.Office;
 
 namespace Otools.Net.Sfe.Core.Thumbnails;
 
@@ -70,11 +69,7 @@ public sealed class ThumbnailService
 
         var sourceInfo = new FileInfo(source);
         var kind = _classifier.Classify(sourceInfo.Extension);
-        // Pictures, videos, and the office documents that may hold a picture of their own.
-        var thumbnailed =
-            kind is ItemKind.Video or ItemKind.Image
-            || (kind == ItemKind.File && OfficeFormats.IsOffice(sourceInfo.Extension));
-        if (!sourceInfo.Exists || !thumbnailed)
+        if (!sourceInfo.Exists || !ThumbnailRenderer.HasThumbnail(kind, sourceInfo.Extension))
             return null;
 
         var cacheFile = GetCachePath(source);
@@ -84,6 +79,7 @@ public sealed class ThumbnailService
         // Folders excluded from thumbnails keep the ones already made, and get no new ones.
         if (
             !IsAvailable
+            || !await _renderer.CanRenderAsync(sourceInfo.Extension)
             || FolderExclusions
                 .Of(_options.CurrentValue)
                 .IsExcluded(ExclusionKind.Thumbnails, _paths, sourceInfo.DirectoryName!)

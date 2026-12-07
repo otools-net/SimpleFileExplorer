@@ -4,6 +4,7 @@ using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Options.Viewing;
 using Otools.Net.Sfe.Core.Pictures;
+using Otools.Net.Sfe.Core.Pictures.Design;
 using Otools.Net.Sfe.Core.Pictures.Office;
 
 namespace Otools.Net.Sfe.Core.Thumbnails;
@@ -14,12 +15,30 @@ namespace Otools.Net.Sfe.Core.Thumbnails;
 /// </summary>
 public sealed class ThumbnailRenderer(
     Ffmpeg ffmpeg,
+    FfmpegDecoders decoders,
     PictureDecoding pictures,
     IOptionsMonitor<SfeOptions> options,
     ILogger<ThumbnailRenderer> logger
 )
 {
     private ThumbnailOptions Options => options.CurrentValue.Thumbnails;
+
+    /// <summary>
+    /// The files that get a thumbnail: pictures, videos, and the office documents (<see cref="OfficeFormats"/>) and
+    /// design files (<see cref="DesignFormats"/>) that may hold a picture of their own.
+    /// </summary>
+    /// <param name="kind">The file's kind, from its extension.</param>
+    /// <param name="extension">With or without the leading dot.</param>
+    public static bool HasThumbnail(ItemKind kind, string extension) =>
+        kind is ItemKind.Video or ItemKind.Image
+        || (kind == ItemKind.File && (OfficeFormats.IsOffice(extension) || DesignFormats.IsDesign(extension)));
+
+    /// <summary>
+    /// The ffmpeg found can make the thumbnail of a file with this extension: SVG drawings need its librsvg reader
+    /// (without it, nothing is cached: a later ffmpeg with one makes them).
+    /// </summary>
+    public async Task<bool> CanRenderAsync(string extension) =>
+        !DesignFormats.IsSvg(extension) || await decoders.CanDrawSvgAsync();
 
     /// <summary>
     /// The thumbnail of a library file: HEIC and RAW files through what SFE takes out of them

@@ -44,6 +44,14 @@ describe('PreviewsService', () => {
         expect(previews.sources(item('old.xls'))).toEqual([]);
     });
 
+    it('shows design files by the thumbnail the server takes from them, SVG drawings too', async () => {
+        await setUp();
+        const previews = TestBed.inject(PreviewsService);
+
+        for (const name of ['poster.psd', 'huge.PSB', 'logo.ai', 'logo.eps', 'drawing.svg'])
+            expect(previews.sources(item(name)), name).toEqual([`api/v1/thumbnails/${name}`]);
+    });
+
     it('tries a large image itself when asked for the original', async () => {
         await setUp(fakeConfig({ largeImageSize: 1000 }));
         const previews = TestBed.inject(PreviewsService);

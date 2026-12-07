@@ -7,7 +7,8 @@ namespace Otools.Net.Sfe.Core.Pictures;
 
 /// <summary>
 /// The JPEG the viewer shows for a HEIC or RAW file, which browsers (but Safari for HEIC) can't show: a RAW file's
-/// preview turned by its orientation (no decoding), a HEIC picture decoded by ffmpeg. Made once, kept in the cache as
+/// preview turned by its orientation (no decoding), a HEIC picture decoded by ffmpeg; and for a Photoshop, Illustrator
+/// or EPS file, the picture SFE takes out of it (agents/docs/features/design-files.md). Made once, kept in the cache as
 /// the thumbnails are (<see cref="ShownPictureCache"/>): made again when the file changes, moved, copied and deleted
 /// with it. An empty cache file means the file has no picture SFE can show.
 /// </summary>
@@ -23,13 +24,20 @@ public sealed class ShownPictures(
     private readonly Dictionary<string, TaskCompletionSource<bool>> _jobs = new(LibraryPaths.PathComparer);
 
     /// <summary>
-    /// The cached JPEG of a HEIC or RAW file (<paramref name="source"/>: its full path, in the library); null when
-    /// there is none (other files too).
+    /// The files that have a picture here: HEIC and RAW pictures, and design files (PSD, AI, EPS) whose picture SFE
+    /// takes out of them (<see cref="Design.DesignFormats.HasShownPicture"/>).
+    /// </summary>
+    public static bool HasShownPicture(string extension) =>
+        PictureFormats.IsConverted(extension) || Design.DesignFormats.HasShownPicture(extension);
+
+    /// <summary>
+    /// The cached JPEG of a HEIC, RAW or design file (<paramref name="source"/>: its full path, in the library); null
+    /// when there is none (other files too).
     /// </summary>
     public async Task<string?> GetAsync(string source, CancellationToken cancellationToken = default)
     {
         var info = new FileInfo(source);
-        if (!info.Exists || !PictureFormats.IsConverted(info.Extension))
+        if (!info.Exists || !HasShownPicture(info.Extension))
             return null;
         var cacheFile = thumbnails.GetShownPicturePath(source);
         if (ThumbnailService.IsFresh(cacheFile, info))
@@ -61,7 +69,7 @@ public sealed class ShownPictures(
         {
             var picture = PictureFormats.IsRaw(Path.GetExtension(source))
                 ? FromRaw(source)
-                : await FromHeifAsync(source);
+                : await FromDecodedAsync(source);
             if (picture is null)
                 return;
             Directory.CreateDirectory(Path.GetDirectoryName(cacheFile)!);
@@ -102,9 +110,10 @@ public sealed class ShownPictures(
     }
 
     /// <summary>
-    /// The picture decoded by ffmpeg; empty when it can't be; null when ffmpeg is missing (try later).
+    /// The picture decoded by ffmpeg (HEIC, design files); empty when it can't be; null when ffmpeg is missing (try
+    /// later).
     /// </summary>
-    private async Task<byte[]?> FromHeifAsync(string source)
+    private async Task<byte[]?> FromDecodedAsync(string source)
     {
         if (!renderer.IsAvailable)
             return null;

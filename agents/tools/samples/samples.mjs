@@ -45,6 +45,7 @@ export const formatsInputs = [
 const formatsModules = [
     path.join(repo, 'agents/tools/samples/make-office.mjs'),
     path.join(repo, 'agents/tools/samples/make-models.mjs'),
+    path.join(repo, 'agents/tools/samples/make-design.mjs'),
     path.join(repo, 'agents/tools/docs-screenshots/make-zip.mjs'),
 ];
 

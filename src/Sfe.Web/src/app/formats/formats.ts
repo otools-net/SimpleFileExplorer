@@ -5,6 +5,7 @@ import { extensionOf } from './file-extension';
 import { isProseFile, isTextFile } from './text-files';
 import { isSpreadsheet, isThumbnailOnlyDocument, isWordDocument } from './office/office-files';
 import { isModel } from './model/model-files';
+import { isDesignFile } from './design/design-files';
 import { isPlaylist } from './playlist/playlist-files';
 
 export { extensionOf } from './file-extension';
@@ -257,6 +258,16 @@ export const OFFICE_FORMAT: FileFormat = {
     page: true,
 };
 
+/** Photoshop, Illustrator and EPS files: shown by the picture the server takes out of them, not edited. */
+export const DESIGN_FORMAT: FileFormat = {
+    id: 'design',
+    label: $localize`:a kind of file:Design file`,
+    priority: 20,
+    matches: isDesignFile,
+    view: { load: () => import('./design/design-view.component').then((m) => m.DesignViewComponent) },
+    page: true,
+};
+
 /** 3D models (glTF, GLB, STL, OBJ): turned and zoomed (three.js, in a chunk of its own), not edited. */
 export const MODEL_FORMAT: FileFormat = {
     id: 'model',
@@ -303,16 +314,18 @@ export const FORMATS: readonly FileFormat[] = [
     WORD_FORMAT,
     SPREADSHEET_FORMAT,
     OFFICE_FORMAT,
+    DESIGN_FORMAT,
     MODEL_FORMAT,
     PLAYLIST_FORMAT,
 ];
 
 /**
  * A connection's files: no EPUB, Flash, archive or playlist reader (they read the file through the library's routes),
- * no office thumbnail (the server makes none of a connection's documents).
+ * no office or design file's picture (the server makes none of a connection's files).
  */
 const PLACE_FORMATS = FORMATS.filter(
-    (format) => ![EPUB_FORMAT, FLASH_FORMAT, ARCHIVE_FORMAT, OFFICE_FORMAT, PLAYLIST_FORMAT].includes(format),
+    (format) =>
+        ![EPUB_FORMAT, FLASH_FORMAT, ARCHIVE_FORMAT, OFFICE_FORMAT, DESIGN_FORMAT, PLAYLIST_FORMAT].includes(format),
 );
 
 /**

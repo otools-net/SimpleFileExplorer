@@ -19,6 +19,7 @@ import {
     MARKDOWN_FORMAT,
     MODEL_FORMAT,
     OFFICE_FORMAT,
+    DESIGN_FORMAT,
     PROSE_FORMAT,
     SPREADSHEET_FORMAT,
     TEXT_FORMAT,
@@ -188,6 +189,16 @@ describe('formats', () => {
             'nor without the configuration',
         ).toBeNull();
         expect(formatOf(item('a/report.docx', { kind: 'file' }), { asArchive: true })).toBe(WORD_FORMAT);
+    });
+
+    it('shows Photoshop, Illustrator and EPS files by their picture, SVG drawings as text, none on a connection', () => {
+        for (const name of ['poster.psd', 'huge.PSB', 'logo.ai', 'logo.eps', 'old.epsf'])
+            expect(formatOf(item(`a/${name}`, { kind: 'file' })), name).toBe(DESIGN_FORMAT);
+        expect(formatOf(item('a/drawing.svg', { kind: 'file' }))).not.toBe(DESIGN_FORMAT);
+        expect(DESIGN_FORMAT.page).toBe(true);
+
+        setPlaceFormatsOnly(true);
+        expect(formatOf(item('a/poster.psd', { kind: 'file' }))).toBeNull();
     });
 
     it('shows spreadsheets as their sheets, presentations by their thumbnail, also on a connection but these', () => {

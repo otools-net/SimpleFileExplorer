@@ -2,6 +2,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { ConfigService, withVersion } from '../../core/config.service';
 import { LibraryItem } from '../../core/models/models';
 import { isConvertedPicture } from '../../core/picture-formats';
+import { hasDesignThumbnail } from '../../formats/design/design-files';
 import { isOfficeDocument } from '../../formats/office/office-files';
 
 /**
@@ -38,7 +39,7 @@ export class PreviewsService {
                 ? (this.config.isLargeImage(item) || isConvertedPicture(item)) && !original
                     ? [thumbnail]
                     : [picture, thumbnail]
-                : item.kind === 'video' || (isOfficeDocument(item) && !this.config.place())
+                : item.kind === 'video' || (hasPictureInside(item) && !this.config.place())
                   ? [thumbnail]
                   : [];
         return sources.filter((source): source is string => Boolean(source)).map((source) => withVersion(source, item));
@@ -78,4 +79,9 @@ export class PreviewsService {
             this.ratioGuess.set(count ? Number(Math.exp(sum / count).toFixed(3)) : null);
         });
     }
+}
+
+/** An office document or a design file: the server may take a thumbnail out of it (not on a connection). */
+function hasPictureInside(item: LibraryItem): boolean {
+    return isOfficeDocument(item) || hasDesignThumbnail(item);
 }

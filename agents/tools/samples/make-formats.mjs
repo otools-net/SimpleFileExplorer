@@ -11,11 +11,13 @@
 // Inputs (made by ffmpeg from tests/samples/media.json): heic-still-64x48.hevc (one picture), heic-tiles-64x48.hevc
 // (the four tiles of a 128×96 test pattern, as untile=2x2 cuts it), testsrc-160x120.jpg (the DNG's preview),
 // testsrc-1s-320x180.mp4 (the Live Photo's video), testsrc-64x48-still.png (the OpenDocument thumbnails, the 3D
-// crate's picture); the office documents come from make-office.mjs, the 3D models from make-models.mjs.
+// crate's picture); the office documents come from make-office.mjs, the 3D models from make-models.mjs, the design
+// files (PSD, PSB, AI, EPS, SVG) from make-design.mjs.
 // update-samples.mjs runs this when it or its inputs change (fingerprint in the lock file).
 import fs from 'node:fs';
 import path from 'node:path';
 import { writeZip } from '../docs-screenshots/make-zip.mjs';
+import { designSamples } from './make-design.mjs';
 import { modelSamples } from './make-models.mjs';
 import { officeSamples } from './make-office.mjs';
 
@@ -221,6 +223,8 @@ for (const { name, entries } of officeSamples(preview, png))
 // ---------- 3D models (model-viewer.md): make-models.mjs ----------
 
 for (const { name, bytes } of modelSamples(png))
+    write(name, bytes);
+for (const { name, bytes } of designSamples(preview))
     write(name, bytes);
 
 function dng(jpeg) {

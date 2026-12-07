@@ -6,6 +6,7 @@ import { launch, sleep } from './cdp.mjs';
 import { datePhotos } from './photo-dates.mjs';
 import { writeZip } from './make-zip.mjs';
 import { officeSamples } from '../samples/make-office.mjs';
+import { epsWithThumbnail, illustratorWithThumbnail, rgbPhotoshop } from '../samples/make-design.mjs';
 
 const BASE = process.env.SFE_URL ?? 'http://localhost:5093/';
 const OUT = fileURLToPath(new URL('../../../docs/images/', import.meta.url));
@@ -927,7 +928,7 @@ const scenes = {
         // A zip with a password, made by SFE: a protected file clicked asks for it. Deleted after, for the other scenes.
         const zip = 'Documents/Private.zip';
         await b.eval(api('POST', 'api/v1/files/jobs/compress', {
-            paths: ['Documents/Trip diary.txt', 'Photos/2025 Mountains/Summit.jpg', 'Photos/2025 Mountains/Starry sky.jpg', 'Photos/2025 Mountains/Blue hour.jpg'],
+            paths: ['Documents/Trip diary.txt', 'Photos/2025 Mountains/Summit.jpg', 'Photos/2025 Mountains/Blue hour.jpg', 'Photos/2025 Mountains/Blue hour.jpg'],
             target: 'Documents', name: 'Private', level: 6, skipCompressed: true, password: 'blue-hour-at-the-hut',
         }));
         await sleep(4000);
@@ -2424,6 +2425,43 @@ const scenes = {
             await b.click('a.item-link[href*="crate.gltf"]');
             await sleep(3500);
             await b.shot(OUT + 'viewer-model.png');
+        } finally {
+            await b.close();
+            fs.rmSync(folder, { recursive: true, force: true });
+        }
+    },
+    /**
+     * Design files (design-files.md), in a folder made for the shot and removed after: photos of the library drawn in
+     * the browser, saved as a Photoshop document (its composite), an Illustrator file and an EPS file (their saved
+     * thumbnail), listed.
+     */
+    async design() {
+        const folder = path.join(process.env.SFE_LIBRARY, 'Documents', 'Design');
+        const b = await session({ height: 520 });
+        try {
+            await b.open('?path=Documents');
+            // A photo of the library at 480×320: its RGB pixels and its JPEG, both as base64.
+            const drawn = async photo => JSON.parse(await b.eval(`(async () => {
+                const jpeg = Uint8Array.from(atob('${fs.readFileSync(path.join(process.env.SFE_LIBRARY, photo)).toString('base64')}'), c => c.charCodeAt(0));
+                const blob = new Blob([jpeg], { type: 'image/jpeg' });
+                const c = document.createElement('canvas'); c.width = 480; c.height = 320;
+                const g = c.getContext('2d'); g.drawImage(await createImageBitmap(blob), 0, 0, 480, 320);
+                const rgba = g.getImageData(0, 0, 480, 320).data, rgb = new Uint8Array(480 * 320 * 3);
+                for (let i = 0, j = 0; i < rgba.length; i += 4) { rgb[j++] = rgba[i]; rgb[j++] = rgba[i + 1]; rgb[j++] = rgba[i + 2]; }
+                let binary = ''; for (const byte of rgb) binary += String.fromCharCode(byte);
+                return JSON.stringify({ rgb: btoa(binary), jpeg: c.toDataURL('image/jpeg', 0.9).split(',')[1] });
+            })()`));
+            const summit = await drawn('Photos/2025 Mountains/Summit.jpg');
+            const lake = await drawn('Photos/Sunrise.jpg');
+            const sky = await drawn('Photos/2025 Mountains/Blue hour.jpg');
+            const pixels = Buffer.from(summit.rgb, 'base64');
+            fs.mkdirSync(folder, { recursive: true });
+            fs.writeFileSync(path.join(folder, 'Summit poster.psd'),
+                rgbPhotoshop(480, 320, (x, y) => [...pixels.subarray((y * 480 + x) * 3, (y * 480 + x) * 3 + 3)]));
+            fs.writeFileSync(path.join(folder, 'Lake flyer.ai'), illustratorWithThumbnail(Buffer.from(lake.jpeg, 'base64')));
+            fs.writeFileSync(path.join(folder, 'Night sky.eps'), epsWithThumbnail(Buffer.from(sky.jpeg, 'base64')));
+            await b.open('?path=Documents%2FDesign', 4000);
+            await b.shot(OUT + 'design-files.png');
         } finally {
             await b.close();
             fs.rmSync(folder, { recursive: true, force: true });

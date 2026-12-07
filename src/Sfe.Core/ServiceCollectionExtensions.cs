@@ -186,6 +186,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Ffmpeg>();
         // Shared by every library's services when the server hosts several (the host registers its own first).
         services.TryAddSingleton<FfmpegLimits>();
+        services.AddSingleton<FfmpegDecoders>();
         services.AddSingleton<ThumbnailRenderer>();
         services.AddSingleton<ThumbnailService>();
         AddPictures(services);

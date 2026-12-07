@@ -168,6 +168,33 @@ always saves this picture. PowerPoint saves it in presentations, but Word and Ex
 icon. SFE needs [ffmpeg](../administration/thumbnails.md) to make these thumbnails, as for photos. SFE reads at most
 4 MB of the picture, so a damaged document, or one made to harm, can't make the server read more.
 
+## Design files
+
+SFE shows a picture of the files that design programs save, in the listings and in the viewer. It never changes the
+files, and it doesn't show their layers.
+
+| Format | Extensions | What SFE shows |
+|---|---|---|
+| Photoshop | `.psd`, `.psb` | The picture of the whole document, as Photoshop saved it. A document that was saved without **Maximize compatibility** has no such picture, so SFE shows the small preview that Photoshop saved instead |
+| Illustrator | `.ai` | The small preview that Illustrator saved in the file |
+| EPS | `.eps`, `.epsf` | The preview that the program saved in the file: a TIFF picture, or the small preview of Photoshop and Illustrator |
+| SVG | `.svg` | A thumbnail of the drawing in the listings. The viewer still shows an SVG drawing as text |
+
+![Design files in a listing, each shown by its picture](../images/design-files.png)
+
+- SFE needs [ffmpeg](../administration/thumbnails.md) to make these pictures, as for photos.
+- A Photoshop document larger than 4096 pixels on one side is shown at 4096 pixels. SFE reads only the rows that it
+  needs for that size. SFE shows documents in RGB, CMYK, grayscale and indexed colours, with 8 or 16 bits for each
+  colour. It doesn't use the document's colour profile, so CMYK colours can look a little different from Photoshop.
+  For other documents, SFE shows the small preview that Photoshop saved in them.
+- An EPS or Illustrator file without a preview shows its file icon. SFE never runs the PostScript of a file to draw
+  it.
+- SVG thumbnails need an ffmpeg that can draw SVG (its `librsvg` part). The ffmpeg of the Docker image and of most
+  Linux distributions can, but many ffmpeg downloads for Windows can't. Without it, SVG files show their file icon.
+  Before ffmpeg draws a drawing, SFE removes everything in it that could run or load something: scripts, links to
+  other files and to other sites, and style sheets that load others. A drawing larger than 8 MB gets no thumbnail.
+- Files of connections show their file icon, because SFE makes no pictures of them.
+
 ## 3D models
 
 3D models open in the viewer, where you can look at them from every side. SFE shows glTF models (`.gltf` and
