@@ -1,0 +1,34 @@
+<svg class="activity-icon" [sfeIcon]="icon()"></svg>
+<div class="activity-body">
+    <p class="activity-text">{{ text() }}</p>
+    <p class="activity-meta">
+        <time [attr.datetime]="line().at">{{ when() }}</time>
+        <a class="activity-folder" routerLink="/" [queryParams]="folderParams(line().path)"
+           title="Open the folder where this happened." i18n-title>
+            <svg sfeIcon="folder"></svg>{{ folder() }}
+        </a>
+        @if (single()) {
+            <ng-container *ngTemplateOutlet="nameLink; context: { $implicit: line().names[0] }" />
+        }
+    </p>
+    @if (!compact() && !single() && opensNames()) {
+        <ul class="activity-names">
+            @for (name of line().names; track name) {
+                <li><ng-container *ngTemplateOutlet="nameLink; context: { $implicit: name }" /></li>
+            }
+            @if (line().count > line().names.length) {
+                <li class="activity-more">…</li>
+            }
+        </ul>
+    }
+</div>
+
+<ng-template #nameLink let-name>
+    @if (line().folders) {
+        <a class="activity-item" routerLink="/" [queryParams]="folderParams(pathOf(name))"
+           title="Open this folder." i18n-title><svg sfeIcon="folder"></svg>{{ name }}</a>
+    } @else {
+        <a class="activity-item" routerLink="/" [queryParams]="folderParams(line().path)"
+           title="Open this file." i18n-title (click)="open($event, name)"><svg sfeIcon="file"></svg>{{ name }}</a>
+    }
+</ng-template>

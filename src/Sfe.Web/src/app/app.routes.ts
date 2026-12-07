@@ -41,6 +41,11 @@ export const routes: Routes = [
         path: 'health',
         loadComponent: () => import('./health/health-page.component').then((m) => m.HealthPageComponent),
     },
+    // The activity of the space, or of a folder and those below it (`?path=`).
+    {
+        path: 'activity',
+        loadComponent: () => import('./activity/activity-page.component').then((m) => m.ActivityPageComponent),
+    },
     { path: 'connections', canActivate: [connectionsLanding], children: [] },
     // Its earlier address, still in bookmarks.
     { path: 'config', redirectTo: 'admin' },

@@ -1,0 +1,74 @@
+@if (problem(); as problem) {
+    <sfe-empty-state icon="close" heading="The server is not reachable" i18n-heading [text]="problem" />
+} @else if (loaded()) {
+    <header class="topbar dashboard-topbar">
+        <a class="brand" routerLink="/" title="Go to the top of the library." i18n-title>
+            <svg sfeIcon="folder"></svg>
+            <span translate="no">SFE</span>
+        </a>
+        <h1 class="dashboard-title" i18n>Activity</h1>
+        <div class="actions">
+            <a
+                class="button dashboard-files"
+                routerLink="/"
+                [queryParams]="folderParams(path())"
+                title="Browse the files of the folder that this page shows."
+                i18n-title
+            >
+                <svg sfeIcon="folder"></svg><span i18n="the button opening the library's listing">Files</span>
+            </a>
+        </div>
+    </header>
+    <main class="activity">
+        @if (canRead()) {
+            <div class="activity-filters">
+                @if (path(); as path) {
+                    <p class="activity-scope">
+                        <span i18n
+                            >In the folder <a routerLink="/" [queryParams]="folderParams(path)">{{ path }}</a> and the
+                            folders inside it.</span
+                        >
+                        <a routerLink="/activity" [queryParams]="{ kinds: kinds() || null }" i18n
+                            >Show the whole space</a
+                        >
+                    </p>
+                }
+                <label class="activity-kinds">
+                    <span i18n>Show</span>
+                    <select [value]="kinds()" (change)="choose($any($event.target).value)">
+                        @for (choice of choices; track choice[0]) {
+                            <option [value]="choice[0]" [selected]="choice[0] === kinds()">{{ choice[1] }}</option>
+                        }
+                    </select>
+                </label>
+            </div>
+            <ul class="activity-lines">
+                @for (line of lines(); track line.id) {
+                    <li><sfe-activity-line [line]="line" /></li>
+                }
+            </ul>
+            @if (state() === 'failed') {
+                <p class="activity-note" i18n>The activity could not be read. Reload the page to try again.</p>
+            } @else if (state() === 'ready' && !lines().length) {
+                <sfe-empty-state
+                    icon="clock"
+                    heading="Nothing has happened here yet"
+                    i18n-heading
+                    [text]="emptyText"
+                />
+            }
+            @if (next() && state() !== 'failed') {
+                <button type="button" class="button activity-more-button" [disabled]="state() === 'loading'"
+                        (click)="more()" i18n>Show more</button>
+            }
+        } @else {
+            <sfe-empty-state
+                icon="clock"
+                heading="You can't see the activity"
+                i18n-heading
+                text="Your account isn't allowed to see what happens in this space."
+                i18n-text
+            />
+        }
+    </main>
+}

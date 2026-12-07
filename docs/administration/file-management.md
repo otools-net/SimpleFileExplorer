@@ -39,6 +39,8 @@ Right: `settings.files`.
 |---|---|---|
 | **Always delete permanently** (`Sfe:Files:DeletePermanently`) | off | Every delete skips the trash: files are gone at once, and only those with `files.deletePermanently` can delete. What is already in the trash stays (restore and purge still work) |
 | **Days in the trash** (`Sfe:Files:Trash:RetentionDays`) | 30 | Then the **Trash purge** task deletes it for good (it also runs by itself when the trash is used); 0 keeps everything until the trash is emptied |
+| **Keep the activity** (`Sfe:Files:Activity:Enabled`) | on | SFE keeps the [activity](../user-guide/activity.md) of the space: what is added, moved, renamed, deleted and tagged. When it is off, SFE adds nothing to it, and the lines that it kept go away with age |
+| **Days the activity is kept** (`Sfe:Files:Activity:RetentionDays`) | 90 | SFE removes the lines of the activity that are older than this, every hour. A space keeps 50,000 lines at most, whatever this says; 0 keeps the lines until there are 50,000 |
 | **Free space kept by copies and uploads** (`Sfe:Files:MinimumFreeSpaceMegabytes`) | 1024 | A [copy](../user-guide/managing-files.md#move-and-copy) or an [upload](../user-guide/managing-files.md#upload) is refused when it would leave less free space than this (in MB) on the drive it goes to (behind a junction, a mounted folder or a link, the disk it leads to; for an upload, also the disk where its parts are kept until it ends); 0 lets them fill the drive |
 | **Largest file to upload** (`Sfe:Files:Uploads:MaxFileSizeMegabytes`) | 0 | In MB; 0: no limit |
 | **Keep unfinished uploads for** (`Sfe:Files:Uploads:KeepUnfinishedHours`) | 48 | Hours without a piece arriving before an unfinished upload is removed with what it received |

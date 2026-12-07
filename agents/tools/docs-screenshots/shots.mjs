@@ -118,6 +118,31 @@ async function forgetPlayback(b) {
 }
 
 const scenes = {
+    /**
+     * The Activity page (activity.md): a folder made in Inbox, two photos copied into it, one renamed; the whole space
+     * on a computer, Inbox on a phone. The folder is deleted for good after (its delete stays in the activity).
+     */
+    async activity() {
+        const b = await session();
+        await b.open('?path=Inbox');
+        const folder = 'Inbox/To sort';
+        await b.eval(api('POST', 'api/v1/files/folders', { path: 'Inbox', name: 'To sort' }));
+        for (const photo of ['Photos/Sunrise.jpg', 'Photos/2025 Mountains/Blue hour.jpg']) {
+            await b.eval(api('POST', 'api/v1/files/jobs', { kind: 'copy', paths: [photo], target: folder }));
+            await sleep(2000);
+        }
+        await b.eval(api('POST', 'api/v1/files/rename', { path: `${folder}/Sunrise.jpg`, name: 'Sunrise at the hut.jpg' }));
+        // The activity is written a second after.
+        await sleep(2500);
+        await b.open('activity', 3000);
+        await b.shot(OUT + 'activity.png');
+        await b.close();
+        const phone = await session({ width: 390, height: 844, mobile: true });
+        await phone.open('activity?path=Inbox', 3000);
+        await phone.shot(OUT + 'phone-activity.png');
+        await phone.eval(api('POST', 'api/v1/files/delete', { paths: [folder], permanent: true }));
+        await phone.close();
+    },
     async login() {
         const b = await session({ user: null });
         await b.goto(BASE + 'login', 2500);

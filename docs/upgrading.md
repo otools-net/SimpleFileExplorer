@@ -87,6 +87,11 @@ to the earlier version by installing it again.
 - **What you read.** A second migration adds an empty column, `Place`, to `PlaybackStates` (on SQLite, SFE adds it
   at start). It keeps the exact place where each account stopped in an EPUB book. The same rows keep how far each
   account read each PDF. Nothing else changes until someone reads a document.
+- **Activity.** The update's migration adds a table to each space's database: `ActivityEntries` (on SQLite, SFE
+  adds it at start). The Administrators and Users groups of every space get the new right `activity.view` once. From
+  the update on, SFE keeps what is done to the files of each space, for 90 days; the activity starts empty, and the
+  first scan after the update adds a line for each folder where it finds new files
+  ([Activity](user-guide/activity.md#how-long-the-activity-is-kept)).
 - **Descriptions.** The update's migration adds three tables to each space's database: `FileNotes`,
   `MissingFileNotes` and `TrashNotes` (on SQLite, SFE adds them at start). The Administrators and Users groups of
   every space get the new right `files.describe` once. Nothing else changes until someone writes a description.

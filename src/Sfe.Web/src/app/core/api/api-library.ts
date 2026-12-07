@@ -1,3 +1,4 @@
+import { ActivityList, ActivityQuery } from '../models/activity.models';
 import { ApiRequests } from './api-requests';
 import { API_BASE } from './api-requests';
 import { params, withQuery } from './api-query';
@@ -129,4 +130,8 @@ export abstract class LibraryRoutes extends ApiRequests {
     readonly webhookDeliveries = (id: number) => this.get<WebhookDelivery[]>(`webhooks/${id}/deliveries`);
 
     readonly logs = (query: LogQuery, signal?: AbortSignal) => this.get<LogSearchResult>('logs', { ...query }, signal);
+
+    /** A page of the space's activity, as the reader may see it (agents/docs/features/activity.md). */
+    readonly activity = (query: ActivityQuery, signal?: AbortSignal) =>
+        this.get<ActivityList>('activity', { ...query }, signal);
 }

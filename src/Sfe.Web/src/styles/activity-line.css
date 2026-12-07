@@ -1,0 +1,76 @@
+/* A line of the activity (app/activity/activity-line.component): the page's and the dashboard card's. Linked with
+   its component, not in the first download. */
+
+:host {
+    display: flex;
+    gap: 12px;
+    padding: 10px 14px;
+    min-width: 0;
+}
+
+.activity-icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    color: var(--text-muted);
+}
+
+.activity-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.activity-text {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.activity-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    margin: 4px 0 0;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.activity-folder,
+.activity-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.activity-folder > svg,
+.activity-item > svg {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+}
+
+.activity-names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+}
+
+.activity-names a {
+    overflow-wrap: anywhere;
+}
+
+.activity-more {
+    color: var(--text-muted);
+}
+
+/* The dashboard's card: no frame of its own, closer lines. */
+:host-context(.recently-added-widget) {
+    padding: 6px 0;
+}

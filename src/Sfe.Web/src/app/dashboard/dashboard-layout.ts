@@ -15,7 +15,7 @@ export const DASHBOARD_COLUMNS = 2;
 /** The layout of an account that has made none of its own. */
 export const DEFAULT_LAYOUT: DashboardLayout = {
     columns: [
-        ['files', 'places', 'searches', 'notifications', 'scan'],
+        ['files', 'places', 'searches', 'recentlyAdded', 'notifications', 'scan'],
         [
             'continue',
             'onThisDay',

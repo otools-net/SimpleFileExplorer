@@ -69,6 +69,31 @@ until the trash is emptied.`,
             ],
         },
         {
+            title: $localize`Activity`,
+            fields: [
+                {
+                    key: 'files.activity.enabled',
+                    label: $localize`Keep the activity`,
+                    type: 'checkbox',
+                    hint: $localize`SFE keeps a list of the files that are added, moved, renamed, deleted and tagged \
+in this space, and shows it on the Activity page.`,
+                    help: $localize`Each person sees only the folders that they can see. When you turn the activity \
+off, SFE stops adding to the list, and the lines that it kept go away with age.`,
+                },
+                {
+                    key: 'files.activity.retentionDays',
+                    label: $localize`Days the activity is kept`,
+                    type: 'number',
+                    min: 0,
+                    max: 3650,
+                    hint: $localize`SFE removes the lines of the activity that are older than this many days. 0 keeps \
+them until the space has 50,000 lines.`,
+                    help: $localize`A space keeps 50,000 lines of activity at most, whatever this setting says. SFE \
+removes the oldest lines first.`,
+                },
+            ],
+        },
+        {
             title: $localize`Copies, uploads and downloads`,
             fields: [
                 {

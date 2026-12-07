@@ -52,6 +52,12 @@ export class MainMenuListComponent {
     protected readonly canScan = computed(() => this.configService.rights().has(Rights.scan));
     protected readonly canSearch = computed(() => this.configService.rights().has(Rights.browse));
     protected readonly canRemove = computed(() => this.configService.rights().has(Rights.removeFromIndex));
+    protected readonly canSeeActivity = computed(() => this.configService.rights().has(Rights.viewActivity));
+    /** The activity of the folder listed (and those inside it); of the whole space from a search or a connection. */
+    protected readonly activityParams = computed(() => {
+        const route = this.store.route();
+        return { path: route.c == null && !this.store.searching() && route.path ? route.path : null };
+    });
     protected readonly canExclude = computed(() => {
         const listing = this.store.listing();
         return (

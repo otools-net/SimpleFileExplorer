@@ -24,6 +24,9 @@ side, one under the other on a phone.
   any more show faded.
 - **Saved searches**: the searches that you [saved in your quick links](search.md#saving-a-search), each with the
   number of files that it finds. A search opens its results.
+- **Recently added**: the latest files that were uploaded, made, copied or found by a scan in the folders that you
+  can see, grouped as on the [Activity page](activity.md), such as "Ana added 120 files to Photos/2026." Each line
+  opens its folder, and **Show all** opens the Activity page. It needs the right `activity.view`.
 - **My favourites**: the first ten of your [favourite files](#favourites-and-ratings), sorted by folder. Each file
   opens as a quick link does. **See all … in the library** opens the search of all your favourites.
 - **Continue**: the videos, audio files, PDF documents and books that you started and haven't finished, the one

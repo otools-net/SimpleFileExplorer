@@ -143,6 +143,12 @@
         <svg sfeIcon="check"></svg><ng-container i18n>Library health</ng-container>
     </a>
 }
+@if (canSeeActivity()) {
+    <a role="menuitem" routerLink="/activity" [queryParams]="activityParams()" (click)="popovers.close()"
+       title="See what was added, moved, renamed and deleted in this folder and the folders inside it." i18n-title>
+        <svg sfeIcon="clock"></svg><ng-container i18n>Activity</ng-container>
+    </a>
+}
 @if (adminVisible()) {
     <a role="menuitem" routerLink="/admin" [state]="{ sfeFromLibrary: true }" (click)="popovers.close()"
        title="Open the administration: settings, tags, duplicates, tasks, spaces, accounts, your account and more."

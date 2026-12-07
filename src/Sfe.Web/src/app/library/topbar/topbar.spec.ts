@@ -250,6 +250,7 @@ describe('MainMenuComponent', () => {
             'Remove',
             'Dashboard',
             'Library',
+            'Activity',
             'Administration',
             'Help',
             'Command',

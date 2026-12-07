@@ -1,0 +1,64 @@
+/* The Activity page (app/activity/activity-page.component): linked with its component, not in the first download.
+   The top bar is the dashboard's (dashboard.css); each line's own styles are activity-line.css. */
+
+.activity {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 20px max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left));
+}
+
+.activity-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin: 0 0 16px;
+}
+
+.activity-scope {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.activity-scope > a {
+    margin: 0 4px;
+}
+
+.activity-kinds {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.activity-lines {
+    display: flex;
+    flex-direction: column;
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.activity-lines:empty {
+    display: none;
+}
+
+.activity-lines > li + li {
+    border-top: 1px solid var(--border);
+}
+
+.activity-note {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.activity-more-button {
+    display: block;
+    margin: 0 auto;
+}
