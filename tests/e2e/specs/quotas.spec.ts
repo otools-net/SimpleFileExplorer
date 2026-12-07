@@ -5,6 +5,7 @@
 import { request, type Page } from '@playwright/test';
 import { expect, openFolder, test } from '../fixtures/test';
 import { auth, baseURL } from '../paths';
+import { press } from '../fixtures/touch';
 
 const headers = { 'X-SFE-Request': '1' };
 
@@ -40,7 +41,7 @@ async function limitedAccount(page: Page, folder: string): Promise<void> {
 async function phoneSidebar(page: Page, open: boolean): Promise<void> {
     if (page.viewportSize()!.width > 640) return;
     const toggle = page.locator('.sidebar-toggle');
-    if (((await toggle.getAttribute('aria-expanded')) === 'true') !== open) await toggle.click();
+    if (((await toggle.getAttribute('aria-expanded')) === 'true') !== open) await press(page, toggle);
     await expect(toggle).toHaveAttribute('aria-expanded', String(open));
 }
 
@@ -48,10 +49,10 @@ async function phoneSidebar(page: Page, open: boolean): Promise<void> {
 async function upload(page: Page, name: string, size: number): Promise<void> {
     const chooser = page.waitForEvent('filechooser');
     const button = page.locator('button.upload-button');
-    if (await button.isVisible()) await button.click();
+    if (await button.isVisible()) await press(page, button);
     else {
-        await page.locator('button.location-more').click();
-        await page.locator('.item-menu[role="menu"] [data-entry="upload"]').click();
+        await press(page, page.locator('button.location-more'));
+        await press(page, page.locator('.item-menu[role="menu"] [data-entry="upload"]'));
     }
     await (await chooser).setFiles({ name, mimeType: 'application/octet-stream', buffer: Buffer.alloc(size) });
 }

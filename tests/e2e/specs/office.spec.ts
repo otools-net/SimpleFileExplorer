@@ -28,7 +28,7 @@ async function open(page: Page, scratch: string, name: string, touch: boolean): 
     await expect(page.locator('dialog.viewer')).toBeAttached();
     const link = item(page, `${scratch}/${name}`).locator('.item-link').first();
     if (touch) await tapWhenSettled(page, link);
-    else await link.click();
+    else await link.click(); // mouse: the desktop project has no touch screen
     await expect(page.locator('dialog.viewer[open] .viewer-title strong')).toHaveText(name);
 }
 
@@ -47,8 +47,8 @@ test.describe('@desktop office documents', () => {
         await expect(view.locator('a', { hasText: "The hut's page" })).toHaveAttribute('target', '_blank');
         await expect(view.locator('script, iframe')).toHaveCount(0);
         if (!hasTouch) {
-            await view.hover();
-            await page.mouse.wheel(0, 400);
+            await view.hover(); // mouse: the wheel is the desktop's
+            await page.mouse.wheel(0, 400); // mouse: the wheel is the desktop's
             await expect(page.locator('dialog.viewer[open] .viewer-title strong')).toHaveText('report.docx');
         }
         // The document's own links are its text, sized as it says: the check of the app's tap targets leaves them.
@@ -67,13 +67,13 @@ test.describe('@desktop office documents', () => {
         await expect(view.locator('table')).not.toContainText('SUM');
         // The wheel scrolls the sheet: it doesn't go to the next file.
         if (!hasTouch) {
-            await view.locator('table').hover();
-            await page.mouse.wheel(0, 400);
+            await view.locator('table').hover(); // mouse: the wheel is the desktop's
+            await page.mouse.wheel(0, 400); // mouse: the wheel is the desktop's
             await expect(page.locator('dialog.viewer[open] .viewer-title strong')).toHaveText('budget.xlsx');
         }
         const people = view.getByRole('button', { name: 'People' });
         if (hasTouch) await tapWhenSettled(page, people);
-        else await people.click();
+        else await people.click(); // mouse: the desktop project has no touch screen
         await expect(people).toHaveAttribute('aria-pressed', 'true');
         await expect(view.locator('table')).toContainText('Ana');
         // The view keeps its keys: Esc leaves the tab focused in it first, then closes the viewer.

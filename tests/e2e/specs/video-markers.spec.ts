@@ -5,9 +5,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Page } from '@playwright/test';
-import { expect, isSheetWidth, item, openFolder, test } from '../fixtures/test';
+import { expect, isSheetWidth, item, openFolder, quietToasts, test } from '../fixtures/test';
 import { expectFitsScreen } from '../fixtures/layout';
 import { library } from '../paths';
+import { press } from '../fixtures/touch';
 
 const player = 'dialog.viewer[open] sfe-video-player';
 const panel = `${player} sfe-marker-panel`;
@@ -21,7 +22,7 @@ function scratchVideo(scratch: string): string {
 /** Opens `file`; false when the viewer says this browser can't play it. */
 async function openVideo(page: Page, scratch: string, file: string): Promise<boolean> {
     await openFolder(page, scratch);
-    await item(page, file).locator('.item-link').first().click();
+    await press(page, item(page, file).locator('.item-link').first());
     const message = page.locator('dialog.viewer[open] .viewer-message');
     await expect
         .poll(
@@ -39,10 +40,10 @@ async function openVideo(page: Page, scratch: string, file: string): Promise<boo
 /** The Markers button, or its entry in the "⋯" when the row is too narrow for it. */
 async function openPanel(page: Page): Promise<void> {
     const button = page.locator(`${player} .player-markers-button`);
-    if (await button.isVisible()) await button.click();
+    if (await button.isVisible()) await press(page, button);
     else {
-        await page.locator(`${player} .player-row .overflow-more.shown`).click();
-        await page.locator('.item-menu[role="menu"] [data-entry="markers"]').click();
+        await press(page, page.locator(`${player} .player-row .overflow-more.shown`));
+        await press(page, page.locator('.item-menu[role="menu"] [data-entry="markers"]'));
     }
     await expect(page.locator(panel)).toBeVisible();
 }
@@ -51,6 +52,8 @@ const position = (page: Page) =>
     page.evaluate((selector) => (document.querySelector(selector) as HTMLVideoElement).currentTime, `${player} video`);
 
 test.describe('@desktop video markers', () => {
+    // Other tests' toasts would lie over the taps (quietToasts, fixtures/test.ts).
+    test.beforeEach(async ({ page }) => quietToasts(page));
     test('a marker added where the video is shows in the list and on the bar, goes there, and goes', async ({
         page,
         scratch,
@@ -73,7 +76,7 @@ test.describe('@desktop video markers', () => {
         const added = page.waitForResponse(
             (response) => response.url().includes('videos/markers') && response.request().method() === 'POST',
         );
-        await page.locator(panel).getByRole('button', { name: 'Add for me' }).click();
+        await press(page, page.locator(panel).getByRole('button', { name: 'Add for me' }));
         expect((await added).status()).toBe(201);
         await expect(page.locator(`${panel} .marker-go`)).toHaveText(['0:12 · The fire']);
         await expect(page.locator(`${player} .seek-marker`)).toHaveCount(1);
@@ -81,10 +84,10 @@ test.describe('@desktop video markers', () => {
         await page.evaluate((selector) => {
             (document.querySelector(selector) as HTMLVideoElement).currentTime = 30;
         }, `${player} video`);
-        await page.locator(`${panel} .marker-go`).click();
+        await press(page, page.locator(`${panel} .marker-go`));
         await expect.poll(() => position(page)).toBeLessThan(13);
 
-        await page.locator(panel).getByRole('button', { name: 'Remove' }).click();
+        await press(page, page.locator(panel).getByRole('button', { name: 'Remove' }));
         await expect(page.locator(`${panel} .marker-none`)).toBeVisible();
         await expect(page.locator(`${player} .seek-marker`)).toHaveCount(0);
     });

@@ -1,7 +1,7 @@
 // The search box's suggestions and its filter panel (agents/docs/features/search-filters.md): a tag completed by a
 // tap, a folder opened from its suggestion, a filter built in the panel (a sheet on phones), the counts.
 import type { Page } from '@playwright/test';
-import { expect, isSheetWidth, item, openFolder, test } from '../fixtures/test';
+import { expect, isSheetWidth, item, openFolder, quietToasts, test } from '../fixtures/test';
 import { expectFitsScreen, expectTapTargets } from '../fixtures/layout';
 
 const headers = { 'X-SFE-Request': '1' };
@@ -36,6 +36,8 @@ async function openFiltersOfTheSearch(page: Page): Promise<void> {
 const box = (page: Page) => page.getByRole('combobox', { name: 'Search', exact: true });
 
 test.describe('search suggestions', () => {
+    // Other tests' toasts would lie over the taps (quietToasts, fixtures/test.ts).
+    test.beforeEach(async ({ page }) => quietToasts(page));
     test('a tag is completed by a tap on its suggestion, and searched', async ({ page, scratch }) => {
         const name = await tagA(page, scratch);
         await openFolder(page, scratch);
@@ -64,9 +66,11 @@ test.describe('search suggestions', () => {
 });
 
 test.describe('@desktop-only search suggestion keys', () => {
+    // Other tests' toasts would lie over the taps (quietToasts, fixtures/test.ts).
+    test.beforeEach(async ({ page }) => quietToasts(page));
     test('Tab completes a term name, the arrows and Enter take its value', async ({ page }) => {
         await openFolder(page, 'Photos');
-        await box(page).click();
+        await box(page).click(); // mouse: desktop only (keys)
         await box(page).pressSequentially('typ');
         await expect(page.locator('li.search-suggestion', { hasText: 'type:' })).toBeVisible();
         await page.keyboard.press('Tab');
@@ -80,6 +84,8 @@ test.describe('@desktop-only search suggestion keys', () => {
 });
 
 test.describe('filter panel', () => {
+    // Other tests' toasts would lie over the taps (quietToasts, fixtures/test.ts).
+    test.beforeEach(async ({ page }) => quietToasts(page));
     test('a filter built in the panel is written into the search; the counts narrow it', async ({ page }) => {
         await openFolder(page, 'Photos');
         await page.getByRole('button', { name: 'Filters', exact: true }).tap();

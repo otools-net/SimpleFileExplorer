@@ -25,7 +25,7 @@ test.describe('@desktop-only tile size', () => {
         await slide(page, slider, 200);
         await expect.poll(async () => (await firstTile(page).boundingBox())!.height).toBeGreaterThan(before * 1.5);
 
-        await page.locator('sfe-tile-size.in-topbar button').click();
+        await page.locator('sfe-tile-size.in-topbar button').click(); // mouse: the slider is in the desktop's top bar
         await expect(page.locator('sfe-listing .files')).toHaveClass(/squares/);
         const square = (await firstTile(page).locator('.preview').boundingBox())!;
         expect(Math.abs(square.width - square.height)).toBeLessThan(2);
@@ -34,14 +34,14 @@ test.describe('@desktop-only tile size', () => {
         await expect(firstTile(page)).toBeVisible();
         await expect(page.locator(slider)).toHaveValue('200');
         await expect(page.locator('sfe-listing .files')).toHaveClass(/squares/);
-        await page.locator('sfe-tile-size.in-topbar button').click();
+        await page.locator('sfe-tile-size.in-topbar button').click(); // mouse: the slider is in the desktop's top bar
         await expect(page.locator('sfe-listing .files')).not.toHaveClass(/squares/);
     });
 
     test('the list layout has no slider', async ({ page }) => {
         await page.setViewportSize({ width: 1400, height: 900 });
         await openFolder(page, FOLDER);
-        await page.getByRole('button', { name: 'List', exact: true }).click();
+        await page.getByRole('button', { name: 'List', exact: true }).click(); // mouse: desktop only
         await expect(page.locator('sfe-tile-size.in-topbar')).toHaveCount(0);
     });
 });

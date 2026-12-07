@@ -1,13 +1,14 @@
 // HEIC and camera RAW pictures (heic-and-raw.md) open in the viewer as the JPEG the server makes of them, turned the
 // right way, on phones and a desktop. The HEIC part needs ffmpeg (`@ffmpeg`), the RAW part doesn't.
-import { expect, item, openFolder, test } from '../fixtures/test';
+import { expect, item, openFolder, quietToasts, test } from '../fixtures/test';
+import { press } from '../fixtures/touch';
 
 const folder = 'Camera formats';
 
 /** Opens the picture from its tile and waits for the viewer's picture (not its thumbnail) to be drawn. */
 async function openPicture(page: import('@playwright/test').Page, name: string) {
     await openFolder(page, folder);
-    await item(page, `${folder}/${name}`).locator('.item-link').first().click();
+    await press(page, item(page, `${folder}/${name}`).locator('.item-link').first());
     const picture = page.locator('dialog.viewer[open] img[src*="api/v1/pictures/"]');
     await expect(picture).toBeVisible({ timeout: 30_000 });
     await expect
@@ -19,6 +20,11 @@ async function openPicture(page: import('@playwright/test').Page, name: string) 
 const size = (img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight];
 
 test.describe('@desktop HEIC and RAW pictures', () => {
+    // Other tests' toasts would lie over the taps (quietToasts, fixtures/test.ts).
+    test.beforeEach(async ({ page }) => quietToasts(page));
+    // The folder holds every format sample: the SVG drawing has no thumbnail (design.spec.ts).
+    test.use({ allowedErrors: /404.*\/api\/v1\/thumbnails\/.*drawing\.svg$/ });
+
     test('a RAW file shows its preview turned upright, marked RAW', async ({ page }) => {
         await openFolder(page, folder);
         await expect(item(page, `${folder}/preview.dng`).locator('.preview-marks .badge')).toHaveText('RAW');

@@ -23,7 +23,7 @@ async function open(page: Page, scratch: string, name: string, touch: boolean): 
     await expect(page.locator('dialog.viewer')).toBeAttached();
     const link = item(page, `${scratch}/${name}`).locator('.item-link').first();
     if (touch) await tapWhenSettled(page, link);
-    else await link.click();
+    else await link.click(); // mouse: the desktop project has no touch screen
     await expect(page.locator('dialog.viewer[open] .viewer-title strong')).toHaveText(name);
 }
 

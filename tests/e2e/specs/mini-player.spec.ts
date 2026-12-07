@@ -23,7 +23,7 @@ function addSongs(scratch: string): void {
 /** Taps (or clicks) `locator`, as the device does. */
 async function press(page: Page, locator: ReturnType<Page['locator']>, touch: boolean): Promise<void> {
     if (touch) await tapWhenSettled(page, locator);
-    else await locator.click();
+    else await locator.click(); // mouse: the desktop project has no touch screen
 }
 
 /** Plays: the browser may refuse to start by itself, the play button does. */

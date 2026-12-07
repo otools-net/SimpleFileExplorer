@@ -1,8 +1,9 @@
 // Music tags (agents/docs/features/music-tags.md): the tags that scans read from audio files are searched with
 // `artist:` and the other music terms, put into words by the search explanation, and shown in the details panel.
 import type { Page } from '@playwright/test';
-import { expect, item, openFolder, test } from '../fixtures/test';
+import { expect, item, openFolder, quietToasts, test } from '../fixtures/test';
 import { expectFitsScreen } from '../fixtures/layout';
+import { press } from '../fixtures/touch';
 
 const song = 'Music/Evening walk.mp3';
 
@@ -10,19 +11,21 @@ const song = 'Music/Evening walk.mp3';
 async function search(page: Page, query: string): Promise<void> {
     await openFolder(page, 'Music');
     const box = page.getByRole('combobox', { name: 'Search', exact: true });
-    await box.click();
+    await press(page, box);
     await box.fill(query);
     await box.press('Enter');
 }
 
 test.describe('@desktop music tags', () => {
+    // Other tests' toasts would lie over the taps (quietToasts, fixtures/test.ts).
+    test.beforeEach(async ({ page }) => quietToasts(page));
     test('artist: finds the songs of an artist, and the explanation says so', async ({ page }) => {
         await search(page, 'artist:"sample band"');
 
         await expect(item(page, song)).toBeVisible();
         await expect(item(page, 'Music/Lullaby.wav')).toHaveCount(0);
         await expectFitsScreen(page);
-        await page.getByRole('button', { name: 'Explain this search' }).click();
+        await press(page, page.getByRole('button', { name: 'Explain this search' }));
         await expect(page.getByText('by an artist whose name contains', { exact: false }).first()).toBeVisible();
     });
 
@@ -37,6 +40,8 @@ test.describe('@desktop music tags', () => {
 });
 
 test.describe('@desktop audio thumbnails', () => {
+    // Other tests' toasts would lie over the taps (quietToasts, fixtures/test.ts).
+    test.beforeEach(async ({ page }) => quietToasts(page));
     test('@ffmpeg an audio file without a cover shows its waveform on its tile', async ({ page }) => {
         test.skip(
             !process.env.SFE_E2E_FFMPEG,
@@ -57,11 +62,13 @@ test.describe('@desktop audio thumbnails', () => {
 });
 
 test.describe('@desktop-only music tags in the details panel', () => {
+    // Other tests' toasts would lie over the taps (quietToasts, fixtures/test.ts).
+    test.beforeEach(async ({ page }) => quietToasts(page));
     test('the panel shows the tags of the selected audio file', async ({ page }) => {
         await openFolder(page, 'Music');
         await page.keyboard.press('i');
-        await item(page, song).hover();
-        await item(page, song).locator('.select-box').click();
+        await item(page, song).hover(); // mouse: the panel is the desktop's
+        await item(page, song).locator('.select-box').click(); // mouse: the panel is the desktop's
 
         const music = page.locator('aside.details-panel sfe-music-details');
         await expect(music.locator('.music-title')).toHaveText('Evening Walk');

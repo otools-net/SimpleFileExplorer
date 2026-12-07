@@ -18,8 +18,8 @@ async function newTag(page: Page): Promise<string> {
 
 /** Selects the item by its box (shown on hover with a mouse). */
 async function select(page: Page, path: string): Promise<void> {
-    await item(page, path).hover();
-    await item(page, path).locator('.select-box').click();
+    await item(page, path).hover(); // mouse: the panel is the desktop's
+    await item(page, path).locator('.select-box').click(); // mouse: the panel is the desktop's
 }
 
 test.describe('@desktop-only details panel', () => {
@@ -43,15 +43,16 @@ test.describe('@desktop-only details panel', () => {
         await expect(panel(page).locator('.details-preview img')).toBeVisible();
         await expect(panel(page).locator('sfe-photo-details')).toBeVisible();
         const rated = page.waitForResponse((response) => response.url().includes('file-ratings'));
-        await panel(page).locator('.rating-star').nth(3).click();
+        await panel(page).locator('.rating-star').nth(3).click(); // mouse: the panel is the desktop's
         expect((await rated).ok()).toBe(true);
         await expect(panel(page).locator('.rating-star.on')).toHaveCount(4);
-        await panel(page).locator('.favourite-button').click();
+        await panel(page).locator('.favourite-button').click(); // mouse: the panel is the desktop's
         await expect(item(page, photo).locator('.favourite-button')).toHaveAttribute('aria-pressed', 'true');
         const tag = await newTag(page);
         const input = panel(page).getByRole('combobox', { name: 'Add a tag…' });
         await input.fill(tag.slice(0, 14));
-        await panel(page).locator('.tag-options li[role=option]', { hasText: tag }).first().click();
+        const option = panel(page).locator('.tag-options li[role=option]', { hasText: tag }).first();
+        await option.click(); // mouse: the panel is the desktop's
         await expect(panel(page).locator('sfe-details-tags .tag-list sfe-tag-chip', { hasText: tag })).toBeVisible();
         await expect(item(page, photo).locator('sfe-item-tags')).toContainText(tag);
 
@@ -64,10 +65,10 @@ test.describe('@desktop-only details panel', () => {
         // The edge widens it, and the width stays after a reload.
         const edge = panel(page).locator('.details-resize');
         const box = (await edge.boundingBox())!;
-        await page.mouse.move(box.x + box.width / 2, box.y + 200);
-        await page.mouse.down();
-        await page.mouse.move(box.x - 80, box.y + 200, { steps: 4 });
-        await page.mouse.up();
+        await page.mouse.move(box.x + box.width / 2, box.y + 200); // mouse: the panel is the desktop's
+        await page.mouse.down(); // mouse: the panel is the desktop's
+        await page.mouse.move(box.x - 80, box.y + 200, { steps: 4 }); // mouse: the panel is the desktop's
+        await page.mouse.up(); // mouse: the panel is the desktop's
         const wider = (await panel(page).boundingBox())!.width;
         expect(wider).toBeGreaterThan(390);
         await openFolder(page, scratch);
@@ -82,11 +83,11 @@ test.describe('@desktop-only details panel', () => {
 
     test('stays beside the viewer and the timeline', async ({ page, scratch }) => {
         await openFolder(page, scratch);
-        await page.locator('button.details-toggle').click();
+        await page.locator('button.details-toggle').click(); // mouse: the panel is the desktop's
         await expect(panel(page)).toBeVisible();
         const photo = `${scratch}/B.jpg`;
 
-        await item(page, photo).locator('.item-link').first().click();
+        await item(page, photo).locator('.item-link').first().click(); // mouse: the panel is the desktop's
         const viewer = page.locator('dialog.viewer[open]');
         await expect(viewer).toBeVisible();
         // I is not the panel's key in the viewer.
@@ -95,7 +96,8 @@ test.describe('@desktop-only details panel', () => {
         await expect(viewer).toHaveCount(0);
         await expect(panel(page)).toBeVisible();
 
-        await page.locator('.topbar .segmented button[aria-label="Timeline"]').click();
+        const timelineButton = page.locator('.topbar .segmented button[aria-label="Timeline"]');
+        await timelineButton.click(); // mouse: the panel is the desktop's
         await expect(page.locator('sfe-timeline')).toBeVisible();
         await expect(panel(page)).toBeVisible();
         const timeline = (await page.locator('sfe-timeline').boundingBox())!;

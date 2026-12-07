@@ -1,9 +1,9 @@
 // Collections (agents/docs/features/collections.md): Add to collection… makes one from a file's menu, the selection
 // bar adds more, its page lists them in its order and opens them in the viewer, Move up / Move down (phones) and a drag
 // (desktop) change the order, Use as cover changes its picture.
-import type { Locator, Page, TestInfo } from '@playwright/test';
-import { expect, item, openFolder, test } from '../fixtures/test';
-import { tapWhenSettled } from '../fixtures/touch';
+import type { Page, TestInfo } from '@playwright/test';
+import { expect, item, openFolder, quietToasts, test } from '../fixtures/test';
+import { press } from '../fixtures/touch';
 
 const menu = '.item-menu[role="menu"]';
 const dialog = (page: Page) => page.locator('dialog.collection-dialog[open]');
@@ -14,16 +14,10 @@ function nameOf(testInfo: TestInfo): string {
     return `Album ${testInfo.project.name} ${testInfo.testId} ${testInfo.retry}`;
 }
 
-/** A tap on a phone, a click with the mouse. */
-async function press(page: Page, locator: Locator): Promise<void> {
-    if (await page.evaluate(() => 'ontouchstart' in window)) await tapWhenSettled(page, locator);
-    else await locator.click();
-}
-
 /** Opens the menu of `path` and picks `entry`. */
 async function fromItemMenu(page: Page, path: string, entry: string): Promise<void> {
     await press(page, item(page, path).locator('.item-menu-button'));
-    await page.locator(`${menu} [data-entry="${entry}"]`).click();
+    await press(page, page.locator(`${menu} [data-entry="${entry}"]`));
     await expect(page.locator(menu)).toBeHidden();
 }
 
@@ -33,14 +27,14 @@ async function makeCollection(page: Page, scratch: string, name: string): Promis
     await fromItemMenu(page, `${scratch}/A.jpg`, 'collection');
     await dialog(page).locator('input[name="name"]').fill(name);
     const made = page.waitForResponse((r) => r.request().method() === 'POST' && /\/collections$/.test(r.url()));
-    await dialog(page).locator('button.primary').click();
+    await press(page, dialog(page).locator('button.primary'));
     const id = ((await (await made).json()) as { id: number }).id;
     await expect(dialog(page)).toHaveCount(0);
 
     for (const file of ['B.jpg', 'C.jpg']) {
         await fromItemMenu(page, `${scratch}/${file}`, 'collection');
         const added = page.waitForResponse((r) => r.url().endsWith(`/collections/${id}/items`));
-        await dialog(page).locator('.collection-pick', { hasText: name }).click();
+        await press(page, dialog(page).locator('.collection-pick', { hasText: name }));
         await added;
         await expect(dialog(page)).toHaveCount(0);
     }
@@ -56,6 +50,8 @@ async function order(page: Page): Promise<string[]> {
 }
 
 test.describe('@desktop collections', () => {
+    // Other tests' toasts would lie over the taps (quietToasts, fixtures/test.ts).
+    test.beforeEach(async ({ page }) => quietToasts(page));
     test('a collection is made, listed in its order, opened in the viewer, reordered and given a cover', async ({
         page,
         scratch,
@@ -87,6 +83,8 @@ test.describe('@desktop collections', () => {
 });
 
 test.describe('@desktop-only collection drags', () => {
+    // Other tests' toasts would lie over the taps (quietToasts, fixtures/test.ts).
+    test.beforeEach(async ({ page }) => quietToasts(page));
     test('a file dragged onto another goes before it', async ({ page, scratch }, testInfo) => {
         await makeCollection(page, scratch, nameOf(testInfo));
 

@@ -5,8 +5,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Page } from '@playwright/test';
-import { expect, item, openFolder, test } from '../fixtures/test';
+import { expect, item, openFolder, quietToasts, test } from '../fixtures/test';
 import { library } from '../paths';
+import { press } from '../fixtures/touch';
 
 const headers = { 'X-SFE-Request': '1' };
 const menu = '.item-menu[role="menu"]';
@@ -47,19 +48,21 @@ const position = (page: Page) =>
     page.evaluate((selector) => (document.querySelector(selector) as HTMLVideoElement).currentTime, `${player} video`);
 
 test.describe('@desktop resume and watched files', () => {
+    // Other tests' toasts would lie over the taps (quietToasts, fixtures/test.ts).
+    test.beforeEach(async ({ page }) => quietToasts(page));
     test('a video stopped part-way shows its bar, goes on from there, and starts over', async ({ page, scratch }) => {
         const file = scratchVideo(scratch);
         await stoppedAt(page, file, 15);
         await openFolder(page, scratch);
         await expect(item(page, file).locator('.playback-bar')).toBeVisible();
 
-        await item(page, file).locator('.item-link').first().click();
+        await press(page, item(page, file).locator('.item-link').first());
         test.skip(!(await playable(page)), 'this browser plays no WebM');
         const offer = page.locator(`${player} .resume-offer`);
         await expect(offer).toContainText('Playing from 0:15.');
         await expect.poll(() => position(page)).toBeGreaterThanOrEqual(14);
 
-        await offer.getByRole('button', { name: 'Start over' }).click();
+        await press(page, offer.getByRole('button', { name: 'Start over' }));
         await expect(offer).toBeHidden();
         await expect.poll(() => position(page)).toBeLessThan(5);
     });
@@ -69,9 +72,9 @@ test.describe('@desktop resume and watched files', () => {
         await openFolder(page, scratch);
         await expect(item(page, file).locator('.watched-mark')).toBeHidden();
 
-        await item(page, file).locator('.item-menu-button').click();
+        await press(page, item(page, file).locator('.item-menu-button'));
         const marked = page.waitForResponse((response) => response.url().includes('me/playback/batch'));
-        await page.locator(`${menu} [data-entry="watched"]`).click();
+        await press(page, page.locator(`${menu} [data-entry="watched"]`));
         await marked;
         await expect(item(page, file).locator('.watched-mark')).toBeVisible();
 

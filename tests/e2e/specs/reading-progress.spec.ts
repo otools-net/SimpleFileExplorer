@@ -4,9 +4,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Page } from '@playwright/test';
-import { expect, item, openFolder, test } from '../fixtures/test';
+import { expect, item, openFolder, quietToasts, test } from '../fixtures/test';
 import { expectNothingCut } from '../fixtures/layout';
 import { library } from '../paths';
+import { press } from '../fixtures/touch';
 
 const headers = { 'X-SFE-Request': '1' };
 const viewer = 'dialog.viewer[open]';
@@ -27,13 +28,15 @@ async function stoppedAt(page: Page, file: string, at: number): Promise<void> {
 }
 
 test.describe('@desktop reading progress', () => {
+    // Other tests' toasts would lie over the taps (quietToasts, fixtures/test.ts).
+    test.beforeEach(async ({ page }) => quietToasts(page));
     test('a PDF opens where the account stopped, and Continue leads back to it', async ({ page, scratch }) => {
         const file = scratchPdf(scratch);
         await stoppedAt(page, file, 2);
         await openFolder(page, scratch);
         await expect(item(page, file).locator('.playback-bar')).toBeVisible();
 
-        await item(page, file).locator('.item-link').first().click();
+        await press(page, item(page, file).locator('.item-link').first());
         const status = page.locator(`${viewer} sfe-pdf-view [data-page-status]`);
         await expect(status).toHaveText('Page 2 of 3');
         // pdf.js goes on reading the other pages' sizes after it shows the first: closing it before then logs
@@ -47,7 +50,7 @@ test.describe('@desktop reading progress', () => {
         const entry = page.locator(`.dashboard-continue[data-continue="${file}"]`);
         await expect(entry).toContainText('Page 2 of 3');
         await expectNothingCut(page, '.continue-widget');
-        await entry.locator('a').click();
+        await press(page, entry.locator('a'));
         await expect(status).toHaveText('Page 2 of 3');
     });
 });

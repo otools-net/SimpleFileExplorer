@@ -5,6 +5,7 @@
 import { request, type BrowserContext, type Page } from '@playwright/test';
 import { expect, test } from '../fixtures/test';
 import { expectFitsScreen } from '../fixtures/layout';
+import { press } from '../fixtures/touch';
 import { auth, baseURL } from '../paths';
 
 /** An account of `Users` made for this test and device (passkeys and sessions of one device don't touch another's). */
@@ -42,7 +43,7 @@ async function addAuthenticator(context: BrowserContext, page: Page): Promise<vo
 async function signInWithPassword(page: Page, userName: string, password: string): Promise<void> {
     await page.locator('#login-name').fill(userName);
     await page.locator('#login-password').fill(password);
-    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await press(page, page.getByRole('button', { name: 'Sign in', exact: true }));
 }
 
 test.describe('passkeys', () => {
@@ -65,14 +66,14 @@ test.describe('passkeys', () => {
         await page.goto('./admin?section=account&page=passkeys');
         await page.locator('#passkey-name').fill('Phone');
         await page.locator('#passkey-password').fill(password);
-        await page.getByRole('button', { name: 'Add a passkey' }).click();
+        await press(page, page.getByRole('button', { name: 'Add a passkey' }));
         await expect(page.locator('[data-passkey]')).toContainText('Phone');
         await expectFitsScreen(page);
 
         // Without a password: the passkey alone.
         await context.clearCookies();
         await page.goto('./login');
-        await page.locator('[data-passkey-sign-in]').click();
+        await press(page, page.locator('[data-passkey-sign-in]'));
         await expect(page.locator('sfe-listing [data-path]').first()).toBeVisible();
 
         // After the password: the passkey as the second step, and no code asked.
@@ -80,7 +81,7 @@ test.describe('passkeys', () => {
         await page.goto('./login');
         await signInWithPassword(page, userName, password);
         await expect(page.locator('#login-code')).toHaveCount(0);
-        await page.locator('[data-passkey-second-step]').click();
+        await press(page, page.locator('[data-passkey-second-step]'));
         await expect(page.locator('sfe-listing [data-path]').first()).toBeVisible();
     });
 });

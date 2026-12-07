@@ -6,6 +6,7 @@ import path from 'node:path';
 import { expectFitsScreen, expectTapTargets } from '../fixtures/layout';
 import { expect, test } from '../fixtures/test';
 import { library, repo } from '../paths';
+import { press } from '../fixtures/touch';
 
 const headers = { 'X-SFE-Request': '1' };
 const samples = path.join(repo, 'tests/samples/media');
@@ -54,11 +55,11 @@ test.describe('@ffmpeg @desktop similar pictures', () => {
             await expectTapTargets(page, 'main');
         }
 
-        await row.getByRole('button', { name: 'Remove', exact: true }).click();
+        await press(page, row.getByRole('button', { name: 'Remove', exact: true }));
         // The other devices' runs put their copies in the group too, and remove them when they end: keep this run's.
         const keep = row.locator('select.tracking-keep');
         if (await keep.count()) await keep.selectOption(`${scratch}/zoom.jpg`);
-        await row.getByRole('button', { name: 'Move to trash' }).click();
+        await press(page, row.getByRole('button', { name: 'Move to trash' }));
         await expect(page.locator('.toast', { hasText: 'is in the trash' })).toBeVisible();
         await expect(row).toHaveCount(0);
         expect(fs.existsSync(path.join(library, copy))).toBe(false);

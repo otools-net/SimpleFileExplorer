@@ -24,12 +24,12 @@ async function centreOf(page: Page, index: number): Promise<{ x: number; y: numb
 
 async function drag(page: Page, from: { x: number; y: number }, to: { x: number; y: number }, shift = false) {
     if (shift) await page.keyboard.down('Shift');
-    await page.mouse.move(from.x, from.y);
-    await page.mouse.down();
-    await page.mouse.move(to.x, to.y, { steps: 8 });
+    await page.mouse.move(from.x, from.y); // mouse: rectangle selection is the mouse's
+    await page.mouse.down(); // mouse: rectangle selection is the mouse's
+    await page.mouse.move(to.x, to.y, { steps: 8 }); // mouse: rectangle selection is the mouse's
     return {
         release: async () => {
-            await page.mouse.up();
+            await page.mouse.up(); // mouse: rectangle selection is the mouse's
             if (shift) await page.keyboard.up('Shift');
         },
     };
@@ -61,8 +61,8 @@ test.describe('@desktop-only rectangle selection', () => {
 
     test('Shift adds to the selection, a new drag replaces it, Esc puts it back', async ({ page }) => {
         const first = page.locator('sfe-listing .files > [data-path]').first();
-        await first.hover();
-        await first.locator('.select-box').click();
+        await first.hover(); // mouse: rectangle selection is the mouse's
+        await first.locator('.select-box').click(); // mouse: rectangle selection is the mouse's
         await expect(selected(page)).toHaveCount(1);
 
         const added = await drag(page, await gapAfter(page, 1), await centreOf(page, 2), true);
@@ -80,11 +80,11 @@ test.describe('@desktop-only rectangle selection', () => {
 
     test('a drag from an item still moves it, and draws no rectangle', async ({ page }) => {
         const from = await centreOf(page, 0);
-        await page.mouse.move(from.x, from.y);
-        await page.mouse.down();
-        await page.mouse.move(from.x + 150, from.y + 40, { steps: 8 });
+        await page.mouse.move(from.x, from.y); // mouse: rectangle selection is the mouse's
+        await page.mouse.down(); // mouse: rectangle selection is the mouse's
+        await page.mouse.move(from.x + 150, from.y + 40, { steps: 8 }); // mouse: rectangle selection is the mouse's
         await expect(page.locator('.rubber-band')).toHaveCount(0);
-        await page.mouse.up();
+        await page.mouse.up(); // mouse: rectangle selection is the mouse's
         await expect(selected(page)).toHaveCount(0);
     });
 });

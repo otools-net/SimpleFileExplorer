@@ -2,8 +2,26 @@
 // lets the page read back what it draws on a canvas (core/canvas-probe.ts): a real browser must pass that check, which
 // unit tests (jsdom, fake canvases) can't show. Firefox's refusal (resistFingerprinting) is checked by hand
 // (agents/docs/features/picture-editor.md).
+import type { Page } from '@playwright/test';
 import { expect, item, openFolder, test } from '../fixtures/test';
-import { tapWhenSettled } from '../fixtures/touch';
+import { swipe, tapWhenSettled } from '../fixtures/touch';
+
+type Point = { x: number; y: number };
+
+/**
+ * A finger's drag from `from` to `to` (page coordinates). Chromium: real touches (`swipe`). WebKit in Playwright has
+ * no moving finger, and pointer events sent from the page can't be captured (`setPointerCapture`): the mouse there.
+ */
+async function drag(page: Page, browserName: string, from: Point, to: Point): Promise<void> {
+    if (browserName === 'chromium') {
+        await swipe(page, from, to, 300, 10);
+        return;
+    }
+    await page.mouse.move(from.x, from.y); // mouse: WebKit has no finger drag in Playwright
+    await page.mouse.down(); // mouse: WebKit has no finger drag in Playwright
+    await page.mouse.move(to.x, to.y, { steps: 10 }); // mouse: WebKit has no finger drag in Playwright
+    await page.mouse.up(); // mouse: WebKit has no finger drag in Playwright
+}
 
 test.describe('picture editor', () => {
     test('Edit picture… opens the editor on the picture, the canvas check passing', async ({ page, scratch }) => {
@@ -34,7 +52,11 @@ test.describe('picture editor', () => {
         await expect(page.locator('.toast').last()).toContainText('1600 × 2400');
     });
 
-    test('an arrow drawn by a drag is on the picture, in its colour, and saved with it', async ({ page, scratch }) => {
+    test('an arrow drawn by a drag is on the picture, in its colour, and saved with it', async ({
+        page,
+        scratch,
+        browserName,
+    }) => {
         await openFolder(page, scratch);
         await tapWhenSettled(page, item(page, `${scratch}/A.jpg`).locator('.item-menu-button'));
         await page.locator('.item-menu[role="menu"] [data-entry="editPicture"]').tap();
@@ -44,11 +66,13 @@ test.describe('picture editor', () => {
         await editor.locator('.draw-swatch[aria-label="Red"]').tap();
 
         const box = (await editor.locator('.draw-layer').boundingBox())!;
-        await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.5);
-        await page.mouse.down();
-        await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5, { steps: 5 });
-        await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.5, { steps: 5 });
-        await page.mouse.up();
+        const middle = box.y + box.height * 0.5;
+        await drag(
+            page,
+            browserName,
+            { x: box.x + box.width * 0.2, y: middle },
+            { x: box.x + box.width * 0.8, y: middle },
+        );
 
         await expect(editor.locator('button[aria-label="Undo"]')).toHaveAttribute('title', /Arrow/);
         // The middle of the shaft, on the picture itself (not the preview): red.
@@ -84,7 +108,7 @@ test.describe('picture editor', () => {
         await expect(editor).toBeVisible();
     });
 
-    test('a box drawn is selected, moved and deleted with the select tool', async ({ page, scratch }) => {
+    test('a box drawn is selected, moved and deleted with the select tool', async ({ page, scratch, browserName }) => {
         await openFolder(page, scratch);
         await tapWhenSettled(page, item(page, `${scratch}/A.jpg`).locator('.item-menu-button'));
         await page.locator('.item-menu[role="menu"] [data-entry="editPicture"]').tap();
@@ -93,12 +117,8 @@ test.describe('picture editor', () => {
         const undo = editor.locator('button[aria-label="Undo"]');
         const dragOn = async (selector: string, from: [number, number], to: [number, number]) => {
             const box = (await editor.locator(selector).boundingBox())!;
-            const at = ([x, y]: [number, number]) => [box.x + box.width * x, box.y + box.height * y] as const;
-            await page.mouse.move(...at(from));
-            await page.mouse.down();
-            await page.mouse.move(...at([(from[0] + to[0]) / 2, (from[1] + to[1]) / 2]), { steps: 4 });
-            await page.mouse.move(...at(to), { steps: 4 });
-            await page.mouse.up();
+            const at = ([x, y]: [number, number]) => ({ x: box.x + box.width * x, y: box.y + box.height * y });
+            await drag(page, browserName, at(from), at(to));
         };
 
         await editor.locator('[data-tool="rect"]').tap();

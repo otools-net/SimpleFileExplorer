@@ -209,6 +209,15 @@ export async function tapWhenSettled(page: Page, locator: Locator): Promise<void
 }
 
 /**
+ * A finger's tap (`tapWhenSettled`) on a touch screen, a click on the desktop project: for specs that run on both, so
+ * that the phones' projects never get a mouse.
+ */
+export async function press(page: Page, locator: Locator): Promise<void> {
+    if (await page.evaluate(() => 'ontouchstart' in window)) await tapWhenSettled(page, locator);
+    else await locator.click(); // mouse: the desktop project has no touch screen
+}
+
+/**
  * `locator.tap()` that WebKit's load can't stop. Playwright taps once the element's box is the same over two animation
  * frames ("stable"); WebKit (Playwright on Windows) under a full run's load never got there for a still button
  * (accounts.spec.ts, iPhone, 2026-12): the tap waited until the test timed out. After `wait` ms of "not stable" only,

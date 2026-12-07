@@ -26,7 +26,7 @@ async function openPairs(page: Page, scratch: string): Promise<void> {
 /** Taps (or clicks) `locator` once the page is still. */
 async function press(page: Page, locator: ReturnType<Page['locator']>, touch: boolean): Promise<void> {
     if (touch) await tapWhenSettled(page, locator);
-    else await locator.click();
+    else await locator.click(); // mouse: the desktop project has no touch screen
 }
 
 test.describe('@desktop pairs and stacks', () => {

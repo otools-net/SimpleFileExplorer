@@ -4,6 +4,7 @@
 // the same. Each test's webhook carries its scratch folder's name, as other workers' webhooks share the page.
 import path from 'node:path';
 import { expect, test } from '../fixtures/test';
+import { press } from '../fixtures/touch';
 
 const page_ = './admin?section=tasks&page=webhooks';
 
@@ -13,16 +14,16 @@ test.describe('webhooks', () => {
     test('made in the sheet: secret once, a test listed, a new secret, deleted @desktop', async ({ page, scratch }) => {
         const name = `Hook ${path.basename(scratch)}`;
         await page.goto(page_);
-        await page.getByRole('button', { name: 'New webhook' }).click();
+        await press(page, page.getByRole('button', { name: 'New webhook' }));
         await page.locator('#webhook-name').fill(name);
         await page.locator('#webhook-url').fill('https://example.com/e2e-webhook');
-        await page.locator('[data-event="sync.ended"] input').click();
-        await page.getByRole('button', { name: 'Save', exact: true }).click();
+        await press(page, page.locator('[data-event="sync.ended"] input'));
+        await press(page, page.getByRole('button', { name: 'Save', exact: true }));
 
         const secret = page.locator('#webhook-secret');
         await expect(secret).toHaveValue(/^whsec_/);
         const first = await secret.inputValue();
-        await page.getByRole('button', { name: 'Done', exact: true }).click();
+        await press(page, page.getByRole('button', { name: 'Done', exact: true }));
         await expect(secret).toHaveCount(0);
         const row = page.locator('.webhook-row', { hasText: name });
         await expect(row).toContainText('https://example.com/e2e-webhook');
@@ -30,19 +31,19 @@ test.describe('webhooks', () => {
         await expect(row.locator('.access-badge')).toHaveText('On');
 
         await test.step('a test message is listed under it', async () => {
-            await row.getByRole('button', { name: 'Send test' }).click();
+            await press(page, row.getByRole('button', { name: 'Send test' }));
             await expect(row.locator('.webhook-delivery').first()).toContainText('Test');
         });
 
         await test.step('a new secret is shown once more, different', async () => {
-            await row.getByRole('button', { name: 'Make a new secret' }).click();
+            await press(page, row.getByRole('button', { name: 'Make a new secret' }));
             await expect(secret).toHaveValue(/^whsec_/);
             expect(await secret.inputValue()).not.toBe(first);
-            await page.getByRole('button', { name: 'Done', exact: true }).click();
+            await press(page, page.getByRole('button', { name: 'Done', exact: true }));
         });
 
         await test.step('deleted', async () => {
-            await row.getByRole('button', { name: 'Delete' }).click();
+            await press(page, row.getByRole('button', { name: 'Delete' }));
             await expect(row).toHaveCount(0);
         });
     });
@@ -53,9 +54,9 @@ test.describe('webhooks', () => {
 
         test('an address the server may not call is refused with its reason', async ({ page }) => {
             await page.goto(page_);
-            await page.getByRole('button', { name: 'New webhook' }).click();
+            await press(page, page.getByRole('button', { name: 'New webhook' }));
             await page.locator('#webhook-url').fill('https://127.0.0.1/hook');
-            await page.getByRole('button', { name: 'Save', exact: true }).click();
+            await press(page, page.getByRole('button', { name: 'Save', exact: true }));
             await expect(page.locator('.webhook-form .form-error')).toContainText("server's own computer");
         });
     });

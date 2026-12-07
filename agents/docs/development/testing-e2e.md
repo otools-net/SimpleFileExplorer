@@ -112,6 +112,13 @@ emulation can't see is checked on real phones by hand ([below](#by-hand-on-real-
   `expectClearOfInsets` checks that first); WebKit in Playwright has no equivalent (skipped).
 - No mouse in phone specs: `harness.spec.ts` fails on `.click(`, `.dblclick(`, `.hover(`, `mouse.*(` in specs and
   fixtures unless the line ends with `// mouse: <why>` (the desktop project's branch).
+- A spec on phones and the desktop acts with `press(page, locator)` (fixtures/touch.ts): `tapWhenSettled` on a touch
+  screen, a click on the desktop. A drag by finger is `swipe` (Chromium only); WebKit has none, and pointer events
+  sent from the page can't be captured (`setPointerCapture` throws): `picture-editor.spec.ts` drags with the mouse
+  there, saying so.
+- `similar-pictures.spec.ts` (5 devices at once) ends each search with a toast in every admin page: run beside other
+  specs it covered taps in collections, folder-filter, heic-raw, video-markers… (2026-12-07). Specs that tap and check
+  no toast call `quietToasts` in a `beforeEach`; `picture-editor.spec.ts` reads `.toast` last and still fails then.
 - ffmpeg (`@ffmpeg` specs): `paths.ts` finds it once (`SFE_E2E_FFMPEG`, else `SFE_TEST_FFMPEG`, else `ffmpeg` on the
   PATH); the config sets `SFE_E2E_FFMPEG` for the server and the workers. With it the server gets `FfmpegPath` and
   trickplay of `Videos/Timelapses` only (1 s frames); without it the specs skip. CI installs it for the full runs.
