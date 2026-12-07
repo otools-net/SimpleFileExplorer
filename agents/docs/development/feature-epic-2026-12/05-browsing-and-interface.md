@@ -83,8 +83,15 @@ real Android/iPhone (install, share sheet, offline, upgrade, virtual directory).
 
 ## E10. Branding and accent colour — S
 
-- [ ] **E10.1** Server name, logo, accent colour, sign-in background as server settings, images in the work folder;
+- [x] **E10.1** Server name, logo, accent colour, sign-in background as server settings, images in the work folder;
   CSS custom properties set before first paint; contrast check of the colour. Docs.
+  Done 2026-12-07 ([branding](../../features/branding.md); `ea8524dc`, no migration, right `server.settings`):
+  `branding.name`/`branding.accent` in `settings.json`; logo and sign-in picture beside it in `branding/` (one server,
+  not a space's work folder; in backups), PNG/JPEG/WebP by magic bytes, not re-encoded, SVG refused, bounded; the
+  accent through `/branding.css` linked by `index.html`, outside `/api` (the share page may call guests' routes only;
+  `/api` is refused before setup), so no flash; colours adjusted to 3:1 per theme, not refused (`AccentShades` in C#
+  and TS must agree); name in the top bars, sign-in and tab title (`BrandedTitle`). The PWA manifest keeps "SFE" (a new
+  manifest address could change installed apps). First download 949.5 kB.
 
 ## E11. Accessibility pass — M
 

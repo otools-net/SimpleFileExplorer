@@ -408,7 +408,7 @@
     </unit>
     <unit id="343780885990641295">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:222,223</note>
+        <note category="location">src/app/access/account-editor.component.html:222,224</note>
       </notes>
       <segment>
         <source>An account sees a space when it is in <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">at least one of the space&apos;s groups</pc>. The groups decide what it may do there; in several groups, it gets the rights of all of them.</source>
@@ -616,7 +616,7 @@
         <note category="location">src/app/tags/scope-tags.dialog.html:146,147</note>
         <note category="location">src/app/tags/tag-editor.dialog.html:154,155</note>
         <note category="location">src/app/tasks/schedule-form.component.html:156,157</note>
-        <note category="location">src/app/tasks/tasks-section.component.html:33,34</note>
+        <note category="location">src/app/tasks/tasks-section.component.html:33,35</note>
         <note category="location">src/app/tokens/token-create.component.html:161,162</note>
         <note category="location">src/app/tracking/duplicate-group.component.html:59,60</note>
         <note category="location">src/app/tracking/similar-picture-group.component.html:77,78</note>
@@ -651,10 +651,10 @@
         <note category="location">src/app/admin/installation-section.component.html:58,59</note>
         <note category="location">src/app/connections/connections-section.component.html:58,59</note>
         <note category="location">src/app/connections/provider-setup.component.html:51,52</note>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:77,78</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:76,77</note>
         <note category="location">src/app/editor/image-editor.dialog.html:50,51</note>
         <note category="location">src/app/formats/text/text-edit-bar.component.html:95,96</note>
-        <note category="location">src/app/formats/text/text-edit.component.html:25,26</note>
+        <note category="location">src/app/formats/text/text-edit.component.html:25,27</note>
         <note category="location">src/app/library/notes/file-note.component.html:52,53</note>
         <note category="location">src/app/library/quick-links/search-link.dialog.ts:60</note>
         <note category="location">src/app/library/scan/folder-exclusions.dialog.html:44,45</note>
@@ -1096,7 +1096,7 @@
         <note category="location">src/app/access/space-groups.component.html:78,79</note>
         <note category="location">src/app/access/space-members.component.html:100,101</note>
         <note category="location">src/app/files/commands/opening-commands.ts:142</note>
-        <note category="location">src/app/formats/text/text-edit.component.html:10,11</note>
+        <note category="location">src/app/formats/text/text-edit.component.html:10,12</note>
         <note category="location">src/app/library/notes/file-note.component.html:67,68</note>
         <note category="location">src/app/tasks/tasks-section.component.html:199</note>
       </notes>
@@ -1110,8 +1110,9 @@
         <note category="location">src/app/access/space-members.component.html:111</note>
         <note category="location">src/app/account/own-email.component.html:106,107</note>
         <note category="location">src/app/account/passkeys/passkeys.component.html:46,47</note>
+        <note category="location">src/app/admin/branding/branding-setup.component.html:112,113</note>
         <note category="location">src/app/connections/connections-section.component.html:230,231</note>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:175</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:174</note>
         <note category="location">src/app/library/notes/file-note.component.html:32,33</note>
         <note category="location">src/app/library/scan/exclusions-section.component.html:124,125</note>
         <note category="location">src/app/notifications/notifications.component.html:61</note>
@@ -2459,7 +2460,7 @@
         <note category="location">src/app/files/archives/archive-job-toasts.ts:87</note>
         <note category="location">src/app/files/commands/opening-commands.ts:46</note>
         <note category="location">src/app/files/commands/opening-commands.ts:55</note>
-        <note category="location">src/app/files/properties/versions.dialog.html:30,31</note>
+        <note category="location">src/app/files/properties/versions.dialog.html:31</note>
         <note category="location">src/app/files/transfers/file-transfers.ts:375</note>
         <note category="location">src/app/formats/archive/archive-password.component.html:34,35</note>
         <note category="location">src/app/formats/archive/archive-texts.ts:79</note>
@@ -2986,7 +2987,7 @@
     </unit>
     <unit id="632883314584522713">
       <notes>
-        <note category="location">src/app/access/space-members.component.html:8,9</note>
+        <note category="location">src/app/access/space-members.component.html:8,10</note>
       </notes>
       <segment>
         <source>The people who sign in to this space: every account in at least one of its groups. An account may be in several spaces, with different groups in each, and switches between them from the ⋮ menu.</source>
@@ -3608,7 +3609,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8926180628579135610">
       <notes>
-        <note category="location">src/app/account/account-section.component.html:77</note>
+        <note category="location">src/app/account/account-section.component.html:77,78</note>
       </notes>
       <segment>
         <source> Your password is kept by your sign-in directory: a second step at sign-in is set up there, if it offers one. </source>
@@ -3650,7 +3651,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/account/account-section.component.html:120,121</note>
         <note category="location">src/app/admin/admin-savebar.component.html:34,35</note>
-        <note category="location">src/app/files/received/received-page.component.html:89,90</note>
+        <note category="location">src/app/files/received/received-page.component.html:88,89</note>
       </notes>
       <segment>
         <source>Discard</source>
@@ -4115,7 +4116,7 @@ Space “Holiday photos”
         <note category="location">src/app/account/login-page.component.html:10</note>
         <note category="location">src/app/account/login-page.component.html:160,161</note>
         <note category="location">src/app/account/login-page.component.html:193,194</note>
-        <note category="location">src/app/files/received/received-page.component.html:78,79</note>
+        <note category="location">src/app/files/received/received-page.component.html:77,78</note>
         <note category="location">src/app/library/topbar/main-menu-list.component.html:224</note>
         <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:133</note>
       </notes>
@@ -4419,7 +4420,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2959413430999396534">
       <notes>
-        <note category="location">src/app/account/login-page.component.ts:67</note>
+        <note category="location">src/app/account/login-page.component.ts:74</note>
       </notes>
       <segment>
         <source>Reset the password with a code that SFE mails to the account&apos;s address</source>
@@ -4427,7 +4428,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3023454570444833683">
       <notes>
-        <note category="location">src/app/account/login-page.component.ts:68,69</note>
+        <note category="location">src/app/account/login-page.component.ts:75,76</note>
       </notes>
       <segment>
         <source>Recover a server administrator&apos;s account with a code the server shows where it runs</source>
@@ -4435,7 +4436,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6591690340135816417">
       <notes>
-        <note category="location">src/app/account/login-page.component.ts:85</note>
+        <note category="location">src/app/account/login-page.component.ts:97</note>
       </notes>
       <segment>
         <source>Sign in – SFE</source>
@@ -4443,7 +4444,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1566931777753257559">
       <notes>
-        <note category="location">src/app/account/login-page.component.ts:112</note>
+        <note category="location">src/app/account/login-page.component.ts:124</note>
       </notes>
       <segment>
         <source>Could not load the sign-in page: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
@@ -4451,7 +4452,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7319262880742741702">
       <notes>
-        <note category="location">src/app/account/login-page.component.ts:133</note>
+        <note category="location">src/app/account/login-page.component.ts:145</note>
       </notes>
       <segment>
         <source>Your password is changed. Your other sessions were signed out.</source>
@@ -4459,8 +4460,8 @@ Space “Holiday photos”
     </unit>
     <unit id="5772075302796591639">
       <notes>
-        <note category="location">src/app/account/login-page.component.ts:279</note>
-        <note category="location">src/app/account/login-page.component.ts:298</note>
+        <note category="location">src/app/account/login-page.component.ts:291</note>
+        <note category="location">src/app/account/login-page.component.ts:310</note>
       </notes>
       <segment>
         <source>Your account isn&apos;t in any space yet: ask an administrator to add it to one.</source>
@@ -4468,7 +4469,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3653374394179356837">
       <notes>
-        <note category="location">src/app/account/login-page.component.ts:344,345</note>
+        <note category="location">src/app/account/login-page.component.ts:356,357</note>
       </notes>
       <segment>
         <source>Your account at the provider isn&apos;t linked to an account in SFE. Ask an administrator to create your account or to link it.</source>
@@ -4476,7 +4477,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6617411661825104847">
       <notes>
-        <note category="location">src/app/account/login-page.component.ts:347</note>
+        <note category="location">src/app/account/login-page.component.ts:359</note>
       </notes>
       <segment>
         <source>This account is disabled. Ask an administrator.</source>
@@ -4484,7 +4485,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8981283465648310770">
       <notes>
-        <note category="location">src/app/account/login-page.component.ts:349</note>
+        <note category="location">src/app/account/login-page.component.ts:361</note>
       </notes>
       <segment>
         <source>The sign-in took too long, or it was started in another browser. Try again.</source>
@@ -4492,7 +4493,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4322456294115093665">
       <notes>
-        <note category="location">src/app/account/login-page.component.ts:351,352</note>
+        <note category="location">src/app/account/login-page.component.ts:363,364</note>
       </notes>
       <segment>
         <source>The provider didn&apos;t sign you in, or its answer couldn&apos;t be checked. Try again, or ask an administrator to look at the server&apos;s log.</source>
@@ -4500,7 +4501,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7851777204062148780">
       <notes>
-        <note category="location">src/app/account/login-page.component.ts:354,355</note>
+        <note category="location">src/app/account/login-page.component.ts:366,367</note>
       </notes>
       <segment>
         <source>Single sign-on isn&apos;t working right now. Sign in with your password, or ask an administrator to look at the server&apos;s log.</source>
@@ -4550,7 +4551,7 @@ Space “Holiday photos”
     <unit id="7215101881367554791">
       <notes>
         <note category="location">src/app/account/my-share-links.component.ts:54,55</note>
-        <note category="location">src/app/activity/activity-page.component.html:62,63</note>
+        <note category="location">src/app/activity/activity-page.component.html:61,62</note>
         <note category="location">src/app/library/everywhere/everywhere.component.html:71,72</note>
         <note category="location">src/app/sharing/share-list.component.html:97,98</note>
         <note category="location">src/app/sync/sync-dry-run.component.ts:35,36</note>
@@ -4742,7 +4743,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5842844569445801746">
       <notes>
-        <note category="location">src/app/account/own-email.component.html:129</note>
+        <note category="location">src/app/account/own-email.component.html:129,130</note>
       </notes>
       <segment>
         <source> This server doesn&apos;t send e-mail, so it can&apos;t check a new address. Ask an administrator to set your address. </source>
@@ -5059,7 +5060,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2484311153700935456">
       <notes>
-        <note category="location">src/app/account/password-reset.component.html:119,120</note>
+        <note category="location">src/app/account/password-reset.component.html:119,121</note>
       </notes>
       <segment>
         <source>Other ways back in</source>
@@ -5519,7 +5520,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7220953642297829367">
       <notes>
-        <note category="location">src/app/account/setup-code.component.ts:85</note>
+        <note category="location">src/app/account/setup-code.component.ts:85,86</note>
       </notes>
       <segment>
         <source>Other ways SFE runs</source>
@@ -5552,9 +5553,9 @@ Space “Holiday photos”
     </unit>
     <unit id="7911416166208830577">
       <notes>
-        <note category="location">src/app/account/setup-page.component.html:15,16</note>
+        <note category="location">src/app/account/setup-page.component.html:16</note>
         <note category="location">src/app/admin/admin-page.component.html:242</note>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:52</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:51</note>
         <note category="location">src/app/help/help-page.component.html:6,8</note>
         <note category="location">src/app/library/topbar/main-menu-list.component.html:165,167</note>
       </notes>
@@ -5597,7 +5598,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2350277008103935739">
       <notes>
-        <note category="location">src/app/account/setup-page.component.html:27,29</note>
+        <note category="location">src/app/account/setup-page.component.html:27,30</note>
       </notes>
       <segment>
         <source> SFE has no administrator yet. So that only the person running the server can create one, the server first needs a <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">setup code</pc> of at least <ph id="1" equiv="INTERPOLATION" disp="{{ setup.minimumCodeLength }}"/> characters, given in its environment. This page then asks for it. </source>
@@ -5980,7 +5981,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/activity/activity-page.component.html:2</note>
         <note category="location">src/app/dashboard/dashboard-page.component.html:2</note>
-        <note category="location">src/app/files/received/received-page.component.html:21</note>
+        <note category="location">src/app/files/received/received-page.component.html:20</note>
         <note category="location">src/app/health/health-page.component.html:2</note>
       </notes>
       <segment>
@@ -6001,7 +6002,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5306473977542913614">
       <notes>
-        <note category="location">src/app/activity/activity-page.component.html:9,10</note>
+        <note category="location">src/app/activity/activity-page.component.html:8,9</note>
         <note category="location">src/app/admin/admin-sections-library-media.ts:160</note>
         <note category="location">src/app/library/topbar/main-menu-list.component.html:153</note>
         <note category="location">src/app/settings/tabs/files-settings.ts:72</note>
@@ -6012,7 +6013,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4125959495786645688">
       <notes>
-        <note category="location">src/app/activity/activity-page.component.html:15,16</note>
+        <note category="location">src/app/activity/activity-page.component.html:14,15</note>
       </notes>
       <segment>
         <source>Browse the files of the folder that this page shows.</source>
@@ -6020,11 +6021,11 @@ Space “Holiday photos”
     </unit>
     <unit id="4116911651502837995">
       <notes>
-        <note category="location">src/app/activity/activity-page.component.html:18,21</note>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:17,19</note>
+        <note category="location">src/app/activity/activity-page.component.html:17,20</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:16,18</note>
         <note category="location">src/app/dashboard/dashboard-widgets.ts:25</note>
-        <note category="location">src/app/files/received/received-page.component.html:14,18</note>
-        <note category="location">src/app/health/health-page.component.html:17,20</note>
+        <note category="location">src/app/files/received/received-page.component.html:13,17</note>
+        <note category="location">src/app/health/health-page.component.html:16,19</note>
         <note category="location">src/app/library/items/listing.component.html:98,99</note>
         <note category="location">src/app/share/share-texts.ts:37</note>
         <note category="description">the button opening the library&apos;s listing</note>
@@ -6035,7 +6036,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3370630435739042923">
       <notes>
-        <note category="location">src/app/activity/activity-page.component.html:28,29</note>
+        <note category="location">src/app/activity/activity-page.component.html:27,28</note>
       </notes>
       <segment>
         <source>In the folder <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/&quot; [queryParams]=&quot;folderParams(path)&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ path }}"/></pc> and the folders inside it.</source>
@@ -6043,7 +6044,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6171181660732218819">
       <notes>
-        <note category="location">src/app/activity/activity-page.component.html:32,33</note>
+        <note category="location">src/app/activity/activity-page.component.html:31,32</note>
       </notes>
       <segment>
         <source>Show the whole space</source>
@@ -6051,13 +6052,13 @@ Space “Holiday photos”
     </unit>
     <unit id="8461842260159597706">
       <notes>
-        <note category="location">src/app/activity/activity-page.component.html:37,38</note>
+        <note category="location">src/app/activity/activity-page.component.html:36,37</note>
         <note category="location">src/app/files/archives/archive-job-toasts.ts:43</note>
         <note category="location">src/app/formats/archive/archive-password.component.html:27</note>
         <note category="location">src/app/formats/csv/csv-view.component.html:16</note>
         <note category="location">src/app/formats/json/json-view.component.html:28</note>
         <note category="location">src/app/formats/markdown/markdown-view.component.html:16</note>
-        <note category="location">src/app/formats/markdown/markdown-view.component.html:147,150</note>
+        <note category="location">src/app/formats/markdown/markdown-view.component.html:147,151</note>
         <note category="location">src/app/formats/subtitles/subtitles-view.component.html:44</note>
       </notes>
       <segment>
@@ -6066,7 +6067,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6373335544082971585">
       <notes>
-        <note category="location">src/app/activity/activity-page.component.html:51,52</note>
+        <note category="location">src/app/activity/activity-page.component.html:50,51</note>
       </notes>
       <segment>
         <source>The activity could not be read. Reload the page to try again.</source>
@@ -6074,7 +6075,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7780451438339944536">
       <notes>
-        <note category="location">src/app/activity/activity-page.component.html:55,56</note>
+        <note category="location">src/app/activity/activity-page.component.html:54,55</note>
       </notes>
       <segment>
         <source>Nothing has happened here yet</source>
@@ -6082,7 +6083,7 @@ Space “Holiday photos”
     </unit>
     <unit id="31106141246060129">
       <notes>
-        <note category="location">src/app/activity/activity-page.component.html:67,68</note>
+        <note category="location">src/app/activity/activity-page.component.html:66,67</note>
       </notes>
       <segment>
         <source>You can&apos;t see the activity</source>
@@ -6090,7 +6091,7 @@ Space “Holiday photos”
     </unit>
     <unit id="199925624848472753">
       <notes>
-        <note category="location">src/app/activity/activity-page.component.html:69,70</note>
+        <note category="location">src/app/activity/activity-page.component.html:68,69</note>
       </notes>
       <segment>
         <source>Your account isn&apos;t allowed to see what happens in this space.</source>
@@ -6098,7 +6099,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8450719421449793892">
       <notes>
-        <note category="location">src/app/activity/activity-page.component.ts:48,49</note>
+        <note category="location">src/app/activity/activity-page.component.ts:49,50</note>
       </notes>
       <segment>
         <source>When files are added, moved, renamed, deleted or tagged in the folders that you can see, they show here.</source>
@@ -6106,7 +6107,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2328716091403519291">
       <notes>
-        <note category="location">src/app/activity/activity-page.component.ts:59</note>
+        <note category="location">src/app/activity/activity-page.component.ts:60</note>
       </notes>
       <segment>
         <source>Activity – SFE</source>
@@ -6304,8 +6305,8 @@ Space “Holiday photos”
         <note category="location">src/app/admin/admin-page.component.html:121,122</note>
         <note category="location">src/app/admin/admin-page.component.html:188,189</note>
         <note category="location">src/app/admin/admin-page.component.html:198,199</note>
-        <note category="location">src/app/admin/admin-page.component.ts:223</note>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:39,40</note>
+        <note category="location">src/app/admin/admin-page.component.ts:227</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:38,39</note>
         <note category="location">src/app/help/help-search.ts:59</note>
         <note category="location">src/app/library/topbar/main-menu-list.component.html:160</note>
       </notes>
@@ -6430,7 +6431,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4576117176436794057">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:204</note>
+        <note category="location">src/app/admin/admin-page.component.ts:208</note>
       </notes>
       <segment>
         <source>Back to the sections</source>
@@ -6438,7 +6439,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7236929489494486140">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:204</note>
+        <note category="location">src/app/admin/admin-page.component.ts:208</note>
       </notes>
       <segment>
         <source>Back to the library</source>
@@ -6446,7 +6447,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2123805987941487613">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:226</note>
+        <note category="location">src/app/admin/admin-page.component.ts:230</note>
       </notes>
       <segment>
         <source>Administration – SFE</source>
@@ -6454,7 +6455,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4721602624937320440">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:230</note>
+        <note category="location">src/app/admin/admin-page.component.ts:234</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="page" disp="this.subpage().title"/> – <ph id="1" equiv="section" disp="section.title"/> – Administration – SFE</source>
@@ -6462,7 +6463,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7714903196521167137">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:231</note>
+        <note category="location">src/app/admin/admin-page.component.ts:235</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="section" disp="section.title"/> – Administration – SFE</source>
@@ -6470,7 +6471,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6647749126777119100">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:371</note>
+        <note category="location">src/app/admin/admin-page.component.ts:375</note>
       </notes>
       <segment>
         <source>Leave without saving? The settings you changed are lost.</source>
@@ -7393,9 +7394,35 @@ Space “Holiday photos”
         <source>Search</source>
       </segment>
     </unit>
+    <unit id="646965241289518528">
+      <notes>
+        <note category="location">src/app/admin/admin-sections-account-viewing.ts:98</note>
+      </notes>
+      <segment>
+        <source>The server&apos;s name, logo and accent colour, and the picture behind the sign-in page.</source>
+      </segment>
+    </unit>
+    <unit id="6283742617642842956">
+      <notes>
+        <note category="location">src/app/admin/admin-sections-account-viewing.ts:99</note>
+        <note category="location">src/app/settings/tabs/branding-settings.ts:11</note>
+      </notes>
+      <segment>
+        <source>Branding</source>
+      </segment>
+    </unit>
+    <unit id="5054693996753435095">
+      <notes>
+        <note category="location">src/app/admin/admin-sections-account-viewing.ts:102</note>
+        <note category="description">search words of the branding settings</note>
+      </notes>
+      <segment>
+        <source>brand logo name title colour color accent background sign-in login picture image custom</source>
+      </segment>
+    </unit>
     <unit id="6321629750851370838">
       <notes>
-        <note category="location">src/app/admin/admin-sections-account-viewing.ts:100</note>
+        <note category="location">src/app/admin/admin-sections-account-viewing.ts:110</note>
       </notes>
       <segment>
         <source>Playback</source>
@@ -7403,7 +7430,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5947864283754532329">
       <notes>
-        <note category="location">src/app/admin/admin-sections-account-viewing.ts:102</note>
+        <note category="location">src/app/admin/admin-sections-account-viewing.ts:112</note>
       </notes>
       <segment>
         <source>The video player, an app to open videos in, and how videos reach the browser: from a data server, or converted by this one.</source>
@@ -7411,7 +7438,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6921475968201448007">
       <notes>
-        <note category="location">src/app/admin/admin-sections-account-viewing.ts:107</note>
+        <note category="location">src/app/admin/admin-sections-account-viewing.ts:117</note>
       </notes>
       <segment>
         <source>The player&apos;s jumps and loop, and the app the viewer&apos;s ▶ button opens videos and audio in.</source>
@@ -7419,7 +7446,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7683705529753923369">
       <notes>
-        <note category="location">src/app/admin/admin-sections-account-viewing.ts:108</note>
+        <note category="location">src/app/admin/admin-sections-account-viewing.ts:118</note>
         <note category="location">src/app/settings/tabs/playback-settings.ts:31</note>
       </notes>
       <segment>
@@ -7428,7 +7455,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4667633965811793809">
       <notes>
-        <note category="location">src/app/admin/admin-sections-account-viewing.ts:113</note>
+        <note category="location">src/app/admin/admin-sections-account-viewing.ts:123</note>
       </notes>
       <segment>
         <source>Where files are streamed from, and how the server converts the videos a browser can&apos;t play.</source>
@@ -7436,7 +7463,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8872285976030977366">
       <notes>
-        <note category="location">src/app/admin/admin-sections-account-viewing.ts:114</note>
+        <note category="location">src/app/admin/admin-sections-account-viewing.ts:124</note>
         <note category="location">src/app/settings/tabs/playback-settings.ts:116</note>
       </notes>
       <segment>
@@ -7445,7 +7472,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6964215951741243112">
       <notes>
-        <note category="location">src/app/admin/admin-sections-account-viewing.ts:119</note>
+        <note category="location">src/app/admin/admin-sections-account-viewing.ts:129</note>
       </notes>
       <segment>
         <source>Video streams</source>
@@ -7453,7 +7480,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5913715834284744913">
       <notes>
-        <note category="location">src/app/admin/admin-sections-account-viewing.ts:120</note>
+        <note category="location">src/app/admin/admin-sections-account-viewing.ts:130</note>
       </notes>
       <segment>
         <source>The videos the server is converting now, in every space, and who is watching them.</source>
@@ -7860,6 +7887,175 @@ Space “Holiday photos”
         <source>Where the pictures edited in the viewer are saved, and their quality.</source>
       </segment>
     </unit>
+    <unit id="7573865853144470890">
+      <notes>
+        <note category="location">src/app/admin/branding/branding-setup.component.html:3,4</note>
+      </notes>
+      <segment>
+        <source>Colour preview</source>
+      </segment>
+    </unit>
+    <unit id="8264820256621481712">
+      <notes>
+        <note category="location">src/app/admin/branding/branding-setup.component.html:5</note>
+      </notes>
+      <segment>
+        <source> Pick a colour here or type it in the Accent colour field. The preview shows the shade that each theme uses. </source>
+      </segment>
+    </unit>
+    <unit id="2034345101105818566">
+      <notes>
+        <note category="location">src/app/admin/branding/branding-setup.component.html:13,14</note>
+        <note category="location">src/app/settings/tabs/branding-settings.ts:29</note>
+      </notes>
+      <segment>
+        <source>Accent colour</source>
+      </segment>
+    </unit>
+    <unit id="54942371398784325">
+      <notes>
+        <note category="location">src/app/admin/branding/branding-setup.component.html:22,23</note>
+      </notes>
+      <segment>
+        <source>Empty the Accent colour field, so that SFE uses its own amber</source>
+      </segment>
+    </unit>
+    <unit id="4659751572237380822">
+      <notes>
+        <note category="location">src/app/admin/branding/branding-setup.component.html:27,28</note>
+      </notes>
+      <segment>
+        <source>Use SFE&apos;s colour</source>
+      </segment>
+    </unit>
+    <unit id="7334453247732312773">
+      <notes>
+        <note category="location">src/app/admin/branding/branding-setup.component.html:43,45</note>
+      </notes>
+      <segment>
+        <source>This colour is too dark to stand out on the dark theme, so SFE uses the lighter shade <ph id="0" equiv="INTERPOLATION" disp="{{ shades.dark.color }}"/>.</source>
+      </segment>
+    </unit>
+    <unit id="7679408111940607982">
+      <notes>
+        <note category="location">src/app/admin/branding/branding-setup.component.html:47</note>
+      </notes>
+      <segment>
+        <source>This colour stands out on the dark theme.</source>
+      </segment>
+    </unit>
+    <unit id="4543816608378034727">
+      <notes>
+        <note category="location">src/app/admin/branding/branding-setup.component.html:62,64</note>
+      </notes>
+      <segment>
+        <source>This colour is too light to stand out on the light theme, so SFE uses the darker shade <ph id="0" equiv="INTERPOLATION" disp="{{ shades.light.color }}"/>.</source>
+      </segment>
+    </unit>
+    <unit id="8838022709995007768">
+      <notes>
+        <note category="location">src/app/admin/branding/branding-setup.component.html:66</note>
+      </notes>
+      <segment>
+        <source>This colour stands out on the light theme.</source>
+      </segment>
+    </unit>
+    <unit id="3369772022167411163">
+      <notes>
+        <note category="location">src/app/admin/branding/branding-setup.component.html:73</note>
+      </notes>
+      <segment>
+        <source> Type the colour as # followed by six hexadecimal digits, such as #2f6fe0. </source>
+      </segment>
+    </unit>
+    <unit id="7653366337780175697">
+      <notes>
+        <note category="location">src/app/admin/branding/branding-setup.component.html:87,88</note>
+      </notes>
+      <segment>
+        <source>None yet: SFE shows its own.</source>
+      </segment>
+    </unit>
+    <unit id="4978498840049844741">
+      <notes>
+        <note category="location">src/app/admin/branding/branding-setup.component.html:99</note>
+      </notes>
+      <segment>
+        <source>Replace…</source>
+      </segment>
+    </unit>
+    <unit id="3484432961527608368">
+      <notes>
+        <note category="location">src/app/admin/branding/branding-setup.component.html:101</note>
+      </notes>
+      <segment>
+        <source>Choose a picture…</source>
+      </segment>
+    </unit>
+    <unit id="4550958265168690830">
+      <notes>
+        <note category="location">src/app/admin/branding/branding-setup.component.ts:41</note>
+      </notes>
+      <segment>
+        <source>Logo</source>
+      </segment>
+    </unit>
+    <unit id="4699005965731952712">
+      <notes>
+        <note category="location">src/app/admin/branding/branding-setup.component.ts:42,43</note>
+      </notes>
+      <segment>
+        <source>The logo replaces SFE&apos;s folder in the top bar and on the sign-in page. Use a PNG, JPEG or WebP picture of up to 1 MB. A square or wide picture with a transparent background looks best.</source>
+      </segment>
+    </unit>
+    <unit id="1429233760639125658">
+      <notes>
+        <note category="location">src/app/admin/branding/branding-setup.component.ts:48</note>
+      </notes>
+      <segment>
+        <source>Sign-in picture</source>
+      </segment>
+    </unit>
+    <unit id="1456087607707533318">
+      <notes>
+        <note category="location">src/app/admin/branding/branding-setup.component.ts:49,50</note>
+      </notes>
+      <segment>
+        <source>This picture fills the page behind the sign-in form. Use a PNG, JPEG or WebP picture of up to 10 MB.</source>
+      </segment>
+    </unit>
+    <unit id="3540419680475335853">
+      <notes>
+        <note category="location">src/app/admin/branding/branding-setup.component.ts:99</note>
+      </notes>
+      <segment>
+        <source>Logo saved.</source>
+      </segment>
+    </unit>
+    <unit id="3481310634308459157">
+      <notes>
+        <note category="location">src/app/admin/branding/branding-setup.component.ts:100</note>
+      </notes>
+      <segment>
+        <source>Sign-in picture saved.</source>
+      </segment>
+    </unit>
+    <unit id="5289770793120375252">
+      <notes>
+        <note category="location">src/app/admin/branding/branding-setup.component.ts:103</note>
+      </notes>
+      <segment>
+        <source>Logo removed. SFE&apos;s folder shows again.</source>
+      </segment>
+    </unit>
+    <unit id="7882195463167996132">
+      <notes>
+        <note category="location">src/app/admin/branding/branding-setup.component.ts:104</note>
+      </notes>
+      <segment>
+        <source>Sign-in picture removed.</source>
+      </segment>
+    </unit>
     <unit id="12321260754490021">
       <notes>
         <note category="location">src/app/admin/exposure/exposure-check.component.html:4,5</note>
@@ -8048,7 +8244,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2871967154505065041">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:99</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:99,100</note>
       </notes>
       <segment>
         <source>A trusted proxy can sign people in by naming them in the header <ph id="0" equiv="header" disp="detail"/>. Make sure that people can reach SFE only through that proxy, and that the proxy removes this header from the requests that it receives.</source>
@@ -9205,7 +9401,7 @@ Space “Holiday photos”
     <unit id="8502065112576581103">
       <notes>
         <note category="location">src/app/collections/collection-editor.ts:59</note>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:158</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:157</note>
         <note category="location">src/app/library/quick-links/quick-link-menu.ts:125</note>
         <note category="location">src/app/player/mini/mini-player-texts.ts:40</note>
       </notes>
@@ -9216,7 +9412,7 @@ Space “Holiday photos”
     <unit id="2207764482815871800">
       <notes>
         <note category="location">src/app/collections/collection-editor.ts:59</note>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:163</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:162</note>
         <note category="location">src/app/library/quick-links/quick-link-menu.ts:133</note>
         <note category="location">src/app/player/mini/mini-player-texts.ts:42</note>
       </notes>
@@ -9651,7 +9847,7 @@ Space “Holiday photos”
     <unit id="6599752784987327249">
       <notes>
         <note category="location">src/app/connections/connect.dialog.html:30,31</note>
-        <note category="location">src/app/files/properties/properties.dialog.html:13,14</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:14</note>
         <note category="location">src/app/files/properties/properties.dialog.html:48</note>
         <note category="location">src/app/library/details/details-panel.component.html:42</note>
         <note category="location">src/app/library/details/details-panel.component.html:56</note>
@@ -9683,8 +9879,8 @@ Space “Holiday photos”
     </unit>
     <unit id="3042658343326962386">
       <notes>
-        <note category="location">src/app/connections/connect.dialog.html:56,57</note>
-        <note category="location">src/app/wizards/add-connection/add-connection-name.step.ts:34,35</note>
+        <note category="location">src/app/connections/connect.dialog.html:57</note>
+        <note category="location">src/app/wizards/add-connection/add-connection-name.step.ts:35</note>
         <note category="description">an example of a folder</note>
       </notes>
       <segment>
@@ -10748,7 +10944,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6570363013146073520">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:9,10</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:8,9</note>
         <note category="location">src/app/library/topbar/main-menu-list.component.html:142</note>
         <note category="location">src/app/settings/tabs/browsing-settings.ts:51</note>
       </notes>
@@ -10758,7 +10954,7 @@ Space “Holiday photos”
     </unit>
     <unit id="829116027903409144">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:14,15</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:13,14</note>
       </notes>
       <segment>
         <source>Browse the files of <ph id="0" equiv="INTERPOLATION" disp="{{ libraryName() }}"/>, from the top.</source>
@@ -10766,7 +10962,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3572917870862231765">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:24,25</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:23,24</note>
       </notes>
       <segment>
         <source>Arrange the dashboard: move, remove and add cards.</source>
@@ -10774,7 +10970,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1415857617725236734">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:26,27</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:26</note>
       </notes>
       <segment>
         <source>Arrange</source>
@@ -10782,7 +10978,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6838525961169604506">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:37,38</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:36,37</note>
       </notes>
       <segment>
         <source>Open the administration: settings, tags, tasks, spaces, accounts, your account and more.</source>
@@ -10790,7 +10986,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1104901375659860006">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:49,50</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:48,49</note>
         <note category="location">src/app/library/topbar/main-menu-list.component.html:164</note>
       </notes>
       <segment>
@@ -10799,7 +10995,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2894818006057621427">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:61,62</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:60,61</note>
       </notes>
       <segment>
         <source>Arrange the dashboard</source>
@@ -10807,7 +11003,7 @@ Space “Holiday photos”
     </unit>
     <unit id="138304011981171781">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:63,64</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:62,63</note>
       </notes>
       <segment>
         <source> Move the cards with their arrows, remove those you don&apos;t use and add others, then save. On a phone the columns are shown one after the other. </source>
@@ -10815,7 +11011,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2050266236138293603">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:74,75</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:73,74</note>
       </notes>
       <segment>
         <source>Save this layout for your account, on every device.</source>
@@ -10823,7 +11019,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8974264469919379160">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:86,87</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:85,86</note>
       </notes>
       <segment>
         <source>Save this layout as the space&apos;s: every account without its own sees it.</source>
@@ -10831,7 +11027,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7763726690995795129">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:89,90</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:88,89</note>
       </notes>
       <segment>
         <source>Save for the space</source>
@@ -10839,7 +11035,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7787645955812496488">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:98,99</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:97,98</note>
       </notes>
       <segment>
         <source>Forget your own layout: your dashboard follows the space&apos;s again.</source>
@@ -10847,7 +11043,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4845044774956235175">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:101,102</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:100,101</note>
       </notes>
       <segment>
         <source>Use the space&apos;s layout</source>
@@ -10855,7 +11051,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2330577642930707695">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:112</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:111</note>
       </notes>
       <segment>
         <source> Cancel </source>
@@ -10863,7 +11059,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7645544436587012736">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:115,116</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:114,115</note>
       </notes>
       <segment>
         <source>Add a card</source>
@@ -10871,7 +11067,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1538460884405767645">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:117,118</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:116,117</note>
       </notes>
       <segment>
         <source>Every card you may use is on the dashboard.</source>
@@ -10879,7 +11075,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8584939343396752736">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:126,127</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:125,126</note>
       </notes>
       <segment>
         <source>Add this card at the end of the shorter column.</source>
@@ -10887,7 +11083,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8303969221131202840">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:139,140</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:138,139</note>
       </notes>
       <segment>
         <source>Nothing to show here</source>
@@ -10895,7 +11091,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2400036339222838796">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:141,142</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:140,141</note>
       </notes>
       <segment>
         <source>Your account may not use any of the dashboard&apos;s cards. Files opens the library.</source>
@@ -10903,7 +11099,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2918891401736565819">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:155</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:154</note>
       </notes>
       <segment>
         <source>Arrange this card</source>
@@ -10911,7 +11107,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3066978920357890363">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:157</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:156</note>
       </notes>
       <segment>
         <source>Move this card up.</source>
@@ -10919,7 +11115,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5753579141850232313">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:162</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:161</note>
       </notes>
       <segment>
         <source>Move this card down.</source>
@@ -10927,7 +11123,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8385359923704957626">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:168,169</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:167,168</note>
       </notes>
       <segment>
         <source>Move this card to the other column (after the first on a phone).</source>
@@ -10935,7 +11131,7 @@ Space “Holiday photos”
     </unit>
     <unit id="463968382079262009">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:169</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:168</note>
       </notes>
       <segment>
         <source>Move to the other column</source>
@@ -10943,7 +11139,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5487844696832401347">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:174,175</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:173,174</note>
       </notes>
       <segment>
         <source>Remove this card from the dashboard: Add a card puts it back.</source>
@@ -10951,7 +11147,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5719535399514498803">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:183,184</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:182,183</note>
       </notes>
       <segment>
         <source>This card could not be loaded. Reload the page.</source>
@@ -10959,7 +11155,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3787321175148022630">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.ts:101</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.ts:110</note>
       </notes>
       <segment>
         <source>Dashboard – SFE</source>
@@ -10967,7 +11163,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2206677134128552281">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.ts:141</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.ts:150</note>
       </notes>
       <segment>
         <source>Your dashboard is saved.</source>
@@ -10975,7 +11171,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4448067714176156628">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.ts:147</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.ts:156</note>
       </notes>
       <segment>
         <source>The space&apos;s dashboard is saved: accounts without a layout of their own see it.</source>
@@ -10983,7 +11179,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4726855269886064911">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.ts:152</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.ts:161</note>
       </notes>
       <segment>
         <source>Your dashboard follows the space&apos;s again.</source>
@@ -11480,7 +11676,7 @@ Space “Holiday photos”
     <unit id="3410863405254316377">
       <notes>
         <note category="location">src/app/dashboard/widgets/saved-searches-widget.component.ts:65</note>
-        <note category="location">src/app/health/health-page.component.ts:70</note>
+        <note category="location">src/app/health/health-page.component.ts:71</note>
         <note category="location">src/app/library/topbar/search-box.component.ts:104</note>
       </notes>
       <segment>
@@ -11490,7 +11686,7 @@ Space “Holiday photos”
     <unit id="3248938826517484499">
       <notes>
         <note category="location">src/app/dashboard/widgets/saved-searches-widget.component.ts:68</note>
-        <note category="location">src/app/health/health-page.component.ts:73</note>
+        <note category="location">src/app/health/health-page.component.ts:74</note>
         <note category="location">src/app/library/topbar/search-box.component.ts:105</note>
       </notes>
       <segment>
@@ -12532,7 +12728,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5332007597191952376">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:132</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:132,133</note>
       </notes>
       <segment>
         <source>Loading the picture…</source>
@@ -12565,7 +12761,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6500061599200357251">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:188,189</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:189</note>
         <note category="location">src/app/keys/sheet/key-sheet-texts.ts:140</note>
       </notes>
       <segment>
@@ -14852,18 +15048,18 @@ Space “Holiday photos”
     <unit id="2369742814572661392">
       <notes>
         <note category="location">src/app/files/folder-browser.component.html:56,57</note>
-        <note category="location">src/app/files/properties/properties.dialog.html:185,186</note>
-        <note category="location">src/app/formats/archive/archive-view.component.html:96,97</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:185,187</note>
+        <note category="location">src/app/formats/archive/archive-view.component.html:96,98</note>
         <note category="location">src/app/formats/archive/archive-view.component.html:365,366</note>
         <note category="location">src/app/formats/comic/comic-view.component.html:106,107</note>
-        <note category="location">src/app/formats/csv/csv-view.component.html:125,126</note>
+        <note category="location">src/app/formats/csv/csv-view.component.html:125,127</note>
         <note category="location">src/app/formats/epub/epub-view.component.html:71,72</note>
         <note category="location">src/app/formats/flash/flash-view.component.html:78,79</note>
-        <note category="location">src/app/formats/json/json-view.component.html:128,129</note>
-        <note category="location">src/app/formats/markdown/markdown-view.component.html:93,94</note>
+        <note category="location">src/app/formats/json/json-view.component.html:128,130</note>
+        <note category="location">src/app/formats/markdown/markdown-view.component.html:93,95</note>
         <note category="location">src/app/formats/pdf/pdf-view.component.html:170,171</note>
-        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:128,129</note>
-        <note category="location">src/app/formats/text/text-view.component.html:124,125</note>
+        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:128,130</note>
+        <note category="location">src/app/formats/text/text-view.component.html:124,126</note>
         <note category="location">src/app/help/help-page.component.html:80,81</note>
         <note category="location">src/app/library/details/details-panel.component.html:137,138</note>
       </notes>
@@ -14881,7 +15077,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4801329686702933204">
       <notes>
-        <note category="location">src/app/files/folder-browser.component.html:62,63</note>
+        <note category="location">src/app/files/folder-browser.component.html:62,64</note>
       </notes>
       <segment>
         <source>Only the first <ph id="0" equiv="INTERPOLATION" disp="{{ shown }}"/> folders are listed. Open one to go further.</source>
@@ -15386,7 +15582,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7820694099342718786">
       <notes>
-        <note category="location">src/app/files/properties/music-details.component.html:28,29</note>
+        <note category="location">src/app/files/properties/music-details.component.html:28,30</note>
       </notes>
       <segment>
         <source>SFE has found no tags in this file, or no scan has read them yet.</source>
@@ -15501,7 +15697,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5700210081944124059">
       <notes>
-        <note category="location">src/app/files/properties/photo-details.component.html:45,46</note>
+        <note category="location">src/app/files/properties/photo-details.component.html:45,47</note>
       </notes>
       <segment>
         <source>Reading the details…</source>
@@ -15766,7 +15962,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8911059720204770105">
       <notes>
-        <note category="location">src/app/files/properties/properties.dialog.html:18,19</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:19</note>
         <note category="location">src/app/library/location/location.component.ts:46</note>
       </notes>
       <segment>
@@ -16182,7 +16378,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2404870014940106774">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.html:6,7</note>
+        <note category="location">src/app/files/received/received-page.component.html:5,6</note>
       </notes>
       <segment>
         <source>Upload shared files</source>
@@ -16190,8 +16386,8 @@ Space “Holiday photos”
     </unit>
     <unit id="257235341136519375">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.html:11,12</note>
-        <note category="location">src/app/health/health-page.component.html:14,15</note>
+        <note category="location">src/app/files/received/received-page.component.html:10,11</note>
+        <note category="location">src/app/health/health-page.component.html:13,14</note>
       </notes>
       <segment>
         <source>Browse the files of the library, from the top.</source>
@@ -16199,7 +16395,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5976637537518204763">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.html:26,27</note>
+        <note category="location">src/app/files/received/received-page.component.html:25,26</note>
       </notes>
       <segment>
         <source>The shared files could not be kept</source>
@@ -16207,7 +16403,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4535032899171815758">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.html:34,35</note>
+        <note category="location">src/app/files/received/received-page.component.html:33,34</note>
       </notes>
       <segment>
         <source>No shared files</source>
@@ -16215,7 +16411,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8338195483273019144">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.html:42,43</note>
+        <note category="location">src/app/files/received/received-page.component.html:41,42</note>
       </notes>
       <segment>
         <source>To upload them, sign in with an account that can upload files. The files wait on this device until then.</source>
@@ -16223,7 +16419,7 @@ Space “Holiday photos”
     </unit>
     <unit id="984467228723666659">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.html:49,50</note>
+        <note category="location">src/app/files/received/received-page.component.html:48,49</note>
       </notes>
       <segment>
         <source>Your account can&apos;t upload files in this space. An administrator can give you the right to upload files.</source>
@@ -16231,7 +16427,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8556953973716840873">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.html:61,62</note>
+        <note category="location">src/app/files/received/received-page.component.html:60,61</note>
       </notes>
       <segment>
         <source>Open the folder where the files should go, then choose Upload here.</source>
@@ -16239,7 +16435,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8906994999381389814">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.html:75,76</note>
+        <note category="location">src/app/files/received/received-page.component.html:74,75</note>
       </notes>
       <segment>
         <source>Sign in with an account, then come back to this page.</source>
@@ -16247,7 +16443,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7217625262069470690">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.html:85,86</note>
+        <note category="location">src/app/files/received/received-page.component.html:84,85</note>
       </notes>
       <segment>
         <source>Forget the shared files without uploading them.</source>
@@ -16255,7 +16451,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8450932567850178694">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.html:96,97</note>
+        <note category="location">src/app/files/received/received-page.component.html:95,96</note>
       </notes>
       <segment>
         <source>Upload the files into “<ph id="0" equiv="INTERPOLATION" disp="{{ targetName() }}"/>”. The folder opens and shows how the upload goes.</source>
@@ -16263,7 +16459,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7937799793493920432">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.html:101,102</note>
+        <note category="location">src/app/files/received/received-page.component.html:100,101</note>
       </notes>
       <segment>
         <source>Upload here</source>
@@ -16271,7 +16467,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3588802889811695334">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.ts:48,49</note>
+        <note category="location">src/app/files/received/received-page.component.ts:49,50</note>
       </notes>
       <segment>
         <source>SFE could not keep the shared files on this device, maybe because they are too large. Open a folder in SFE and use its Upload button instead.</source>
@@ -16279,7 +16475,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3178420904727403645">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.ts:50,51</note>
+        <note category="location">src/app/files/received/received-page.component.ts:51,52</note>
       </notes>
       <segment>
         <source>No files are waiting to be uploaded. To send files to SFE, share them from another app on your phone and choose SFE.</source>
@@ -16287,7 +16483,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5878890167760319920">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.ts:57,58</note>
+        <note category="location">src/app/files/received/received-page.component.ts:58,59</note>
       </notes>
       <segment>
         <source>{count, plural, one {You shared one file with SFE (<ph id="0" equiv="size"/>).} other {You shared # files with SFE (<ph id="1" equiv="size"/>).}}</source>
@@ -16295,7 +16491,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2192414482748475566">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.ts:64</note>
+        <note category="location">src/app/files/received/received-page.component.ts:65</note>
       </notes>
       <segment>
         <source>Open a folder.</source>
@@ -16303,7 +16499,7 @@ Space “Holiday photos”
     </unit>
     <unit id="647966888217347656">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.ts:67</note>
+        <note category="location">src/app/files/received/received-page.component.ts:68</note>
       </notes>
       <segment>
         <source>You can&apos;t upload files into this folder. Open another one.</source>
@@ -16311,7 +16507,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2066668522449564660">
       <notes>
-        <note category="location">src/app/files/received/received-page.component.ts:72</note>
+        <note category="location">src/app/files/received/received-page.component.ts:73</note>
       </notes>
       <segment>
         <source>Upload shared files – SFE</source>
@@ -16859,7 +17055,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1928052326218550835">
       <notes>
-        <note category="location">src/app/files/transfers/transfer.dialog.html:25,26</note>
+        <note category="location">src/app/files/transfers/transfer.dialog.html:25,27</note>
       </notes>
       <segment>
         <source>Their tags go with them.</source>
@@ -17501,7 +17697,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3929694017425683200">
       <notes>
-        <note category="location">src/app/formats/archive/archive-texts.ts:48</note>
+        <note category="location">src/app/formats/archive/archive-texts.ts:48,49</note>
       </notes>
       <segment>
         <source>{read, plural, =0 {Reading the list of entries…} other {Reading the list of entries… {read, number} so far.}}</source>
@@ -17910,7 +18106,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6641316732085362970">
       <notes>
-        <note category="location">src/app/formats/archive/archive-view.component.html:172,173</note>
+        <note category="location">src/app/formats/archive/archive-view.component.html:172,174</note>
       </notes>
       <segment>
         <source>This folder is empty.</source>
@@ -18275,7 +18471,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/formats/comic/comic-view.component.html:64</note>
         <note category="location">src/app/formats/epub/epub-view.component.html:37</note>
-        <note category="location">src/app/library/topbar/topbar.component.html:30</note>
+        <note category="location">src/app/library/topbar/topbar.component.html:29</note>
       </notes>
       <segment>
         <source>Layout</source>
@@ -19596,10 +19792,10 @@ Space “Holiday photos”
     <unit id="5320007980265950916">
       <notes>
         <note category="location">src/app/formats/markdown/markdown-texts.ts:29</note>
-        <note category="location">src/app/formats/markdown/markdown-view.component.html:41,42</note>
+        <note category="location">src/app/formats/markdown/markdown-view.component.html:42</note>
         <note category="location">src/app/formats/markdown/markdown-view.component.html:110</note>
         <note category="location">src/app/formats/pdf/pdf-texts.ts:55</note>
-        <note category="location">src/app/formats/pdf/pdf-view.component.html:110,111</note>
+        <note category="location">src/app/formats/pdf/pdf-view.component.html:111</note>
         <note category="location">src/app/formats/pdf/pdf-view.component.html:204</note>
       </notes>
       <segment>
@@ -19818,7 +20014,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6766426644752531343">
       <notes>
-        <note category="location">src/app/formats/office/spreadsheet-view.component.html:3,4</note>
+        <note category="location">src/app/formats/office/spreadsheet-view.component.html:3,5</note>
       </notes>
       <segment>
         <source>Opening the spreadsheet…</source>
@@ -19842,7 +20038,7 @@ Space “Holiday photos”
     </unit>
     <unit id="9198082646081610272">
       <notes>
-        <note category="location">src/app/formats/office/spreadsheet-view.component.html:22,23</note>
+        <note category="location">src/app/formats/office/spreadsheet-view.component.html:23</note>
       </notes>
       <segment>
         <source>Sheets</source>
@@ -20027,8 +20223,8 @@ Space “Holiday photos”
     </unit>
     <unit id="7774873943331135334">
       <notes>
-        <note category="location">src/app/formats/pdf/pdf-view.component.html:65,66</note>
-        <note category="location">src/app/formats/reading/reading-panel.component.html:50,51</note>
+        <note category="location">src/app/formats/pdf/pdf-view.component.html:66</note>
+        <note category="location">src/app/formats/reading/reading-panel.component.html:51</note>
       </notes>
       <segment>
         <source>Smaller</source>
@@ -21569,7 +21765,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5519250633997517497">
       <notes>
-        <note category="location">src/app/health/health-page.component.html:9,10</note>
+        <note category="location">src/app/health/health-page.component.html:8,9</note>
         <note category="location">src/app/library/topbar/main-menu-list.component.html:147</note>
         <note category="location">src/app/library/topbar/search-help.dialog.ts:120</note>
       </notes>
@@ -21579,7 +21775,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2223206536915426481">
       <notes>
-        <note category="location">src/app/health/health-page.component.html:24,25</note>
+        <note category="location">src/app/health/health-page.component.html:23,25</note>
       </notes>
       <segment>
         <source>These searches find files that often need tidying. Open one to see its files: there you can select them and move them to the trash, or rename them. The numbers come from the index, so a scan brings them up to date.</source>
@@ -21587,7 +21783,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6200735385075049557">
       <notes>
-        <note category="location">src/app/health/health-page.component.html:35,36</note>
+        <note category="location">src/app/health/health-page.component.html:34,35</note>
       </notes>
       <segment>
         <source>Not counted</source>
@@ -21595,7 +21791,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7735501310561859236">
       <notes>
-        <note category="location">src/app/health/health-page.component.html:54,58</note>
+        <note category="location">src/app/health/health-page.component.html:53,57</note>
       </notes>
       <segment>
         <source>Identical files are listed by <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/admin&quot; [queryParams]=&quot;{ section: &apos;tracking&apos;, page: &apos;duplicates&apos; }&quot;
@@ -21605,7 +21801,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5909110380586862863">
       <notes>
-        <note category="location">src/app/health/health-page.component.html:63,64</note>
+        <note category="location">src/app/health/health-page.component.html:62,63</note>
       </notes>
       <segment>
         <source>You can&apos;t search this space</source>
@@ -21613,7 +21809,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5248927213369384389">
       <notes>
-        <note category="location">src/app/health/health-page.component.html:65,66</note>
+        <note category="location">src/app/health/health-page.component.html:64,65</note>
       </notes>
       <segment>
         <source>Library health is made of searches, and your account isn&apos;t allowed to search.</source>
@@ -21621,7 +21817,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4010620539554957648">
       <notes>
-        <note category="location">src/app/health/health-page.component.ts:52</note>
+        <note category="location">src/app/health/health-page.component.ts:53</note>
       </notes>
       <segment>
         <source>Library health – SFE</source>
@@ -21789,7 +21985,7 @@ Space “Holiday photos”
     <unit id="6814295386768519176">
       <notes>
         <note category="location">src/app/keys/sheet/key-sheet-texts.ts:20</note>
-        <note category="location">src/app/library/topbar/topbar.component.ts:25</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:26</note>
         <note category="description">keys of the timeline view</note>
       </notes>
       <segment>
@@ -22654,9 +22850,9 @@ Space “Holiday photos”
     </unit>
     <unit id="5028777105388019087">
       <notes>
-        <note category="location">src/app/library/details/details-frame.component.ts:19,20</note>
-        <note category="location">src/app/library/topbar/topbar.component.html:49,50</note>
-        <note category="location">src/app/tasks/tasks-section.component.html:58,59</note>
+        <note category="location">src/app/library/details/details-frame.component.ts:20</note>
+        <note category="location">src/app/library/topbar/topbar.component.html:49</note>
+        <note category="location">src/app/tasks/tasks-section.component.html:59</note>
       </notes>
       <segment>
         <source>Details</source>
@@ -22688,7 +22884,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3724287951035551863">
       <notes>
-        <note category="location">src/app/library/details/details-panel.component.html:28,29</note>
+        <note category="location">src/app/library/details/details-panel.component.html:28,30</note>
       </notes>
       <segment>
         <source>Select a file or a folder to see its details here.</source>
@@ -25566,7 +25762,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4535813184025517904">
       <notes>
-        <note category="location">src/app/library/scan/remove-from-index.dialog.html:42,43</note>
+        <note category="location">src/app/library/scan/remove-from-index.dialog.html:42,44</note>
       </notes>
       <segment>
         <source>Counting what the index holds…</source>
@@ -25720,7 +25916,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1536087519743707362">
       <notes>
-        <note category="location">src/app/library/scan/scan-panel.component.ts:51,52</note>
+        <note category="location">src/app/library/scan/scan-panel.component.ts:52</note>
       </notes>
       <segment>
         <source>Dismiss</source>
@@ -26992,7 +27188,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4163272119298020373">
       <notes>
-        <note category="location">src/app/library/search-filters/search-filters.dialog.html:3,4</note>
+        <note category="location">src/app/library/search-filters/search-filters.dialog.html:4</note>
         <note category="location">src/app/library/topbar/search-box.component.html:63</note>
       </notes>
       <segment>
@@ -29003,7 +29199,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3982403428275430291">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.html:5,6</note>
+        <note category="location">src/app/library/topbar/topbar.component.html:6</note>
         <note category="location">src/app/settings/tabs/library-settings.ts:123</note>
         <note category="description">the panel of quick links and tags</note>
       </notes>
@@ -29013,7 +29209,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5737287568482767307">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:14</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:15</note>
       </notes>
       <segment>
         <source>Grid</source>
@@ -29021,7 +29217,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1549475824949822616">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:14</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:15</note>
       </notes>
       <segment>
         <source>Show the items as a grid of tiles.</source>
@@ -29029,7 +29225,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7906458871395232033">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:15</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:16</note>
         <note category="location">src/app/share/share-page.component.html:93</note>
       </notes>
       <segment>
@@ -29038,7 +29234,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7723337699857422596">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:15</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:16</note>
       </notes>
       <segment>
         <source>Show the items as a list, one per line.</source>
@@ -29046,7 +29242,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7774389819688766923">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:19</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:20</note>
       </notes>
       <segment>
         <source>One per row</source>
@@ -29054,7 +29250,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4075763914308719155">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:20</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:21</note>
       </notes>
       <segment>
         <source>Show one item per row, with large previews.</source>
@@ -29062,7 +29258,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4224410782257255347">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:26</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:27</note>
       </notes>
       <segment>
         <source>Show the pictures and videos of this folder and its subfolders by the date they were taken.</source>
@@ -29070,7 +29266,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="732713143617662315">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:59</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:61</note>
       </notes>
       <segment>
         <source>Hide the sidebar: quick links and tags.</source>
@@ -29078,7 +29274,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3092327461922072876">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:60</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:62</note>
       </notes>
       <segment>
         <source>Show the sidebar: quick links and tags.</source>
@@ -29086,7 +29282,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4267719550174547336">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:61</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:63</note>
       </notes>
       <segment>
         <source>Hide the details panel (I).</source>
@@ -29094,7 +29290,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4337044763033695557">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:62</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:64</note>
       </notes>
       <segment>
         <source>Show the details of the selected item in a panel on the right (I).</source>
@@ -29158,7 +29354,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6348993545995904615">
       <notes>
-        <note category="location">src/app/library/viewer/slideshow/slideshow.component.html:57,58</note>
+        <note category="location">src/app/library/viewer/slideshow/slideshow.component.html:58</note>
         <note category="location">src/app/player/mini/mini-player-texts.ts:11</note>
       </notes>
       <segment>
@@ -29952,7 +30148,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="182273484435298830">
       <notes>
-        <note category="location">src/app/migration/migration-page.component.ts:56</note>
+        <note category="location">src/app/migration/migration-page.component.ts:57</note>
       </notes>
       <segment>
         <source>Update – SFE</source>
@@ -29960,7 +30156,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3572187426648753019">
       <notes>
-        <note category="location">src/app/migration/migration-page.component.ts:90,91</note>
+        <note category="location">src/app/migration/migration-page.component.ts:91,92</note>
       </notes>
       <segment>
         <source>Update the databases and settings to SFE <ph id="0" equiv="version" disp="info.appVersion"/>? Earlier versions cannot use them afterwards: this cannot be undone.</source>
@@ -30694,7 +30890,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5976246476060608940">
       <notes>
-        <note category="location">src/app/player/player-page.component.html:45</note>
+        <note category="location">src/app/player/player-page.component.html:45,46</note>
       </notes>
       <segment>
         <source>No video to play: the address doesn&apos;t name one.</source>
@@ -31788,7 +31984,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="859441694065520011">
       <notes>
-        <note category="location">src/app/settings/tabs/appearance-settings.ts:47</note>
+        <note category="location">src/app/settings/tabs/appearance-settings.ts:47,48</note>
       </notes>
       <segment>
         <source>Changes apply as soon as you save them, for everyone using this space (on the server&apos;s settings: every space). A setting locked above says why it can&apos;t change here. The library&apos;s folder, the cache folder, the database, ffmpeg and the server&apos;s commands are set in the server&apos;s configuration file.</source>
@@ -31914,6 +32110,62 @@ The search index is updated in the background. This can take a while on large fo
         <source>Scripts, code, logs, configuration and data files.</source>
       </segment>
     </unit>
+    <unit id="4640797918468077375">
+      <notes>
+        <note category="location">src/app/settings/tabs/branding-settings.ts:12</note>
+      </notes>
+      <segment>
+        <source>These settings change how SFE presents itself to everyone who opens it, on the sign-in page too. They are the whole server&apos;s settings.</source>
+      </segment>
+    </unit>
+    <unit id="5406753464375697776">
+      <notes>
+        <note category="location">src/app/settings/tabs/branding-settings.ts:16</note>
+      </notes>
+      <segment>
+        <source>Name and colour</source>
+      </segment>
+    </unit>
+    <unit id="8494710316822727375">
+      <notes>
+        <note category="location">src/app/settings/tabs/branding-settings.ts:20</note>
+      </notes>
+      <segment>
+        <source>Server name</source>
+      </segment>
+    </unit>
+    <unit id="6422264147609271683">
+      <notes>
+        <note category="location">src/app/settings/tabs/branding-settings.ts:23</note>
+      </notes>
+      <segment>
+        <source>The name that the top bar, the sign-in page and the browser&apos;s tab show instead of SFE. Leave it empty to show SFE.</source>
+      </segment>
+    </unit>
+    <unit id="3781526525381408617">
+      <notes>
+        <note category="location">src/app/settings/tabs/branding-settings.ts:25</note>
+      </notes>
+      <segment>
+        <source>The name can have up to 40 characters, on one line. It is shown as plain text.</source>
+      </segment>
+    </unit>
+    <unit id="8484580487638158831">
+      <notes>
+        <note category="location">src/app/settings/tabs/branding-settings.ts:32</note>
+      </notes>
+      <segment>
+        <source>The colour of buttons, links and selected items, written as # and six digits. Leave it empty to use SFE&apos;s amber.</source>
+      </segment>
+    </unit>
+    <unit id="4129599691535560100">
+      <notes>
+        <note category="location">src/app/settings/tabs/branding-settings.ts:34</note>
+      </notes>
+      <segment>
+        <source>The colour must stand out from the background of both themes. When it doesn&apos;t, SFE uses a lighter shade of it on the dark theme, or a darker shade on the light theme. The preview below the settings shows the shade of each theme.</source>
+      </segment>
+    </unit>
     <unit id="4810161381204686182">
       <notes>
         <note category="location">src/app/settings/tabs/browsing-settings.ts:8</note>
@@ -32006,7 +32258,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4029077668297072219">
       <notes>
-        <note category="location">src/app/settings/tabs/browsing-settings.ts:56</note>
+        <note category="location">src/app/settings/tabs/browsing-settings.ts:56,57</note>
       </notes>
       <segment>
         <source>Home folder opens the top of the library when there is none, or when it is not there. Links to a folder or a search still open it. The dashboard is always in the ⋮ menu.</source>
@@ -34753,7 +35005,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4132100578515590852">
       <notes>
-        <note category="location">src/app/settings/tabs/system-settings.ts:10</note>
+        <note category="location">src/app/settings/tabs/system-settings.ts:10,11</note>
       </notes>
       <segment>
         <source>Scans, trickplay, similar-video comparisons and thumbnails run in the background. The other tabs show what runs, when each task runs next, the schedules that start them, and the log of every run.</source>
@@ -35546,7 +35798,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7796567849438802823">
       <notes>
-        <note category="location">src/app/shared/qr/phone-link.component.html:4,7</note>
+        <note category="location">src/app/shared/qr/phone-link.component.html:4,8</note>
       </notes>
       <segment>
         <source>SFE is in Local mode, so it answers this computer only and a phone can&apos;t open it. To open SFE on a phone, switch to External mode on the <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/admin&quot; [queryParams]=&quot;installation&quot; [state]=&quot;state()&quot;&gt;" dispEnd="&lt;/a&gt;">Installation page</pc>.</source>
@@ -35837,7 +36089,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5232656146377298472">
       <notes>
-        <note category="location">src/app/sharing/share-list.component.html:5,7</note>
+        <note category="location">src/app/sharing/share-list.component.html:5,8</note>
       </notes>
       <segment>
         <source>Every link that the accounts of this space made for people without an account. You can end any of them.</source>
@@ -35853,7 +36105,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1290827997742847854">
       <notes>
-        <note category="location">src/app/sharing/share-list.component.html:14,17</note>
+        <note category="location">src/app/sharing/share-list.component.html:14,18</note>
       </notes>
       <segment>
         <source>Public links are off in this space, so nobody can make one, and the links below don&apos;t work. You can turn them on in the <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/admin&quot; [queryParams]=&quot;shareSettings&quot;&gt;" dispEnd="&lt;/a&gt;">public link settings</pc>. When they are on again, the links that haven&apos;t ended work again.</source>
@@ -36093,7 +36345,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4130764569912562373">
       <notes>
-        <note category="location">src/app/sharing/share.dialog.html:7,8</note>
+        <note category="location">src/app/sharing/share.dialog.html:7,9</note>
       </notes>
       <segment>
         <source>Send this link to the people who should see “<ph id="0" equiv="INTERPOLATION" disp="{{ name() }}"/>”. Anyone who has the link can open it, without an account.</source>
@@ -36705,7 +36957,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="5433782699501161466">
       <notes>
         <note category="location">src/app/sync/sync-jobs.component.html:110,111</note>
-        <note category="location">src/app/tasks/tasks-section.component.html:52,53</note>
+        <note category="location">src/app/tasks/tasks-section.component.html:52,54</note>
       </notes>
       <segment>
         <source>Schedule</source>
@@ -37567,7 +37819,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4814329589896276937">
       <notes>
-        <note category="location">src/app/tags/scope-tags.dialog.html:101,102</note>
+        <note category="location">src/app/tags/scope-tags.dialog.html:101,103</note>
       </notes>
       <segment>
         <source>Every file put into <ph id="0" equiv="INTERPOLATION" disp="{{ folderName() }}"/> or its sub-folders gets them: scanned, created, uploaded, copied or moved there.</source>
@@ -38233,7 +38485,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8990769651805334695">
       <notes>
-        <note category="location">src/app/tasks/schedule-form.component.html:92,93</note>
+        <note category="location">src/app/tasks/schedule-form.component.html:92,94</note>
         <note category="location">src/app/tasks/schedule-form.component.html:110,111</note>
         <note category="location">src/app/tasks/tasks-section.component.html:164,165</note>
         <note category="location">src/app/webhooks/webhook-texts.ts:24</note>
@@ -39554,7 +39806,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8301520753115794176">
       <notes>
-        <note category="location">src/app/tokens/token-create.component.html:172,173</note>
+        <note category="location">src/app/tokens/token-create.component.html:172,174</note>
       </notes>
       <segment>
         <source>How to connect</source>
@@ -41609,7 +41861,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3819995545367052025">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection-app.step.ts:14,15</note>
+        <note category="location">src/app/wizards/add-connection/add-connection-app.step.ts:14,16</note>
       </notes>
       <segment>
         <source>Register an app for SFE at <ph id="0" equiv="INTERPOLATION" disp="{{ wizard.draft().kindName }}"/> first; the return address to give it is on the Providers page. Its settings are saved for the whole server when you finish.</source>
@@ -41666,7 +41918,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="9016426082612921920">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection-sign-in.step.html:20,21</note>
+        <note category="location">src/app/wizards/add-connection/add-connection-sign-in.step.html:20,22</note>
       </notes>
       <segment>
         <source>Finish takes you to <ph id="0" equiv="INTERPOLATION" disp="{{ kindName() }}"/>: sign in there and allow access, then you come back here and the connection is made.</source>
@@ -41674,7 +41926,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="814837778616542415">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection-sign-in.step.html:24,25</note>
+        <note category="location">src/app/wizards/add-connection/add-connection-sign-in.step.html:24,26</note>
       </notes>
       <segment>
         <source>Open the sign-in page of <ph id="0" equiv="INTERPOLATION" disp="{{ kindName() }}"/>, sign in and allow access, then paste here the code it shows.</source>

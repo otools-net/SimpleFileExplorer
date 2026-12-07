@@ -414,6 +414,11 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
   doesn't always navigate; a tile tap sometimes doesn't open the viewer (models, design, office); `harness.spec.ts:38`
   on iPhone and landscape; WebKit logs "ResizeObserver loop completed…" as a console error now and then.
 
+- [ ] **.NET flake: `SearchSuggestionTests.OutOfTimeGivesWhatWasFoundAndAnUnknownFolderNothing`** fails when its class
+  runs as a whole (also on an unchanged checkout), passes alone (found by E10, 2026-12-07).
+- [ ] **e2e `pages.spec.ts:18` [landscape]**: the help page's `a.help-name` tap target is 56×20 (failed twice; not
+  confirmed on a build before E10).
+
 ## Done
 
 (Steps move here as one line each when the feature is finished.)

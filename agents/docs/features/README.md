@@ -31,6 +31,7 @@ Access, accounts, server:
 | [installation-page](installation-page.md) | root, Urls, ffmpeg, https only from the web | `Maintenance/InstallationSettings` |
 | [exposure-check](exposure-check.md) | how the server is exposed to the internet | `ExposureCheck`, `UnannouncedProxy`, `admin/exposure/` |
 | [health-and-metrics](health-and-metrics.md) | `/health/live` and `/health/ready`, the `--health` probe and Docker `HEALTHCHECK`, the optional Prometheus `/metrics` page | `Monitoring/`, `ReadinessCheck`, `MetricsReport` |
+| [branding](branding.md) | the server's name, logo, accent colour (shades per theme, before first paint) and sign-in picture | `AccentShades`, `BrandingEndpoints`, `core/branding/` |
 | [server-modes](server-modes.md) | Local / External mode | `ServerModes`, `RequestGuard`, `core/server-modes.ts` |
 | [update-migration](update-migration.md) | version check and update page after an upgrade | `MigrationCoordinator`, `app/migration/` |
 | [backups](backups.md) | backup zip, download links | `BackupSources`, `Core/Backup/` |
