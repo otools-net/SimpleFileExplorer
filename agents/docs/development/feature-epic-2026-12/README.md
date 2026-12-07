@@ -96,6 +96,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 |---|---|---|---|---|
 | 0 | ~~QW3.6 favourites that last~~ done | 01 | index | QW3.5 |
 | 0 | ~~Fixes: initial bundle back under its warning~~ done | 01 | – | |
+| 0 | Fix: Administrators get the write rights (a `since:` revision), then line endings | 01 | accounts | C3 merged (its right's revision) |
 | 0 | ~~Fixes: e2e flakes, `postgres-check/run.sh`, `NG0750`~~ done (2026-12-07 batch: worktree e2e ports, flakes, rename race, kept-files count, scenes) | 01 | – | |
 | 1 | ~~A1.0–A1.5 public shares~~ done | 02 | accounts | fixes |
 | 1 | ~~F1.0–F1.4 WebDAV server~~ done | 03 | – | fixes |
@@ -200,10 +201,16 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 - 2026-12-07 (owner): **B6 local machine learning is not built.** E9: no second language yet.
 - 2026-12-07 (owner): this repository's own git config sets `user.email = dev@otools.net` (the global one is
   personal); `-c user.email=…` on commits is no longer needed.
+- **Administrators get the write rights by default** (owner, 2026-12-07): `files.upload` and the other write rights
+  of `LibraryRights.cs` go to the built-in Administrators group, given to existing installs by a `since:` revision
+  (the next free one after C3's). Fix step in [01-quick-wins](01-quick-wins.md); user docs that say "no group has
+  them" change with it.
+- **Line endings** (owner, 2026-12-07): `* text=auto eol=lf` at the top of `.gitattributes` and the working copies
+  renormalised, once the batch running on 2026-12-07 is merged (Git for Windows' `core.autocrlf=true` wrote CRLF on
+  every checkout: noise in baselines, `measure.mjs`, generated files).
+- **No WebDAV client-checks step** (owner, 2026-12-07): litmus, Linux clients in Docker, `net use` and request
+  replays are not added; the untried apps stay marked in the user guide.
 
 ## Open questions (for the owner)
 
-- **Administrators and the write rights** (2026-12-07): no built-in group gets `files.upload` or the other write
-  rights (`LibraryRights.cs`, as the user docs say), so a new member of Administrators can't upload until a space
-  administrator gives the right. Should Administrators get the write rights by default? (Existing installs would get
-  them through a `since:` revision.)
+None open.
