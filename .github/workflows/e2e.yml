@@ -1,12 +1,13 @@
 # End-to-end tests on phone-sized browsers (tests/e2e/README.md, agents/docs/development/testing-e2e.md):
-# - a push to edge runs the quick set (@smoke and the reported bugs) on the Android and iPhone devices;
+# - a push to any other branch runs the quick set (@smoke and the reported bugs) on the Android and iPhone devices;
 # - a push to main, and "Run workflow" (Actions tab), run everything on every device.
+# Both have ffmpeg: without it SFE makes no thumbnails, and the share specs of the quick set wait for pictures.
 # The report, traces and videos of failures are kept as the run's artifact.
 name: End-to-end tests
 
 on:
   push:
-    branches: [edge, main]
+    branches: [edge, main, pre-release, 'feature/**']
   workflow_dispatch:
 
 concurrency:
@@ -44,18 +45,17 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium webkit
 
-      - name: Quick set (edge)
-        if: github.ref == 'refs/heads/edge'
+      # Thumbnails and the @ffmpeg specs (hold-to-preview, conversion) find it on the PATH (tests/e2e/paths.ts).
+      - name: ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - name: Quick set
+        if: github.ref != 'refs/heads/main' && github.event_name == 'push'
         working-directory: tests/e2e
         run: npm run e2e:quick
 
-      # The @ffmpeg specs (hold-to-preview, conversion) find it on the PATH (tests/e2e/paths.ts).
-      - name: ffmpeg
-        if: github.ref != 'refs/heads/edge'
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
-
       - name: Everything
-        if: github.ref != 'refs/heads/edge'
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         working-directory: tests/e2e
         run: npm run e2e
 

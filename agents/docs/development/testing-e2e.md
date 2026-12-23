@@ -137,7 +137,8 @@ emulation can't see is checked on real phones by hand ([below](#by-hand-on-real-
   read `.toast` and failed). Specs that tap and check no toast still call `quietToasts` in a `beforeEach`.
 - ffmpeg (`@ffmpeg` specs): `paths.ts` finds it once (`SFE_E2E_FFMPEG`, else `SFE_TEST_FFMPEG`, else `ffmpeg` on the
   PATH); the config sets `SFE_E2E_FFMPEG` for the server and the workers. With it the server gets `FfmpegPath` and
-  trickplay of `Videos/Timelapses` only (1 s frames); without it the specs skip. CI installs it for the full runs.
+  trickplay of `Videos/Timelapses` only (1 s frames); without it the specs skip. CI installs it for every run: without
+  it the server makes no thumbnails, and the quick set's share specs wait for pictures that never load (v2.1.0-rc.1).
 - WebKit on Windows plays no WebM and no MP3 (an iPhone plays MP3): video and audio specs skip there when the app shows
   its "can't play" message.
 - `@a11y` (`a11y.spec.ts`): axe-core's WCAG 2.2 A/AA rules on the main screens, once per run (android); serious and
@@ -178,7 +179,8 @@ emulation can't see is checked on real phones by hand ([below](#by-hand-on-real-
 ## Running it in the work
 
 - How long the quick set and the whole suite take on the machine at hand: `agents/local-machine-rules.md`.
-- CI: `.github/workflows/e2e.yml`, the quick set on pushes to `edge`, everything on `main` and by hand; failures keep
+- CI: `.github/workflows/e2e.yml`, the quick set on pushes to `edge`, `pre-release` and `feature/**`, everything on
+  `main` and by hand; failures keep
   the report, traces and app log as the run's artifact. CI retries a failed test once (`retries` in the config).
   `runner.temp` can't be used in a job's `env:` (GitHub refuses the whole file): the work folder is set by a step
   writing to `$GITHUB_ENV`; `${{ runner.temp }}` is fine in a step's `with:`.

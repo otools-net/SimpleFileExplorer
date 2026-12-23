@@ -1,13 +1,13 @@
 # The readability checks (agents/docs/development/readability.md): layout, code style, lint and sizes, so that the
 # code stays within its rules without anyone running them by hand.
-# - a push to edge, and a pull request: every check;
+# - a push to edge, pre-release or a feature/ branch, and a pull request: every check;
 # - "Run workflow" (Actions tab): the same on the branch chosen.
 # The tests run elsewhere (docker-image.yml, e2e.yml).
 name: Checks
 
 on:
   push:
-    branches: [edge]
+    branches: [edge, pre-release, 'feature/**']
   pull_request:
   workflow_dispatch:
 

@@ -2,7 +2,7 @@
 # NuGet packages of the solution, transitive ones included, and the web client's npm packages that end up in the app
 # (dev tools left out). A finding fails the run, which GitHub tells the repository's owner by e-mail.
 # - weekly (Monday morning): a hole found in a package already used;
-# - a push to edge: a package just added or updated;
+# - a push to edge, pre-release or a feature/ branch: a package just added or updated;
 # - "Run workflow" (Actions tab).
 name: Dependencies
 
@@ -10,7 +10,7 @@ on:
   schedule:
     - cron: '17 5 * * 1'
   push:
-    branches: [edge]
+    branches: [edge, pre-release, 'feature/**']
   workflow_dispatch:
 
 concurrency:

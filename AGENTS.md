@@ -36,6 +36,8 @@ photo/video/audio, index, search, tag, find duplicates and similar videos), with
 - **Version + changelog:** each commit on `edge` adds its lines under `## Unreleased` in `CHANGELOG.md`; the version
   is bumped only when `edge` is merged into `main` (patch for fixes only, minor for a feature); none for
   docs/tests/build only ([versioning-and-changelog](agents/docs/development/versioning-and-changelog.md)).
+- **Before a push or a tag:** `node agents/tools/checks/run.mjs` passes (the workflows' format, lint, size, build and
+  advisory checks, on any branch) ([checks tool](agents/tools/checks/README.md)).
 - **Tests** come with every feature and fix; not done until `dotnet test` and `npm test` pass
   ([testing](agents/docs/development/testing.md)); run them with `node agents/tools/tests/run.mjs [dotnet|web|e2e]`,
   which names the failed tests on the first run (never `dotnet test | tail`) ([tests tool](agents/tools/tests/README.md));

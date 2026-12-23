@@ -28,6 +28,11 @@ from `## Unreleased`). The release after it adds its own section (`## 2.0.0`) wi
 pre-release's section kept: `SemanticVersion` orders them (`rc.9` < `rc.10` < the release), so the update page shows
 an install on 1.x both, and one on the pre-release only what came after.
 
+**Before every push and tag**, `node agents/tools/checks/run.mjs` passes: it runs what the workflows `checks.yml`
+and `dependencies.yml` run ([checks tool](../../tools/checks/README.md)). v2.1.0-rc.1 was tagged after 331 commits made
+on `pre-release`, where no workflow ran, and failed all three workflows at once; they now run on `pre-release` and
+`feature/**` too.
+
 **Before a version bump or a tag**, the whole .NET suite passes on Linux in WSL too (owner's rule, 2026-11-30: CI
 runs on Linux, and 1.87.0 failed there with two tests passing on Windows): [linux-tests](../../tools/linux-tests/README.md)
 without `SFE_TEST_FILTER`, a long run, so in the background with its progress reported
