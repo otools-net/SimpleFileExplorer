@@ -42,10 +42,10 @@ tag**), **Remove from this file** (right `tags.assign`) and **Edit the tag…** 
 Tick their checkboxes (top-left of a tile or folder card, first column of the list, over a folder's icon in a line).
 Shift-click selects a range, <kbd>Ctrl</kbd>+<kbd>A</kbd> every file and folder loaded, <kbd>Esc</kbd> clears; the
 keyboard selects too ([Moving around](browsing.md#moving-around)). While something is selected, clicking a file or
-folder selects it instead of opening it. The bar at the bottom says how many folders and files are selected, with
-**Select all**, **Quick links** (adds them to your [quick links](browsing.md#quick-links)), **Rename** when one item is
-selected and you [may rename](managing-files.md#rename), and **Tags** (for the files: selected folders are left out;
-to tag a whole folder, use its tag button).
+folder selects it instead of opening it. The coloured bar at the bottom says how many folders and files are selected.
+Its **⋯** button has **Select all**, **Tags** (for the files: selected folders are left out; to tag a whole folder,
+use **Tag its files…** in its menu), **Add to quick links** (adds them to your
+[quick links](browsing.md#quick-links)) and **Rename** when you [may rename](managing-files.md#rename).
 
 With a mouse, you can also draw a rectangle around the items. Press the mouse button on an empty part of the
 listing, between or around the tiles, and drag. Every item that the rectangle touches is selected, and the selection

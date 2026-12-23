@@ -34,21 +34,16 @@ async function waitForIndex(page: Page, folder: string): Promise<void> {
         .toBe('2 months, 3 undated');
 }
 
-/**
- * Presses the layout buttons until the timeline is on: the Timeline button where it shows, else the one shown (a
- * phone shows only the active one, and each press moves on to the next layout).
- */
+/** Chooses the timeline in the top bar's View panel, then closes the panel. */
 async function showTimeline(page: Page, isMobile = true): Promise<void> {
-    const timeline = page.locator('.segmented button[aria-label="Timeline"]');
-    const active = page.locator('.segmented button[aria-pressed="true"]');
-    for (let presses = 0; presses < 4 && (await timeline.getAttribute('aria-pressed')) !== 'true'; presses++) {
-        const before = await active.getAttribute('aria-label');
-        const target = (await timeline.isVisible()) ? timeline : active;
-        if (isMobile) await target.tap();
-        else await target.click(); // mouse: the desktop project has no touch screen
-        await expect(active).not.toHaveAttribute('aria-label', before ?? '');
-    }
-    await expect(timeline).toHaveAttribute('aria-pressed', 'true');
+    const press = async (selector: string) => {
+        if (isMobile) await page.locator(selector).tap();
+        else await page.locator(selector).click(); // mouse: the desktop project has no touch screen
+    };
+    await press('.view-button');
+    await press('.view-layout[data-view="timeline"]');
+    await expect(page.locator('.view-layout[data-view="timeline"]')).toHaveAttribute('aria-pressed', 'true');
+    await press('.view-button');
     await expect(page.locator('sfe-timeline')).toBeVisible();
 }
 

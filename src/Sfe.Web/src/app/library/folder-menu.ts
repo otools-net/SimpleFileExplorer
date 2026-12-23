@@ -96,6 +96,16 @@ export class FolderMenu {
         };
     }
 
+    /** The folder header's "+ New" menu: what the folder menu offers to make or upload here. */
+    newTarget(): MenuTarget {
+        return {
+            kind: 'background',
+            key: 'newInFolder',
+            name: $localize`New`,
+            entries: () => this.onDisk(this.newEntries()),
+        };
+    }
+
     /** See FolderLinkMenu.linkTarget. */
     linkTarget(path: string): MenuTarget {
         return this.links.linkTarget(path);
@@ -213,7 +223,7 @@ in this browser.`,
             {
                 id: 'keepOrder',
                 label: $localize`Keep this order for this folder`,
-                icon: 'sort-keep',
+                icon: 'bookmark',
                 title: kept
                     ? $localize`This folder keeps its own order. Choose it again to list the folder in the order of \
 the other folders.`
@@ -330,7 +340,7 @@ for everyone using this space.`,
     }
 
     /** Making something in the folder listed: New folder…, New file…, uploads. */
-    private newEntries(): MenuEntry[] {
+    newEntries(): MenuEntry[] {
         const entries: MenuEntry[] = [];
         if (this.canCreateFolder())
             entries.push({

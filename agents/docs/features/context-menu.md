@@ -74,12 +74,15 @@ Code: `src/Sfe.Web/src/app/menus/context-menu.ts` (`ContextMenu`, `MenuTarget`, 
 - `MenuEntry.group`: a line (`.item-menu-divider`, `role="separator"`) between two entries of different groups;
   entries without a group (the viewer's, the player's) get none. The viewer strips the item menu's groups.
 - **Item actions live in one registry**, `ItemCommands`: `entry(id, scope)` (`ItemScope`: the item clicked and the
-  targets, the selection when the item is in it) and `menu(scope)`, laid out by `LAYOUT` in the order of Windows
-  Explorer: open (Open, Open in new tab, Open containing folder, **Open as ▸**) → edit (Edit, Crop…) → clipboard (Cut,
-  Copy, Paste into) → organise (Rename…, Move to…, Copy to…, Tags…, quick link, Scans and previews…, Folder access…) →
-  **Archive ▸** (Extract to “…”, Extract each here, Extract…, Compress…) → save (Download, Share…, Copy full path) →
-  Delete… →
-  Properties. A submenu with one entry left is shown flat (a picture: Compress… alone; a `.dat`: Open as text alone).
+  targets, the selection when the item is in it) and `menu(scope)`, laid out by `LAYOUT` (2026-12-23, "Draft 2"):
+  **quick** (Cut, Copy, Rename, Share, Delete: a row of icon buttons at the top, `QUICK_GROUP`, `quickLabel` drops the
+  "…"; Left/Right move along it) → open (Open, **More ways to open ▸** `openWith`: new tab, containing folder, open as
+  text/archive, read as comic) → play → edit → place (Paste, Move to…, Copy to…, Download) → organise
+  (**Organise ▸** `organise`: tags, favourite, rating, watched, collection, quick link, home folder; **Archive ▸**) →
+  collection → manage (Scans and previews…, Folder access…) → properties (Copy full path, versions, Properties). A
+  submenu with one entry left is shown flat. Submenus nest: `ContextMenuComponent.submenus` is a stack, Back pops.
+- Menus opened from a button (`showAt`, `OpenMenu.button`) ignore presses on that button (it toggles); a menu opened
+  by a right click closes on any press outside the menu, inside the element right-clicked too (the viewer's stage).
 - The item menu (`ItemMenu.entries`), the selection bar (its buttons and its "⋯" entries: `actions`, `more`) and the
   folder menu (quick link, Folder access…, Copy full path of a folder, through `FolderMenu.shared`) take their entries
   from it: one label, hint and run per action. A new action on listed items is a command there, never a copy in a

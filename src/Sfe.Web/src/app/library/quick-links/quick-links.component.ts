@@ -48,8 +48,8 @@ export class QuickLinksComponent implements OnInit {
 
     protected readonly editing = signal(false);
     protected readonly drops = new QuickLinkDrops(() => this.editing());
-    protected readonly emptyText = $localize`No quick links yet. Drag folders and files here, or use their pin button, \
-to keep them at hand.`;
+    protected readonly emptyText = $localize`No quick links yet. Drag folders and files here, or choose Add to quick \
+links in their menu, to keep them at hand.`;
     protected readonly label = $localize`Quick links`;
     protected readonly doneTitle = $localize`Stop editing the quick links.`;
     protected readonly doneLabel = $localize`Done`;

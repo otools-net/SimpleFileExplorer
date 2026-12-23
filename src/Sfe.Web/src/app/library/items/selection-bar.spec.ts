@@ -4,6 +4,7 @@ import { DirectoryListing, LibraryItem } from '../../core/models/models';
 import { FileTagsDialog } from '../../tags/file-tags.dialog';
 import { FilesTagsDialog } from '../../tags/files-tags.dialog';
 import { ApiMock, fakeConfig, item, loadConfig, mockApi, settle, testProviders } from '../../../testing/fakes';
+import { ContextMenu } from '../../menus/context-menu';
 import { OverflowRowDirective } from '../../menus/overflow-row';
 import { Dialogs } from '../dialogs.service';
 import { ListingStore } from '../listing.store';
@@ -66,6 +67,14 @@ describe('SelectionBarComponent', () => {
 
     const button = (element: HTMLElement, label: string) =>
         [...element.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent!.trim() === label)!;
+    /** The entries of the bar's "⋯" menu, opened by its button. */
+    const more = (element: HTMLElement) => {
+        const menu = TestBed.inject(ContextMenu);
+        menu.close();
+        element.querySelector<HTMLButtonElement>('.selection-more')!.click();
+        return menu.open()!.target.entries();
+    };
+    const entry = (element: HTMLElement, id: string) => more(element).find((each) => each.id === id);
 
     it('is hidden without a selection', async () => {
         await list([a, b]);
@@ -74,7 +83,7 @@ describe('SelectionBarComponent', () => {
         expect(fixture.nativeElement.hidden).toBe(true);
     });
 
-    it('counts the selection, folders and files, and disables "Select all" once everything is', async () => {
+    it('names three actions, and puts the others and "Select all" in its "⋯"', async () => {
         await list([item('Folder', { kind: 'directory' }), a, b]);
         const fixture = await bar();
         store.select(a, true);
@@ -83,13 +92,26 @@ describe('SelectionBarComponent', () => {
         const element: HTMLElement = fixture.nativeElement;
         expect(element.hidden).toBe(false);
         expect(element.querySelector('.selection-count')!.textContent).toBe('1 file selected');
-        expect(button(element, 'Select all').title).toBe('Select every file and folder listed (Ctrl+A).');
+        expect(
+            [...element.querySelectorAll('.selection-bar > button')].map(
+                (each) => each.textContent!.trim() || each.getAttribute('aria-label'),
+            ),
+        ).toEqual(['Download', 'Move to…', 'Delete', 'More actions', 'Clear the selection']);
+        expect(more(element).map((each) => each.id)).toEqual([
+            'selectAll',
+            'tags',
+            'favourite',
+            'quickLink',
+            'rename',
+            'copyTo',
+        ]);
+        expect(entry(element, 'selectAll')!.title).toBe('Select every file and folder listed (Ctrl+A).');
 
-        button(element, 'Select all').click();
+        entry(element, 'selectAll')!.run!();
         await settle();
         expect(element.querySelector('.selection-count')!.textContent).toBe('1 folder and 2 files selected');
-        expect(button(element, 'Select all').disabled).toBe(true);
-        expect(button(element, 'Tags').title).toContain('selected folders are left out');
+        expect(entry(element, 'selectAll')!.disabled).toBe(true);
+        expect(entry(element, 'tags')!.title).toContain('selected folders are left out');
     });
 
     it('says "Select all" only takes the items loaded so far', async () => {
@@ -98,7 +120,7 @@ describe('SelectionBarComponent', () => {
         store.select(a, true);
         await settle();
 
-        expect(button(fixture.nativeElement, 'Select all').title).toContain('the 2 items loaded so far');
+        expect(entry(fixture.nativeElement, 'selectAll')!.title).toContain('the 2 items loaded so far');
     });
 
     it('offers Rename for one item or several together, and Tags only with files selected', async () => {
@@ -113,15 +135,15 @@ describe('SelectionBarComponent', () => {
         store.select(folder, true);
         await settle();
 
-        expect(button(element, 'Tags')).toBeUndefined();
-        button(element, 'Rename').click();
+        expect(entry(element, 'tags')).toBeUndefined();
+        entry(element, 'rename')!.run!();
         expect(rename).toHaveBeenCalledWith(folder);
 
         store.select(a, true);
         await settle();
-        button(element, 'Rename').click();
+        entry(element, 'rename')!.run!();
         expect(batch).toHaveBeenCalledWith([folder, a]);
-        expect(button(element, 'Tags')).toBeDefined();
+        expect(entry(element, 'tags')).toBeDefined();
     });
 
     it('tags one file in its own dialog and several in the shared one', async () => {
@@ -130,12 +152,12 @@ describe('SelectionBarComponent', () => {
         store.select(a, true);
         await settle();
 
-        button(fixture.nativeElement, 'Tags').click();
+        entry(fixture.nativeElement, 'tags')!.run!();
         expect(fileTags.open).toHaveBeenCalledWith(a);
 
         store.select(b, true);
         await settle();
-        button(fixture.nativeElement, 'Tags').click();
+        entry(fixture.nativeElement, 'tags')!.run!();
         expect(filesTags.open).toHaveBeenCalledWith([a, b]);
     });
 
@@ -158,17 +180,13 @@ describe('SelectionBarComponent on a narrow screen', () => {
     const offsetWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth')!;
     const clientWidth = Object.getOwnPropertyDescriptor(Element.prototype, 'clientWidth')!;
 
-    /**
-     * jsdom has no layout: the strip `dockWidth`, the long count 200, the short one 90, Select all 80, Tags 60, the
-     * others 50.
-     */
+    /** jsdom has no layout: the strip `dockWidth`, the long count 200, the short one 90, a divider 9, the others 50. */
     function width(this: HTMLElement): number {
         const has = (name: string) => this.classList.contains(name);
         if (has('selection-dock')) return dockWidth;
         if (has('visually-hidden')) return 0;
         if (has('selection-count')) return has('selection-count-short') ? 90 : 200;
-        if (this.textContent?.trim() === 'Select all') return 80;
-        return has('primary') ? 60 : 50;
+        return has('selection-divider') ? 9 : 50;
     }
 
     beforeEach(async () => {
@@ -207,7 +225,7 @@ describe('SelectionBarComponent on a narrow screen', () => {
         await settle();
         const element: HTMLElement = fixture.nativeElement;
         const items = [
-            ...element.querySelectorAll<HTMLElement>('.selection-bar > :not(.visually-hidden):not(.overflow-more)'),
+            ...element.querySelectorAll<HTMLElement>('.selection-bar > :not(.visually-hidden):not(.selection-divider)'),
         ];
         const name = (item: HTMLElement) =>
             item.classList.contains('selection-count')
@@ -215,67 +233,47 @@ describe('SelectionBarComponent on a narrow screen', () => {
                 : item.textContent!.trim() || item.getAttribute('aria-label');
         return {
             row,
-            total: items.reduce((sum, item) => sum + width.call(item), 0),
+            total: [...element.querySelectorAll<HTMLElement>('.selection-bar > *')].reduce(
+                (sum, item) => sum + width.call(item),
+                0,
+            ),
             gone: items.filter((item) => item.hasAttribute('data-overflowed')).map(name),
             kept: items.filter((item) => !item.hasAttribute('data-overflowed')).map(name),
-            more: element.querySelector('.overflow-more')!.classList.contains('shown'),
         };
     }
 
     it('shows every button when there is room', async () => {
         const bar = await barAt(2000);
         expect(bar.gone).toEqual([]);
-        expect(bar.more).toBe(false);
     });
 
-    it('shortens the count first, with no "⋯" for it', async () => {
+    it('shortens the count first', async () => {
         const total = (await barAt(2000)).total;
         TestBed.resetTestingModule();
         await setUp();
         const bar = await barAt(total - 1);
         expect(bar.gone).toEqual(['selection-count']);
-        expect(bar.more).toBe(false);
     });
 
-    it('then moves the buttons into "⋯" from the right; Clear, the count, Select all and Tags stay', async () => {
+    it('then moves the named actions into "⋯" from the right; the count, "⋯" and Clear stay', async () => {
         const bar = await barAt(100);
-        expect(bar.kept).toEqual([
-            'Clear the selection',
-            'selection-count selection-count-short',
-            'Select all',
-            'Tags',
-        ]);
-        expect(bar.more).toBe(true);
+        expect(bar.kept).toEqual(['selection-count selection-count-short', 'More actions', 'Clear the selection']);
+        expect(bar.gone).toEqual(['selection-count', 'Download', 'Move to…', 'Delete']);
+        // In the "⋯", first, before the actions that have no button.
         expect(
             bar.row
                 .target()
                 .entries()
                 .map((entry) => entry.id),
-        ).toEqual(
-            bar.gone.slice(1).map(
-                (label) =>
-                    ({
-                        'Quick links': 'quickLink',
-                        'My favourites': 'favourite',
-                        Rename: 'rename',
-                        Delete: 'delete',
-                        'Move to…': 'moveTo',
-                        'Copy to…': 'copyTo',
-                        Download: 'download',
-                    })[label as string],
-            ),
-        );
-        expect(bar.gone.slice(1)).toContain('Download');
+        ).toEqual(['download', 'moveTo', 'delete']);
     });
 
-    it('takes Download out first', async () => {
+    it('takes Delete out first', async () => {
         const total = (await barAt(2000)).total;
         TestBed.resetTestingModule();
         await setUp();
-        // Without the long count (200) and with the "⋯" (50) it is still 1 px too wide: the rightmost button that may
-        // leave goes.
-        const bar = await barAt(total - 200 + 50 - 1);
-        expect(bar.gone).toEqual(['selection-count', 'Download']);
-        expect(bar.more).toBe(true);
+        // Without the long count (200) it is still 1 px too wide: the rightmost action that may leave goes.
+        const bar = await barAt(total - 200 - 1);
+        expect(bar.gone).toEqual(['selection-count', 'Delete']);
     });
 });

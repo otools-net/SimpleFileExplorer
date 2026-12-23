@@ -24,6 +24,14 @@ export { ContextMenuDirective, useContextMenu, usePageMenu } from './context-men
 export { ContextMenu } from './context-menu.service';
 export type { MenuEntry, MenuTarget, MenuTargetKind } from './menu-target';
 
+/** The group of the entries shown as a row of buttons at the top of the menu (`MenuEntry.group`). */
+export const QUICK_GROUP = 'quick';
+
+/** A quick entry's name under its icon: "Rename…" is "Rename" there, the dialog it opens is no surprise. */
+export function quickLabel(entry: MenuEntry): string {
+    return entry.label.replace(/…$/, '');
+}
+
 /** How long the page's scrolling after a resize still belongs to it (the page laid out again for the new size). */
 const RESIZE_SCROLL_MS = 500;
 
@@ -58,8 +66,10 @@ export class ContextMenuComponent {
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     /** Where the menu lives when no modal dialog is open (the root component). */
     private home: Node | null = null;
+    /** The submenus opened, the last one shown in the menu's place (Organise ▸ Rating ▸); Back goes up one. */
+    private readonly submenus = signal<MenuEntry[][]>([]);
     /** The submenu shown in the menu's place, if any. */
-    protected readonly submenu = signal<MenuEntry[] | null>(null);
+    protected readonly submenu = computed(() => this.submenus().at(-1) ?? null);
     /** Where the menu shows: at the pointer, moved back inside the window once its size is known. */
     protected readonly position = signal({ x: 0, y: 0 });
     /** Android's Back (and Esc) closes the open menu instead of leaving the page. */
@@ -71,12 +81,20 @@ export class ContextMenuComponent {
         const open = this.menu.open();
         return this.submenu() ?? (open ? open.target.entries() : []);
     });
+    /**
+     * The entries of group `quick` (an item's Cut, Copy, Rename, Share, Delete): a row of buttons at the top of the
+     * menu, an icon over a short name, so the most used actions are one click away and the list below stays short.
+     */
+    protected readonly quick = computed(() => this.entries().filter((entry) => entry.group === QUICK_GROUP));
+    /** The entries listed under the quick row. */
+    protected readonly listed = computed(() => this.entries().filter((entry) => entry.group !== QUICK_GROUP));
+    protected readonly quickLabel = quickLabel;
     protected readonly label = computed(() => $localize`Actions for “${this.menu.open()?.target.name ?? ''}:name:”`);
 
     constructor() {
         effect(() => {
             const open = this.menu.open();
-            untracked(() => this.submenu.set(null));
+            untracked(() => this.submenus.set([]));
             this.home ??= this.host.parentNode;
             // Inside the modal dialog the menu belongs to (the rest of the page is inert while one is open), else home.
             const parent = open ? (openDialog(open.trigger) ?? this.home) : this.home;
@@ -123,7 +141,8 @@ export class ContextMenuComponent {
         // Still focusable (the arrows go through it), but does nothing, as its disabled button.
         if (entry.disabled) return;
         if (entry.submenu) {
-            this.submenu.set(entry.submenu());
+            const entries = entry.submenu();
+            this.submenus.update((open) => [...open, entries]);
             afterNextRender(() => this.focusFirst(), { injector: this.injector });
             return;
         }
@@ -138,7 +157,7 @@ export class ContextMenuComponent {
     }
 
     protected back(): void {
-        this.submenu.set(null);
+        this.submenus.update((open) => open.slice(0, -1));
         afterNextRender(() => this.focusFirst(), { injector: this.injector });
     }
 
@@ -169,12 +188,13 @@ export class ContextMenuComponent {
     protected outside(event: PointerEvent): void {
         const open = this.menu.open();
         const target = event.target as Node;
-        // The ⋮ button that opened it closes it itself (a toggle); the sheet's backdrop on its click: closed at the
-        // press, the tap's click would land on what is under it.
+        // The ⋮ button that opened it closes it itself (a toggle); an element right-clicked (a tile, the viewer's
+        // stage) is no button: a press there closes it. The sheet's backdrop on its click: closed at the press, the
+        // tap's click would land on what is under it.
         if (
             open &&
             !this.box()?.nativeElement.contains(target) &&
-            !open.trigger?.contains(target) &&
+            !(open.button && open.trigger?.contains(target)) &&
             target !== this.backdrop()?.nativeElement
         )
             this.menu.close();
@@ -189,7 +209,14 @@ export class ContextMenuComponent {
         const index = entries.indexOf(document.activeElement as HTMLElement);
         // The menu's keys stay in it (a dialog it is in has keys of its own: the viewer's arrows, Esc).
         if (['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Escape'].includes(event.key)) event.stopPropagation();
-        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        const row = entries.filter((entry) => entry.classList.contains('item-menu-quick'));
+        const inRow = row.indexOf(document.activeElement as HTMLElement);
+        if (inRow >= 0 && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+            // The quick row: Left and Right move along it.
+            event.preventDefault();
+            const step = event.key === 'ArrowRight' ? 1 : -1;
+            row[(inRow + step + row.length) % row.length]?.focus();
+        } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault();
             const step = event.key === 'ArrowDown' ? 1 : -1;
             entries[(index + step + entries.length) % entries.length]?.focus();

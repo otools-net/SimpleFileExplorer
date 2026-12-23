@@ -8,6 +8,7 @@ test('add a folder to the quick links, open it from the sidebar, remove it', asy
     const folder = `${scratch}/Inside`;
     await openFolder(page, scratch);
     await item(page, folder).locator('.item-menu-button').tap();
+    await page.locator('.item-menu[role="menu"] [data-entry="organise"]').tap();
     await page.locator('.item-menu[role="menu"] [data-entry="quickLink"]').tap();
 
     const toggle = page.locator('.sidebar-toggle');
@@ -40,13 +41,8 @@ test('save a search, run it from the sidebar, remove it', async ({ page }, testI
     await box.press('Enter');
     await expect(page.locator('sfe-listing [data-path="Photos/2025 Mountains/Autumn lake.jpg"]')).toBeVisible();
 
-    const more = page.locator('button.location-more');
-    if (await more.isVisible()) {
-        await more.tap();
-        await page.locator('[role="menu"] [data-entry="saveSearch"]').tap();
-    } else {
-        await page.locator('.search-save-button').tap();
-    }
+    await page.locator('.search-options-button').tap();
+    await page.locator('[role="menu"] [data-entry="saveSearch"]').tap();
     const field = page.locator('sfe-search-link-dialog input[name="name"]');
     await expect(field).toHaveValue('Files with “lake” in their name');
     await expectFitsScreen(page);

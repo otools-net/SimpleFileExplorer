@@ -12,6 +12,7 @@ import { ShareCommands } from '../../sharing/share-commands';
 import { stackTitle } from './stack-titles';
 import { CollectionCommands } from '../../collections/collection-commands';
 import { QueueCommands } from '../../player/mini/queue-commands';
+import { QUICK_GROUP } from '../../menus/context-menu';
 
 /** Entries shown together under one entry ("Open as ▸"): flat when only one of them applies. */
 interface Submenu {
@@ -22,12 +23,21 @@ interface Submenu {
     ids: readonly ItemCommandId[];
 }
 
-const OPEN_AS: Submenu = {
-    id: 'openAs',
-    icon: 'file',
-    label: () => $localize`Open as`,
-    title: () => $localize`Open it in the viewer as something else.`,
-    ids: ['openAsText', 'openAsArchive', 'readAsComic'],
+const OPEN_WITH: Submenu = {
+    id: 'openWith',
+    icon: 'external',
+    label: () => $localize`More ways to open`,
+    title: () =>
+        $localize`Open it in a new tab, show the folder that holds it, or open it in the viewer as something else.`,
+    ids: ['newTab', 'openFolder', 'openAsText', 'openAsArchive', 'readAsComic'],
+};
+
+const ORGANISE: Submenu = {
+    id: 'organise',
+    icon: 'tag',
+    label: () => $localize`Organise`,
+    title: () => $localize`Tag it, mark it, or add it to a collection or to the quick links.`,
+    ids: ['tags', 'favourite', 'rating', 'watched', 'collection', 'quickLink', 'homeFolder'],
 };
 
 const ARCHIVE: Submenu = {
@@ -55,36 +65,21 @@ const WRITES_HERE: ReadonlySet<ItemCommandId> = new Set<ItemCommandId>([
 ]);
 
 /**
- * The menu of listed items, group by group (a line between groups), in the order of a desktop file browser: opening,
- * the music player's queue, editing, the clipboard, organising, archives, saving elsewhere, deleting, properties.
+ * The menu of listed items (context-menu.md): a row of buttons for the most used actions (`quick`: Cut, Copy, Rename,
+ * Share, Delete), then a short list, group by group with a line between groups: opening, the music player's queue,
+ * editing, where it goes, organising and archives under a name each, a collection's order, an administrator's
+ * settings, then its path and properties.
  */
 const LAYOUT: readonly { group: string; ids: readonly (ItemCommandId | Submenu)[] }[] = [
-    { group: 'open', ids: ['open', 'newTab', 'openFolder', OPEN_AS] },
+    { group: QUICK_GROUP, ids: ['cut', 'copy', 'rename', 'share', 'delete'] },
+    { group: 'open', ids: ['open', OPEN_WITH] },
     { group: 'play', ids: ['playFolder', 'playPlaylist', 'playAfter', 'addToQueue'] },
     { group: 'edit', ids: ['editText', 'editPicture'] },
-    { group: 'clipboard', ids: ['cut', 'copy', 'paste'] },
-    {
-        group: 'organise',
-        ids: [
-            'rename',
-            'moveTo',
-            'copyTo',
-            'tags',
-            'quickLink',
-            'favourite',
-            'rating',
-            'watched',
-            'collection',
-            'homeFolder',
-            'exclusions',
-            'folderAccess',
-        ],
-    },
+    { group: 'place', ids: ['paste', 'moveTo', 'copyTo', 'download'] },
+    { group: 'organise', ids: [ORGANISE, ARCHIVE] },
     { group: 'collection', ids: ['collectionUp', 'collectionDown', 'collectionCover', 'collectionRemove'] },
-    { group: 'archive', ids: [ARCHIVE] },
-    { group: 'save', ids: ['download', 'share', 'copyPath'] },
-    { group: 'delete', ids: ['delete'] },
-    { group: 'properties', ids: ['versions', 'properties'] },
+    { group: 'manage', ids: ['exclusions', 'folderAccess'] },
+    { group: 'properties', ids: ['copyPath', 'versions', 'properties'] },
 ];
 
 /**

@@ -1,18 +1,5 @@
 <div class="selection-bar" sfeOverflowRow="Selected items" i18n-sfeOverflowRow [overflowIn]="host">
 <span class="visually-hidden" aria-live="polite">{{ countText() }}</span>
-<button
-    type="button"
-    class="icon-button ghost small"
-    [sfeOverflowItem]="null"
-    overflowStay
-    aria-label="Clear the selection"
-    i18n-aria-label
-    title="Clear the selection (Esc)."
-    i18n-title
-    (click)="store.clearSelection()"
->
-    <svg sfeIcon="close"></svg>
-</button>
 <!-- The long wording leaves first, alone; the short one shows in its place (selection.css). -->
 <span
     class="selection-count"
@@ -26,141 +13,12 @@
     [sfeOverflowItem]="null"
     overflowStay
 >{{ shortCountText() }}</span>
-<button
-    type="button"
-    class="button small"
-    [sfeOverflowItem]="null"
-    overflowStay
-    [disabled]="count() >= loaded()"
-    [title]="allTitle()"
-    (click)="store.selectAll()"
-    i18n
->Select all</button>
-@if (actions().quickLink; as entry) {
-    <button
-        type="button"
-        class="button small selection-pin"
-        [sfeOverflowItem]="more.quickLink"
-        [title]="entry.title"
-        (click)="entry.run()"
-    >
-        <svg [sfeIcon]="entry.icon"></svg>
-        <span i18n>Quick links</span>
-    </button>
-}
-@if (actions().favourite; as entry) {
-    <button
-        type="button"
-        class="button small selection-favourite"
-        [sfeOverflowItem]="more.favourite"
-        [title]="entry.title"
-        (click)="entry.run()"
-    >
-        <!-- One label whether it adds or takes out: a label changing width would move the row while it is measured. -->
-        <svg [sfeIcon]="entry.icon"></svg>
-        <span i18n>My favourites</span>
-    </button>
-}
-@if (actions().collectionRemove; as entry) {
-    <button
-        type="button"
-        class="button small selection-collection-remove"
-        [sfeOverflowItem]="more.collectionRemove"
-        [title]="entry.title"
-        (click)="entry.run()"
-    >
-        <svg [sfeIcon]="entry.icon"></svg>
-        <span i18n>Remove from collection</span>
-    </button>
-}
-@if (actions().collection; as entry) {
-    <button
-        type="button"
-        class="button small selection-collection"
-        [sfeOverflowItem]="more.collection"
-        [title]="entry.title"
-        (click)="entry.run()"
-    >
-        <svg [sfeIcon]="entry.icon"></svg>
-        <span i18n>Collection…</span>
-    </button>
-}
-@if (actions().rename; as entry) {
-    <button
-        type="button"
-        class="button small selection-rename"
-        [sfeOverflowItem]="more.rename"
-        [title]="entry.title"
-        (click)="entry.run()"
-    >
-        <svg [sfeIcon]="entry.icon"></svg>
-        <span i18n>Rename</span>
-    </button>
-}
-@if (actions().delete; as entry) {
-    <button
-        type="button"
-        class="button small selection-delete"
-        [sfeOverflowItem]="more.delete"
-        [title]="entry.title"
-        (click)="entry.run()"
-    >
-        <svg [sfeIcon]="entry.icon"></svg>
-        <span i18n>Delete</span>
-    </button>
-}
-@if (actions().moveTo; as entry) {
-    <button
-        type="button"
-        class="button small selection-move"
-        [sfeOverflowItem]="more.moveTo"
-        [title]="entry.title"
-        (click)="entry.run()"
-    >
-        <svg [sfeIcon]="entry.icon"></svg>
-        <span i18n>Move to…</span>
-    </button>
-}
-@if (actions().copyTo; as entry) {
-    <button
-        type="button"
-        class="button small selection-copy"
-        [sfeOverflowItem]="more.copyTo"
-        [title]="entry.title"
-        (click)="entry.run()"
-    >
-        <svg [sfeIcon]="entry.icon"></svg>
-        <span i18n>Copy to…</span>
-    </button>
-}
-@if (actions().extract; as entry) {
-    <button
-        type="button"
-        class="button small selection-extract"
-        [sfeOverflowItem]="more.extract"
-        [title]="entry.title"
-        (click)="entry.run()"
-    >
-        <svg [sfeIcon]="entry.icon"></svg>
-        <span>{{ entry.label }}</span>
-    </button>
-}
-@if (actions().compress; as entry) {
-    <button
-        type="button"
-        class="button small selection-compress"
-        [sfeOverflowItem]="more.compress"
-        [title]="entry.title"
-        (click)="entry.run()"
-    >
-        <svg [sfeIcon]="entry.icon"></svg>
-        <span i18n>Compress</span>
-    </button>
-}
+<span class="selection-divider" aria-hidden="true" [sfeOverflowItem]="null" overflowStay></span>
+<!-- The three most used actions, named; the rest is in "⋯" (selection-and-keys.md). -->
 @if (actions().download; as entry) {
     <button
         type="button"
-        class="button small selection-download"
+        class="selection-action selection-download"
         [sfeOverflowItem]="more.download"
         [title]="entry.title"
         (click)="entry.run()"
@@ -169,30 +27,58 @@
         <span i18n>Download</span>
     </button>
 }
-@if (actions().share; as entry) {
+@if (actions().moveTo; as entry) {
     <button
         type="button"
-        class="button small selection-share"
-        [sfeOverflowItem]="more.share"
+        class="selection-action selection-move"
+        [sfeOverflowItem]="more.moveTo"
         [title]="entry.title"
         (click)="entry.run()"
     >
         <svg [sfeIcon]="entry.icon"></svg>
-        <span i18n>Share</span>
+        <span i18n>Move to…</span>
     </button>
 }
-@if (actions().tags; as entry) {
+@if (actions().delete; as entry) {
     <button
         type="button"
-        class="button small primary"
-        [sfeOverflowItem]="null"
-        overflowStay
+        class="selection-action selection-delete"
+        [sfeOverflowItem]="more.delete"
         [title]="entry.title"
         (click)="entry.run()"
     >
-        <svg sfeIcon="tag"></svg>
-        <span i18n>Tags</span>
+        <svg [sfeIcon]="entry.icon"></svg>
+        <span i18n>Delete</span>
     </button>
 }
-<button class="icon-button small selection-more" sfeOverflowMore></button>
+<!-- Always there: the actions that left the bar, then the others. -->
+<button
+    #moreButton
+    type="button"
+    class="selection-action selection-icon selection-more"
+    [sfeOverflowItem]="null"
+    overflowStay
+    aria-haspopup="menu"
+    aria-label="More actions"
+    i18n-aria-label
+    title="Show the other actions for the selected items."
+    i18n-title
+    (click)="openMore(moreButton)"
+>
+    <svg sfeIcon="more-horizontal"></svg>
+</button>
+<span class="selection-divider" aria-hidden="true" [sfeOverflowItem]="null" overflowStay></span>
+<button
+    type="button"
+    class="selection-action selection-icon selection-clear"
+    [sfeOverflowItem]="null"
+    overflowStay
+    aria-label="Clear the selection"
+    i18n-aria-label
+    title="Clear the selection (Esc)."
+    i18n-title
+    (click)="store.clearSelection()"
+>
+    <svg sfeIcon="close"></svg>
+</button>
 </div>

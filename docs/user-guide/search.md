@@ -11,6 +11,11 @@ query has more than 3 characters; press Enter to search shorter ones.
 Search only finds indexed files: **Scan this folder** in the ⋮ menu brings the index up to date
 ([Scanning](scanning.md)).
 
+The box keeps only the number of files found and the chip of where it searches. The button at its end (three
+sliders) opens the **search options**: **Filters…** ([Filters and counts](#filters-and-counts)), **Explain this
+search** ([Explanations](#explanations)), **Save this search…** ([Saving a search](#saving-a-search)) and **Search
+syntax**. While the search has filters, the button shows how many.
+
 ## The query language
 
 | Query | Meaning |
@@ -34,22 +39,21 @@ Search only finds indexed files: **Scan this folder** in the ⋮ menu brings the
 | `-t:work`, `-e:jpg` | a `-` before any term finds the files that term doesn't |
 
 Search is case-insensitive. Every term, its units and the fine print are in the
-[search syntax reference](../reference/search-syntax.md). The **?** button in the box opens a summary by theme, with a few
-tips; click an example to add it to your search. You can also open it with **Search syntax** in the list of keys,
-which the `?` key shows ([Keyboard](keyboard.md)).
-On phones, the **?** button is hidden to leave room for the query: open the summary with **Search syntax…** at the
-top of the [filter panel](#filters-and-counts).
+[search syntax reference](../reference/search-syntax.md). **Search syntax** in the search options opens a summary by
+theme, with a few tips; click an example to add it to your search. You can also open it with **Search syntax** in the
+list of keys, which the `?` key shows ([Keyboard](keyboard.md)), and with **Search syntax…** at the top of the
+[filter panel](#filters-and-counts).
 Press `/` to jump to the search box.
 
 ![The search syntax summary](../images/search-help.png)
 
 ## Explanations
 
-Not sure what a query does? The speech-bubble button in the search box (shown while it has text) puts the search into
-words under the location, updated as you type: words, tags, extensions and sizes each get their own colour, AND / OR /
+Not sure what a query does? **Explain this search** in the search options (offered while the box has text) puts the
+search into words under the location, updated as you type: words, tags, extensions and sizes each get their own colour, AND / OR /
 NOT are spelled out, and parts that are ignored or don't work as they may seem (an invalid size, `-e:mp4`, a `*` not
-at the start, `clip.mp4` as a name) are pointed out. It stays open until you close it (remembered per browser). An
-administrator can remove the button for everyone ([Interface › Search](../administration/interface.md#search)).
+at the start, `clip.mp4` as a name) are pointed out. It stays open until you choose **Explain this search** again
+(remembered per browser). An administrator can remove the explanation for everyone ([Interface › Search](../administration/interface.md#search)).
 
 ## Results
 
@@ -82,9 +86,9 @@ administrator can remove the button for everyone ([Interface › Search](../admi
 ![Naming a search to save in the quick links](../images/search-save.png)
 
 You can keep a search that you run often in your [quick links](browsing.md#quick-links). While its results are shown,
-click the pin button in the search box. You can also right-click the page, or tap **⋯** at the end of the path's
-line on a phone, and choose **Save this search…**. On a phone, only this menu has it. SFE asks for a name and proposes the search in words. Change the name if you
-want, then click **Save**.
+click the options button at the end of the search box, then choose **Save this search…**. You can also right-click the
+page, or tap **⋯** at the end of the path's line, and choose **Save this search…**. SFE asks for a name and proposes
+the search in words. Change the name if you want, then click **Save**.
 
 ![A saved search in the quick links](../images/saved-search.png)
 
@@ -140,8 +144,7 @@ tap the suggestion. The searches that you made before follow the suggestions in 
 
 ![The filter panel with the counts of a search](../images/search-filters.png)
 
-The **Filters** button in the search box (the funnel) opens a panel where you can build a search without typing its
-terms. You can choose the type of file, the date taken, the size, the resolution, the duration, the tags, the
+**Filters…** in the search options opens a panel where you can build a search without typing its terms. You can choose the type of file, the date taken, the size, the resolution, the duration, the tags, the
 rating, your favourites, the files that you have watched or read, the camera, and the artist, album, genre and year
 of music. Click **Search** to run the search. The panel writes the usual terms into the search box, so you can also
 change them there, and the bottom of the panel shows the search that it will run.
@@ -157,8 +160,7 @@ by tag. Click a count to keep only those files: SFE adds the term to the search,
 counts the files only when the search finds 10,000 files or fewer, and it stops when counting takes too long. In
 both cases the panel says so, and a filter that finds fewer files helps.
 
-On a phone, the panel opens as a sheet from the bottom of the screen. On narrow phones, while a search shows, the
-explain button takes the place of the **Filters** button: open the panel with **Filters…** in the folder's ⋯ menu.
+On a phone, the panel opens as a sheet from the bottom of the screen.
 
 ![The filter panel on a phone](../images/phone-search-filters.png)
 

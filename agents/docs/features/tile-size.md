@@ -11,5 +11,5 @@ used by `styles/files/grid.css`, `styles/folders/folders.css`, `timeline/timelin
   `cellSide(phone, scale)` pixels.
 - Tiles keep their `min-width: 116px` (room for their buttons), so the smallest size packs fewer portrait tiles than
   the factor alone would.
-- The slider shows in the top bar for the grid and timeline views only, from 1001 px wide; below, it is the first
-  row of the ⋮ menu (`.in-menu`, both rendered, CSS picks one).
+- The slider is in the top bar's View panel (`ViewMenuComponent`, `sfe-tile-size.in-panel`), for the grid and
+  timeline views only, at every width.

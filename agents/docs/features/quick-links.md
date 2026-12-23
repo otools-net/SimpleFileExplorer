@@ -43,7 +43,7 @@ Code: `src/Sfe.Core/Access/PersonalPlaces/QuickLinkService.cs`, entity in `Data/
 - `MovePathsAsync` moves search links' folders too (a folder renamed in SFE).
 - **Client:** `linkKey(link)` names a link in the list (`path`, or `/<id>` for a search: a relative path never starts
   with `/`); `move`/`remove` take keys. `paths()` (pins) skips search links; `searches()` lists them.
-  "Save this search" = the pin button `.search-save-button` in the search box (hidden ≤ 760 px: on phones it squeezed the box below 44 px, e2e `search.spec`) and **Save this
+  "Save this search" = `saveSearch` in the search box's options menu (`search-options.ts`) and **Save this
   search…** in the search's background menu (`saveSearchEntry`, called by `FolderMenu` without a new inject); both
   open `SearchLinkDialog` (`dialogs.searchLink`, in `ListingDialogsComponent`), the name proposed by `searchName()`
   of `search-explain.ts` ("Files with “cat” in their name"). Only library searches (no `c`, no `all`).

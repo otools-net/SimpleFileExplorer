@@ -70,7 +70,3 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
-
-.search-explain-button[aria-pressed='true'] {
-    color: var(--accent);
-}

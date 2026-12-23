@@ -71,8 +71,14 @@
             }
         </header>
         @if (!isDone(job)) {
-            <progress [max]="progressMax(job)" [value]="progressValue(job)"></progress>
-            <p class="operation-status">{{ status(job) }}</p>
+            @let jobPace = pace(job);
+            <progress
+                [max]="progressMax(job)"
+                [value]="progressValue(job)"
+                [class.moving]="jobPace === 'moving'"
+                [class.stalled]="jobPace === 'stalled'"
+            ></progress>
+            <p class="operation-status" [class.stalled]="jobPace === 'stalled'">{{ status(job) }}</p>
         }
         @if (job.conflict; as conflict) {
             <div class="operation-conflict" role="group" aria-label="Name clash" i18n-aria-label>

@@ -119,3 +119,26 @@
         min-height: 28px;
     }
 }
+
+/* The search box's options button (filters, explanation, saving, syntax): a count while the search holds filters. */
+.search-options-button {
+    position: relative;
+}
+.search-options-button.filtered {
+    color: var(--accent);
+}
+.search-options-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 3px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 15px;
+    text-align: center;
+}

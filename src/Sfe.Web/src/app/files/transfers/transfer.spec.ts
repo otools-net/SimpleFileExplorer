@@ -247,14 +247,15 @@ describe('ItemMenu, moves and copies', () => {
         await setUp();
         const menu = TestBed.inject(ItemMenu);
         expect(usableIds(menu.entries(photo))).toEqual([
-            'newTab',
             'cut',
             'copy',
             'rename',
+            'delete',
+            'newTab',
             'moveTo',
             'copyTo',
+            'download',
             'tags',
-            'quickLink',
             'favourite',
             'rating0',
             'rating1',
@@ -262,8 +263,7 @@ describe('ItemMenu, moves and copies', () => {
             'rating3',
             'rating4',
             'rating5',
-            'download',
-            'delete',
+            'quickLink',
             'properties',
         ]);
 

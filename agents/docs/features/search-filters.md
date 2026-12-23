@@ -52,8 +52,10 @@ rate limit `RequestLimits.Suggest`; client `library/topbar/search-box*` (`Search
   `r:hr|lr`, `w:>=`, `h:>=`, `d:>=`/`d:<=`, `t:`, `rating:>=N|none`, `fav:`, `watched:`/`read:`, `camera:`,
   `artist:`, `album:`, `genre:`, `year:`), each field once; everything else stays in `rest`, written first. A query
   with a top-level `,` is not read (the terms would go to the last group only).
-- Phones: the `?` button is hidden ≤ 760 px (the panel has **Search syntax…**); ≤ 400 px the Filters button gives
-  way to the explain button while a search shows, and the folder's ⋯ menu has **Filters…** (`folder-menu.ts`).
+- The search box has one options button (`.search-options-button`, icon `sliders`, 2026-12-23): a menu
+  (`search-options.ts`) with **Filters…** (with "(N on)" and a badge on the button, `filtersIn`), **Explain this
+  search** (checked while shown), **Save this search…** and **Search syntax**. It replaced four icon buttons; the box
+  keeps the count and the scope chip at every width. The search's ⋯ menu still has **Filters…**.
 - Bundle: +6.6 kB in the first download (4.2 kB of script: the list's template, keys, `SearchBoxSuggestions`, the
   icon; 2.4 kB of CSS); the panel and `search-suggest.ts` are lazy chunks.
 - The panel's example values (`placeholder="10mb"`) carry `translate="no"`: they are query syntax, not words

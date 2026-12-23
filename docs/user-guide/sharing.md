@@ -14,7 +14,7 @@ You can share:
 
 - **A file or a folder.** Right-click it and choose **Share…**. On a phone, tap its **⋮** button and choose
   **Share…**.
-- **Several files and folders.** Select them, then click **Share** in the selection bar, or right-click one of them
+- **Several files and folders.** Select them, then choose **Share** in the selection bar's **⋯**, or right-click one of them
   and choose **Share…**. The link gives the selected items in the order of the listing.
 - **The folder that you are in.** Right-click an empty place of the listing and choose **Share this folder…**. You
   can't share the top of the library.

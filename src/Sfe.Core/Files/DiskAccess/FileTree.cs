@@ -11,12 +11,15 @@ public static class FileTree
     /// <summary>
     /// Moves <paramref name="from"/> to <paramref name="to"/> (which must not exist). On the same drive it is a rename;
     /// to another drive a file is copied by the system, a folder copied here then deleted (refused with
-    /// <see cref="LinksInsideException"/> when it holds links, leaving nothing behind).
+    /// <see cref="LinksInsideException"/> when it holds links, leaving nothing behind). <paramref name="copied"/>,
+    /// when given, measures what a copy to another drive has written so far.
     /// </summary>
-    public static void Move(string from, string to, bool isFolder)
+    public static void Move(string from, string to, bool isFolder, CopiedBytes? copied = null)
     {
         if (!isFolder || IsLink(from))
         {
+            // The system copies a file to another drive in one call, straight into its new name.
+            copied?.Writing(to);
             MoveEntry(from, to, isFolder);
             return;
         }
@@ -28,16 +31,16 @@ public static class FileTree
         catch (IOException ex)
             when ((IsOtherDrive(ex) || !SameRoot(from, to)) && !Directory.Exists(to) && !File.Exists(to))
         {
-            MoveByCopy(from, to);
+            MoveByCopy(from, to, copied);
         }
     }
 
     /// <summary>A folder's move to another drive: copied, then deleted; a failed copy leaves nothing behind.</summary>
-    internal static void MoveByCopy(string from, string to)
+    internal static void MoveByCopy(string from, string to, CopiedBytes? copied = null)
     {
         try
         {
-            CopyFolder(from, to);
+            CopyFolder(from, to, copied);
         }
         catch
         {
@@ -134,7 +137,7 @@ public static class FileTree
             File.Move(from, to, overwrite: false);
     }
 
-    private static void CopyFolder(string from, string to)
+    private static void CopyFolder(string from, string to, CopiedBytes? copied)
     {
         Directory.CreateDirectory(to);
         foreach (var entry in new DirectoryInfo(from).EnumerateFileSystemInfos("*", All))
@@ -148,9 +151,15 @@ public static class FileTree
             }
 
             if (entry is DirectoryInfo)
-                CopyFolder(entry.FullName, target);
+            {
+                CopyFolder(entry.FullName, target, copied);
+            }
             else
+            {
+                copied?.Writing(target);
                 File.Copy(entry.FullName, target, overwrite: false);
+                copied?.Wrote(((FileInfo)entry).Length);
+            }
         }
     }
 

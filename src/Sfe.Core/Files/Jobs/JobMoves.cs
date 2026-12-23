@@ -39,7 +39,10 @@ public sealed class JobMoves(
         {
             try
             {
-                FileTree.Move(item.Source, item.Destination, item.IsFolder);
+                // To another drive the system copies: the bytes written show in the panel meanwhile.
+                using var moved = new MovedBytes(job, item.Source);
+                FileTree.Move(item.Source, item.Destination, item.IsFolder, moved.Copied);
+                moved.Finished();
             }
             catch
             {

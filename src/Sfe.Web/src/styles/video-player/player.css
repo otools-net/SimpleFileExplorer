@@ -31,6 +31,19 @@
     min-height: 180px;
 }
 
+/* The video's shape is known (the index's, or read at its first load: PlayerShape): its box has the size the video
+   will have, before it loads and while it loads again after a jump, instead of an empty 320×180. As large as the
+   video, no wider than the stage, no taller than the height above. Before cinema and full screen, which win. */
+.player.shaped video {
+    width: min(
+        calc(var(--video-w) * 1px),
+        100cqw,
+        calc(min(calc(100dvh - 90px), 100cqh) * var(--video-w) / var(--video-h))
+    );
+    height: auto;
+    aspect-ratio: var(--video-w) / var(--video-h);
+}
+
 /* Cinema mode (viewer): the player spans the stage's whole width and the video is scaled up to it, as YouTube's
    theater mode; still no taller than the screen (black bars beside it then). Before fullscreen, which wins. */
 .player.cinema {

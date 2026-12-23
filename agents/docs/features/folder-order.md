@@ -4,7 +4,8 @@ Code: server `Core/Access/PersonalPlaces/FolderOrderService.cs`, entity `Data/En
 (`FolderOrders`, access database), `Api/Endpoints/MyAccount/FolderOrderEndpoints.cs` (`api/me/folder-order`), the
 browse route (`BrowseEndpoints.BrowseAsync`, `folderOrder=true`), `AccountPathMoves.MoveFolderOrdersAsync`; client
 `library/folder-order/folder-order.service.ts`, `ListingStore.folderOrder` / `sort` / `descending`,
-`library-route.ts` (`folderOrderOf`), the location bar's `.sort-keep` and the folder menu's `keepOrder`. Tests:
+`library-route.ts` (`folderOrderOf`), the sort button's menu (`location/sort-menu.ts`, `SortMenu`: fields, direction,
+**Keep for this folder** with a bookmark on the button while kept) and the folder menu's `keepOrder`. Tests:
 `FolderOrderTests`, `folder-order.spec.ts` (client and e2e). User docs: `docs/user-guide/browsing.md#an-order-per-folder`.
 
 - Decisions D10–D12 (2026-12-03): kept with the account on the server (follows to other devices and through renames),
@@ -16,7 +17,7 @@ browse route (`BrowseEndpoints.BrowseAsync`, `folderOrder=true`), `AccountPathMo
   and applies it only with `folderOrder=true` (older clients and API users unchanged). The client asks when it has
   the right `account.folderOrder` (Members, not guests, `since: 19`). Searches and connection folders keep none.
 - The client's `sort()` / `descending()` are the folder's own when it keeps one, so next pages, refreshes, added items
-  and the location bar follow it. While kept, the sort list and the arrow change the folder's order
+  and the location bar follow it. While kept, the sort menu's fields and directions change the folder's order
   (`FolderOrderService.change`, then a reload), not the address.
 - Rows: one per (account, space, folder) as the host compares paths; read by account and compared in memory (SQLite's
   `lower` knows ASCII only). Values that aren't a folder order (written by another version) read as by name; `PUT`

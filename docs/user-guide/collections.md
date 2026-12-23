@@ -23,7 +23,7 @@ can't make their own.
 
 ![The Add to collection dialog](../images/collection-add.png)
 
-To add several files at once, select them, then click **Collection…** in the selection bar at the bottom of the page.
+To add several files at once, select them, then choose **Collection…** in the **⋯** of the selection bar at the bottom of the page.
 On a narrow screen, the button may be in the bar's **⋯** menu.
 
 You can also make an empty collection with the **+** button next to **Collections** in the sidebar.

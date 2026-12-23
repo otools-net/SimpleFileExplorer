@@ -28,8 +28,31 @@
                 <span i18n>Back</span>
             </button>
         }
-        @for (entry of entries(); track entry.id; let i = $index) {
-            @if (i && entry.group && entry.group !== entries()[i - 1].group) {
+        @if (quick().length) {
+            <div class="item-menu-quick-row" role="group">
+                @for (entry of quick(); track entry.id) {
+                    <button
+                        type="button"
+                        role="menuitem"
+                        class="item-menu-entry item-menu-quick"
+                        [class.danger]="entry.id === 'delete'"
+                        [attr.data-entry]="entry.id"
+                        [title]="entry.title"
+                        [attr.aria-label]="entry.label"
+                        [attr.aria-disabled]="entry.disabled || null"
+                        (click)="run(entry)"
+                    >
+                        <svg [sfeIcon]="entry.icon"></svg>
+                        <span aria-hidden="true">{{ quickLabel(entry) }}</span>
+                    </button>
+                }
+            </div>
+            @if (listed().length) {
+                <div class="item-menu-divider" role="separator"></div>
+            }
+        }
+        @for (entry of listed(); track entry.id; let i = $index) {
+            @if (i && entry.group && entry.group !== listed()[i - 1].group) {
                 <div class="item-menu-divider" role="separator"></div>
             }
             @if (entry.href) {

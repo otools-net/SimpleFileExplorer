@@ -20,11 +20,13 @@ Code: `ListingStore` (`selection`, `select`, `selectAll`, `selectedItems`, `sele
   item's selection instead of opening the menu (`fromTouch` in `menus/context-menu.ts`, the item target's `touch`); the item menu is a bottom sheet
   (`max-width: 640px`, `.item-menu-title`, `.item-menu-backdrop`); `quick-links.component.ts` cancels drags on
   touch-only screens (Move to… instead).
-- The bar (`selection-bar.component.ts`) is an overflow row ([overflow-menus](overflow-menus.md)):
-  the host `.selection-dock` is a full-width fixed strip (clicks pass through) measured with `overflowIn`, the pill
-  `.selection-bar` centred in it; the long count (`.selection-count`) leaves first for the short one, then Download,
-  Copy, Move, Delete, Rename, Quick links go into its "⋯" (`more` entries); Clear, count, Select all, Tags stay. Its
-  buttons and "⋯" entries come from `ItemCommands` ([context-menu](context-menu.md)), only those allowed. The
+- The bar (`selection-bar.component.ts`, 2026-12-23) is an accent-coloured pill, an overflow row
+  ([overflow-menus](overflow-menus.md)): the host `.selection-dock` is a full-width fixed strip (clicks pass through)
+  measured with `overflowIn`, the pill `.selection-bar` centred in it. It holds the count, Download, Move to…, Delete,
+  a "⋯" (`.selection-more`, `openMore()`: the buttons that left the row, then `others()`: Select all, tags,
+  favourite, quick link, collection, rename, copy to, share, archives) and Clear ×. The long count leaves first for
+  the short one, then Delete, Move, Download. Icons only ≤ 760 px. Its buttons and "⋯" entries come from
+  `ItemCommands` ([context-menu](context-menu.md)), only those allowed. The
   count is read out by a `.visually-hidden` live region (the two visible ones are `aria-hidden`).
 - Its buttons are 30 px with a mouse, 36 px on touch screens (`pointer: coarse`, `selection.css`; e2e
   `selection.spec.ts`).

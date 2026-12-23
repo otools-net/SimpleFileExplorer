@@ -8,6 +8,8 @@ import {
     extractTitle,
     jobStatus,
     keptToast,
+    speedText,
+    stalledText,
     notDoneToast,
     stoppedToast,
     takenToast,
@@ -80,6 +82,18 @@ describe('the texts of the operations panel', () => {
         expect(jobStatus(job({ kind: 'extract', bytesTotal: 2048, bytesDone: 1024 }), 'about 3 min left')).toBe(
             '1 KB of 2 KB read · about 3 min left',
         );
+        // A move copying to another drive counts its bytes too; the speed and time left come last.
+        const moving = job({ kind: 'move', total: 1, done: 0, bytesTotal: 4096, bytesDone: 1024, current: 'a/v.mkv' });
+        expect(jobStatus(moving, '38 MB/s · about 1 min left')).toBe(
+            '0 of 1 · 1 KB of 4 KB · v.mkv · 38 MB/s · about 1 min left',
+        );
+        expect(jobStatus(job({ kind: 'move' }), null)).toBe('1 of 3');
+    });
+
+    it('says how fast the bytes arrive, and that a copy or move goes on while none arrive', () => {
+        expect(speedText(38 * 1024 * 1024)).toBe('38 MB/s');
+        expect(stalledText('copy', 12)).toBe('No data has arrived for 12 seconds, but the copy is still running.');
+        expect(stalledText('move', 30)).toBe('No data has arrived for 30 seconds, but the move is still running.');
     });
 
     it('describes both sides of a name clash', () => {

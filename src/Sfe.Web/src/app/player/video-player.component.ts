@@ -38,6 +38,7 @@ import { PlayerFullscreen } from './player-fullscreen';
 import { PlayerSpeed } from './player-speed';
 import { replayShow, PlayerHints } from './player-hints';
 import { PlayerKeyActions, runPlayerKey, typingIn } from './player-keys';
+import { PlayerShape } from './player-shape';
 import { PlayerSource } from './player-source';
 import { MediaPlayback } from './playback/media-playback';
 import { ResumeOfferComponent } from './playback/resume-offer.component';
@@ -92,6 +93,9 @@ const CINEMA_KEY = 'sfe.player.cinema';
         '[class.fast]': 'fast()',
         '[class.cinema]': 'cinemaButton() && cinema()',
         '[style.--player-min-width]': "minWidth() + 'px'",
+        '[class.shaped]': 'shape.size() !== null',
+        '[style.--video-w]': 'shape.size()?.width',
+        '[style.--video-h]': 'shape.size()?.height',
         '(pointermove)': '$event.pointerType === "mouse" && showControls()',
         '(document:fullscreenchange)': 'onFullscreenChange()',
         '(document:pointerdown)': 'speed.closeOutside($event)',
@@ -136,6 +140,8 @@ export class VideoPlayerComponent {
     });
     protected readonly controlsVisible = this.controls.visible;
     protected readonly waiting = signal(false);
+    /** The video's shape, known before it loads and kept through each load: its box never shrinks meanwhile. */
+    protected readonly shape = new PlayerShape(this.playbackOf);
     protected readonly fullscreen = signal(false);
     private readonly screen = new PlayerFullscreen(this.host, () => this.video);
     protected readonly muted = signal(false);
@@ -352,6 +358,7 @@ export class VideoPlayerComponent {
     }
 
     protected onMetadata(): void {
+        this.shape.loaded(this.video);
         if (!this.source.loaded()) return;
         // Loaded again in fullscreen (a conversion from elsewhere), or its size known only now.
         this.screen.videoLoaded();

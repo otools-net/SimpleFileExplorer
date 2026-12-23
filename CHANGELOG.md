@@ -505,6 +505,31 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Changed
 
+- **A quieter library page.** The controls are grouped so that each part of the page shows a few buttons, and the
+  rest is one click away:
+  - The top bar has one **View** button in place of the layout buttons, the tile size slider and the details panel's
+    button. It opens a panel with the layouts, the tile size and the **Details panel** switch.
+  - The search box keeps the number of files found and the chip of where it searches. One options button (three
+    sliders) holds **Filters…**, **Explain this search**, **Save this search…** and **Search syntax**. While the
+    search has filters, the button shows how many.
+  - After the folder's path, there are only two buttons: **⋯**, the folder's menu (tags, quick link, full path and
+    more), and **+ New**, which makes a new folder or file or uploads files or a folder.
+  - The sort is one button that shows the order, for example **↑ Name**. Its menu has the fields, the direction and
+    **Keep for this folder**. A folder that keeps its own order shows a bookmark on the button, which says more
+    clearly than the old icon that the order is kept.
+  - The right-click menu starts with a row of buttons for **Cut**, **Copy**, **Rename**, **Share** and **Delete**.
+    The ways to open an item are under **More ways to open ▸**, and its tags, favourite, rating, quick link, home
+    folder and collections are under **Organise ▸**, so the list is shorter.
+  - The selection bar is a coloured bar that stands out from the page. It has **Download**, **Move to…** and
+    **Delete**, then **⋯** for the other actions and **×** to clear the selection. On a narrow window, it shows
+    icons only.
+  - At the bottom of the sidebar, **Manage tags** and **Trash** are rows like the quick links, and the space used and
+    free is a thin bar under them.
+- **Moves and copies show that data is still arriving.** Stripes slide along the progress bar while bytes arrive,
+  even when the numbers change slowly on a large file, and the panel shows the speed. A move to another drive now
+  shows its bytes and the time left, as a copy does. If no data arrives for ten seconds, the stripes stop and the
+  panel says that the move or copy is still running.
+
 - **The Docker image is built on Ubuntu 26.04 LTS, with ffmpeg 8.0.** Until now, it was built on Ubuntu 24.04, with
   ffmpeg 6.1. ffmpeg 8.0 is two years newer, so the exposure check no longer reports an old ffmpeg in the image. An
   existing container keeps its volumes, its settings, its index and its thumbnails: pull the new image and start it
@@ -539,6 +564,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Fixed
 
+- In the viewer, after a right click on the picture, a click elsewhere on the picture now closes the menu. Before, the
+  menu stayed open.
+- A video that is taller than it is wide (1080 × 1920, for example) no longer shows as a small black box while it
+  loads. The player takes the video's shape at once when the index knows its size, and it keeps that shape while the
+  video loads again after a jump.
 - The **Help** link at the top of the help pages was only 20 pixels high, which is too small to tap well on a
   phone held sideways. It is now at least 24 pixels high.
 

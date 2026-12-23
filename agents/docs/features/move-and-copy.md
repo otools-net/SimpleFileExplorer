@@ -29,6 +29,10 @@ Extractions are jobs of the same kind: [archive-extraction](archive-extraction.m
   account and rights again: disabled meanwhile = nothing more). Move: `files.move` at the item, its parent, the
   target, and `AllowsThroughout` for a folder. Copy: `files.copy` at the target, `files.view` at the item (a folder:
   its files), `files.view` at each sub-folder (else left out, reported). Not seen (`library.browse`) = "not found".
+- Progress of a move (2026-12-23): `JobMoves` wraps each item in `MovedBytes`, which passes a `CopiedBytes` to
+  `FileTree.Move`; a rename counts nothing, a copy to another drive adds the source's size to `BytesTotal` on the
+  first bytes seen and counts the file being written every 500 ms. The client (`JobActivity`) slides stripes on the
+  bar while `bytesDone` grows, shows the speed, and after 10 s without bytes a waiting text (`stalledText`).
 - Moves: `FileTree.Move` (rename; another drive: copy + delete), then `PathMoves`, inside `BeginMoveAsync` /
   `CompleteAsync` of the folder rules (`keepAccess` pins levels). Already in the target = skipped.
 - Copies: written as `name.sfe-partial` (a file or the whole folder) shown in listings with their progress, renamed

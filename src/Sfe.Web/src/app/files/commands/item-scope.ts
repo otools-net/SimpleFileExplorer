@@ -58,7 +58,7 @@ export type ItemCommandId =
     | 'properties';
 
 /** The entries grouping others in a submenu ("Open as ▸", "Archive ▸"). */
-export type ItemSubmenuId = 'openAs' | 'archive';
+export type ItemSubmenuId = 'openWith' | 'organise' | 'archive';
 
 /** One entry of an item's menu: always an action (a submenu's does nothing itself). */
 export interface ItemMenuEntry extends MenuEntry {

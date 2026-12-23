@@ -58,7 +58,7 @@ Nothing wraps, is cut or becomes unreachable. Built as an epic (2026-10-23/24); 
 | Screen | Code | Stays | Leaves (first to last) |
 |---|---|---|---|
 | Video player (viewer, player page) | `video-player.component.ts`, `.player-row` | Play, Mute, Fullscreen, the position | the length (no entry), Cinema, Save frame, Loop, Convert, Speed (submenu of rates), Forward, Back |
-| Selection bar | `selection-bar.component.ts`, `.selection-bar` in `.selection-dock` | Clear, "N selected", Select all, Tags | the long count (no entry), Download, Copy, Move, Delete, Rename, Quick links |
+| Selection bar | `selection-bar.component.ts`, `.selection-bar` in `.selection-dock` (its own "⋯", `.selection-more`, not `sfeOverflowMore`) | the short count, "⋯", Clear | the long count (no entry), Delete, Move to…, Download |
 | Document toolbars (text, editor, Markdown, JSON, CSV, subtitles) | `formats/*/…-view.component.ts`, `.text-toolbar`; shared entries `formats/toolbar-entries.ts` | editing actions (`sfe-text-edit-actions`), fields (filters, subtitles' shift) | Aa, Find, Line numbers, the format's buttons, the view switch (submenu) |
 | PDF toolbar | `pdf-view.component.ts` | Previous, page, Next, Smaller, Larger; find as a magnifier on phones | Dark pages, Outline, the zoom list (submenu) |
 

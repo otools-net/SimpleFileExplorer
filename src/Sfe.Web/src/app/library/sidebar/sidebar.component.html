@@ -64,23 +64,23 @@
         </ul>
     </section>
 }
+<!-- Tags and Trash as rows, then the space used and free, last (sidebar.md). -->
 <div class="sidebar-footer">
-    <sfe-storage-bar />
     @if (config.can('tags.manage')) {
         <button
             type="button"
-            class="button small sidebar-manage"
+            class="sidebar-row sidebar-manage"
             title="Create, edit and delete tags."
             i18n-title
             (click)="manage()"
         >
-            <svg sfeIcon="tag"></svg><ng-container i18n>Manage tags</ng-container>
+            <svg sfeIcon="tag"></svg><span class="sidebar-row-label" i18n>Manage tags</span>
         </button>
     }
     @if (config.canAny(trashRights)) {
         @let trash = sidebar.trash();
         <a
-            class="button small sidebar-trash"
+            class="sidebar-row sidebar-trash"
             [class.full]="!!trash?.count"
             routerLink="/admin"
             [queryParams]="{ section: 'files', page: 'trash' }"
@@ -89,10 +89,12 @@
             [attr.aria-label]="trashTitle(trash)"
             (click)="sidebar.closeIfOverlay()"
         >
-            <svg [sfeIcon]="trash?.count ? 'trash-full' : 'trash'"></svg><ng-container i18n>Trash</ng-container>
+            <svg [sfeIcon]="trash?.count ? 'trash-full' : 'trash'"></svg
+            ><span class="sidebar-row-label" i18n>Trash</span>
             @if (trash?.count) {
                 <span class="sidebar-badge" aria-hidden="true">{{ trash!.count }}{{ trash!.more ? '+' : '' }}</span>
             }
         </a>
     }
+    <sfe-storage-bar />
 </div>

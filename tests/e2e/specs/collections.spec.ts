@@ -14,9 +14,10 @@ function nameOf(testInfo: TestInfo): string {
     return `Album ${testInfo.project.name} ${testInfo.testId} ${testInfo.retry}`;
 }
 
-/** Opens the menu of `path` and picks `entry`. */
-async function fromItemMenu(page: Page, path: string, entry: string): Promise<void> {
+/** Opens the menu of `path` and picks `entry`, in the submenu `within` first ("Organise ▸"). */
+async function fromItemMenu(page: Page, path: string, entry: string, within?: string): Promise<void> {
     await press(page, item(page, path).locator('.item-menu-button'));
+    if (within) await press(page, page.locator(`${menu} [data-entry="${within}"]`));
     await press(page, page.locator(`${menu} [data-entry="${entry}"]`));
     await expect(page.locator(menu)).toBeHidden();
 }
@@ -24,7 +25,7 @@ async function fromItemMenu(page: Page, path: string, entry: string): Promise<vo
 /** A new collection holding the scratch folder's A, B and C, in that order; its id. */
 async function makeCollection(page: Page, scratch: string, name: string): Promise<number> {
     await openFolder(page, scratch);
-    await fromItemMenu(page, `${scratch}/A.jpg`, 'collection');
+    await fromItemMenu(page, `${scratch}/A.jpg`, 'collection', 'organise');
     await dialog(page).locator('input[name="name"]').fill(name);
     const made = page.waitForResponse((r) => r.request().method() === 'POST' && /\/collections$/.test(r.url()));
     await press(page, dialog(page).locator('button.primary'));
@@ -32,7 +33,7 @@ async function makeCollection(page: Page, scratch: string, name: string): Promis
     await expect(dialog(page)).toHaveCount(0);
 
     for (const file of ['B.jpg', 'C.jpg']) {
-        await fromItemMenu(page, `${scratch}/${file}`, 'collection');
+        await fromItemMenu(page, `${scratch}/${file}`, 'collection', 'organise');
         const added = page.waitForResponse((r) => r.url().endsWith(`/collections/${id}/items`));
         await press(page, dialog(page).locator('.collection-pick', { hasText: name }));
         await added;

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { entryOf, usableIds } from '../../../testing/menus';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConfigService } from '../../core/config.service';
 import { Rights } from '../../core/rights';
@@ -147,25 +148,25 @@ describe('Home folder', () => {
         it('makes a folder the home folder, never a file', async () => {
             const items = await menu(home());
             api.setHomeFolder.mockResolvedValue(home({ path: 'Media/Trips', name: 'Trips', chosen: true }));
-            const entry = items.entries(folder).find((candidate) => candidate.id === 'homeFolder')!;
+            const entry = entryOf(items.entries(folder), 'homeFolder');
 
-            entry.run();
+            entry.run!();
             await settle();
 
-            expect(entry).toMatchObject({ label: 'Set as home folder', group: 'organise' });
+            expect(entry).toMatchObject({ label: 'Set as home folder' });
             expect(api.setHomeFolder).toHaveBeenCalledWith('Media/Trips');
             expect(TestBed.inject(HomeFolderService).path()).toBe('Media/Trips');
             expect(toasts.success).toHaveBeenCalledWith('“Trips” is now your home folder.');
-            expect(items.entries(item('Media/a.jpg')).some((candidate) => candidate.id === 'homeFolder')).toBe(false);
+            expect(usableIds(items.entries(item('Media/a.jpg')))).not.toContain('homeFolder');
         });
 
         it('stops using the chosen one; nothing to do on the one the group gives', async () => {
             const chosen = await menu(home({ path: 'Media/Trips', name: 'Trips', chosen: true }));
-            const entry = chosen.entries(folder).find((candidate) => candidate.id === 'homeFolder')!;
+            const entry = entryOf(chosen.entries(folder), 'homeFolder');
             expect(entry.label).toBe('Stop using as home folder');
 
             TestBed.inject(HomeFolderService).home.set(home({ path: 'Media/Trips', name: 'Trips' }));
-            expect(chosen.entries(folder).some((candidate) => candidate.id === 'homeFolder')).toBe(false);
+            expect(usableIds(chosen.entries(folder))).not.toContain('homeFolder');
         });
 
         it("leaves it out in a connection's folders", async () => {

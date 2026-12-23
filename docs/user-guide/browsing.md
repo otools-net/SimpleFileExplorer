@@ -6,7 +6,7 @@ file to open it in the [viewer](viewer.md).
 ![A folder in the grid layout](../images/library-grid.png)
 
 The top bar holds, from left to right: the sidebar's button ([quick links](#quick-links), the [folder tree](#folder-tree) and [tags](tags.md#the-tag-sidebar)), **SFE** (back to the library's top folder), the
-[search box](search.md), the layouts, the [details panel](#details-panel)'s button on a computer, the [notifications](#notifications) bell and the [⋮ menu](signing-in.md#the--menu). Every button shows a hint (and
+[search box](search.md), the **View** button ([Layouts](#layouts)), the [notifications](#notifications) bell and the [⋮ menu](signing-in.md#the--menu). Every button shows a hint (and
 its keyboard shortcut, if any) when you rest the mouse on it.
 
 ## Dashboard
@@ -88,7 +88,10 @@ stay out of its dashboard, wherever the layout puts them.
 
 ## Layouts
 
-The buttons at the top right switch between these layouts:
+The **View** button in the top bar shows the icon of the layout that you use. Click it to open a panel where you
+choose the layout, the [size of the tiles](#tile-size) and, on a computer, whether the [details panel](#details-panel)
+shows. Click the button again, click elsewhere or press Esc to close the panel. On a phone, the button shows its icon
+only. These are the layouts:
 
 | Layout | |
 |---|---|
@@ -120,12 +123,11 @@ layout. Hover the number for its meaning.
 
 ### Tile size
 
-In the **Grid** and **Timeline** layouts, the slider next to the layout buttons makes the tiles smaller or larger.
+In the **Grid** and **Timeline** layouts, the **View** panel has a slider that makes the tiles smaller or larger.
 Drag it to the left to see more files at once, or to the right to see each picture in more detail. The folder cards
 change size with the tiles. Your browser keeps the size that you choose, so the next folder that you open uses it too.
-On a phone, the slider is in the **⋮** menu.
 
-![Larger tiles, with the slider at the top](../images/tile-size.png)
+![Larger tiles, with the slider in the View panel](../images/tile-size.png)
 
 The **Grid** layout shows each picture and video whole, in rows of the same height: a tall photo takes a narrow
 tile, and a panorama takes a wide one. SFE knows the shape of each file from the index, so the rows keep their place
@@ -174,9 +176,13 @@ Choose another layout to see the folders again.
   folder** of the parent (also `[` and `]`), in the order the parent is sorted by the current sort.
 - Once you scroll down past the path, a slim bar under the top bar keeps these buttons and the folder's name (with its
   parent, or the search) in view; click the name to go back to the top.
-- The sort list (Name, Date modified, Size, Type) and the arrow next to it set the order and its direction. Searches
-  also sort by Duration, Resolution and Path ([Search results](search.md#results)). The order you choose stays as you
-  go from folder to folder, unless a folder keeps an order of its own ([below](#an-order-per-folder)).
+- The sort button under the path shows the order, for example **↑ Name**. Click it to choose the order (Name, Date
+  modified, Size, Type) and its direction (**Ascending** or **Descending**). Searches also sort by Duration,
+  Resolution and Path ([Search results](search.md#results)). The order that you choose stays as you go from folder to
+  folder, unless a folder keeps an order of its own ([below](#an-order-per-folder)).
+- After the path, the **⋯** button opens the folder's menu: its tags, its quick link, its full path and more. The
+  **+ New** button next to it makes a new folder or a new file, or uploads files or a folder into the folder that you
+  are viewing ([Managing files](managing-files.md#new-folder)).
 - Long folders and search results load more items as you scroll. Once you scroll down, a small box at the bottom right
   says where you are: the page, how many items you have scrolled to out of the total, and a bar for the same.
 - Reloading the page, or coming back to it (from the viewer, the administration page or the browser's back button),
@@ -190,7 +196,7 @@ Choose another layout to see the folders again.
 ## Filtering a folder by name
 
 When a folder holds many items, you can show only the items whose name contains a text. Click the funnel button next
-to the sort list, or press <kbd>F</kbd>, and type part of a name. The folder shows the items that match as you type,
+to the sort button, or press <kbd>F</kbd>, and type part of a name. The folder shows the items that match as you type,
 and the box tells how many items match out of all the items in the folder, for example "12 of 340 items".
 
 ![A folder filtered by name, with the number of matching items](../images/folder-filter.png)
@@ -237,13 +243,15 @@ them and choose **Move to…**.
 ## An order per folder
 
 A folder can keep an order of its own: for example, you list your folders by name, but one folder of photos by date.
-Choose the order for that folder, then click the button next to the arrow (**Keep this order for this folder**, also
-in the folder's **⋯** menu). The button stays highlighted while the folder keeps its order.
+Choose the order for that folder, then click the sort button and choose **Keep for this folder** at the end of its
+menu (**Keep this order for this folder** is also in the folder's **⋯** menu). While the folder keeps its order, the
+sort button shows a bookmark and its border is highlighted.
 
 - When you open the folder again, from anywhere, it is listed in its own order. The other folders keep the order you
   chose for them.
-- While the folder keeps its order, the sort list and the arrow change that order.
-- Click the button again to forget the folder's order: it is listed in the order of the other folders again.
+- While the folder keeps its order, the sort button's menu changes that order.
+- Choose **Keep for this folder** again to forget the folder's order: it is listed in the order of the other folders
+  again.
 - Each account keeps its own orders, on the server: they follow you to your other browsers and devices, and they
   follow a folder that you rename or move in SFE. A search keeps its own order, as before.
 
@@ -293,9 +301,9 @@ line shows the place. Dragging one of several selected files adds all of them. W
 
 | Where | Adds |
 |---|---|
-| The pin after the path, at the top of the listing | the folder you are in |
+| **Add to quick links** in the **⋯** after the path, at the top of the listing | the folder you are in |
 | **Add to quick links** in the [menu](managing-files.md#the-item-menu) of a folder or file (right click or **⋮**) | that folder or file |
-| In the [selection bar](tags.md#several-files-at-once), **Quick links** | the selected files |
+| In the [selection bar](tags.md#several-files-at-once)'s **⋯**, **Add to quick links** | the selected files |
 | **Add to quick links** in the [viewer](viewer.md)'s **⋮** menu | the file shown |
 
 A filled pin means the folder or file is a quick link already: click it again to remove it; in the item menu, the entry
@@ -313,7 +321,10 @@ and ↓ buttons on each link: that is how links are moved on a phone, where page
 opens its files in the same listing ([browsing a connection](../administration/connections.md#browsing-a-connection)).
 Quick links keep the library's folders and files only.
 
-**Space used and free.** At the bottom of the sidebar, a bar shows how full the storage of what is listed is: the disk
+**Manage tags and Trash.** Near the bottom of the sidebar, **Manage tags** and **Trash** are rows like the quick
+links. **Trash** shows how many items the trash holds.
+
+**Space used and free.** At the bottom of the sidebar, a thin bar shows how full the storage of what is listed is: the disk
 holding the folder you are in, or the account of the connection you are in ("120 GB used of 500 GB, 380 GB free").
 A folder of the library that is a junction, a mounted folder or a link to another disk shows that disk's space, and so
 do the folders inside it (on Linux, also a disk mounted on a folder of the library). It turns orange from 85 % used and
@@ -379,9 +390,9 @@ The heart and **My favourites** are not the built-in tag **Favorite** that every
   over the file, and it stays filled on your favourites. Click a filled heart to take the file out of your
   favourites. On a phone, only the filled hearts show: add a file with **Add to my favourites** in its
   [menu](managing-files.md#the-item-menu).
-- **Add to my favourites** and **Remove from my favourites** are in the menu of a file, and **My favourites** is in
-  the selection bar when files are selected. Folders can't be favourites.
-- **Rating ▸** in the menu of a file gives it one to five stars, or **No rating**. In the
+- **Add to my favourites** and **Remove from my favourites** are in the **Organise ▸** menu of a file, and **My
+  favourites** is in the selection bar's **⋯** when files are selected. Folders can't be favourites.
+- **Rating ▸** in the **Organise ▸** menu of a file gives it one to five stars, or **No rating**. In the
   [viewer](viewer.md#favourites-and-ratings), the stars in its top bar and the keys 0 to 5 do the same. When you
   change the rating of a file, you change it for everyone in the space.
 - **My favourites**, under Home in the sidebar, searches the whole library for your favourites. The
@@ -449,8 +460,8 @@ displays are switched in [Interface › Browsing](../administration/interface.md
 ## Details panel
 
 On a computer, the details panel shows what SFE knows about the selected item, on the right of the listing. To open
-or close it, click the **Details** button (the ⓘ) in the top bar, or press **I** or **Alt+Enter** while no text field
-has the focus. The panel stays open until you close it, in this browser.
+or close it, turn on **Details panel** in the top bar's **View** panel, or press **I** or **Alt+Enter** while no text
+field has the focus. The panel stays open until you close it, in this browser.
 
 The panel follows the selection:
 

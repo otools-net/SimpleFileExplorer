@@ -22,6 +22,8 @@ import { UploadQueue } from '../uploads/uploads';
 import { ItemDrops } from '../commands/item-drops';
 import { canRetryTransfer, jobPlaces, PlaceTransfers } from './place-transfers';
 import { Api } from '../../core/api/api.service';
+import { joinParts } from '../../core/format';
+import { JobActivity, JobPace } from './job-activity';
 import {
     clashSide,
     clipboardText,
@@ -29,6 +31,8 @@ import {
     destination,
     extractTitle,
     jobStatus,
+    speedText,
+    stalledText,
     timeLeft,
     transferTitle,
     whereOf,
@@ -72,8 +76,8 @@ export class OperationsPanelComponent implements OnInit {
     protected readonly closeHint = $localize`Take it off the list.`;
     protected readonly cancelHint = $localize`Stop it. What is already done stays.`;
     protected readonly canRetry = canRetryTransfer;
-    /** When each job's bytes were first seen moving, and how many then: its speed since. */
-    private readonly moving = new Map<number, { at: number; bytes: number }>();
+    /** Each job's bytes between two looks: its speed, and whether they still arrive. */
+    private readonly activity = new JobActivity();
     protected readonly drops = new ItemDrops();
 
     constructor() {
@@ -160,15 +164,25 @@ export class OperationsPanelComponent implements OnInit {
     }
 
     protected progressMax(job: FileJobView): number {
-        return job.kind !== 'move' && job.bytesTotal ? job.bytesTotal : Math.max(1, job.total);
+        return byBytes(job) ? job.bytesTotal : Math.max(1, job.total);
     }
 
     protected progressValue(job: FileJobView): number {
-        return job.kind !== 'move' && job.bytesTotal ? job.bytesDone : job.done;
+        return byBytes(job) ? job.bytesDone : job.done;
+    }
+
+    /** Whether the job's bytes arrive now, or none came for a while (the bar's stripes, the waiting line). */
+    protected pace(job: FileJobView): JobPace {
+        const now = Date.now();
+        this.activity.see(job, now);
+        return this.activity.pace(job, now);
     }
 
     protected status(job: FileJobView): string {
-        return jobStatus(job, job.kind === 'extract' || job.kind === 'compress' ? this.left(job) : null);
+        const now = Date.now();
+        if (this.activity.pace(job, now) === 'stalled' && (job.kind === 'copy' || job.kind === 'move'))
+            return joinParts([jobStatus(job, null), stalledText(job.kind, this.activity.quietSeconds(job, now))]);
+        return jobStatus(job, this.left(job, now));
     }
 
     protected side(side: ClashSide): string {
@@ -198,11 +212,24 @@ export class OperationsPanelComponent implements OnInit {
         return checkedOf(event);
     }
 
-    /** The time left of a job measured in bytes, from when its bytes started moving (a queue's wait left out). */
-    private left(job: FileJobView): string | null {
-        if (job.state !== 'running' || !job.bytesDone) return null;
-        let start = this.moving.get(job.id);
-        if (!start) this.moving.set(job.id, (start = { at: Date.now(), bytes: job.bytesDone }));
-        return timeLeft(start, Date.now(), job.bytesDone, job.bytesTotal);
+    /**
+     * The speed and the time left of a job measured in bytes, from when its bytes started moving (a queue's wait left
+     * out); null before they move.
+     */
+    private left(job: FileJobView, now: number): string | null {
+        const start = this.activity.start(job);
+        if (job.state !== 'running' || !start) return null;
+        const speed = this.activity.speed(job, now);
+        return (
+            joinParts([speed ? speedText(speed) : null, timeLeft(start, now, job.bytesDone, job.bytesTotal)]) || null
+        );
     }
+}
+
+/**
+ * The bar counts bytes when the job has a byte total. A move of several items counts them instead: its total grows as
+ * each item starts copying (to another drive, between places), so a bar in bytes would go back.
+ */
+function byBytes(job: FileJobView): boolean {
+    return Boolean(job.bytesTotal) && (job.kind !== 'move' || job.total === 1);
 }

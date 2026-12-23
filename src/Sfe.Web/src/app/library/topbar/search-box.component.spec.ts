@@ -478,9 +478,16 @@ describe('SearchBoxComponent', () => {
         const dialog = () => element.querySelector<HTMLDialogElement>('dialog.search-help')!;
         const examples = () => [...dialog().querySelectorAll<HTMLButtonElement>('.search-help-example')];
 
-        it('opens as a dialog from its button and from the Dialogs registry', async () => {
+        it('opens as a dialog from the options menu and from the Dialogs registry', async () => {
             expect(dialog().open).toBe(false);
-            element.querySelector<HTMLButtonElement>('button[aria-label="Search syntax"]')!.click();
+            element.querySelector<HTMLButtonElement>('.search-options-button')!.click();
+            await settle();
+            const menu = TestBed.inject(ContextMenu);
+            menu
+                .open()!
+                .target.entries()
+                .find((entry) => entry.id === 'searchSyntax')!.run!();
+            menu.close();
             await settle();
             expect(dialog().open).toBe(true);
 

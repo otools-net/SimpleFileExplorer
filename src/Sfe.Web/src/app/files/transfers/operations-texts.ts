@@ -96,9 +96,26 @@ export function jobStatus(job: FileJobView, left: string | null): string {
             : $localize`Waiting for its turn…`;
     return joinParts([
         countOf(job.done, job.total),
-        job.kind === 'copy' && job.bytesTotal ? sizeOf(job.bytesDone, job.bytesTotal) : null,
+        // A move counts bytes only while it copies to another drive (the server adds them then).
+        job.bytesTotal ? sizeOf(job.bytesDone, job.bytesTotal) : null,
         job.current ? baseName(job.current) : null,
+        left,
     ]);
+}
+
+/** "38 MB/s": how fast the bytes of an operation arrive. */
+export function speedText(bytesPerSecond: number): string {
+    return $localize`:bytes per second:${formatSize(bytesPerSecond)}:size:/s`;
+}
+
+/**
+ * Said when no bytes of a running copy or move arrived for `seconds`: a disk or a network share may be slow to
+ * answer, and the operation goes on.
+ */
+export function stalledText(kind: FileJobKind, seconds: number): string {
+    return kind === 'move'
+        ? $localize`No data has arrived for ${seconds}:seconds: seconds, but the move is still running.`
+        : $localize`No data has arrived for ${seconds}:seconds: seconds, but the copy is still running.`;
 }
 
 /**

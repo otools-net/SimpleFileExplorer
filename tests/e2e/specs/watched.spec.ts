@@ -74,6 +74,7 @@ test.describe('@desktop resume and watched files', () => {
 
         await press(page, item(page, file).locator('.item-menu-button'));
         const marked = page.waitForResponse((response) => response.url().includes('me/playback/batch'));
+        await press(page, page.locator(`${menu} [data-entry="organise"]`));
         await press(page, page.locator(`${menu} [data-entry="watched"]`));
         await marked;
         await expect(item(page, file).locator('.watched-mark')).toBeVisible();

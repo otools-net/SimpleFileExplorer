@@ -13,10 +13,10 @@ const viewer = (page: Page) => page.locator('dialog.viewer[open]');
 const saved = (page: Page) =>
     page.waitForResponse((response) => /\/(me\/favourites|file-ratings)/.test(response.url()));
 
-/** Opens the menu of `path` and taps `entry` (in the submenu `within` first: "Rating ▸"). */
-async function fromItemMenu(page: Page, path: string, entry: string, within?: string): Promise<void> {
+/** Opens the menu of `path` and taps `entry`, in the submenus `within` first ("Organise ▸", "Rating ▸"). */
+async function fromItemMenu(page: Page, path: string, entry: string, ...within: string[]): Promise<void> {
     await tapWhenSettled(page, item(page, path).locator('.item-menu-button'));
-    if (within) await page.locator(`${menu} [data-entry="${within}"]`).tap();
+    for (const submenu of within) await page.locator(`${menu} [data-entry="${submenu}"]`).tap();
     await page.locator(`${menu} [data-entry="${entry}"]`).tap();
     await expect(page.locator(menu)).toBeHidden();
 }
@@ -31,7 +31,7 @@ test.describe('favourites and ratings', () => {
         await expect(heart(page, path)).toBeHidden();
 
         const added = saved(page);
-        await fromItemMenu(page, path, 'favourite');
+        await fromItemMenu(page, path, 'favourite', 'organise');
         await added;
         await expect(heart(page, path)).toBeVisible();
         await expect(heart(page, path)).toHaveAttribute('aria-pressed', 'true');
@@ -74,6 +74,8 @@ test.describe('favourites and ratings', () => {
         await tapWhenSettled(page, item(page, path).locator('.item-link').first());
         await expect(viewer(page).locator('.viewer-title strong')).toHaveText('C.jpg');
         await viewer(page).locator('.viewer-menu-button').tap();
+        // Rating is under Organise (the item menu's groups: context-menu.md).
+        await page.locator(`${menu} [data-entry="organise"]`).tap();
         await page.locator(`${menu} [data-entry="rating"]`).tap();
         const rated = saved(page);
         await page.locator(`${menu} [data-entry="rating4"]`).tap();
@@ -90,7 +92,7 @@ test.describe('favourites and ratings', () => {
         await page.goto(`./?path=${encodeURIComponent(scratch)}&q=${encodeURIComponent('e:jpg')}&sort=rating&desc=1`);
         await expect(page.locator('sfe-listing [data-path]').first()).toHaveAttribute('data-path', path);
         const cleared = saved(page);
-        await fromItemMenu(page, path, 'rating0', 'rating');
+        await fromItemMenu(page, path, 'rating0', 'organise', 'rating');
         await cleared;
     });
 });

@@ -333,7 +333,14 @@ describe('Quick links', () => {
             await settle();
             api.addQuickLinks.mockResolvedValue([link('a.jpg'), link('b.jpg')]);
 
-            bar.nativeElement.querySelector('.selection-pin').click();
+            // In the bar's "⋯" (its less used actions).
+            bar.nativeElement.querySelector('.selection-more').click();
+            const menu = TestBed.inject(ContextMenu);
+            menu
+                .open()!
+                .target.entries()
+                .find((entry) => entry.id === 'quickLink')!.run!();
+            menu.close();
             await settle();
 
             expect(api.addQuickLinks).toHaveBeenCalledWith(['a.jpg', 'b.jpg'], null);

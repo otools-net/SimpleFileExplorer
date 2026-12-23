@@ -95,8 +95,8 @@ archive's files can be written into the library:
   ![Extract…: the folder, a new folder or not, the password](../images/extract-dialog.png)
 - In the viewer, **Extract…** in the bar extracts the folder shown (the whole archive at its top), and a row's menu
   (right click) extracts that folder or file alone. The password given in the viewer is used: it isn't asked again.
-- With archives selected, the selection bar has **Extract…** for one (the same dialog), and **Extract each here** for
-  several: each goes into a new folder named after it, beside it (the same in their menu, under **Archive ▸**).
+- With archives selected, the selection bar's **⋯** has **Extract…** for one (the same dialog), and **Extract each
+  here** for several: each goes into a new folder named after it, beside it (the same in their menu, under **Archive ▸**).
 
 Extracting runs on the server in the background, in the panel at the bottom right, as moves and copies do: its
 progress, **Cancel**, the questions, then what was extracted. Until it is over, what comes out is written in a hidden

@@ -137,12 +137,16 @@ test.describe('listing', () => {
         await expect.poll(async () => (await tile.boundingBox())!.y).toBeCloseTo(before, 0);
     });
 
-    // Phones show the active layout's button only: a tap moves on to the next (grid, list, one per row, timeline).
+    // The layouts are in the top bar's View panel: a tap opens it, another chooses the layout, a third closes it.
     test('each layout by a tap: fits, its items open and have their menu', async ({ page }) => {
         await openFolder(page, 'Photos/2025 Mountains');
-        const layout = page.getByRole('group', { name: 'Layout' });
+        const viewButton = page.locator('.view-button');
         for (const view of ['list', 'single', 'timeline', 'grid']) {
-            await layout.locator('button[aria-pressed="true"]').tap();
+            await viewButton.tap();
+            await page.locator(`.view-layout[data-view="${view}"]`).tap();
+            await expect(page.locator(`.view-layout[data-view="${view}"]`)).toHaveAttribute('aria-pressed', 'true');
+            await viewButton.tap();
+            await expect(page.locator('#view-panel')).toBeHidden();
             // The timeline lists the pictures (these have no date taken: its last section) in a view of its own.
             const shown = view === 'timeline' ? 'sfe-timeline' : 'sfe-listing';
             await expect(

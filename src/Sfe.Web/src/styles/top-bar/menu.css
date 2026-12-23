@@ -1,4 +1,4 @@
-/* The top bar's buttons (segmented groups) and menus: the ⋮ menu, its version, mode and Undo. */
+/* The top bar's buttons and menus: the ⋮ menu, its version, mode and Undo. */
 
 .actions {
     display: flex;
@@ -6,28 +6,6 @@
     gap: 8px;
 }
 
-.segmented {
-    display: inline-flex;
-}
-.segmented .icon-button {
-    border-radius: 0;
-    color: var(--text-muted);
-}
-.segmented .icon-button + .icon-button {
-    margin-left: -1px;
-}
-.segmented .icon-button:first-child {
-    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
-}
-.segmented .icon-button:last-child {
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-}
-.segmented .icon-button[aria-pressed='true'] {
-    position: relative;
-    background: var(--surface-3);
-    border-color: var(--accent-border-strong);
-    color: var(--accent);
-}
 .menu {
     position: relative;
 }

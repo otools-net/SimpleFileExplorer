@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConfigService } from '../../core/config.service';
 import { Rights } from '../../core/rights';
 import { ToastService } from '../../core/feedback/toast.service';
-import { ContextMenu } from '../../menus/context-menu';
+import { ContextMenu, MenuEntry } from '../../menus/context-menu';
 import { ALL_RIGHTS, ApiMock, limitedConfig, loadConfig, mockApi, settle, testProviders } from '../../../testing/fakes';
 import { Dialogs } from '../dialogs.service';
 import { QuickLink } from '../library.models';
@@ -47,7 +47,19 @@ describe('Saved searches', () => {
     let store: ListingStore;
 
     const rows = () => [...element.querySelectorAll<HTMLElement>('li.quick-link')];
-    const saveButton = () => element.querySelector<HTMLButtonElement>('.search-save-button')!;
+    /** The search box's options menu holds "Save this search…" when the search can be saved. */
+    async function saveEntry(): Promise<MenuEntry | undefined> {
+        const menu = TestBed.inject(ContextMenu);
+        menu.close();
+        element.querySelector<HTMLButtonElement>('.search-options-button')!.click();
+        await settle();
+        const entry = menu
+            .open()!
+            .target.entries()
+            .find((e) => e.id === 'saveSearch');
+        menu.close();
+        return entry;
+    }
     const nameField = () => document.querySelector<HTMLInputElement>('sfe-search-link-dialog input[name=name]')!;
 
     async function create(links: QuickLink[], rights: string[] = ALL_RIGHTS): Promise<void> {
@@ -166,12 +178,13 @@ describe('Saved searches', () => {
 
     it('saves the search shown under the name typed, its wording proposed', async () => {
         await create([FOLDER]);
-        expect(saveButton().hidden).toBe(true);
+        expect(await saveEntry()).toBeUndefined();
         api.addSearchLink.mockResolvedValue([FOLDER, HOLIDAYS]);
 
         await search('holiday e:jpg');
-        expect(saveButton().hidden).toBe(false);
-        saveButton().click();
+        const save = await saveEntry();
+        expect(save).toBeDefined();
+        save!.run!();
         // The search's wording, proposed as the name, is loaded when the button is clicked.
         await vi.waitFor(() => {
             fixture.detectChanges();
@@ -197,11 +210,11 @@ describe('Saved searches', () => {
         await create([]);
         const dialogs = TestBed.inject(Dialogs);
         await search('cats', { c: 3 });
-        expect(saveButton().hidden).toBe(true);
+        expect(await saveEntry()).toBeUndefined();
         await search('cats', { all: true });
-        expect(saveButton().hidden).toBe(true);
+        expect(await saveEntry()).toBeUndefined();
         await search('cats');
-        expect(saveButton().hidden).toBe(false);
+        expect(await saveEntry()).toBeDefined();
         expect(saveSearchEntry(store.route(), TestBed.inject(ConfigService), dialogs)).toHaveLength(1);
     });
 

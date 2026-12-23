@@ -340,6 +340,67 @@ describe('ContextMenu', () => {
         expect(menu.open()).toBeNull();
     });
 
+    it('shows the quick entries as a row of buttons, Left and Right moving along it', async () => {
+        const quick = (id: string): MenuEntry => ({ id, label: `${id}…`, icon: 'info', title: id, group: 'quick' });
+        menu.toggle(
+            target('inner', [quick('cut'), quick('copy'), { id: 'open', label: 'Open', icon: 'info', title: 'Open' }]),
+            at('#inner'),
+        );
+        await settle();
+        const row = [...document.querySelectorAll<HTMLElement>('.item-menu-quick-row .item-menu-quick')];
+        expect(row.map((button) => button.textContent!.trim())).toEqual(['cut', 'copy']);
+        expect(row[0].getAttribute('aria-label')).toBe('cut…');
+        expect(document.activeElement).toBe(row[0]);
+        row[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+        expect(document.activeElement).toBe(row[1]);
+        row[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+        expect(document.activeElement).toBe(row[0]);
+        expect(document.querySelectorAll('.item-menu-entry:not(.item-menu-quick)')).toHaveLength(1);
+    });
+
+    it('opens a submenu inside a submenu, Back going up one at a time', async () => {
+        const rate = { id: 'rate4', label: '4 stars', icon: 'info', title: '4 stars', run: vi.fn() };
+        const rating = { id: 'rating', label: 'Rating', icon: 'info', title: 'Rating', submenu: () => [rate] };
+        const organise = {
+            id: 'organise',
+            label: 'Organise',
+            icon: 'info',
+            title: 'Organise',
+            submenu: () => [rating],
+        };
+        menu.toggle(target('inner', [organise]), at('#inner'));
+        await settle();
+        const click = (id: string) => document.querySelector<HTMLElement>(`[data-entry="${id}"]`)!.click();
+        click('organise');
+        await settle();
+        click('rating');
+        await settle();
+        expect(document.querySelector('[data-entry="rate4"]')).not.toBeNull();
+        click('back');
+        await settle();
+        expect(document.querySelector('[data-entry="rating"]')).not.toBeNull();
+        click('back');
+        await settle();
+        expect(document.querySelector('[data-entry="organise"]')).not.toBeNull();
+        expect(document.querySelector('[data-entry="back"]')).toBeNull();
+    });
+
+    it("closes on a press inside the element right-clicked (the viewer's stage), not on its ⋮ button", async () => {
+        const press = (on: Element) => on.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+        rightClick(at('#words'));
+        await settle();
+        expect(menu.open()?.trigger).toBe(at('#outer'));
+        press(at('#words'));
+        expect(menu.open()).toBeNull();
+
+        menu.toggle(target('inner'), at('#inner'));
+        await settle();
+        press(at('#inner'));
+        expect(menu.open()).not.toBeNull();
+        press(at('#words'));
+        expect(menu.open()).toBeNull();
+    });
+
     describe('scrolling and resizing', () => {
         const width = window.innerWidth;
         const resize = (to: number) => {

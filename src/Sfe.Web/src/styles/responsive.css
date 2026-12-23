@@ -1,14 +1,6 @@
 /* Responsive */
 
 @media (max-width: 760px) {
-    /* The search box needs the room: a search is saved from its menu (⋯ beside the path), "Save this search…". */
-    .search-save-button {
-        display: none;
-    }
-    /* The filter panel takes the place of the syntax help, which it opens. */
-    .search .search-help-button {
-        display: none;
-    }
     :root {
         --tile-min: 150px;
         --topbar-h: 56px;
@@ -81,13 +73,6 @@
         min-width: 38px;
         padding: 0 4px;
     }
-    /* No room for three buttons: show the active layout only; pressing it cycles (see TopbarComponent). */
-    .segmented .icon-button[aria-pressed='false'] {
-        display: none;
-    }
-    .segmented .icon-button[aria-pressed='true'] {
-        border-radius: var(--radius-sm);
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -99,16 +84,9 @@
     }
 }
 
-/*
- * Narrow phones (360–400 px) leave the box little room beside the layout, notifications and ⋮ buttons: the
- * magnifier goes, and the filters give way to the explain button while a search shows (back once it's cleared; the
- * folder's ⋯ menu opens them meanwhile).
- */
+/* Narrow phones (360–400 px) leave the box little room beside the View, notifications and ⋮ buttons: the magnifier goes. */
 @media (max-width: 400px) {
     .search .search-icon {
-        display: none;
-    }
-    .search-explain-button:not([hidden]) ~ .search-filters-button {
         display: none;
     }
 }

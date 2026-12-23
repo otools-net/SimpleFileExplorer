@@ -1,5 +1,3 @@
-import { pickedFiles } from '../../files/uploads/picked-files';
-import { UploadQueue } from '../../files/uploads/uploads';
 import {
     afterNextRender,
     ChangeDetectionStrategy,
@@ -11,42 +9,28 @@ import {
     viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CopyPathService } from '../../core/copy-path.service';
 import { joinParts } from '../../core/format';
 import { icu } from '../../core/i18n/icu';
-import { SortField } from '../library.models';
 import { IconComponent } from '../../shared/icon.component';
-import { defaultSort, SEARCH_SORTS } from '../library-route';
 import { DefaultTagsBadgeComponent } from '../../tags/default-tags-badge.component';
 import { exclusionChip, exclusionTitle } from '../items/exclusions';
 import { FolderMenu } from '../folder-menu';
 import { ContextMenu, ContextMenuDirective } from '../../menus/context-menu';
 import { ListingStore } from '../listing.store';
-import { FolderOrderService } from '../folder-order/folder-order.service';
 import { SearchBoxState } from '../search-explain/search-box-state';
 import { SearchExplainComponent } from '../search-explain/search-explain.component';
-import { PinButtonComponent } from '../quick-links/pin-button.component';
 import { FolderNavComponent } from './folder-nav.component';
 import { FolderFilter } from '../folder-filter/folder-filter';
 import { FolderFilterBoxComponent } from '../folder-filter/folder-filter-box.component';
 import { TreeButtonComponent } from './tree-button.component';
 import { LocationLinks } from './location-links.service';
+import { SortMenu } from './sort-menu';
 import { READ_ONLY_LABEL, readOnlyReason, readOnlyText } from '../read-only';
 
-const SORT_OPTIONS: [SortField, string][] = [
-    ['name', $localize`:sort by:Name`],
-    ['modified', $localize`:sort by:Date modified`],
-    ['size', $localize`:sort by:Size`],
-    ['type', $localize`:sort by:Type`],
-    ['duration', $localize`:sort by:Duration`],
-    ['resolution', $localize`:sort by:Resolution`],
-    ['rating', $localize`:sort by:Rating`],
-    ['taken', $localize`:sort by:Date taken`],
-    ['artist', $localize`:sort by:Artist`],
-    ['path', $localize`:sort by:Path`],
-];
-
-/** Where the listing is: folder navigation, breadcrumbs, the search in words, the counts and the sort. */
+/**
+ * Where the listing is: folder navigation, breadcrumbs, the folder's ⋯ and + New menus, the search in words, the counts
+ * and the sort (one button, `SortMenu`).
+ */
 @Component({
     selector: 'section[sfeLocation]',
     imports: [
@@ -56,7 +40,6 @@ const SORT_OPTIONS: [SortField, string][] = [
         SearchExplainComponent,
         FolderNavComponent,
         TreeButtonComponent,
-        PinButtonComponent,
         DefaultTagsBadgeComponent,
         FolderFilterBoxComponent,
     ],
@@ -66,12 +49,10 @@ const SORT_OPTIONS: [SortField, string][] = [
 })
 export class LocationComponent {
     protected readonly store = inject(ListingStore);
-    protected readonly copyPaths = inject(CopyPathService);
     protected readonly search = inject(SearchBoxState);
     protected readonly links = inject(LocationLinks);
-    protected readonly uploads = inject(UploadQueue);
     protected readonly folder = inject(FolderMenu);
-    protected readonly order = inject(FolderOrderService);
+    protected readonly sort = inject(SortMenu);
     protected readonly filter = inject(FolderFilter);
     private readonly contextMenu = inject(ContextMenu);
 
@@ -79,25 +60,22 @@ export class LocationComponent {
 
     protected readonly canTag = this.folder.canTag;
 
-    protected readonly canCreateFolder = this.folder.canCreateFolder;
-    protected readonly canCreateFile = this.folder.canCreateFile;
-    protected readonly sortAscending = $localize`Ascending order (A to Z, smallest first). Click to reverse it.`;
-    protected readonly sortDescending = $localize`Descending order (Z to A, largest first). Click to reverse it.`;
-    protected readonly keepLabel = $localize`Keep this order for this folder`;
-    protected readonly keepHint = $localize`Keep this order for this folder only. It stays when you list the other \
-folders in another order.`;
-    protected readonly keptHint = $localize`This folder keeps its own order. Click to list it in the order of the \
-other folders again.`;
+    /** "+ New" shows while the folder listed takes something new (a folder, a file or an upload). */
+    protected readonly canMake = computed(() => !this.store.route().q && this.folder.newEntries().length > 0);
+    /** The sort button's name: the order, and whether the folder keeps it. */
+    protected readonly sortLabel = computed(() => {
+        const order = this.store.descending()
+            ? $localize`Sorted by ${this.sort.label()}:field:, descending.`
+            : $localize`Sorted by ${this.sort.label()}:field:, ascending.`;
+        return this.sort.kept() ? $localize`${order}:order: This folder keeps this order.` : order;
+    });
     protected readonly canExclude = this.folder.canExclude;
     protected readonly readOnlyLabel = READ_ONLY_LABEL;
-
-    protected readonly sortOptions = SORT_OPTIONS;
-    protected readonly searchSorts = SEARCH_SORTS;
 
     protected readonly moreTitle = computed(() =>
         this.store.route().q
             ? $localize`Actions on this search.`
-            : $localize`Actions on this folder: new folder, upload, tags, quick link and more.`,
+            : $localize`Actions on this folder: tags, quick link, copy the path and more.`,
     );
     /** What the folder browsed is kept out of (scans, trickplay, thumbnails): a small note for everyone. */
     private readonly exclusions = computed(() => this.folder.exclusions());
@@ -178,39 +156,22 @@ other folders again.`;
         event.stopPropagation();
         this.contextMenu.toggle(this.folder.target(), event.currentTarget as HTMLElement);
     }
-    /** Uploads the files picked into the folder listed. */
-    protected upload(input: HTMLInputElement): void {
-        void this.uploads.add(pickedFiles(input), this.store.route().path);
-        input.value = '';
+    /** The "+ New" menu: new folder, new file, upload files, upload a folder. */
+    protected openNewMenu(button: HTMLElement): void {
+        this.contextMenu.toggle(this.folder.newTarget(), button);
+    }
+
+    protected openSortMenu(button: HTMLElement): void {
+        this.contextMenu.toggle(this.sort.target(), button);
     }
 
     protected openExclusions(): void {
         this.folder.openExclusions();
     }
 
-    protected newFolder(): void {
-        this.folder.newFolder();
-    }
-
-    protected newFile(): void {
-        this.folder.newFile();
-    }
-
     /** The tags of every file of the folder browsed, or of every match of the search. */
     protected openScopeTags(): void {
         this.folder.openScopeTags();
-    }
-
-    /** Another sort: the folder's own order when it keeps one, else the order of every folder (the address). */
-    protected changeSort(event: Event): void {
-        const sort = (event.target as HTMLSelectElement).value as SortField;
-        if (this.order.kept()) void this.order.change(sort, this.store.descending());
-        else this.store.navigate({ sort: sort === defaultSort(this.store.route()) ? '' : sort }, { replace: true });
-    }
-
-    protected toggleDirection(): void {
-        if (this.order.kept()) void this.order.change(this.store.sort(), !this.store.descending());
-        else this.store.navigate({ desc: !this.store.route().desc }, { replace: true });
     }
 
     /** The folder filter's button: a folder of the library or of a connection, not a search nor the timeline. */
@@ -225,10 +186,6 @@ other folders again.`;
         const filtered = this.filter.applied() !== '';
         this.filter.close();
         if (filtered) void this.store.load();
-    }
-
-    protected toggleKeep(): void {
-        void (this.order.kept() ? this.order.forget() : this.order.keep());
     }
 }
 

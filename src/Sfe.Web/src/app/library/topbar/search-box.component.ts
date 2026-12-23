@@ -30,6 +30,7 @@ import { scopeText, scopeTitle } from './search-scope';
 import { SearchScopeMenu } from './search-scope-menu';
 import type { ShownSuggestion } from '../search-filters/search-suggest';
 import { SearchBoxSuggestions } from './search-box-suggestions';
+import { filtersIn, searchOptionsTarget } from './search-options';
 
 const LIVE_SEARCH_MIN_LENGTH = 4; // search as you type once the query is longer than 3 characters
 const LIVE_SEARCH_DELAY = 300; // ms of typing pause before the search runs
@@ -40,7 +41,8 @@ const LIST_ID = 'search-suggestions';
  * While a `t:` term is typed it suggests tags; a half-typed tag name matches nothing, so the live search waits until
  * a tag is picked or the caret leaves the term. Elsewhere it suggests what completes the word (`SearchBoxSuggestions`),
  * then the searches made before (`SearchHistory`), those starting with the text first; a search is kept when
- * submitted, picked, or when the box is left on its results. The filter panel is deferred, opened by its button.
+ * submitted, picked, or when the box is left on its results. One options button holds the filter panel (deferred),
+ * the explanation, the saving in the quick links and the syntax help: the box keeps only the count and the scope.
  */
 @Component({
     selector: 'form[sfeSearchBox]',
@@ -74,8 +76,6 @@ export class SearchBoxComponent {
     protected readonly suggesting = signal(false);
     protected readonly emptyText = signal('');
     protected readonly describe = describeTag;
-    protected readonly hideExplanation = $localize`Hide the explanation of this search.`;
-    protected readonly showExplanation = $localize`Explain this search in plain words.`;
     protected readonly suggestionsLabel = $localize`Suggestions and recent searches`;
     protected readonly tagsLabel = $localize`Tags`;
 
@@ -106,12 +106,8 @@ export class SearchBoxComponent {
         };
     });
 
-    /** The search shown can be saved in the quick links, while the box still holds its query. */
-    protected readonly canSave = computed(
-        () =>
-            canSaveSearch(this.store.route(), this.config, this.dialogs) &&
-            this.search.text().trim() === this.store.route().q,
-    );
+    /** How many filters of the panel the search shown holds: a count on the options button. */
+    protected readonly filters = computed(() => filtersIn(this.store.route().q));
 
     constructor() {
         // While typing, keep the box as is (e.g. a trailing space) when it already matches the route.
@@ -125,10 +121,6 @@ export class SearchBoxComponent {
         });
     }
 
-    protected save(): void {
-        void saveSearch(this.store.route(), this.dialogs);
-    }
-
     protected parts(query: string) {
         return matchedParts(query, this.recentFor());
     }
@@ -139,14 +131,21 @@ export class SearchBoxComponent {
         input.select();
     }
 
-    /** The filter panel, once its deferred chunk has registered it. */
-    protected openFilters(): void {
-        this.dialogs.searchFilters()?.open();
-    }
-
-    /** The syntax help, once its deferred chunk has registered it. */
-    protected openHelp(): void {
-        this.dialogs.searchHelp()?.open();
+    /** The options of the search (search-options.ts): the filters, the explanation, saving it, the syntax. */
+    protected openOptions(button: HTMLElement): void {
+        const route = () => this.store.route();
+        const options = () => ({
+            filters: this.filters(),
+            canExplain: this.search.canExplain(),
+            explainOpen: this.search.explainOpen(),
+            // While the box still holds the search shown.
+            canSave: canSaveSearch(route(), this.config, this.dialogs) && this.search.text().trim() === route().q,
+            openFilters: () => this.dialogs.searchFilters()?.open(),
+            setExplainOpen: (open: boolean) => this.search.setExplainOpen(open),
+            save: () => void saveSearch(route(), this.dialogs),
+            openHelp: () => this.dialogs.searchHelp()?.open(),
+        });
+        this.menu.toggle(searchOptionsTarget(options), button);
     }
 
     /** Adds `term` (an example of the syntax help) at the end of the box and searches as if it had been typed. */

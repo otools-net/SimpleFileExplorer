@@ -89,6 +89,7 @@ Listing and getting around:
 | [folder-order](folder-order.md) | an order kept per folder | `FolderOrderService`, `folder-order.service.ts` |
 | [home-folder](home-folder.md) | each account's home folder per space | `HomeFolderService`, `app/library/home-folder/` |
 | [selection-and-keys](selection-and-keys.md) | selection, the selection bar, arrow keys | `ListingStore`, `listing-keys.ts` |
+| [top-bar](top-bar.md) | the top bar's View panel, search options, the quiet layout of the page | `ViewMenuComponent`, `search-options.ts`, `SortMenu` |
 | [tile-size](tile-size.md) | the grid views' tile size slider, kept per browser | `TileSize`, `TileSizeComponent`, `timeline-layout.ts` |
 | [grid-shapes](grid-shapes.md) | the grid's justified rows from the indexed shapes, or square tiles | `files/grid.css`, `PreviewsService.shapeOf`, `TileShape` |
 | [rubber-band-selection](rubber-band-selection.md) | selecting with a rectangle drawn with the mouse, auto-scroll | `RubberBand`, `ListingSelection.paint`, `selection-gestures.ts` |

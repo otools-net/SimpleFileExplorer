@@ -24,9 +24,9 @@ test.describe('search', () => {
         await expectTapTargets(page, 'header');
 
         // Found by the suite (2026-11-27): on 360–390 px phones, the explain and syntax buttons beside the
-        // notifications left the box 22–34 px wide once the search showed.
+        // notifications left the box 22–34 px wide once the search showed. One options button holds them now.
         await box.evaluate((input) => (input as HTMLInputElement).blur());
-        await expect(page.getByRole('button', { name: 'Explain this search' })).toBeVisible();
+        await expect(page.locator('.search-options-button')).toBeVisible();
         expect((await box.boundingBox())!.width).toBeGreaterThanOrEqual(44);
     });
 

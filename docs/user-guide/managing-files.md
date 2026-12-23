@@ -15,15 +15,17 @@ which members have ([below](#download-several-files-or-a-folder)).
 Right-click a file or folder for its menu, or use its **⋮** button (it shows when the pointer is over the item, and
 always on phones and tablets). With the keyboard, press the **menu key** (or **Shift+F10**) on the item that has the
 focus. On a phone the menu opens at the bottom of the screen, under the item's name, and pressing and holding an item
-**selects** it instead ([On phones](#on-phones)). The menu offers what can be done with that item, in groups kept
-apart by a line, in the order of a desktop file browser:
+**selects** it instead ([On phones](#on-phones)).
+
+At the top of the menu, a row of buttons holds the actions that you use most: **Cut**, **Copy**, **Rename**, **Share**
+and **Delete**, when they apply. Under the row, the menu lists the other actions in short groups, with a line between them.
+The ways to open an item other than **Open** are under **More ways to open ▸**, and its tags, favourite, rating, quick
+link and the like are under **Organise ▸**. The menu offers what can be done with that item:
 
 | Entry | Key | |
 |---|---|---|
 | **Open** | | A folder: lists it; a file: shows it in the viewer |
-| **Open in new tab** | | The folder, or the file (its viewer page for text and documents), in a tab of its own |
-| **Open containing folder** | | In search results: lists the folder the item is in, and shows it there |
-| **Open as ▸** | | **Open as text** for files the viewer doesn't show ([Text files](text-files.md#other-files-open-as-text)), **Open as archive** for books, comics and office documents ([Archives](archives.md)); shown alone when only one applies |
+| **More ways to open ▸** | | **Open in new tab** (the folder, or the file in a tab of its own), **Open containing folder** (in search results), **Open as text** for files the viewer doesn't show ([Text files](text-files.md#other-files-open-as-text)), **Open as archive** for books, comics and office documents ([Archives](archives.md)) |
 | **Play the music in this folder**, **Play the playlist** | | Folders and playlists: plays their audio files in the [music player](video-player.md#music-player) |
 | **Play after the current track**, **Add to queue** | | Audio files: adds them to the music player's queue, right after the track playing or at the end |
 | **Edit** | | Text files: opens it in the viewer, ready to be changed ([Editing text files](editing-text.md)) |
@@ -32,8 +34,7 @@ apart by a line, in the order of a desktop file browser:
 | **Paste into …** | | On a folder, after Cut or Copy: puts what was kept into it |
 | **Rename…** | F2 | Gives it another name; several selected: [renamed together](#rename-several-at-once) |
 | **Move to…**, **Copy to…** | | Moves or copies it (or the selection) into a folder you pick |
-| **Tags…** / **Tag its files…** | | The tags of a file (or of the files selected); adding tags to every file of a folder ([Tags](tags.md)) |
-| **Add to quick links** / **Remove from quick links** | | Keeps it (or the selection) in your [quick links](browsing.md#quick-links), in the sidebar |
+| **Organise ▸** | | **Tags…** or **Tag its files…** ([Tags](tags.md)), the [favourite and the rating](browsing.md#favourites-and-ratings), **Add to quick links** or **Remove from quick links** ([quick links](browsing.md#quick-links)), the home folder and the collections |
 | **Scans and previews…** | | A folder kept out of scans, trickplay or thumbnails ([Scanning](scanning.md)), for administrators |
 | **Folder access…** | | A library folder's [folder rules](../administration/spaces-and-accounts.md#folder-access): who may see it and change its files, a new rule started on it; for those who manage the space |
 | **Archive ▸** | | **Extract to “name”**, **Extract each here**, **Extract…** for archives ([Archives](archives.md#extracting)) and **Compress…** ([below](#compress-into-a-zip)); **Compress…** alone for anything else |
@@ -51,7 +52,12 @@ the reason is written under it.
 
 Arrow keys move through the menu and Esc closes it; in a submenu (**▸**), **Back** or the Left arrow goes back. With
 several items selected, the menu of one of them acts on all of them (and has no Open entries). Everyone who may browse
-has the menu, with **Properties** at least. The selection bar's buttons are the same actions, with the same hints.
+has the menu, with **Properties** at least.
+
+When items are selected, a coloured bar at the bottom of the page says how many. It has **Download**, **Move to…**
+and **Delete**, then **⋯** for the other actions (select all, tags, favourite, quick links, rename, copy, share,
+archives) and **×** to clear the selection. These are the same actions as in the menu, with the same hints. When the
+window is narrow, the bar shows icons only.
 
 ### Other menus
 
@@ -78,8 +84,8 @@ link. Documents in the viewer (text, PDF, books, tables…) keep their own right
 
 ## New folder
 
-The **New folder** button next to the folder's name (or **Shift+N**) asks for the name of a folder to create in the
-folder you are viewing. In a search there is no New folder button.
+**New folder…** in the **+ New** menu next to the folder's name (or **Shift+N**) asks for the name of a folder to
+create in the folder you are viewing. In a search there is no **+ New** button.
 
 ![New folder](../images/new-folder-dialog.png)
 
@@ -108,8 +114,8 @@ took that name meanwhile).
 
 ## Rename several at once
 
-With several files or folders of one folder selected, **Rename** in the selection bar (or **Rename…** in the menu, or
-**F2**) renames them together:
+With several files or folders of one folder selected, **Rename** in the selection bar's **⋯** (or **Rename…** in the
+menu, or **F2**) renames them together:
 
 - **Find and replace**: a text in their names replaced by another (**Match case** to tell `IMG` from `img`);
 - **Numbered**: a new name for each, `#` standing for the number (`Beach trip ##` gives `Beach trip 01`,
@@ -178,7 +184,7 @@ with the trash's purge, like everything in it. A file of a connection has none: 
 
 There are several ways to move or copy files and folders, as in a file browser on your computer:
 
-- **Move to…** or **Copy to…**, in the item menu or in the selection bar, opens a folder picker:
+- **Move to…** or **Copy to…**, in the item menu or in the selection bar (**Copy to…** is under its **⋯**), opens a folder picker:
   click through the folders (the names at the top go back up), then **Move here** or **Copy here**. Folders where you
   may not move or copy are refused, and a folder can't go into itself.
 - **Cut** (Ctrl+X) or **Copy** (Ctrl+C) keeps the selection, or the item with the keyboard focus; open the folder
@@ -190,7 +196,9 @@ There are several ways to move or copy files and folders, as in a file browser o
 ![Picking the folder to move to](../images/move-dialog.png)
 
 Moves and copies run on the server in the background: you can go on browsing. A panel at the bottom right shows each
-one with its progress; **Cancel** stops it (what is done stays, nothing half copied does). When it is over, the panel
+one with its progress, the bytes done, the speed and the time left. Stripes slide along the bar while data arrives, so
+you can see that a large file is still being copied even when the numbers change slowly. If no data arrives for ten
+seconds, the stripes stop and the panel says so, but the move or copy goes on; **Cancel** stops it (what is done stays, nothing half copied does). When it is over, the panel
 says what was done and what was not, and why; close it with ×. A right click on it gives the same (Cancel, or Close)
 and opens the folder it puts things into, also in a new tab. After a move, a message offers **Undo** for a few
 seconds: the items go back into the folders they came from. After a copy into the library, **Undo** moves the copies to
@@ -239,7 +247,7 @@ people would see or change a folder in its new place, SFE says who, and offers t
 ## Compress into a zip
 
 With the right to compress (`files.compress`, which the Administrators group has), files and folders
-can be put in a zip saved in the library: **Compress…** in the selection bar, or in a file's or folder's menu. The zip
+can be put in a zip saved in the library: **Compress…** in the selection bar's **⋯**, or in a file's or folder's menu. The zip
 goes into the folder listed (in search results, the folder of the first item); **Another folder…** picks another one
 by clicking through the library. The dialog says how much will be read, from the index (folders never scanned are
 named, not counted).
@@ -274,8 +282,8 @@ the background; see [Archives](archives.md#extracting).
 
 Files and folders from your computer go into the folder you are viewing:
 
-- **Upload files** (the arrow next to the folder's name) picks files; **Upload a folder** picks a folder, uploaded with
-  everything in it (its sub-folders are made as they come).
+- **Upload files…** in the **+ New** menu next to the folder's name picks files; **Upload a folder…** picks a folder,
+  uploaded with everything in it (its sub-folders are made as they come).
 - Or **drop** files and folders from your computer onto the page: they go into the folder listed, or into a folder of
   the listing (or of the location bar) when you drop them on it.
 

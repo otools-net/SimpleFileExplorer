@@ -229,7 +229,8 @@ describe('ItemMenu', () => {
         const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
         store.route.set({ path: 'Media', q: '', sort: 'size', desc: true });
 
-        const [open, newTab] = menu.entries(folder);
+        const open = entryOf(menu.entries(folder), 'open');
+        const newTab = entryOf(menu.entries(folder), 'newTab');
         open.run();
 
         expect(navigate).toHaveBeenCalledWith(['/'], {
@@ -400,22 +401,21 @@ describe('ItemMenu', () => {
         const element: HTMLElement = fixture.nativeElement;
 
         expect(event.defaultPrevented).toBe(true);
+        // The quick row first, then the list.
         expect([...element.querySelectorAll('[data-entry]')].map((e) => e.getAttribute('data-entry'))).toEqual([
-            'newTab',
             'cut',
             'copy',
             'rename',
+            'delete',
+            'newTab',
             'moveTo',
             'copyTo',
-            'tags',
-            'quickLink',
-            'favourite',
-            'rating',
             'download',
-            'delete',
+            'organise',
             'properties',
         ]);
-        expect(document.activeElement?.getAttribute('data-entry')).toBe('newTab');
+        expect(element.querySelectorAll('.item-menu-quick-row .item-menu-quick')).toHaveLength(4);
+        expect(document.activeElement?.getAttribute('data-entry')).toBe('cut');
         (element.querySelector('[data-entry="rename"]') as HTMLButtonElement).click();
         await settle();
 
@@ -450,7 +450,7 @@ describe('ItemMenu', () => {
         contextMenu.toggle(TestBed.inject(ItemMenu).target(photo), trigger);
         await settle();
         expect(contextMenu.open()?.touch).toBe(false);
-        expect(document.activeElement?.getAttribute('data-entry')).toBe('newTab');
+        expect(document.activeElement?.getAttribute('data-entry')).toBe('cut');
         contextMenu.close();
         trigger.remove();
     });

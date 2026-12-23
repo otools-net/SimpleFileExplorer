@@ -68,10 +68,6 @@
         </p>
     }
 }
-@if (tileSized()) {
-    <!-- Phones only (top-bar/tile-size.css): wider screens have the slider in the top bar. -->
-    <sfe-tile-size class="in-menu" />
-}
 @if (undos.latest(); as latest) {
     <hr>
     <button

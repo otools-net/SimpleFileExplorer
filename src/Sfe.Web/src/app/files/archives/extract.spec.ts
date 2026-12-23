@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { entryOf, usableIds } from '../../../testing/menus';
+import { entryOf, flatEntries, usableIds } from '../../../testing/menus';
+import { ContextMenu } from '../../menus/context-menu';
 import { DirectoryListing, LibraryItem } from '../../core/models/models';
 import { FileJobView } from '../file.models';
 import { Rights } from '../../core/rights';
@@ -267,17 +268,26 @@ describe('Extracting archives', () => {
         const fixture = TestBed.createComponent(SelectionBarComponent);
         const element = fixture.nativeElement as HTMLElement;
 
+        /** The entry named `label` of the selection bar's "⋯" menu, where Extract is. */
+        const moreEntry = (label: string) => {
+            const menu = TestBed.inject(ContextMenu);
+            menu.close();
+            element.querySelector<HTMLButtonElement>('.selection-more')!.click();
+            const found = flatEntries(menu.open()!.target.entries()).find((entry) => entry.label === label);
+            menu.close();
+            return found;
+        };
         store.select(zip, true);
         fixture.detectChanges();
-        buttonNamed(element, 'Extract…')!.click();
+        moreEntry('Extract…')!.run!();
         expect(open).toHaveBeenCalledWith({ path: zip.path, name: zip.name });
 
         store.select(other, true);
         fixture.detectChanges();
-        expect(buttonNamed(element, 'Extract each here')!.title).toBe(
+        expect(moreEntry('Extract each here')!.title).toBe(
             'Extract the 2 archives here, in the background, each into a new folder named after it.',
         );
-        buttonNamed(element, 'Extract each here')!.click();
+        moreEntry('Extract each here')!.run!();
         await settle();
         expect(api.startExtract).toHaveBeenCalledTimes(2);
         expect(store.selection().size).toBe(0);
@@ -285,7 +295,7 @@ describe('Extracting archives', () => {
         store.select(zip, true);
         store.select(photo, true);
         fixture.detectChanges();
-        expect(buttonNamed(element, 'Extract each here')).toBeUndefined();
+        expect(moreEntry('Extract each here')).toBeUndefined();
     });
 });
 

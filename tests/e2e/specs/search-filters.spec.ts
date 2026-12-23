@@ -20,17 +20,10 @@ async function tagA(page: Page, scratch: string): Promise<string> {
     return name;
 }
 
-/**
- * The filter panel while a search shows: its button, or on narrow phones (where the explain button takes its place)
- * the folder's ⋯ menu.
- */
+/** The filter panel, from the search box's options button. */
 async function openFiltersOfTheSearch(page: Page): Promise<void> {
-    if (page.viewportSize()!.width > 400) {
-        await page.getByRole('button', { name: 'Filters', exact: true }).tap();
-        return;
-    }
-    await page.locator('.location-more').first().tap();
-    await page.getByRole('menuitem', { name: /^Filters/ }).tap();
+    await page.locator('.search-options-button').tap();
+    await page.locator('[role="menu"] [data-entry="searchFilters"]').tap();
 }
 
 const box = (page: Page) => page.getByRole('combobox', { name: 'Search', exact: true });
@@ -88,7 +81,7 @@ test.describe('filter panel', () => {
     test.beforeEach(async ({ page }) => quietToasts(page));
     test('a filter built in the panel is written into the search; the counts narrow it', async ({ page }) => {
         await openFolder(page, 'Photos');
-        await page.getByRole('button', { name: 'Filters', exact: true }).tap();
+        await openFiltersOfTheSearch(page);
         const panel = page.locator('dialog.search-filters[open]');
         await expect(panel).toBeVisible();
         await expectFitsScreen(page);

@@ -110,14 +110,14 @@ export class ContextMenu {
             box ? box.left : window.innerWidth / 2,
             box ? box.bottom + 4 : window.innerHeight / 3,
             element ?? focused,
-            false,
+            { touch: false },
         );
     }
 
     /** Opens the menu of `target` under `trigger` (a ⋮ button). */
     showAt(target: MenuTarget, trigger: HTMLElement): void {
         const box = trigger.getBoundingClientRect();
-        this.show(target, box.left, box.bottom + 4, trigger);
+        this.show(target, box.left, box.bottom + 4, trigger, { button: true });
     }
 
     /** The ⋮ button of `target`: opens its menu, or closes it when it's the one open. */
@@ -149,9 +149,9 @@ export class ContextMenu {
         x: number,
         y: number,
         trigger: HTMLElement | null,
-        touch = this.hold.lastPointer === 'touch',
+        { touch = this.hold.lastPointer === 'touch', button = false } = {},
     ): void {
-        this.open.set({ target, x, y, trigger, touch });
+        this.open.set({ target, x, y, trigger, touch, button });
     }
 
     /** The nearest element around `element` with a menu, and that menu; else a link's menu, else the page's. */

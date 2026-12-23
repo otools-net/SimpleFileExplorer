@@ -13,6 +13,7 @@ import {
 } from '../../../testing/fakes';
 import { ListingStore } from '../listing.store';
 import { LocationComponent } from '../location/location.component';
+import { SortMenu } from '../location/sort-menu';
 import { SidebarService } from '../sidebar/sidebar.service';
 
 describe('Folder order', () => {
@@ -21,9 +22,13 @@ describe('Folder order', () => {
     let fixture: ComponentFixture<LocationComponent>;
     let element: HTMLElement;
 
-    const keep = () => element.querySelector<HTMLButtonElement>('.sort-keep');
-    const select = () => element.querySelector<HTMLSelectElement>('#sort-select')!;
-    const direction = () => element.querySelector<HTMLButtonElement>('.sort-direction')!;
+    /** An entry of the sort button's menu (`SortMenu`), read again at each call as the menu does when it opens. */
+    const entry = (id: string) =>
+        TestBed.inject(SortMenu)
+            .entries()
+            .find((e) => e.id === id) ?? null;
+    const keep = () => entry('keepOrder');
+    const sortButton = () => element.querySelector<HTMLButtonElement>('.sort-button')!;
 
     function listing(order: FolderOrder | null): DirectoryListing {
         const items = [item('Media/a.jpg'), item('Media/b.jpg')];
@@ -71,20 +76,24 @@ describe('Folder order', () => {
         expect(api.browse).toHaveBeenCalledWith(expect.objectContaining({ folderOrder: true }), expect.anything());
         expect(store.sort()).toBe('modified');
         expect(store.descending()).toBe(true);
-        expect(select().value).toBe('modified');
-        expect(direction().classList).toContain('desc');
-        expect(keep()!.getAttribute('aria-pressed')).toBe('true');
+        expect(entry('sort-modified')!.checked).toBe(true);
+        expect(entry('descending')!.checked).toBe(true);
+        expect(sortButton().querySelector('.sort-direction')!.classList).toContain('desc');
+        expect(sortButton().querySelector('.sort-kept')).not.toBeNull();
+        expect(sortButton().title).toBe('Sorted by Date modified, descending. This folder keeps this order.');
+        expect(keep()!.checked).toBe(true);
         expect(keep()!.title).toBe(
-            'This folder keeps its own order. Click to list it in the order of the other folders again.',
+            'This folder keeps its own order. Choose this again to list the folder in the order of the other folders.',
         );
     });
 
     it('keeps the order shown for the folder, and loads it again', async () => {
         await show(null);
-        expect(keep()!.getAttribute('aria-pressed')).toBe('false');
+        expect(keep()!.checked).toBe(false);
+        expect(sortButton().querySelector('.sort-kept')).toBeNull();
         api.browse.mockClear();
 
-        keep()!.click();
+        keep()!.run!();
         await settle();
 
         expect(api.setFolderOrder).toHaveBeenCalledWith('Media', 'name', false);
@@ -94,10 +103,9 @@ describe('Folder order', () => {
     it("changes the folder's own order from the sort while it keeps one, not the address", async () => {
         await show({ field: 'size', descending: false });
 
-        select().value = 'type';
-        select().dispatchEvent(new Event('change'));
+        entry('sort-type')!.run!();
         await settle();
-        direction().click();
+        entry('descending')!.run!();
         await settle();
 
         expect(api.setFolderOrder.mock.calls).toEqual([
@@ -107,10 +115,10 @@ describe('Folder order', () => {
         expect(store.navigate).not.toHaveBeenCalled();
     });
 
-    it('forgets it with the same button', async () => {
+    it('forgets it with the same entry', async () => {
         await show({ field: 'size', descending: false });
 
-        keep()!.click();
+        keep()!.run!();
         await settle();
 
         expect(api.clearFolderOrder).toHaveBeenCalledWith('Media');

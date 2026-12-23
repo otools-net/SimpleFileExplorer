@@ -30,15 +30,11 @@ async function phoneSidebar(page: Page, open: boolean): Promise<void> {
     await expect(toggle).toHaveAttribute('aria-expanded', String(open));
 }
 
-/** Picks `size` bytes to upload into the folder shown, from the location bar (computer) or its "⋯" menu (phone). */
+/** Picks `size` bytes to upload into the folder shown, from the folder's "+ New" menu. */
 async function upload(page: Page, name: string, size: number): Promise<void> {
     const chooser = page.waitForEvent('filechooser');
-    const button = page.locator('button.upload-button');
-    if (await button.isVisible()) await press(page, button);
-    else {
-        await press(page, page.locator('button.location-more'));
-        await press(page, page.locator('.item-menu[role="menu"] [data-entry="upload"]'));
-    }
+    await press(page, page.locator('button.location-new'));
+    await press(page, page.locator('.item-menu[role="menu"] [data-entry="upload"]'));
     await (await chooser).setFiles({ name, mimeType: 'application/octet-stream', buffer: Buffer.alloc(size) });
 }
 

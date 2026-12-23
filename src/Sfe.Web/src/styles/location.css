@@ -20,13 +20,23 @@
     min-width: 0;
 }
 /*
- * Phones: the breadcrumbs keep the line; the folder's buttons give way to one "⋯", its menu
- * (agents/docs/features/overflow-menus.md).
+ * After the breadcrumbs, two controls only: the folder's "⋯" (its menu, agents/docs/features/overflow-menus.md) and
+ * "+ New" (new folder, new file, uploads). Every other action of the folder is in the "⋯".
  */
 .location-head .location-more {
-    display: none;
+    display: grid;
     flex: none;
     color: var(--text-muted);
+}
+.location-head .location-new {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+}
+.location-head .location-new .icon {
+    width: 15px;
+    height: 15px;
 }
 /* The folder tree's button: where the sidebar is a drawer, the tree opens in a sheet (folder-tree.md). */
 .location-head .location-tree {
@@ -39,22 +49,11 @@
         display: grid;
     }
 }
+/* Phones: "+ New" shows its icon only, so that the breadcrumbs keep the line. */
 @media (max-width: 640px) {
-    .location-head .location-action {
+    .location-head .location-new .label {
         display: none;
     }
-    .location-head .location-more {
-        display: grid;
-    }
-}
-.location-head .copy-folder-path,
-.location-head .scope-tags-button {
-    flex: none;
-    color: var(--text-muted);
-}
-.location-head .copy-folder-path:hover,
-.location-head .scope-tags-button:hover {
-    color: var(--text);
 }
 
 .folder-nav {
@@ -190,22 +189,33 @@ button.exclusion-chip:focus-visible {
     gap: 6px;
 }
 
-.sort select {
-    height: 30px;
-    padding: 0 8px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: var(--surface-2);
-    cursor: pointer;
+/* The sort button: the direction's arrow, the field, a bookmark while the folder keeps its own order, a chevron. */
+.sort-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
-
-.sort-direction.desc .icon {
+.sort-button .icon {
+    width: 14px;
+    height: 14px;
+}
+.sort-button .sort-direction.desc {
     transform: rotate(180deg);
 }
+.sort-button .sort-kept {
+    color: var(--accent);
+}
+.sort-button .sort-chevron {
+    width: 12px;
+    height: 12px;
+    color: var(--text-muted);
+}
+.sort-button.kept {
+    border-color: var(--accent-border-strong);
+}
 
-/* On while the folder keeps an order of its own (folder-order.md), and while the folder filter is open. */
-.filter-button.active,
-.sort-keep.active {
+/* On while the folder filter is open. */
+.filter-button.active {
     border-color: var(--accent);
     background: var(--accent);
     color: var(--accent-contrast);

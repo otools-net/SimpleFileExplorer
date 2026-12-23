@@ -11,6 +11,7 @@ import {
     settle,
     testProviders,
 } from '../../../testing/fakes';
+import { FolderMenu } from '../folder-menu';
 import { ListingStore } from '../listing.store';
 import { SidebarService } from '../sidebar/sidebar.service';
 import { LocationLinks } from './location-links.service';
@@ -136,21 +137,28 @@ describe('LocationComponent header visibility', () => {
     });
 });
 
-describe('LocationComponent new folder button', () => {
-    function button(): HTMLButtonElement | null {
+describe('LocationComponent new folder entry', () => {
+    /** "+ New" shows, and its menu has "New folder…". */
+    function button(): boolean {
         const fixture = TestBed.createComponent(LocationComponent);
         fixture.detectChanges();
-        return (fixture.nativeElement as HTMLElement).querySelector('.new-folder-button');
+        const shown = (fixture.nativeElement as HTMLElement).querySelector('.location-new') !== null;
+        return (
+            shown &&
+            TestBed.inject(FolderMenu)
+                .newEntries()
+                .some((entry) => entry.id === 'newFolder')
+        );
     }
 
     it('is there with the right, in a folder', async () => {
         await show('Media');
-        expect(button()).not.toBeNull();
+        expect(button()).toBe(true);
     });
 
     it('is not there in a search, in a folder only on the way to another, or without the right', async () => {
         await show('Media', 'beach');
-        expect(button()).toBeNull();
+        expect(button()).toBe(false);
 
         api.browse.mockResolvedValue({
             path: 'Media',
@@ -166,11 +174,11 @@ describe('LocationComponent new folder button', () => {
         } as DirectoryListing);
         store.route.set({ path: 'Media', q: '', sort: '', desc: false });
         await store.load();
-        expect(button()).toBeNull();
+        expect(button()).toBe(false);
 
         await loadConfig(api, limitedConfig(['library.browse']));
         await show('Media');
-        expect(button()).toBeNull();
+        expect(button()).toBe(false);
     });
 });
 

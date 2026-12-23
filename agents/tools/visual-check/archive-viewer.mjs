@@ -245,6 +245,8 @@ try {
             await b.goto(url + '?path=Documents', 1500);
             await until(b, `document.querySelector('[data-path="Documents/Hut stories.epub"]')`);
             await b.eval(`document.querySelector('[data-path="Documents/Hut stories.epub"]').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 300, clientY: 300 })); 1`);
+            // Under "More ways to open" (the item menu's groups).
+            if (await until(b, `!!document.querySelector('[data-entry="openWith"]')`)) await b.eval(`document.querySelector('[data-entry="openWith"]').click(); 1`);
             check(await until(b, `!!document.querySelector('[data-entry="openAsArchive"]')`), "a book's menu: Open as archive");
             await b.eval(`document.querySelector('[data-entry="openAsArchive"]').click(); 1`);
             check(await until(b, `[...document.querySelectorAll('.archive-body .archive-open')].some(e => e.textContent.trim() === 'mimetype')`), 'Open as archive: the files of the book');

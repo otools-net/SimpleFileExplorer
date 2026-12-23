@@ -14,5 +14,7 @@ Code: `src/app/library/location/` (`LocationStripComponent`, `LocationComponent`
   move (Chrome's scroll anchoring once scrolled), right after Angular draws the panel (`afterRenderEffect` on the
   scan's status) and on a ResizeObserver of the panel and `body` (where the listing was). The observer alone came a
   frame late: animation-frame callbacks and a tap saw the listing moved (e2e `listing.spec.ts`).
-- Phones (≤ 640 px): the pin and the folder's buttons (`.location-action`) hide; `.location-more` ("⋯") opens the
-  folder's menu, `FolderMenu.target()`, the same as a right click on the listing ([overflow-menus](overflow-menus.md)).
+- After the path, two controls only (2026-12-23): `.location-more` ("⋯", every width) opens the folder's menu,
+  `FolderMenu.target()`, the same as a right click on the listing (tags, quick link, copy path…); `.location-new`
+  ("+ New", hidden in searches and where nothing can be made) opens `FolderMenu.newTarget()` (new folder, new file,
+  uploads; greyed by `onDisk`). Its label hides ≤ 640 px. The sort is one `.sort-button` (`SortMenu`).

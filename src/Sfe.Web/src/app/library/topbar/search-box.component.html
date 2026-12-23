@@ -35,39 +35,21 @@
     (click)="onScope(scope)"
 >{{ scopeText() }}</button>
 <button
+    #optionsButton
     type="button"
-    class="icon-button ghost search-save-button"
-    aria-label="Save this search"
+    class="icon-button ghost search-options-button"
+    aria-label="Search options"
     i18n-aria-label
-    title="Save this search in the quick links, under a name that you choose."
+    aria-haspopup="menu"
+    title="Filter, explain or save this search, or read the search syntax."
     i18n-title
-    aria-haspopup="dialog"
-    [hidden]="!canSave()"
-    (click)="save()"
+    [class.filtered]="filters() > 0"
+    (click)="openOptions(optionsButton)"
 >
-    <svg sfeIcon="pin"></svg>
-</button>
-<button
-    type="button"
-    class="icon-button ghost search-explain-button"
-    aria-label="Explain this search"
-    i18n-aria-label
-    [attr.aria-controls]="search.explainOpen() ? 'search-explain' : null"
-    [hidden]="!search.canExplain()"
-    [attr.aria-pressed]="search.explainOpen()"
-    [title]="search.explainOpen() ? hideExplanation : showExplanation"
-    (click)="search.setExplainOpen(!search.explainOpen())"
->
-    <svg sfeIcon="explain"></svg>
-</button>
-<button type="button" class="icon-button ghost search-filters-button" aria-label="Filters" i18n-aria-label
-        title="Filter the search by type, date, size, tags and more, and count what it finds." i18n-title
-        aria-haspopup="dialog" (click)="openFilters()">
-    <svg sfeIcon="filter"></svg>
-</button>
-<button type="button" class="icon-button ghost search-help-button" aria-label="Search syntax" i18n-aria-label
-        title="Show the search syntax and tips (?)." i18n-title aria-haspopup="dialog" (click)="openHelp()">
-    <svg sfeIcon="help"></svg>
+    <svg sfeIcon="sliders"></svg>
+    @if (filters() > 0) {
+        <span class="search-options-badge" aria-hidden="true">{{ filters() }}</span>
+    }
 </button>
 <!-- Its code is a chunk of its own, fetched right after the page shows. -->
 @defer (on immediate) {

@@ -64,4 +64,4 @@ do with names that are already taken.
 - Sharing again replaces the files that are still waiting.
 
 iPhones and iPads don't let a web app receive files from the share sheet. On those, open a folder in SFE and use its
-upload button (**Upload files**) to pick the photos instead.
+**+ New** button, then **Upload files…**, to pick the photos instead.

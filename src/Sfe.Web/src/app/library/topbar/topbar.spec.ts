@@ -18,6 +18,7 @@ import type { ScopeTagsDialog } from '../../tags/scope-tags.dialog';
 import { ScanService } from '../scan/scan.service';
 import { SidebarService } from '../sidebar/sidebar.service';
 import { MainMenuComponent } from './main-menu.component';
+import { SortMenu } from '../location/sort-menu';
 import { Popovers } from './popovers.service';
 
 let api: ApiMock;
@@ -44,7 +45,21 @@ describe('LocationComponent', () => {
     const nav = () => [...element.querySelectorAll<HTMLAnchorElement>('.folder-nav a')];
     const summary = () => element.querySelector('.summary')!.textContent!;
     const sortOptions = () =>
-        [...element.querySelectorAll<HTMLOptionElement>('#sort-select option')].map((o) => o.value);
+        TestBed.inject(SortMenu)
+            .entries()
+            .filter((e) => e.group === 'field')
+            .map((e) => e.id.replace('sort-', ''));
+    /** The entries of the menu that `selector` opens. */
+    function menuOf(selector: string): string[] {
+        element.querySelector<HTMLButtonElement>(selector)!.click();
+        const menu = TestBed.inject(ContextMenu);
+        const ids = menu
+            .open()!
+            .target.entries()
+            .map((e) => e.id);
+        menu.close();
+        return ids;
+    }
 
     async function show(
         path: string,
@@ -96,15 +111,23 @@ describe('LocationComponent', () => {
     it('opens the tags of the folder browsed, or of the results of the search', async () => {
         const open = vi.fn();
         TestBed.inject(Dialogs).scopeTags.set({ open } as unknown as ScopeTagsDialog);
-        const button = () => element.querySelector<HTMLButtonElement>('.scope-tags-button')!;
+        const tags = () => {
+            element.querySelector<HTMLButtonElement>('.location-more')!.click();
+            const menu = TestBed.inject(ContextMenu);
+            const entry = menu
+                .open()!
+                .target.entries()
+                .find((e) => e.id === 'tags')!;
+            menu.close();
+            return entry;
+        };
 
         await show('Media');
-        button().click();
+        tags().run!();
         expect(open).toHaveBeenLastCalledWith({ path: 'Media', recursive: false, query: null });
 
         await show('Media', 'beach');
-        expect(button().title).toContain('all the results of this search');
-        button().click();
+        tags().run!();
         expect(open).toHaveBeenLastCalledWith({ path: 'Media', recursive: false, query: 'beach' });
     });
 
@@ -163,31 +186,39 @@ describe('LocationComponent', () => {
         ]);
     });
 
-    it('leaves the default sort out of the URL, and flips the direction', async () => {
+    it("leaves the default sort out of the URL, and flips the direction, from the sort button's menu", async () => {
         await show('Media');
-        const select = element.querySelector<HTMLSelectElement>('#sort-select')!;
+        const sorts = TestBed.inject(SortMenu);
+        const run = (id: string) => sorts.entries().find((e) => e.id === id)!.run!();
+        expect(element.querySelector('.sort-button')!.textContent).toContain('Name');
+        expect(menuOf('.sort-button')).toEqual(expect.arrayContaining(['sort-size', 'ascending', 'descending']));
 
-        select.value = 'size';
-        select.dispatchEvent(new Event('change'));
-        expect(navigate).toHaveBeenLastCalledWith({ sort: 'size' }, { replace: true });
-        select.value = 'name';
-        select.dispatchEvent(new Event('change'));
-        expect(navigate).toHaveBeenLastCalledWith({ sort: '' }, { replace: true });
-
-        element.querySelector<HTMLButtonElement>('.sort-direction')!.click();
-        expect(navigate).toHaveBeenLastCalledWith({ desc: true }, { replace: true });
+        run('sort-size');
+        expect(navigate).toHaveBeenLastCalledWith({ sort: 'size', desc: false }, { replace: true });
+        run('sort-name');
+        expect(navigate).toHaveBeenLastCalledWith({ sort: '', desc: false }, { replace: true });
+        run('descending');
+        expect(navigate).toHaveBeenLastCalledWith({ sort: '', desc: true }, { replace: true });
     });
 
-    it("copies the folder's full path only when the server allows it", async () => {
+    it('offers "+ New" with what the folder takes, and not in a search', async () => {
         await show('Media');
-        expect(element.querySelector('.copy-folder-path')).toBeNull();
+        expect(menuOf('.location-new')).toEqual(['newFolder', 'newFile', 'upload', 'uploadFolder']);
+
+        await show('Media', 'beach');
+        expect(element.querySelector('.location-new')).toBeNull();
+    });
+
+    it("copies the folder's full path from its menu only when the server allows it", async () => {
+        await show('Media');
+        expect(menuOf('.location-more')).not.toContain('copyPath');
 
         await loadConfig(api, fakeConfig({ rootPath: '/srv/' }));
         await settle();
-        expect(element.querySelector('.copy-folder-path')).not.toBeNull();
+        expect(menuOf('.location-more')).toContain('copyPath');
     });
 
-    it('opens the folder\'s menu from its "⋯" (all the actions on a phone), or the search\'s', async () => {
+    it('opens the folder\'s menu from its "⋯" (all its actions), or the search\'s', async () => {
         await show('Media');
         const more = element.querySelector<HTMLButtonElement>('.location-more')!;
         expect(more.title).toContain('Actions on this folder');

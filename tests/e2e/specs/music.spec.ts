@@ -25,7 +25,8 @@ test.describe('@desktop music tags', () => {
         await expect(item(page, song)).toBeVisible();
         await expect(item(page, 'Music/Lullaby.wav')).toHaveCount(0);
         await expectFitsScreen(page);
-        await press(page, page.getByRole('button', { name: 'Explain this search' }));
+        await press(page, page.locator('.search-options-button'));
+        await press(page, page.locator('[role="menu"] [data-entry="explainSearch"]'));
         await expect(page.getByText('by an artist whose name contains', { exact: false }).first()).toBeVisible();
     });
 

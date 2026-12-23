@@ -10,6 +10,9 @@ Streams: [video-streams.md](video-streams.md).
 - Its texts are in `player-texts.ts` (`playerTexts`: a short name per control for `aria-label` and its menu entry, a
   hint sentence with the key for `title`; `videoLinkTexts`: the links the viewer's and the player page's menus share).
   On/off buttons (Loop, Cinema mode: `aria-pressed`) keep one name; only their hint follows the state.
+- The video's shape (`player-shape.ts`, `PlayerShape`): the index's width and height, else the first size read; the
+  host gets `.shaped` and `--video-w`/`--video-h`, and `player.css` sizes the video from them, so a tall video isn't a
+  small black box while it loads, nor after a jump.
 - Player size: `VideoPlayerComponent.minWidth` (the controls that stay: play, mute, fullscreen, the "⋯", the
   position) → host `--player-min-width`; the video's `min-width: min(var(--player-min-width), 100cqw)` against
   `.viewer-stage` (`container-type: size`): a `100%` there resolved against the player, which the video itself sizes,

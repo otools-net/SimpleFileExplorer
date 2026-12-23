@@ -30,87 +30,7 @@
             <span class="current search-label" i18n>Search “{{ store.route().q }}”</span>
         }
     </nav>
-    @if (!store.route().q) {
-        <button [sfePin]="store.route().path" [name]="folderName()" class="small ghost location-action"></button>
-    }
-    @if (canTag()) {
-        <button
-            type="button"
-            class="icon-button small ghost scope-tags-button location-action"
-            [attr.aria-label]="scopeTagsTitle()"
-            [title]="scopeTagsTitle()"
-            (click)="openScopeTags()"
-        >
-            <svg sfeIcon="tag"></svg>
-        </button>
-    }
-    @if (uploads.canUploadInto()) {
-        <button
-            type="button"
-            class="icon-button small ghost upload-button location-action"
-            aria-label="Upload files"
-            i18n-aria-label
-            title="Upload files into this folder, or drop them on the page."
-            i18n-title
-            (click)="filesInput.click()"
-        >
-            <svg sfeIcon="upload"></svg>
-        </button>
-        <button
-            type="button"
-            class="icon-button small ghost upload-folder-button location-action"
-            aria-label="Upload a folder"
-            i18n-aria-label
-            title="Upload a folder, with everything in it, into this folder."
-            i18n-title
-            (click)="folderInput.click()"
-        >
-            <svg sfeIcon="folder-up"></svg>
-        </button>
-    }
-    <input #filesInput type="file" multiple hidden (change)="upload(filesInput)">
-    <input #folderInput type="file" webkitdirectory hidden (change)="upload(folderInput)">
-    @if (canCreateFile()) {
-        <button
-            type="button"
-            class="icon-button small ghost new-file-button location-action"
-            aria-label="New file"
-            i18n-aria-label
-            title="Make a new empty file in this folder."
-            i18n-title
-            (click)="newFile()"
-        >
-            <svg sfeIcon="file-plus"></svg>
-        </button>
-    }
-    @if (canCreateFolder()) {
-        <button
-            type="button"
-            class="icon-button small ghost new-folder-button location-action"
-            aria-label="New folder"
-            i18n-aria-label
-            title="Make a new folder in this folder (Shift+N)."
-            i18n-title
-            (click)="newFolder()"
-        >
-            <svg sfeIcon="folder-plus"></svg>
-        </button>
-    }
-    @if (copyPaths.enabled()) {
-        <!-- Copies the folder browsed, or searched in. -->
-        <button
-            type="button"
-            class="icon-button small ghost copy-folder-path location-action"
-            aria-label="Copy the full path of this folder"
-            i18n-aria-label
-            title="Copy the full path of this folder on the server."
-            i18n-title
-            (click)="copyPaths.copy(store.route().path)"
-        >
-            <svg sfeIcon="copy"></svg>
-        </button>
-    }
-    <!-- Phones: the buttons above are hidden, this opens the folder's menu (the listing's right-click one) instead. -->
+    <!-- The folder's actions, or the search's: its menu, the listing's right-click one. -->
     <button
         type="button"
         class="icon-button small ghost location-more"
@@ -121,6 +41,20 @@
     >
         <svg sfeIcon="more-horizontal"></svg>
     </button>
+    @if (canMake()) {
+        <button
+            #newButton
+            type="button"
+            class="button small primary location-new"
+            aria-haspopup="menu"
+            title="Make a new folder or file here, or upload files into this folder."
+            i18n-title
+            (click)="openNewMenu(newButton)"
+        >
+            <svg sfeIcon="plus"></svg>
+            <span class="label" i18n="make something new in the folder">New</span>
+        </button>
+    }
 </div>
 @if (search.canExplain() && search.explainOpen()) {
     @defer (on immediate) {
@@ -167,40 +101,24 @@
                     <svg sfeIcon="filter"></svg>
                 </button>
             }
-            <label for="sort-select" class="visually-hidden" i18n>Sort by</label>
-            <select id="sort-select" (change)="changeSort($event)">
-                @for (option of sortOptions; track option[0]) {
-                    <!-- Only searches have a path, duration or resolution order. -->
-                    @if (!searchSorts.has(option[0]) || store.searching()) {
-                        <option [value]="option[0]" [selected]="option[0] === store.sort()">{{ option[1] }}</option>
-                    }
-                }
-            </select>
+            <!-- The order (folder-order.md): the field, the direction and "Keep for this folder", in one menu. -->
             <button
+                #sortButton
                 type="button"
-                class="icon-button small sort-direction"
-                aria-label="Sort direction"
-                i18n-aria-label
-                [title]="store.descending() ? sortDescending : sortAscending"
-                [class.desc]="store.descending()"
-                (click)="toggleDirection()"
+                class="button small sort-button"
+                aria-haspopup="menu"
+                [class.kept]="sort.kept()"
+                [attr.aria-label]="sortLabel()"
+                [title]="sortLabel()"
+                (click)="openSortMenu(sortButton)"
             >
-                <svg sfeIcon="up"></svg>
+                <svg sfeIcon="up" class="sort-direction" [class.desc]="store.descending()"></svg>
+                <span>{{ sort.label() }}</span>
+                @if (sort.kept()) {
+                    <svg sfeIcon="bookmark" class="sort-kept"></svg>
+                }
+                <svg sfeIcon="chevron-down" class="sort-chevron"></svg>
             </button>
-            <!-- An order of this folder's own (folder-order.md): it stays when the other folders change theirs. -->
-            @if (order.available()) {
-                <button
-                    type="button"
-                    class="icon-button small sort-keep"
-                    [class.active]="order.kept()"
-                    [attr.aria-pressed]="!!order.kept()"
-                    [attr.aria-label]="keepLabel"
-                    [title]="order.kept() ? keptHint : keepHint"
-                    (click)="toggleKeep()"
-                >
-                    <svg sfeIcon="sort-keep"></svg>
-                </button>
-            }
         </div>
     }
 </div>

@@ -1,8 +1,8 @@
 import { Injectable, signal } from '@angular/core';
 
-export type Popover = 'menu' | 'notifications';
+export type Popover = 'menu' | 'notifications' | 'view';
 
-/** The top bar's popovers (the ⋮ menu, the notification centre): one open at a time. */
+/** The top bar's popovers (the ⋮ menu, the notification centre, the View panel): one open at a time. */
 @Injectable({ providedIn: 'root' })
 export class Popovers {
     readonly open = signal<Popover | null>(null);

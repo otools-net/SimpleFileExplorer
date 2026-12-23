@@ -229,15 +229,17 @@ const scenes = {
     async tiles() {
         const b = await session();
         await b.open('?path=Photos%2F2025%20Mountains');
-        const size = value => b.eval(`(() => { const i = document.querySelector('sfe-tile-size.in-topbar input'); i.value = '${value}'; i.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
+        await b.click('.view-button'); // the slider is in the top bar's View panel
+        const size = value => b.eval(`(() => { const i = document.querySelector('sfe-tile-size.in-panel input'); i.value = '${value}'; i.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
         await size(150);
         await sleep(1500);
         await b.shot(OUT + 'tile-size.png');
-        await b.click('sfe-tile-size.in-topbar button');
+        await b.click('sfe-tile-size.in-panel button');
         await size(100);
         await sleep(1500);
         await b.shot(OUT + 'square-tiles.png');
-        await b.click('sfe-tile-size.in-topbar button');
+        await b.click('sfe-tile-size.in-panel button');
+        await b.click('.view-button');
         await sleep(1000);
         // A rectangle from the gap after the first tile to the middle of the third, the button still held.
         const first = await b.rect('sfe-listing .files > [data-path]');
@@ -1244,6 +1246,9 @@ const scenes = {
         await b.open('?path=Photos%2F2025%20Mountains', 3000);
         await b.click('.files > *:nth-child(2) .item-menu-button');
         await sleep(500);
+        // Under Organise (the item menu's groups).
+        await b.click('[data-entry="organise"]');
+        await sleep(300);
         await b.click('[data-entry="collection"]');
         await sleep(1000);
         await b.shot(OUT + 'collection-add.png');

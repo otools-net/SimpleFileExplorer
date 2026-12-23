@@ -49,26 +49,26 @@ async function setUp(config = fakeConfig(archives)): Promise<ItemMenu> {
 afterEach(() => vi.restoreAllMocks());
 
 describe('ItemCommands', () => {
-    it('lays the menu out in groups, as a desktop file browser: open, clipboard, organise, save, delete', async () => {
+    it('lays the menu out as a quick row of buttons, then a short list in groups, a name for the rest', async () => {
         const menu = await setUp();
         const groups = [...new Set(menu.entries(photo).map((entry) => entry.group))];
-        expect(groups).toEqual(['open', 'clipboard', 'organise', 'archive', 'save', 'delete', 'properties']);
+        expect(groups).toEqual(['quick', 'open', 'place', 'organise', 'properties']);
         expect(menu.entries(photo).map((entry) => entry.id)).toEqual([
-            'newTab',
             'cut',
             'copy',
             'rename',
+            'delete',
+            'newTab',
             'moveTo',
             'copyTo',
-            'tags',
-            'quickLink',
-            'favourite',
-            'rating',
-            'compress',
             'download',
-            'delete',
+            'organise',
+            'compress',
             'properties',
         ]);
+        const organise = menu.entries(photo).find((entry) => entry.id === 'organise')!;
+        expect(organise.label).toBe('Organise');
+        expect(organise.submenu!().map((entry) => entry.id)).toEqual(['tags', 'favourite', 'rating', 'quickLink']);
     });
 
     it('gathers the extractions and Compress… under Archive, flat when only one applies', async () => {
@@ -90,12 +90,12 @@ describe('ItemCommands', () => {
             'cut',
             'copy',
             'rename',
+            'delete',
             'moveTo',
             'copyTo',
+            'download',
             'tags',
             'compress',
-            'download',
-            'delete',
         ]);
         expect(entryOf(entries, 'delete').title).toBe('You may not delete “beach.jpg”.');
         expect(entryOf(entries, 'cut').title).toBe('You may not move “beach.jpg”.');
@@ -124,7 +124,7 @@ describe('ItemCommands', () => {
         const menu = await setUp();
         const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
         const entry = entryOf(menu.entries(folder), 'folderAccess');
-        expect(entry).toMatchObject({ label: 'Folder access…', group: 'organise' });
+        expect(entry).toMatchObject({ label: 'Folder access…', group: 'manage' });
         expect(menu.entries(photo).some((candidate) => candidate.id === 'folderAccess')).toBe(false);
 
         entry.run!();

@@ -5,8 +5,7 @@ import { TILE_SIZES, TileSize } from './tile-size';
 
 /**
  * The slider setting the size of the tiles of the grid views (`TileSize`), and in the grid the button switching
- * between justified rows and square tiles: in the top bar on wide screens, in the ⋮ menu on phones
- * (`top-bar/tile-size.css`).
+ * between justified rows and square tiles: in the top bar's View panel (`ViewMenuComponent`).
  */
 @Component({
     selector: 'sfe-tile-size',

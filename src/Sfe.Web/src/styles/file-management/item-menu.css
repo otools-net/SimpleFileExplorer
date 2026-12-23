@@ -81,6 +81,35 @@ a.item-menu-entry {
 .item-menu-entry[aria-disabled='true']:hover {
     background: none;
 }
+/* The quick row (ContextMenuComponent.quick): the most used actions of an item as buttons at the top, an icon over a
+   short name, as many as apply, sharing the menu's width. */
+.item-menu-quick-row {
+    display: flex;
+    gap: 2px;
+}
+.item-menu-entry.item-menu-quick {
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-width: 52px;
+    min-height: 52px;
+    padding: 6px 4px;
+    font-size: 11px;
+    text-align: center;
+}
+.item-menu-entry.item-menu-quick .icon {
+    width: 19px;
+    height: 19px;
+    color: var(--text);
+}
+.item-menu-entry.item-menu-quick span {
+    flex: none;
+    white-space: nowrap;
+}
+.item-menu-entry.item-menu-quick.danger .icon {
+    color: var(--danger);
+}
 /* Why a greyed out entry is: its hint with a mouse, a line under it on phones (no hover there). */
 .item-menu-reason {
     display: none;

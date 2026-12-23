@@ -81,7 +81,7 @@ try {
     await closeMenu(b);
 
     state = await rightClick(b, '.folder-item .folder');
-    check('folder: app menu', state.kind === 'folder' && state.entries[0] === 'open' && state.entries[1] === 'newTab', state.entries.join(' '));
+    check('folder: app menu', state.kind === 'folder' && state.entries.includes('open') && state.entries.includes('newTab'), state.entries.join(' '));
     // Open in new tab opens a tab.
     const before = (await b.send('Target.getTargets')).targetInfos.filter(t => t.type === 'page').length;
     await b.realClick('.item-menu [data-entry="newTab"]');

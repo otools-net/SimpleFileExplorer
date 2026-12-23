@@ -8,6 +8,7 @@ test('choose a home folder from its menu and open it from the sidebar', async ({
     const folder = `${scratch}/Inside`;
     await openFolder(page, scratch);
     await item(page, folder).locator('.item-menu-button').tap();
+    await page.locator('.item-menu[role="menu"] [data-entry="organise"]').tap();
     await page.locator('.item-menu[role="menu"] [data-entry="homeFolder"]').tap();
     await expect(page.locator('.toast').filter({ hasText: 'is now your home folder' })).toBeVisible();
 

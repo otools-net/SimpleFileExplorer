@@ -28,8 +28,7 @@
 .sidebar-collapsed .sidebar {
     display: none;
 }
-.sidebar-toggle[aria-expanded='true'],
-.details-toggle[aria-expanded='true'] {
+.sidebar-toggle[aria-expanded='true'] {
     color: var(--accent);
 }
 
@@ -120,20 +119,54 @@
 
 .sidebar-footer {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+    flex-direction: column;
+    gap: 2px;
     margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
 }
-/* The space used and free: a thin bar, orange when nearly full, red when full; the numbers under it. */
+/* Manage tags and Trash: rows like the sidebar's lists, the trash's count at the end. */
+.sidebar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 34px;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+.sidebar-row:hover {
+    background: var(--surface-2);
+}
+.sidebar-row .icon {
+    color: var(--text-muted);
+}
+.sidebar-row-label {
+    flex: 1;
+}
+/* The space used and free, last: a thin bar, orange when nearly full, red when full; the numbers under it. */
 .storage-bar {
     display: flex;
     flex-direction: column;
     gap: 4px;
     width: 100%;
-    margin-bottom: 4px;
     color: var(--text-muted);
     font-size: 12px;
     font-variant-numeric: tabular-nums;
+}
+.sidebar-footer .storage-bar {
+    margin-top: 6px;
+    padding: 0 8px 4px;
+}
+.sidebar-footer .storage-meter {
+    height: 4px;
 }
 .storage-bar[hidden] {
     display: none;

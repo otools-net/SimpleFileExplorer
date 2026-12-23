@@ -23,37 +23,7 @@
 <form sfeSearchBox></form>
 
 <div class="actions">
-    @if (tileSized()) {
-        <sfe-tile-size class="in-topbar" />
-    }
-    <div class="segmented" role="group" aria-label="Layout" i18n-aria-label>
-        @for (button of views; track button.view) {
-            <button
-                type="button"
-                class="icon-button"
-                [attr.aria-pressed]="store.view() === button.view"
-                [attr.aria-label]="button.label"
-                [title]="button.title"
-                (click)="switchView(button.view)"
-            >
-                <svg [sfeIcon]="button.icon"></svg>
-            </button>
-        }
-    </div>
-    @if (details.available()) {
-        <button
-            type="button"
-            class="icon-button ghost details-toggle"
-            aria-controls="details-panel"
-            aria-label="Details"
-            i18n-aria-label="the panel showing the details of the selected item"
-            [attr.aria-expanded]="details.open()"
-            [title]="details.open() ? hideDetails : showDetails"
-            (click)="details.toggle()"
-        >
-            <svg sfeIcon="info"></svg>
-        </button>
-    }
+    <sfe-view-menu />
     <sfe-notifications />
     <sfe-main-menu />
 </div>

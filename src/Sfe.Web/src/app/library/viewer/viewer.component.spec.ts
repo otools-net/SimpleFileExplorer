@@ -471,7 +471,7 @@ describe('ViewerComponent › Documents', () => {
         // Open is left out: the file is open already.
         expect(ids).not.toContain('open');
         expect(entries.find((entry) => entry.id === 'newTab')!.group).toBe('open');
-        expect(entries.find((entry) => entry.id === 'rename')!.group).toBe('organise');
+        expect(entries.find((entry) => entry.id === 'rename')!.group).toBe('quick');
         expect(element.querySelector('button[aria-label="More actions"]')!.getAttribute('aria-expanded')).toBe('true');
 
         // The ⋮ button closes it (a toggle), then opens the same menu.

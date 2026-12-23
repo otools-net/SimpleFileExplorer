@@ -1,10 +1,11 @@
 /*
- * The top bar: the bar and its search box, its buttons and ⋮ menu, the tile size slider, the search syntax dialog,
+ * The top bar: the bar and its search box, its buttons and ⋮ menu, the View panel and its tile size slider, the search syntax dialog,
  * the search in words, the suggestions and the filter panel, keep alive. One file per part, in the order the rules
  * cascade.
  */
 @import './top-bar/bar.css';
 @import './top-bar/menu.css';
+@import './top-bar/view-panel.css';
 @import './top-bar/tile-size.css';
 @import './top-bar/search-syntax.css';
 @import './top-bar/search-words.css';

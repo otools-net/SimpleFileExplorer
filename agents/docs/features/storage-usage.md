@@ -57,7 +57,7 @@ Code: `Core/Files/DiskAccess/DiskSpace.cs`, `StorageUsage.cs`, `TrashSize.cs`, `
 
 ## The sidebar's bar
 
-- In the sidebar's footer, above Manage tags and Trash. The place is `ConfigService.place()` (null = library), the
+- In the sidebar's footer, last, under the Manage tags and Trash rows (`.sidebar-row`), with a 4 px meter there. The place is `ConfigService.place()` (null = library), the
   folder `ListingStore.route().path` ('' in a connection or a search everywhere); read again when either changes,
   after changes made through SFE there (above), then every 5 minutes while `document.visibilityState` is visible (the
   interval does nothing when hidden; coming back after 5 minutes reads at once).

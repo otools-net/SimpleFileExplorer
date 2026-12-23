@@ -1,23 +1,23 @@
-import { ChangeDetectionStrategy, Component, computed, ElementRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, viewChild } from '@angular/core';
 import { icu } from '../core/i18n/icu';
 import { ItemCommands } from '../files/commands/item-commands';
 import { ItemCommandId, ItemMenuEntry, ItemScope } from '../files/commands/item-scope';
-import { MenuEntry } from '../menus/context-menu';
-import { OverflowItemDirective, OverflowMoreComponent, OverflowRowDirective } from '../menus/overflow-row';
+import { ContextMenu, MenuEntry } from '../menus/context-menu';
+import { OverflowItemDirective, OverflowRowDirective } from '../menus/overflow-row';
 import { IconComponent } from '../shared/icon.component';
 import { ListingStore } from './listing.store';
 import { DetailsPanel } from './details/details-panel.service';
 
 /**
- * The bar at the bottom while files or folders are selected: their count, select all, adding them to the quick links
- * and the favourites, renaming the one selected, moving, copying, downloading, sharing and deleting them, the tags of
- * the files selected. One line: on a narrow screen the count shortens ("15 selected"), then the buttons leave from the right
- * (Share and Download first, Quick links last) into its "⋯" menu; Clear, the count, Select all and Tags stay. The host is a
- * full-width strip at the bottom, the bar centred in it: the room the bar has is measured there (`overflowIn`).
+ * The bar at the bottom while files or folders are selected (selection-and-keys.md): an accent-coloured pill with their
+ * count, the three most used actions by name (Download, Move to…, Delete), a "⋯" for the others (Select all, Tags,
+ * Rename, Copy to…, Share, the favourites, quick links, collections, archives) and Clear. One line: on a narrow screen
+ * the count shortens ("15 selected"), then the named actions go into the "⋯" from the right. The host is a full-width
+ * strip at the bottom, the bar centred in it: the room the bar has is measured there (`overflowIn`).
  */
 @Component({
     selector: 'sfe-selection-bar',
-    imports: [IconComponent, OverflowRowDirective, OverflowItemDirective, OverflowMoreComponent],
+    imports: [IconComponent, OverflowRowDirective, OverflowItemDirective],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         class: 'selection-dock',
@@ -33,24 +33,17 @@ export class SelectionBarComponent {
     protected readonly store = inject(ListingStore);
     private readonly commands = inject(ItemCommands);
     protected readonly details = inject(DetailsPanel);
+    private readonly contextMenu = inject(ContextMenu);
+    private readonly row = viewChild.required(OverflowRowDirective);
 
     protected readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     protected readonly label = $localize`Selected items`;
 
-    /** What the buttons that may leave the bar are in its "⋯" menu: the same entries, without the menus' groups. */
+    /** The named actions in the "⋯" menu once they left the bar: the same entries, without the menus' groups. */
     protected readonly more = {
-        quickLink: () => this.inMore('quickLink'),
-        favourite: () => this.inMore('favourite'),
-        collection: () => this.inMore('collection'),
-        collectionRemove: () => this.inMore('collectionRemove'),
-        rename: () => this.inMore('rename'),
-        delete: () => this.inMore('delete'),
-        moveTo: () => this.inMore('moveTo'),
-        copyTo: () => this.inMore('copyTo'),
-        extract: () => this.inMore('extract'),
-        compress: () => this.inMore('compress'),
         download: () => this.inMore('download'),
-        share: () => this.inMore('share'),
+        moveTo: () => this.inMore('moveTo'),
+        delete: () => this.inMore('delete'),
     };
 
     protected readonly count = computed(() => this.store.selection().size);
@@ -110,6 +103,41 @@ other {Select the # items loaded so far (Ctrl+A). Scroll down to load more.}}`,
         share: this.usable('share'),
         tags: this.files() ? this.usable('tags') : null,
     }));
+
+    /**
+     * The "⋯" menu: the named actions that left the bar, then Select all and the actions that have no button, those
+     * the selection may use.
+     */
+    protected openMore(button: HTMLElement): void {
+        const row = this.row().target();
+        this.contextMenu.toggle({ ...row, entries: () => [...row.entries(), ...this.others()] }, button);
+    }
+
+    /** The actions only in the "⋯" menu, in the order of the item menu, each in its group (a line between them). */
+    private others(): MenuEntry[] {
+        const actions = this.actions();
+        const selectAll: MenuEntry = {
+            id: 'selectAll',
+            label: $localize`Select all`,
+            icon: 'check',
+            title: this.allTitle(),
+            disabled: this.count() >= this.loaded(),
+            run: () => this.store.selectAll(),
+            group: 'select',
+        };
+        const groups: [string, (ItemMenuEntry | null)[]][] = [
+            ['organise', [actions.tags, actions.favourite, actions.quickLink, actions.collection]],
+            ['place', [actions.rename, actions.copyTo, actions.share]],
+            ['collection', [actions.collectionRemove]],
+            ['archive', [actions.extract, actions.compress]],
+        ];
+        return [
+            selectAll,
+            ...groups.flatMap(([group, entries]) =>
+                entries.flatMap((entry) => (entry ? [{ ...entry, group } as MenuEntry] : [])),
+            ),
+        ];
+    }
 
     private usable(id: ItemCommandId): ItemMenuEntry | null {
         const scope = this.scope();

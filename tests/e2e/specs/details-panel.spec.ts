@@ -25,14 +25,20 @@ async function select(page: Page, path: string): Promise<void> {
 test.describe('@desktop-only details panel', () => {
     test('follows the selection, rates and tags in place, and keeps its width', async ({ page, scratch }) => {
         await openFolder(page, scratch);
-        const toggle = page.locator('button.details-toggle');
-        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        // The panel's switch is in the top bar's View panel.
+        const toggle = page.locator('input.details-toggle');
+        const viewButton = page.locator('.view-button');
+        await viewButton.click(); // mouse: the panel is the desktop's
+        await expect(toggle).not.toBeChecked();
+        await viewButton.click(); // mouse: the panel is the desktop's
         const listing = page.locator('main.page');
         const before = (await listing.boundingBox())!.width;
 
         await page.keyboard.press('i');
         await expect(panel(page)).toBeVisible();
-        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await viewButton.click(); // mouse: the panel is the desktop's
+        await expect(toggle).toBeChecked();
+        await viewButton.click(); // mouse: the panel is the desktop's
         await expect(panel(page).locator('.details-title')).toHaveText(scratch.split('/').pop()!);
         expect((await listing.boundingBox())!.width).toBeLessThan(before);
 
@@ -83,7 +89,9 @@ test.describe('@desktop-only details panel', () => {
 
     test('stays beside the viewer and the timeline', async ({ page, scratch }) => {
         await openFolder(page, scratch);
-        await page.locator('button.details-toggle').click(); // mouse: the panel is the desktop's
+        await page.locator('.view-button').click(); // mouse: the panel is the desktop's
+        await page.locator('input.details-toggle').click(); // mouse: the panel is the desktop's
+        await page.locator('.view-button').click(); // mouse: the panel is the desktop's
         await expect(panel(page)).toBeVisible();
         const photo = `${scratch}/B.jpg`;
 
@@ -96,8 +104,9 @@ test.describe('@desktop-only details panel', () => {
         await expect(viewer).toHaveCount(0);
         await expect(panel(page)).toBeVisible();
 
-        const timelineButton = page.locator('.topbar .segmented button[aria-label="Timeline"]');
-        await timelineButton.click(); // mouse: the panel is the desktop's
+        await page.locator('.view-button').click(); // mouse: the panel is the desktop's
+        await page.locator('.view-layout[data-view="timeline"]').click(); // mouse: the panel is the desktop's
+        await page.locator('.view-button').click(); // mouse: the panel is the desktop's
         await expect(page.locator('sfe-timeline')).toBeVisible();
         await expect(panel(page)).toBeVisible();
         const timeline = (await page.locator('sfe-timeline').boundingBox())!;
@@ -109,6 +118,6 @@ test.describe('@desktop-only details panel', () => {
 test('phones have no details panel', async ({ page, scratch, isMobile }) => {
     test.skip(!isMobile, 'phones only');
     await openFolder(page, scratch);
-    await expect(page.locator('button.details-toggle')).toHaveCount(0);
+    await expect(page.locator('input.details-toggle')).toHaveCount(0);
     await expect(panel(page)).toHaveCount(0);
 });

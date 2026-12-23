@@ -43,14 +43,16 @@ test.describe('selection', () => {
         await expectFitsScreen(page);
         await expectNothingCut(page);
         await expectTapTargets(page, '.selection-dock');
-        // Touch screens: 36 px buttons (decided 2026-10-29; 30 with a mouse).
+        // Touch screens: buttons of 36 px at least (decided 2026-10-29; 30 with a mouse).
         const heights = await dock
-            .locator(':scope > :is(.button, .icon-button):visible')
+            .locator(':scope > .selection-action:visible')
             .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().height));
         expect(heights.length).toBeGreaterThan(1);
         for (const height of heights) expect(height).toBeGreaterThanOrEqual(36);
 
-        await dock.getByRole('button', { name: 'Select all' }).tap();
+        // Select all is in the bar's "⋯".
+        await dock.locator('.selection-more').tap();
+        await page.locator('.item-menu[role="menu"] [data-entry="selectAll"]').tap();
         await expect(page.locator('sfe-listing .selected')).toHaveCount(6);
         await dock.getByRole('button', { name: 'Clear the selection' }).tap();
         await expect(page.locator('sfe-listing .selected')).toHaveCount(0);

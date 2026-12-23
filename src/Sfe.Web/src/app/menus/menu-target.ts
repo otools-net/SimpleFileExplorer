@@ -60,6 +60,11 @@ export interface OpenMenu {
     x: number;
     y: number;
     trigger: HTMLElement | null;
+    /**
+     * A button (a ⋮) opened it and closes it again (`ContextMenu.toggle`): a press on it is left to the button. A right
+     * click's element (a tile, the viewer's stage) is no such button: a press there closes the menu like anywhere else.
+     */
+    button?: boolean;
     /** A finger opened it: the focus stays where it is, nothing to move between entries with. */
     touch: boolean;
 }
