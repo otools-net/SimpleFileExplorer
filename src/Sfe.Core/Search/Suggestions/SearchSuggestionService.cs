@@ -38,7 +38,11 @@ public sealed class SearchSuggestionService(IDbContextFactory<SfeDbContext> dbFa
 
         var found = new List<SearchSuggestion>();
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        limit.CancelAfter(Timeout);
+        // CancelAfter(Zero) only starts a timer, which a quick read can beat: no time is no time at all.
+        if (Timeout <= TimeSpan.Zero)
+            await limit.CancelAsync();
+        else
+            limit.CancelAfter(Timeout);
         try
         {
             await using var db = await dbFactory.CreateDbContextAsync(limit.Token);
