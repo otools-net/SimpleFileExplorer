@@ -16,7 +16,9 @@ public sealed class Collection
     /// <summary>The name its owner gave it.</summary>
     public string Name { get; set; } = string.Empty;
 
-    /// <summary>The account that made it and alone changes it (an id of the accounts' database: no foreign key).</summary>
+    /// <summary>
+    /// The account that made it and alone changes it (an id of the accounts' database: no foreign key).
+    /// </summary>
     public int OwnerId { get; set; }
 
     /// <summary>Everyone in the space sees it (each only the files they may see); false: its owner alone.</summary>

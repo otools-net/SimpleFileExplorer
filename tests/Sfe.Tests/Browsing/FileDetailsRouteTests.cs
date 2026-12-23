@@ -8,7 +8,6 @@ using Otools.Net.Sfe.Api.Endpoints.Sharing;
 using Otools.Net.Sfe.Api.Tenancy;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Access.RightSets;
-using Otools.Net.Sfe.Core.Access.Sharing;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Tests.Infrastructure;
@@ -168,9 +167,7 @@ public sealed class FileDetailsRouteTests
     }
 
     private async Task<SfeDbContext> IndexDbAsync() =>
-        await (await SpaceAsync())
-            .GetRequiredService<IDbContextFactory<SfeDbContext>>()
-            .CreateDbContextAsync(Token);
+        await (await SpaceAsync()).GetRequiredService<IDbContextFactory<SfeDbContext>>().CreateDbContextAsync(Token);
 
     private async Task ScanAsync()
     {

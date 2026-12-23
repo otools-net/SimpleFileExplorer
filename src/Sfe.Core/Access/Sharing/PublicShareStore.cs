@@ -195,7 +195,9 @@ public sealed class PublicShareStore(
             Expires = draft.Expires,
         };
 
-    /// <summary>Guests of a link of this kind may meet folders (a collection holds files only; a drop shows none).</summary>
+    /// <summary>
+    /// Guests of a link of this kind may meet folders (a collection holds files only; a drop shows none).
+    /// </summary>
     private static bool HasFolders(PublicShareKind kind) =>
         kind is not (PublicShareKind.Drop or PublicShareKind.Collection);
 

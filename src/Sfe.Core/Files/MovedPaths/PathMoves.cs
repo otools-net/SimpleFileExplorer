@@ -62,8 +62,8 @@ public sealed class PathMoves(
     }
 
     /// <summary>
-    /// A rename of <paramref name="from"/> to <paramref name="to"/> (full paths) by <paramref name="actor"/>, kept in the
-    /// space's activity; what SFE keeps by path follows it through <see cref="MoveAsync"/>.
+    /// A rename of <paramref name="from"/> to <paramref name="to"/> (full paths) by <paramref name="actor"/>, kept in
+    /// the space's activity; what SFE keeps by path follows it through <see cref="MoveAsync"/>.
     /// </summary>
     public void Renamed(FileActor actor, string from, string to, bool isFolder) =>
         library.Renamed(actor, from, to, isFolder);

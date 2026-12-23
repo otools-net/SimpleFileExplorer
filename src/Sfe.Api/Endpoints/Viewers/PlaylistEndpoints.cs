@@ -74,11 +74,14 @@ public static class PlaylistEndpoints
         if (read is null)
             return TypedResults.NotFound();
         if (read.Bytes is not { } bytes)
+        {
             return TypedResults.Problem(
                 "The playlist is too large.",
                 statusCode: 413,
                 type: TextEndpoints.TooLargeType
             );
+        }
+
         var text = TextCodec.Decode(bytes)?.Text ?? string.Empty;
         var lines = PlaylistParser.Parse(text, MaxEntries, out var truncated);
         var entries = new PlaylistEntryReader(services, state).Read(lines, ParentOf(canonical));

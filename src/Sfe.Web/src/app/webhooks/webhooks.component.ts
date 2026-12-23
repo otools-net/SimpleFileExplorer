@@ -117,8 +117,9 @@ export class WebhooksComponent {
     }
 
     protected async renew(hook: WebhookView): Promise<void> {
-        const question = $localize`Make a new secret for “${hook.name}:webhook:”? The old secret stops working at once, \
-so the receiver must get the new one.`;
+        const name = hook.name;
+        const question = $localize`Make a new secret for “${name}:webhook:”? The old secret stops working at once, so \
+the receiver must get the new one.`;
         if (!confirm(question)) return;
         try {
             const { secret } = await this.api.renewWebhookSecret(hook.id);

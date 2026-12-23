@@ -73,7 +73,9 @@ internal sealed class ActivityViews(AccessState state, LibraryPaths paths)
             .Access.FolderPolicy.ChildrenWithRules(folder, state.Access.Rights)
             .Values.Any(access => !access.IsVisible);
 
-    /// <summary>The item named <paramref name="name"/> in <paramref name="folder"/> is one the reader may see.</summary>
+    /// <summary>
+    /// The item named <paramref name="name"/> in <paramref name="folder"/> is one the reader may see.
+    /// </summary>
     private bool ShowsName(string folder, string name) =>
         state.Access.At(folder.Length == 0 ? name : $"{folder}/{name}").IsVisible;
 }

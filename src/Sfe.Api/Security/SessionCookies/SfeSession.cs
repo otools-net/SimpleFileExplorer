@@ -152,7 +152,7 @@ public static class SfeSession
             user,
             tenantId,
             current.Properties?.IsPersistent ?? false,
-            same ? new SessionOrigin(current.Principal!.SessionId(), current.Principal.FindFirstValue(ViaClaim)) : null
+            same ? new SessionOrigin(current.Principal!.SessionId(), current.Principal!.FindFirstValue(ViaClaim)) : null
         );
     }
 

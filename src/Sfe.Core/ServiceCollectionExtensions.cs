@@ -219,7 +219,9 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ScopeTagger>();
     }
 
-    /// <summary>The space's activity: taken from the operations, written by the library's worker, read by pages.</summary>
+    /// <summary>
+    /// The space's activity: taken from the operations, written by the library's worker, read by pages.
+    /// </summary>
     private static void AddActivity(IServiceCollection services)
     {
         services.TryAddSingleton(TimeProvider.System);
@@ -251,15 +253,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<AccountPathMoves>();
         services.AddSingleton<PreviewCacheMoves>();
         services.AddSingleton<PathMoves>();
-        services.AddSingleton<TrashChanges>();
-        services.AddSingleton<DeletedPreviews>();
-        services.AddSingleton<TrashStorage>();
-        services.AddSingleton<TrashIndex>();
-        services.AddSingleton<TrashFolderSettings>();
-        services.AddSingleton<TrashPurge>();
-        services.AddSingleton<Trash>();
-        services.AddSingleton<TrashListing>();
-        services.AddSingleton<TrashRestorer>();
+        AddTrash(services);
         services.AddSingleton<PreviousVersions>();
         services.AddSingleton<JobBoard>();
         services.AddSingleton<ItemsBeingWritten>();
@@ -276,6 +270,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<JobCompressions>();
         services.AddSingleton<JobEndings>();
         services.AddSingleton<FileJobs>();
+        services.AddSingleton<Transfers.LibrarySide.LibraryTransferIndex>();
         services.AddSingleton<Transfers.LibrarySide.LibraryTransfers>();
         services.AddSingleton<Transfers.LibrarySide.LibraryTransferTags>();
         services.AddSingleton<Transfers.TransferTagSides>();
@@ -303,6 +298,20 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<FileRenames>();
         services.AddSingleton<FileDeletes>();
         AddContentWrites(services);
+    }
+
+    /// <summary>The trash: what goes in, where it is kept, how it is listed, restored and purged.</summary>
+    private static void AddTrash(IServiceCollection services)
+    {
+        services.AddSingleton<TrashChanges>();
+        services.AddSingleton<DeletedPreviews>();
+        services.AddSingleton<TrashStorage>();
+        services.AddSingleton<TrashIndex>();
+        services.AddSingleton<TrashFolderSettings>();
+        services.AddSingleton<TrashPurge>();
+        services.AddSingleton<Trash>();
+        services.AddSingleton<TrashListing>();
+        services.AddSingleton<TrashRestorer>();
     }
 
     /// <summary>

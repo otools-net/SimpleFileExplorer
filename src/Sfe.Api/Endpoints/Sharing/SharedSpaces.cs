@@ -29,7 +29,9 @@ public sealed class SharedSpaces(
     MigrationCoordinator migration
 )
 {
-    /// <summary>What <paramref name="share"/> may reach, as its owner now; null when its space or owner says no.</summary>
+    /// <summary>
+    /// What <paramref name="share"/> may reach, as its owner now; null when its space or owner says no.
+    /// </summary>
     internal async Task<SharedScope?> ScopeAsync(GuestShare share, CancellationToken cancellationToken)
     {
         if (ServerModes.IsLocal(configuration))

@@ -100,7 +100,9 @@ public static class PasskeyEndpoints
         return TypedResults.Ok(await SignInCompletion.CompleteAsync(context, user, input.Remember, null, false));
     }
 
-    /// <summary>Why the passkey's account may not sign in: disabled, not local, or not an administrator in Local mode.</summary>
+    /// <summary>
+    /// Why the passkey's account may not sign in: disabled, not local, or not an administrator in Local mode.
+    /// </summary>
     private static async Task<ProblemHttpResult?> RefusedAccountAsync(PasskeySignInServices services, SessionUser? user)
     {
         var context = services.Context;

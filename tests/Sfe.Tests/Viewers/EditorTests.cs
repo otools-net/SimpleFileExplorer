@@ -266,10 +266,7 @@ public sealed class EditorTests
             TestContext.CancellationToken
         );
 
-        var access = await GetAsync<EditedImageAccess>(
-            admin,
-            $"{V1}/editor/images/access?path=Edited/Media/photo.jpg"
-        );
+        var access = await GetAsync<EditedImageAccess>(admin, $"{V1}/editor/images/access?path=Edited/Media/photo.jpg");
 
         Assert.AreEqual(new EditedImageCopyPlaces(null, Output: true, Beside: true), access.CopyPlaces);
     }

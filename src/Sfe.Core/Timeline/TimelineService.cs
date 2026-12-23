@@ -9,8 +9,8 @@ namespace Otools.Net.Sfe.Core.Timeline;
 
 /// <summary>
 /// The timeline's counts per month and "on this day" (agents/docs/features/timeline.md): what the index knows of the
-/// dates pictures and videos were taken (<see cref="FileEntry.TakenAt"/>, the camera's clock), read through the search's
-/// scope so that folder rules, hidden tags and the search's terms apply as when listing them.
+/// dates pictures and videos were taken (<see cref="FileEntry.TakenAt"/>, the camera's clock), read through the
+/// search's scope so that folder rules, hidden tags and the search's terms apply as when listing them.
 /// </summary>
 public sealed class TimelineService(
     IDbContextFactory<SfeDbContext> dbFactory,

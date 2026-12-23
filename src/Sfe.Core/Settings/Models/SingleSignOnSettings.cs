@@ -80,7 +80,7 @@ public sealed class SingleSignOnSettings
     /// </summary>
     public IEnumerable<(string Key, string Message)> Errors()
     {
-        const int max = SingleSignOnOptions.MaxTextLength;
+        const int Max = SingleSignOnOptions.MaxTextLength;
         if (Issuer is not null && !SingleSignOnOptions.IsHttpsAddress(Issuer))
         {
             yield return (
@@ -88,19 +88,19 @@ public sealed class SingleSignOnSettings
                 "The provider's issuer address, starting with https:// (https://auth.example.com/application/o/sfe/)."
             );
         }
-        if (!IsLine(Name, max))
-            yield return ("singleSignOn.name", $"A name of at most {max} characters, on one line.");
-        if (!IsWord(ClientId, max))
+        if (!IsLine(Name, Max))
+            yield return ("singleSignOn.name", $"A name of at most {Max} characters, on one line.");
+        if (!IsWord(ClientId, Max))
         {
             yield return (
                 "singleSignOn.clientId",
-                $"The client id as the provider gives it, at most {max} characters."
+                $"The client id as the provider gives it, at most {Max} characters."
             );
         }
 
-        if (!IsLine(Scopes, max) || Scopes.Any(c => c is '"' or '\\'))
-            yield return ("singleSignOn.scopes", $"Scopes separated by spaces, at most {max} characters in all.");
-        if (!IsWord(GroupsClaim, max))
+        if (!IsLine(Scopes, Max) || Scopes.Any(c => c is '"' or '\\'))
+            yield return ("singleSignOn.scopes", $"Scopes separated by spaces, at most {Max} characters in all.");
+        if (!IsWord(GroupsClaim, Max))
             yield return ("singleSignOn.groupsClaim", "The name of one claim (groups), with no space.");
     }
 

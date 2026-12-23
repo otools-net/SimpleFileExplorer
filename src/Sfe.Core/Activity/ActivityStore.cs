@@ -99,7 +99,9 @@ public sealed class ActivityStore(
     /// </summary>
     public Task<int> PruneAsync(CancellationToken cancellationToken) => PruneAsync(MaxEntries, cancellationToken);
 
-    /// <summary>As <see cref="PruneAsync(CancellationToken)"/>, keeping <paramref name="maxEntries"/> (tests).</summary>
+    /// <summary>
+    /// As <see cref="PruneAsync(CancellationToken)"/>, keeping <paramref name="maxEntries"/> (tests).
+    /// </summary>
     internal async Task<int> PruneAsync(int maxEntries, CancellationToken cancellationToken)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);

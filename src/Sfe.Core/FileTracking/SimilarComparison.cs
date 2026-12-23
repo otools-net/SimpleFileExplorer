@@ -5,8 +5,9 @@ using static Otools.Net.Sfe.Core.FileTracking.SimilarGroups;
 namespace Otools.Net.Sfe.Core.FileTracking;
 
 /// <summary>
-/// A comparison of indexed files that look alike (<see cref="SimilarVideoFinder"/>): it reads something per indexed file, so it runs in the background on request (like a scan), and its groups are
-/// kept in memory until the next one: pages are cut from them (<c>SimilarComparison.Pages.cs</c>).
+/// A comparison of indexed files that look alike (<see cref="SimilarVideoFinder"/>): it reads something per indexed
+/// file, so it runs in the background on request (like a scan), and its groups are kept in memory until the next one:
+/// pages are cut from them (<c>SimilarComparison.Pages.cs</c>).
 /// </summary>
 public abstract partial class SimilarComparison : IDisposable
 {

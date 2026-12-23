@@ -169,7 +169,9 @@ public sealed class PasskeyStore(IDbContextFactory<AccessDbContext> dbFactory, T
             );
     }
 
-    /// <summary>A name as kept: trimmed, without control characters, cut; <see cref="DefaultName"/> when empty.</summary>
+    /// <summary>
+    /// A name as kept: trimmed, without control characters, cut; <see cref="DefaultName"/> when empty.
+    /// </summary>
     public static string CleanName(string? name)
     {
         var clean = new string([.. (name ?? string.Empty).Where(c => !char.IsControl(c))]).Trim();

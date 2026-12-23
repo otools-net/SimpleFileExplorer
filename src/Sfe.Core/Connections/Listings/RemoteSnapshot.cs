@@ -40,7 +40,9 @@ internal sealed class RemoteSnapshot(RemoteSnapshotKey key)
 
     public SemaphoreSlim Gate { get; } = new(1, 1);
 
-    /// <summary>The items of a page the provider listed that the snapshot keeps: those its name filter matches.</summary>
+    /// <summary>
+    /// The items of a page the provider listed that the snapshot keeps: those its name filter matches.
+    /// </summary>
     public List<RemoteItem> Kept(IReadOnlyList<RemoteItem> items) =>
         _names is { } names ? [.. items.Where(i => names.Matches(i.Name))] : [.. items];
 

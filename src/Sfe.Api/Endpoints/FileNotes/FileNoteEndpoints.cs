@@ -1,11 +1,9 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Otools.Net.Sfe.Api.Endpoints.MyAccount;
-using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Api.Security.RightChecks;
 using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Notes;
-using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Api.Endpoints.FileNotes;
 
@@ -15,10 +13,10 @@ namespace Otools.Net.Sfe.Api.Endpoints.FileNotes;
 public static class FileNoteEndpoints
 {
     private const string GetDescription = """
-        A file has one description, in Markdown, which everyone who sees the file can read. `text` is null when the
-        file has none; `author` is null for visitors without an account. Listings and searches give `described: true` on each file that has one, and the search terms
-        `desc:word`, `desc:"some words"`, `desc:yes` and `desc:no` find them. `GET files/properties` and
-        `GET files/details` give it as `note`. Files of the library only, not of connections.
+        A file has one description, in Markdown, which everyone who sees the file can read. `text` is null when the file
+        has none; `author` is null for visitors without an account. Listings and searches give `described: true` on each
+        file that has one, and the search terms `desc:word`, `desc:"some words"`, `desc:yes` and `desc:no` find them.
+        `GET files/properties` and `GET files/details` give it as `note`. Files of the library only, not of connections.
         """;
 
     private static readonly string SetDescription = $"""
@@ -53,32 +51,34 @@ public static class FileNoteEndpoints
     }
 
     private static async Task<Results<Ok<FileNoteView>, NotFound>> GetAsync(
-        FileNoteService service,
-        FileNoteViews views,
-        CurrentAccess current,
-        LibraryPaths paths,
+        [AsParameters] FileNoteServices services,
         string? path,
         CancellationToken cancellationToken
     )
     {
+        var (service, views, current, paths) = services;
         var state = await current.GetAsync();
-        if (path is null || !MarkRoutes.IsFileAllowed(state, paths, path, Rights.Browse))
+        if (
+            path is null
+            || !MarkRoutes.IsFileAllowed(state, paths, path, Rights.Browse)
+            || !paths.TryResolve(path, out var fullPath)
+        )
+        {
             return TypedResults.NotFound();
-        paths.TryResolve(path, out var fullPath);
+        }
+
         var note = await service.GetAsync(fullPath, cancellationToken);
         var view = await views.ViewAsync(paths.ToRelative(fullPath)!, note, state.User is not null, cancellationToken);
         return TypedResults.Ok(view);
     }
 
     private static async Task<Results<Ok<FileNoteView>, NotFound, ValidationProblem>> SetAsync(
-        FileNoteService service,
-        FileNoteViews views,
-        CurrentAccess current,
-        LibraryPaths paths,
+        [AsParameters] FileNoteServices services,
         FileNoteInput input,
         CancellationToken cancellationToken
     )
     {
+        var (service, views, current, paths) = services;
         var state = await current.GetAsync();
         if (input.Path is not { } path || !MarkRoutes.IsFileAllowed(state, paths, path, Rights.DescribeFiles))
             return TypedResults.NotFound();

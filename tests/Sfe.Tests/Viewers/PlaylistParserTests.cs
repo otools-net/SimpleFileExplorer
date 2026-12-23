@@ -12,7 +12,7 @@ public sealed class PlaylistParserTests
     [TestMethod]
     public void ReadsTheEntriesWithTheirExtInfLines()
     {
-        const string text = """
+        const string Text = """
             #EXTM3U
             #PLAYLIST:Evening
             #EXTINF:95,Ana Lima - Evening walk
@@ -24,7 +24,7 @@ public sealed class PlaylistParserTests
             #EXTGRP:ignored
             """;
 
-        var lines = PlaylistParser.Parse(text.Replace("\n", "\r\n"), 100, out var truncated);
+        var lines = PlaylistParser.Parse(Text.Replace("\n", "\r\n"), 100, out var truncated);
 
         Assert.IsFalse(truncated);
         Assert.HasCount(3, lines);

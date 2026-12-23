@@ -6,7 +6,9 @@ namespace Otools.Net.Sfe.Api.Endpoints.WebDav;
 /// </summary>
 internal sealed class DavLockState(DavRequest request)
 {
-    /// <summary>The token no lock ever has (RFC 4918, §10.4.8): <c>(Not &lt;DAV:no-lock&gt;)</c> always holds.</summary>
+    /// <summary>
+    /// The token no lock ever has (RFC 4918, §10.4.8): <c>(Not &lt;DAV:no-lock&gt;)</c> always holds.
+    /// </summary>
     public const string NoLock = "DAV:no-lock";
 
     private readonly DavLocks _locks = request.Context.RequestServices.GetRequiredService<DavLocks>();
@@ -63,7 +65,9 @@ internal sealed class DavLockState(DavRequest request)
         return Content(path).Concat(folder);
     }
 
-    /// <summary>The locks on an item removed or replaced: as <see cref="Member"/>, and those of items below it.</summary>
+    /// <summary>
+    /// The locks on an item removed or replaced: as <see cref="Member"/>, and those of items below it.
+    /// </summary>
     public IEnumerable<DavLock> Removed(string path) => Member(path).Concat(_locks.Below(Space, path));
 
     /// <summary>Something the request sees is at <paramref name="segments"/>.</summary>

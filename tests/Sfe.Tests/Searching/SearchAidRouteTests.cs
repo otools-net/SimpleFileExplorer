@@ -52,7 +52,10 @@ public sealed class SearchAidRouteTests
         using (
             var started = await admin.PostAsJsonAsync($"{V1}/scan", new ScanRequest(""), TestContext.CancellationToken)
         )
+        {
             Assert.AreEqual(HttpStatusCode.Accepted, started.StatusCode);
+        }
+
         for (var attempt = 0; attempt < 200; attempt++)
         {
             if ((await GetAsync(admin, $"{V1}/scan"))["state"]!.GetValue<string>() != "running")

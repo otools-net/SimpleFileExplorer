@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace Otools.Net.Sfe.Tests.NetworkDrive;
 
-/// <summary>A server of the tests, its administrator, the first space's slug and a token of the administrator.</summary>
+/// <summary>
+/// A server of the tests, its administrator, the first space's slug and a token of the administrator.
+/// </summary>
 public sealed record DavWorld(
     WebApplicationFactory<Program> Factory,
     HttpClient Admin,

@@ -19,7 +19,8 @@ export function noteLength(count: number, max: number): string {
 
 /** Why a description can't be saved as it is: too long. */
 export function noteTooLong(max: number): string {
-    return $localize`A description can hold at most ${max.toLocaleString()}:max: characters. Make the text shorter to save it.`;
+    const count = max.toLocaleString();
+    return $localize`A description can hold at most ${count}:max: characters. Make the text shorter to save it.`;
 }
 
 /** Saving failed. */

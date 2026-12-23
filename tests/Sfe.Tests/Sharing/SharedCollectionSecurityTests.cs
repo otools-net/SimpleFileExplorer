@@ -1,7 +1,6 @@
 using System.Net;
 using Microsoft.Extensions.DependencyInjection;
 using Otools.Net.Sfe.Api.Endpoints.Sharing;
-using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Access.FolderPolicies;
 using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Collections;

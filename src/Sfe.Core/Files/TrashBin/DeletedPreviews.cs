@@ -5,7 +5,8 @@ using Otools.Net.Sfe.Core.Trickplay;
 namespace Otools.Net.Sfe.Core.Files.TrashBin;
 
 /// <summary>
-/// The thumbnails, pictures shown (HEIC, RAW) and trickplay of deleted files, deleted in the background (a folder can hold many).
+/// The thumbnails, pictures shown (HEIC, RAW) and trickplay of deleted files, deleted in the background (a folder can
+/// hold many).
 /// </summary>
 public sealed class DeletedPreviews(ThumbnailService thumbnails, TrickplayService trickplay, ILogger<Trash> logger)
 {

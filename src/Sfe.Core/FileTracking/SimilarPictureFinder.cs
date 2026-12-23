@@ -28,7 +28,9 @@ public sealed partial class SimilarPictureFinder(
     /// </summary>
     public const int LowestMinimumPercent = 84;
 
-    /// <summary>Pictures compared at most (about 160 MB while comparing); the others are left out, and logged.</summary>
+    /// <summary>
+    /// Pictures compared at most (about 160 MB while comparing); the others are left out, and logged.
+    /// </summary>
     internal const int MaxPictures = 1 << 23;
 
     /// <summary>Rows read at a time for the pictures of the groups.</summary>

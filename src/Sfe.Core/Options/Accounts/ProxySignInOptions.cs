@@ -65,7 +65,9 @@ public sealed class ProxySignInOptions
         && name.All(c => char.IsAsciiLetterOrDigit(c) || "!#$%&'*+-.^_`|~".Contains(c))
         && !ReservedHeaders.Contains(name);
 
-    /// <summary>Headers a browser or SFE's own client sends, or proxies use for something else: never a person.</summary>
+    /// <summary>
+    /// Headers a browser or SFE's own client sends, or proxies use for something else: never a person.
+    /// </summary>
     private static readonly HashSet<string> ReservedHeaders = new(StringComparer.OrdinalIgnoreCase)
     {
         "Authorization",

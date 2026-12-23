@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using Otools.Net.Sfe.Core.Data;
 
 namespace Otools.Net.Sfe.Core.Access.Sharing;

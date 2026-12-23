@@ -14,7 +14,9 @@ namespace Otools.Net.Sfe.Core.Access.PersonalPlaces;
 /// </summary>
 public sealed class FolderOrderService(IDbContextFactory<AccessDbContext> dbFactory)
 {
-    /// <summary>The orders a folder can keep: a search's own (path, duration, resolution) are not folder orders.</summary>
+    /// <summary>
+    /// The orders a folder can keep: a search's own (path, duration, resolution) are not folder orders.
+    /// </summary>
     public static bool IsFolderSort(SortField sort) =>
         sort is SortField.Name or SortField.Modified or SortField.Size or SortField.Type;
 
@@ -34,7 +36,9 @@ public sealed class FolderOrderService(IDbContextFactory<AccessDbContext> dbFact
         return row is null ? null : OrderOf(row);
     }
 
-    /// <summary>Keeps <paramref name="order"/> for the folder <paramref name="path"/> (root-relative, normalised).</summary>
+    /// <summary>
+    /// Keeps <paramref name="order"/> for the folder <paramref name="path"/> (root-relative, normalised).
+    /// </summary>
     public async Task<ListingOrder> SetAsync(
         int userId,
         int tenantId,
@@ -89,7 +93,8 @@ public sealed class FolderOrderService(IDbContextFactory<AccessDbContext> dbFact
         if (from.Length == 0)
             return 0;
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        // The library's rows, compared here as the host's file system does (a rename is rare; home folders do the same).
+        // The library's rows, compared here as the host's file system does (a rename is rare; home folders do the
+        // same).
         var moved = (await db.FolderOrders.Where(o => o.TenantId == tenantId).ToListAsync(cancellationToken))
             .Where(o => FolderPolicy.IsSameOrBelow(o.Path, from))
             .ToList();

@@ -59,7 +59,10 @@ test('@smoke a guest sends files through a link that receives them, and sees not
     expect(fs.existsSync(path.join(folder, 'Too large.bin'))).toBe(false);
 
     const app = requests.filter((url) => url.startsWith(baseURL)).map((url) => url.slice(baseURL.length));
-    expect(requests.filter((url) => !url.startsWith(baseURL)), 'requests to other sites').toEqual([]);
+    expect(
+        requests.filter((url) => !url.startsWith(baseURL)),
+        'requests to other sites',
+    ).toEqual([]);
     expect(
         app.filter((url) => url.startsWith('api/') && !url.startsWith('api/v1/shared/')),
         'app routes the page called',

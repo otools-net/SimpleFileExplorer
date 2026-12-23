@@ -44,9 +44,9 @@ internal static class BrowseEndpoints
         (or `tag:"two words"`) finds files with a tag or any tag inheriting from it, and `special:untagged`
         files without tags. `fav:yes` finds the signed-in account's favourites (a visitor has none), `rating:4` /
         `rating:>=4` / `rating:none` the files by their rating, the same for everyone. `health:temp` finds
-        temporary and junk files by their names, `health:broken` pictures, videos and audio files a scan couldn't read, `health:badext` files whose
-        content doesn't match their extension and `health:name` names other systems refuse (the last two as scans
-        found them). A `-` before any term (`-e:mp4`, `-s:>1gb`, `-w:1920`,
+        temporary and junk files by their names, `health:broken` pictures, videos and audio files a scan couldn't
+        read, `health:badext` files whose content doesn't match their extension and `health:name` names other
+        systems refuse (the last two as scans found them). A `-` before any term (`-e:mp4`, `-s:>1gb`, `-w:1920`,
         `-t:name`, `-fav:yes`) finds the files that term doesn't. Files with a hidden tag (Archived) are left out
         unless the search names that tag.
 
@@ -104,11 +104,10 @@ internal static class BrowseEndpoints
         [AsParameters] LibraryRequest library,
         [AsParameters] BrowseQuery query,
         WorkFolder workFolder,
-        FolderOrderService folderOrders,
         CancellationToken cancellationToken
     )
     {
-        var (_, _, indexing, marks) = index;
+        var (_, _, indexing, marks, folderOrders) = index;
         var (browser, paths, current, _, options, loggerFactory, _) = library;
         var (path, offset, _, _, _, _, nameFilter) = query;
         if (nameFilter?.Length > NameFilter.MaxLength)

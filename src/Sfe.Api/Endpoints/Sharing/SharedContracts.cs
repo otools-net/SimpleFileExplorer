@@ -3,7 +3,9 @@ using Otools.Net.Sfe.Core.Library;
 
 namespace Otools.Net.Sfe.Api.Endpoints.Sharing;
 
-/// <summary>What a guest sends to open a public share: the token of its link, and its password when it has one.</summary>
+/// <summary>
+/// What a guest sends to open a public share: the token of its link, and its password when it has one.
+/// </summary>
 public sealed record SharedOpenInput
 {
     /// <summary>The token after <c>share#</c> in the link (43 characters).</summary>
@@ -81,5 +83,6 @@ public sealed record SharedItem(
 /// <param name="Items">The page's files and folders, folders first (a collection: its files in its order).</param>
 /// <param name="Total">How many there are in all.</param>
 /// <param name="Next">The <c>from</c> of the next page; null on the last one (and for a collection).</param>
-/// <param name="After">A collection: the <c>after</c> of the next page; null on the last one, and for other links.</param>
+/// <param name="After">A collection: the <c>after</c> of the next page; null on the last one, and for other
+/// links.</param>
 public sealed record SharedItemPage(IReadOnlyList<SharedItem> Items, int Total, int? Next, string? After = null);

@@ -41,12 +41,15 @@ internal static class EpsPreviews
         if (ReadDosHeader(stream) is { } header)
         {
             if (ReadTiff(stream, header) is { } tiff)
+            {
                 return PictureSource.Of(
                     tiff,
                     "tiff_pipe",
                     "-frame_size",
                     tiff.Length.ToString(CultureInfo.InvariantCulture)
                 );
+            }
+
             (start, length) = (header.PostScriptStart, header.PostScriptLength);
         }
 

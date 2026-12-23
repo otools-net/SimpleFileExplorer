@@ -23,8 +23,7 @@ public static partial class OpenApiDocuments
     /// as C# raw strings hold the line ends of their source file, CRLF in a Windows working copy (escaped
     /// <c>\r\n</c> in the JSON): they become <c>\n</c>, so the baseline is the same whichever system writes it.
     /// </summary>
-    public static string Normalise(string document) =>
-        EscapedCrLf().Replace(document.ReplaceLineEndings("\n"), @"\n");
+    public static string Normalise(string document) => EscapedCrLf().Replace(document.ReplaceLineEndings("\n"), @"\n");
 
     /// <summary>An escaped <c>\r\n</c> inside a JSON string (not an escaped backslash followed by <c>r</c>).</summary>
     [GeneratedRegex(@"(?<=(?<!\\)(?:\\\\)*)\\r\\n")]

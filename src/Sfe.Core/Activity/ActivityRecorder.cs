@@ -10,7 +10,8 @@ namespace Otools.Net.Sfe.Core.Activity;
 /// <summary>
 /// Takes what is done in the space for its activity (agents/docs/features/activity.md), one call per operation, from
 /// the flow that did it: it only queues (never waits, never touches the database), so file operations are not slowed;
-/// <see cref="ActivityWriter"/> groups and writes from its own loop. Nothing is taken while the space's activity is off.
+/// <see cref="ActivityWriter"/> groups and writes from its own loop. Nothing is taken while the space's activity is
+/// off.
 /// </summary>
 public sealed class ActivityRecorder(
     IOptionsMonitor<SfeOptions> options,

@@ -6,6 +6,7 @@ namespace Otools.Net.Sfe.Core.Data;
 /// </summary>
 public sealed class FolderOrder
 {
+    /// <inheritdoc/>
     public int Id { get; set; }
 
     /// <summary>The account that keeps it.</summary>
@@ -17,7 +18,9 @@ public sealed class FolderOrder
     /// <summary>The folder, relative to the library root, '/' separated; empty for the root itself.</summary>
     public string Path { get; set; } = string.Empty;
 
-    /// <summary>The field it is sorted by (a <see cref="Library.SortField"/> name: Name, Modified, Size, Type).</summary>
+    /// <summary>
+    /// The field it is sorted by (a <see cref="Library.SortField"/> name: Name, Modified, Size, Type).
+    /// </summary>
     public string Sort { get; set; } = string.Empty;
 
     /// <summary>Largest, latest or last first.</summary>

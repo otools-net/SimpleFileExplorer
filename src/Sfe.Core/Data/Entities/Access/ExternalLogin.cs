@@ -19,6 +19,7 @@ public sealed class ExternalLogin
     /// <summary>The longest subject taken (OpenID Connect Core: 255 ASCII characters).</summary>
     public const int MaxSubjectLength = 255;
 
+    /// <inheritdoc/>
     public int Id { get; set; }
 
     /// <summary>The SFE account it signs in as.</summary>

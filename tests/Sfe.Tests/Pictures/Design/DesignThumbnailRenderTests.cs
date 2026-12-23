@@ -70,7 +70,7 @@ public sealed class DesignThumbnailRenderTests
         var logo = await Thumbnails.GetAsync("Design/logo.eps", Token);
         Assert.AreEqual(new PixelSize(64, 48), SizeOf(logo));
         var (_, green, _) = await ColourAtAsync(logo!, 56, 8);
-        Assert.IsTrue(green > 200, "the TIFF preview's green quadrant, top right");
+        Assert.IsGreaterThan(200, green, "the TIFF preview's green quadrant, top right");
         Assert.AreEqual(new PixelSize(160, 120), SizeOf(await Thumbnails.GetAsync("Design/photo.eps", Token)));
         Assert.IsNull(await Thumbnails.GetAsync("Design/empty.eps", Token));
     }

@@ -153,7 +153,9 @@ public sealed class OfficeThumbnailTests
         return path;
     }
 
-    /// <summary>Writes <paramref name="size"/> as an entry's uncompressed size, in its local and central headers.</summary>
+    /// <summary>
+    /// Writes <paramref name="size"/> as an entry's uncompressed size, in its local and central headers.
+    /// </summary>
     private static void DeclareSize(string path, string entryName, uint size)
     {
         var bytes = File.ReadAllBytes(path);

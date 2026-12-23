@@ -44,14 +44,18 @@ internal sealed class DavSpaceLocks
         }
     }
 
-    /// <summary>The locks that hold <paramref name="path"/>: its own, and those of everything below a folder above.</summary>
+    /// <summary>
+    /// The locks that hold <paramref name="path"/>: its own, and those of everything below a folder above.
+    /// </summary>
     public IReadOnlyList<DavLock> Covering(string path, DateTimeOffset now)
     {
         lock (_gate)
             return CoveringLocked(path, now);
     }
 
-    /// <summary>The locks of items below <paramref name="path"/> (a folder deleted or moved whole meets them).</summary>
+    /// <summary>
+    /// The locks of items below <paramref name="path"/> (a folder deleted or moved whole meets them).
+    /// </summary>
     public IReadOnlyList<DavLock> Below(string path, DateTimeOffset now)
     {
         lock (_gate)

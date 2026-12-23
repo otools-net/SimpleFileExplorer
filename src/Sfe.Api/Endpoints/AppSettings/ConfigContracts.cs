@@ -121,6 +121,7 @@ public sealed record ConnectionsConfig(IReadOnlyList<string> Levels, IReadOnlyLi
 /// <param name="StartPage">The page opened at the client's address alone (`browse.startPage`, the user's).</param>
 /// <param name="Dashboard">The dashboard's cards (`browse.dashboard`, the user's): ids by column, `,` between ids,
 /// `|` between columns; empty: the client's own layout.</param>
+/// <param name="Shares"></param>
 public sealed record ClientConfig(
     string RootName,
     string? DataServer,

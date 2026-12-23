@@ -110,7 +110,10 @@ describe('collection commands', () => {
     });
 
     it('gives no collection entries without the right', async () => {
-        await listCollection(holidays, ALL_RIGHTS.filter((right) => right !== Rights.editCollections));
+        await listCollection(
+            holidays,
+            ALL_RIGHTS.filter((right) => right !== Rights.editCollections),
+        );
         TestBed.inject(Dialogs).collection.set({ add: vi.fn() } as never);
 
         const ids = usableIds(TestBed.inject(ItemMenu).entries(b));

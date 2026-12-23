@@ -9,6 +9,7 @@ public sealed class VideoMarker
     /// <summary>The most characters a <see cref="Label"/> may have.</summary>
     public const int MaxLabelLength = 100;
 
+    /// <inheritdoc/>
     public int Id { get; set; }
 
     /// <summary>The video.</summary>

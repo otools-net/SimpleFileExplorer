@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Otools.Net.Sfe.Core.Tagging;
 
 namespace Otools.Net.Sfe.Core.Data;
 
@@ -127,6 +126,25 @@ public partial class SfeDbContext(DbContextOptions<SfeDbContext> options) : DbCo
                 .OnDelete(DeleteBehavior.NoAction);
         });
 
+        ConfigureFiles(modelBuilder, dialect);
+        TaggingModel.Configure(modelBuilder, dialect);
+        ConfigureMissingFiles(modelBuilder, dialect);
+        ConfigureTrash(modelBuilder);
+        ConfigureTasks(modelBuilder);
+        RemoteIndexModel.Configure(modelBuilder, dialect);
+        SyncModel.Configure(modelBuilder);
+        FileMarkModel.Configure(modelBuilder);
+        CollectionModel.Configure(modelBuilder);
+        FileNoteModel.Configure(modelBuilder);
+        ActivityModel.Configure(modelBuilder, dialect);
+        VideoMarkerModel.Configure(modelBuilder);
+        if (dialect.IsPostgres)
+            PostgresDates.Configure(modelBuilder);
+    }
+
+    /// <summary>The files of the index, with the indexes that searches and duplicate groups read.</summary>
+    private static void ConfigureFiles(ModelBuilder modelBuilder, ModelDialect dialect)
+    {
         modelBuilder.Entity<FileEntry>(entity =>
         {
             entity.ToTable("Files");
@@ -157,20 +175,6 @@ public partial class SfeDbContext(DbContextOptions<SfeDbContext> options) : DbCo
                 .OnDelete(DeleteBehavior.Cascade);
             dialect.CaseInsensitive(entity.Property(f => f.Extension));
         });
-
-        ConfigureTagging(modelBuilder, dialect);
-        ConfigureMissingFiles(modelBuilder, dialect);
-        ConfigureTrash(modelBuilder);
-        ConfigureTasks(modelBuilder);
-        RemoteIndexModel.Configure(modelBuilder, dialect);
-        SyncModel.Configure(modelBuilder);
-        FileMarkModel.Configure(modelBuilder);
-        CollectionModel.Configure(modelBuilder);
-        FileNoteModel.Configure(modelBuilder);
-        ActivityModel.Configure(modelBuilder, dialect);
-        VideoMarkerModel.Configure(modelBuilder);
-        if (dialect.IsPostgres)
-            PostgresDates.Configure(modelBuilder);
     }
 
     /// <summary>
@@ -277,120 +281,6 @@ public partial class SfeDbContext(DbContextOptions<SfeDbContext> options) : DbCo
                 .HasForeignKey(l => l.MissingFileId)
                 .OnDelete(DeleteBehavior.Cascade);
             entity.HasOne(l => l.Tag).WithMany().HasForeignKey(l => l.TagId).OnDelete(DeleteBehavior.Cascade);
-        });
-    }
-
-    /// <summary>
-    /// Tagging tables. Links between tags never cascade (SQL Server rejects multiple cascade paths):
-    /// <see cref="Tagging.TagService"/> removes them before deleting a tag.
-    /// </summary>
-    private static void ConfigureTagging(ModelBuilder modelBuilder, ModelDialect dialect)
-    {
-        ConfigureTags(modelBuilder, dialect);
-        ConfigureTagUses(modelBuilder, dialect);
-    }
-
-    /// <summary>The tags themselves, their aliases and their parents, with the built-in ones as seed data.</summary>
-    private static void ConfigureTags(ModelBuilder modelBuilder, ModelDialect dialect)
-    {
-        modelBuilder.Entity<Tag>(entity =>
-        {
-            entity.ToTable("TagDefinitions");
-            entity.Property(t => t.Name).HasMaxLength(MaxTagNameLength).IsRequired();
-            entity.Property(t => t.Shorthand).HasMaxLength(MaxTagNameLength);
-            entity.Property(t => t.Color).HasMaxLength(32).IsUnicode(false);
-            entity.HasIndex(t => t.Name);
-            entity
-                .HasOne(t => t.Disambiguation)
-                .WithMany()
-                .HasForeignKey(t => t.DisambiguationId)
-                .OnDelete(DeleteBehavior.NoAction);
-            dialect.CaseInsensitive(entity.Property(t => t.Name));
-            dialect.CaseInsensitive(entity.Property(t => t.Shorthand));
-
-            entity.HasData(BuiltInTags.Tags);
-        });
-
-        modelBuilder.Entity<TagAlias>(entity =>
-        {
-            entity.ToTable("TagAliases");
-            entity.Property(a => a.Name).HasMaxLength(MaxTagNameLength).IsRequired();
-            entity.HasIndex(a => a.Name);
-            entity
-                .HasOne(a => a.Tag)
-                .WithMany(t => t.Aliases)
-                .HasForeignKey(a => a.TagId)
-                .OnDelete(DeleteBehavior.Cascade);
-            dialect.CaseInsensitive(entity.Property(a => a.Name));
-
-            entity.HasData(BuiltInTags.Aliases);
-        });
-
-        modelBuilder.Entity<TagParent>(entity =>
-        {
-            entity.ToTable("TagParents");
-            entity.HasKey(p => new { p.ParentId, p.ChildId });
-            entity.HasIndex(p => p.ChildId);
-            entity
-                .HasOne(p => p.Parent)
-                .WithMany(t => t.ChildLinks)
-                .HasForeignKey(p => p.ParentId)
-                .OnDelete(DeleteBehavior.NoAction);
-            entity
-                .HasOne(p => p.Child)
-                .WithMany(t => t.ParentLinks)
-                .HasForeignKey(p => p.ChildId)
-                .OnDelete(DeleteBehavior.NoAction);
-
-            entity.HasData(BuiltInTags.Parents);
-        });
-    }
-
-    /// <summary>Where tags are used: on files, as folder defaults, and when each was last searched or seen.</summary>
-    private static void ConfigureTagUses(ModelBuilder modelBuilder, ModelDialect dialect)
-    {
-        modelBuilder.Entity<FileTag>(entity =>
-        {
-            entity.ToTable("FileTags");
-            entity.HasKey(l => new { l.FileId, l.TagId });
-            entity.HasIndex(l => l.TagId);
-            entity
-                .HasOne(l => l.File)
-                .WithMany(f => f.TagLinks)
-                .HasForeignKey(l => l.FileId)
-                .OnDelete(DeleteBehavior.Cascade);
-            entity
-                .HasOne(l => l.Tag)
-                .WithMany(t => t.FileLinks)
-                .HasForeignKey(l => l.TagId)
-                .OnDelete(DeleteBehavior.Cascade);
-        });
-
-        // A few rows per library, read whole into memory (FolderDefaultTags). New since 1.81: an existing SQLite index
-        // gets the table from DatabaseInitializer.
-        modelBuilder.Entity<FolderDefaultTag>(entity =>
-        {
-            entity.ToTable("FolderDefaultTags");
-            entity.Property(d => d.Path).HasMaxLength(MaxPathLength).IsRequired();
-            entity.HasIndex(d => new { d.Path, d.TagId }).IsUnique();
-            entity.HasIndex(d => d.TagId);
-            entity.HasOne(d => d.Tag).WithMany().HasForeignKey(d => d.TagId).OnDelete(DeleteBehavior.Cascade);
-            dialect.LibraryPath(entity.Property(d => d.Path));
-        });
-
-        // A table of its own rather than columns on TagDefinitions: an existing SQLite index can be given missing
-        // tables (DatabaseInitializer), not missing columns.
-        modelBuilder.Entity<TagActivity>(entity =>
-        {
-            entity.ToTable("TagActivity");
-            entity.HasKey(a => a.TagId);
-            entity.HasIndex(a => a.LastSearchedAt);
-            entity.HasIndex(a => a.LastViewedAt);
-            entity
-                .HasOne(a => a.Tag)
-                .WithOne(t => t.Activity)
-                .HasForeignKey<TagActivity>(a => a.TagId)
-                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 

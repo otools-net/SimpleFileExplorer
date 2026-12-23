@@ -95,7 +95,8 @@ test.describe('selection', () => {
         const paths = await tiles.evaluateAll((all) => all.map((tile) => tile.getAttribute('data-path')!));
         await tiles.first().evaluate((tile) => tile.scrollIntoView({ block: 'center' }));
         await page.waitForTimeout(300);
-        // The furthest of the next three tiles whose centre is on the screen, clear of the edges where the page scrolls.
+        // The furthest of the next three tiles whose centre is on the screen, clear of the edges where the page
+        // scrolls.
         const reach = await tiles.evaluateAll((all) => {
             const centres = all.slice(1, 4).map((tile) => {
                 const box = tile.getBoundingClientRect();

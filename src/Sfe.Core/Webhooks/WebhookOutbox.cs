@@ -123,6 +123,8 @@ public sealed class WebhookOutbox(
         await db.Tenants.Where(t => t.Id == tenantId).Select(t => t.Slug).FirstOrDefaultAsync(cancellationToken)
         ?? string.Empty;
 
-    /// <summary>A message's id: <c>msg_</c> and 26 random characters, as the Standard Webhooks examples have them.</summary>
+    /// <summary>
+    /// A message's id: <c>msg_</c> and 26 random characters, as the Standard Webhooks examples have them.
+    /// </summary>
     private static string NewMessageId() => "msg_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(13));
 }

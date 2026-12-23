@@ -79,11 +79,14 @@ public sealed partial class ExploreRouteTests
         using (var shown = await viewer.GetAsync($"{Comic}/page/{token}/{page.Id}/{page.Name}", Token))
             Assert.AreEqual(HttpStatusCode.OK, shown.StatusCode, "viewing it is enough");
         using (var entry = await viewer.GetAsync($"{Explore}/entry/{token}/{page.Id}/{page.Name}", Token))
+        {
             Assert.AreEqual(
                 HttpStatusCode.Forbidden,
                 entry.StatusCode,
                 "the archive's files still need files.download"
             );
+        }
+
         using (var bob = await _bob.GetAsync($"{Comic}/pages?path=Media/Read.cbz", Token))
             Assert.AreEqual(HttpStatusCode.Forbidden, bob.StatusCode, "Bob may not view files");
 

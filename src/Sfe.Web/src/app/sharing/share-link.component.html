@@ -1,0 +1,40 @@
+    <div class="share-link-row">
+        <input
+            class="share-link-address"
+            type="text"
+            readonly
+            data-share-address
+            aria-label="Link address"
+            i18n-aria-label
+            translate="no"
+            [value]="address()"
+            (focus)="select($event)"
+        >
+        <button
+            type="button"
+            class="button primary"
+            data-copy-share
+            title="Copy the address of the link, to paste it in a message."
+            i18n-title
+            (click)="copy()"
+        >
+            <svg sfeIcon="copy"></svg>
+            <span i18n>Copy</span>
+        </button>
+    </div>
+    @if (image(); as image) {
+        <img
+            class="share-link-code"
+            data-share-qr
+            [src]="image"
+            [width]="size"
+            [height]="size"
+            alt="QR code of the link"
+            i18n-alt
+        />
+    } @else if (failed()) {
+        <p class="form-error" i18n>Could not draw the QR code. You can copy the address instead.</p>
+    } @else {
+        <div class="share-link-code" [style.width.px]="size" [style.height.px]="size" aria-hidden="true"></div>
+    }
+    <p class="field-hint" i18n>A phone's camera opens the link from this code.</p>

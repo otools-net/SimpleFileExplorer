@@ -66,7 +66,9 @@ public sealed class PlaybackService(
             await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
             try
             {
-                var rows = await PlaybackRows.SetWatchedAsync(db, userId, ids, change.Watched, Now, cancellationToken);
+                var rows = change.Watched
+                    ? await PlaybackRows.SetWatchedAsync(db, userId, ids, Now, cancellationToken)
+                    : await PlaybackRows.ForgetAsync(db, userId, ids, cancellationToken);
                 return new MarkResult<PlaybackView>([
                     .. files.Select(f =>
                         rows.TryGetValue(f.Id, out var row)

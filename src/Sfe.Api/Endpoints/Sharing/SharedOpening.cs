@@ -26,7 +26,9 @@ internal sealed class SharedOpening(
     /// <summary>Passwords of shares checked at once on the server; the next ones wait their turn.</summary>
     public const int PasswordChecksAtOnce = 2;
 
-    /// <summary>The name an address's wrong share tokens are counted under (no account name holds this character).</summary>
+    /// <summary>
+    /// The name an address's wrong share tokens are counted under (no account name holds this character).
+    /// </summary>
     internal const string TokenThrottleName = "\u0001share-token";
 
     /// <summary>How many times the sign-ins' limit of different wrong tokens blocks the whole address.</summary>

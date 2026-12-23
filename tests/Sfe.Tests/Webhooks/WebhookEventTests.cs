@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Otools.Net.Sfe.Api.Endpoints.Scanning;
-using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Tasks;
 using Otools.Net.Sfe.Core.Webhooks;

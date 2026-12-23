@@ -34,9 +34,12 @@ internal static class ShareTargets
             );
         }
         if (input.Collection is { } collection)
+        {
             return input.UploadOnly
                 ? ShareTarget.Invalid(DropFolderOnly)
                 : await CollectionAsync(collection, context, cancellationToken);
+        }
+
         if (input.UploadOnly)
             return input.Path is null ? ShareTarget.Invalid(DropFolderOnly) : Drop(input.Path, context);
         if (input.Path is not null)

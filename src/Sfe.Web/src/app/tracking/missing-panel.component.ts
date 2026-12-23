@@ -35,6 +35,8 @@ export class MissingPanelComponent {
     protected readonly loading = signal(false);
     protected readonly loadingMore = signal(false);
     protected readonly relinking = signal(false);
+    protected readonly relinkAllTitle = $localize`Give the tags, rating and favourites of each missing file that has \
+exactly one likely new place to that file.`;
     protected readonly forgettingAll = signal(false);
     /** `{id}:{action}` of the request in flight on one item. */
     protected readonly busy = signal<string | null>(null);

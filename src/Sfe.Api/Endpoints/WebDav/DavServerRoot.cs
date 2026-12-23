@@ -26,7 +26,9 @@ public sealed class DavServerRoot(RequestDelegate next)
         await next(context);
     }
 
-    /// <summary>An OPTIONS outside the network drive and the API that no browser sends before a cross-site call.</summary>
+    /// <summary>
+    /// An OPTIONS outside the network drive and the API that no browser sends before a cross-site call.
+    /// </summary>
     private static bool IsRootProbe(HttpContext context) =>
         HttpMethods.IsOptions(context.Request.Method)
         && !DavPaths.IsDav(context.Request.Path)

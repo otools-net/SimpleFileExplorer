@@ -9,7 +9,8 @@ namespace Otools.Net.Sfe.Api.Endpoints.WebDav;
 /// <see cref="DavBodies"/>' rules (no DTD, no entity, 16 levels at most).
 /// </summary>
 /// <param name="Exclusive">An exclusive lock; else shared.</param>
-/// <param name="Owner">The owner's XML, at most <see cref="MaxOwner"/> characters (else its text, cut); or null.</param>
+/// <param name="Owner">The owner's XML, at most <see cref="MaxOwner"/> characters (else its text, cut); or
+/// null.</param>
 public sealed record DavLockInfo(bool Exclusive, string? Owner)
 {
     /// <summary>The largest LOCK body read.</summary>
@@ -18,7 +19,9 @@ public sealed record DavLockInfo(bool Exclusive, string? Owner)
     /// <summary>The most characters of the owner kept.</summary>
     public const int MaxOwner = 1024;
 
-    /// <summary>The lock <paramref name="body"/> asks for; null when it isn't a <c>lockinfo</c> of a write lock.</summary>
+    /// <summary>
+    /// The lock <paramref name="body"/> asks for; null when it isn't a <c>lockinfo</c> of a write lock.
+    /// </summary>
     public static DavLockInfo? Parse(byte[] body)
     {
         try
@@ -66,14 +69,18 @@ public sealed record DavLockInfo(bool Exclusive, string? Owner)
             }
             var (local, inner) = (reader.LocalName, ChildOf(reader));
             if (local == "lockscope")
+            {
                 exclusive = inner switch
                 {
                     "exclusive" => true,
                     "shared" => false,
                     _ => exclusive,
                 };
+            }
             else if (local == "locktype")
+            {
                 write |= inner == "write";
+            }
         }
         return exclusive is { } scope && write ? new DavLockInfo(scope, owner) : null;
     }

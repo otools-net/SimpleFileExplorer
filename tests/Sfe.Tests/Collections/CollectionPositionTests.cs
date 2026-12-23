@@ -26,7 +26,7 @@ public sealed class CollectionPositionTests
     {
         var placed = CollectionPositions.Place(Three, [9], null);
 
-        Assert.AreEqual(1, placed.Count, "The others keep their places");
+        Assert.HasCount(1, placed, "The others keep their places");
         Assert.AreEqual(4 * Gap, placed[9]);
     }
 
@@ -35,7 +35,7 @@ public sealed class CollectionPositionTests
     {
         var placed = CollectionPositions.Place(Three, [8, 9], 2);
 
-        Assert.AreEqual(2, placed.Count);
+        Assert.HasCount(2, placed);
         Assert.IsTrue(Gap < placed[8] && placed[8] < placed[9] && placed[9] < 2 * Gap, "In order, between 1 and 2");
     }
 
@@ -44,7 +44,7 @@ public sealed class CollectionPositionTests
     {
         var placed = CollectionPositions.Place(Three, [3], 1);
 
-        Assert.AreEqual(1, placed.Count);
+        Assert.HasCount(1, placed);
         Assert.IsLessThan(Gap, placed[3]);
     }
 

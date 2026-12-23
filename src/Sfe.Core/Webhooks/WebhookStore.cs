@@ -36,7 +36,9 @@ public sealed class WebhookStore(
         return rows.Select(w => InfoOf(w, names)).ToList();
     }
 
-    /// <summary>Makes a webhook in the space; <see cref="WebhookRefusedException"/> when the input can't be taken.</summary>
+    /// <summary>
+    /// Makes a webhook in the space; <see cref="WebhookRefusedException"/> when the input can't be taken.
+    /// </summary>
     public async Task<WebhookCreated> CreateAsync(
         int tenantId,
         int? userId,

@@ -5,7 +5,9 @@ namespace Otools.Net.Sfe.Core.Pictures.Office;
 /// <param name="Demuxer">ffmpeg's reader for it on its standard input: <c>jpeg_pipe</c> or <c>png_pipe</c>.</param>
 public sealed record OfficeThumbnail(byte[] Bytes, string Demuxer)
 {
-    /// <summary>The thumbnail as ffmpeg's input, read from its standard input (ffmpeg never opens the document).</summary>
+    /// <summary>
+    /// The thumbnail as ffmpeg's input, read from its standard input (ffmpeg never opens the document).
+    /// </summary>
     public PictureSource Source() =>
         new(
             PictureSource.PipeInput(Demuxer),

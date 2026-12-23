@@ -32,66 +32,7 @@ const VIEW_BUTTONS: { view: View; icon: string; label: string; title: string }[]
     imports: [IconComponent, TileSizeComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'view-menu', '(document:keydown.escape)': 'escape()' },
-    template: `
-        <button
-            #button
-            type="button"
-            class="button view-button"
-            aria-controls="view-panel"
-            aria-haspopup="dialog"
-            [attr.aria-expanded]="isOpen()"
-            title="Choose how the items are shown: the layout, the size of the tiles and the details panel."
-            i18n-title
-            (click)="popovers.toggle('view')"
-        >
-            <svg [sfeIcon]="current().icon"></svg>
-            <span class="view-button-label" i18n="how the listing is shown">View</span>
-            <svg sfeIcon="chevron-down" class="view-button-chevron"></svg>
-        </button>
-        <div
-            class="popover view-panel"
-            id="view-panel"
-            role="dialog"
-            aria-label="View"
-            i18n-aria-label="how the listing is shown"
-            [hidden]="!isOpen()"
-        >
-            <p class="view-panel-caption" i18n>Layout</p>
-            <div class="view-layouts" role="group" aria-label="Layout" i18n-aria-label>
-                @for (button of views; track button.view) {
-                    <button
-                        type="button"
-                        class="view-layout"
-                        [attr.aria-pressed]="store.view() === button.view"
-                        [attr.data-view]="button.view"
-                        [title]="button.title"
-                        (click)="store.setView(button.view)"
-                    >
-                        <svg [sfeIcon]="button.icon"></svg>
-                        <span>{{ button.label }}</span>
-                    </button>
-                }
-            </div>
-            @if (tileSized()) {
-                <p class="view-panel-caption" i18n>Tile size</p>
-                <sfe-tile-size class="in-panel" />
-            }
-            @if (details.available()) {
-                <hr />
-                <label class="view-switch" [title]="details.open() ? hideDetails : showDetails">
-                    <svg sfeIcon="info"></svg>
-                    <span i18n>Details panel</span>
-                    <input
-                        type="checkbox"
-                        role="switch"
-                        class="details-toggle"
-                        [checked]="details.open()"
-                        (change)="details.toggle()"
-                    />
-                </label>
-            }
-        </div>
-    `,
+    templateUrl: './view-menu.component.html',
 })
 export class ViewMenuComponent {
     protected readonly store = inject(ListingStore);

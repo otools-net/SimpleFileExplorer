@@ -64,7 +64,10 @@ test('@smoke a collection shared with a link shows its files in its order, as th
         await expect.poll(() => guestOrder(guestPage)).toEqual(['C.jpg', 'A.jpg', 'B.jpg']);
         // No folder of the library is named on the page.
         await expect(guestPage.locator('body')).not.toContainText(scratch);
-        await tapWhenSettled(guestPage, guestPage.locator('article[data-share-path]').first().locator('.info .item-link'));
+        await tapWhenSettled(
+            guestPage,
+            guestPage.locator('article[data-share-path]').first().locator('.info .item-link'),
+        );
         const viewer = guestPage.locator('dialog.share-viewer');
         await expect(viewer.locator('.viewer-title strong')).toHaveText('C.jpg');
         await viewer.getByRole('button', { name: 'Next file' }).tap();

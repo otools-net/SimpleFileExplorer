@@ -11,22 +11,15 @@ describe('Accent shades', () => {
         ['#ffffff', '#ffffff', '#000000', false, '#949494', '#000000', true],
     ];
 
-    it.each(CASES)(
+    // Each case: the colour chosen, then the dark theme's colour, text colour and "adjusted", then the light theme's.
+    it.each(CASES.map((row) => [row[0], row] as const))(
         'gives %s a shade that stands out on each theme',
-        (chosen, dark, darkText, darkAdjusted, light, lightText, lightAdjusted) => {
+        (chosen, row) => {
             const shades = accentShades(chosen)!;
 
             expect(shades.chosen).toBe(chosen);
-            expect([shades.dark.color, shades.dark.textColor, shades.dark.adjusted]).toEqual([
-                dark,
-                darkText,
-                darkAdjusted,
-            ]);
-            expect([shades.light.color, shades.light.textColor, shades.light.adjusted]).toEqual([
-                light,
-                lightText,
-                lightAdjusted,
-            ]);
+            expect([shades.dark.color, shades.dark.textColor, shades.dark.adjusted]).toEqual(row.slice(1, 4));
+            expect([shades.light.color, shades.light.textColor, shades.light.adjusted]).toEqual(row.slice(4, 7));
             expect(shades.dark.ratio).toBeGreaterThanOrEqual(3);
             expect(shades.light.ratio).toBeGreaterThanOrEqual(3);
         },

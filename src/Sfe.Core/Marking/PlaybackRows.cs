@@ -6,27 +6,31 @@ namespace Otools.Net.Sfe.Core.Marking;
 /// <summary>Writes of <see cref="PlaybackState"/> rows that name several files at once.</summary>
 internal static class PlaybackRows
 {
+    /// <summary>Deletes the account's rows of <paramref name="fileIds"/>. Returns the rows kept: none.</summary>
+    public static async Task<Dictionary<int, PlaybackState>> ForgetAsync(
+        SfeDbContext db,
+        int userId,
+        IReadOnlyCollection<int> fileIds,
+        CancellationToken cancellationToken
+    )
+    {
+        await RowsOf(db, userId, fileIds).ExecuteDeleteAsync(cancellationToken);
+        return [];
+    }
+
     /// <summary>
-    /// Marks <paramref name="fileIds"/> as watched for the account (from the start: nothing to go on from), or deletes
-    /// their rows. Returns the rows kept, by file id.
+    /// Marks <paramref name="fileIds"/> as watched for the account (from the start: nothing to go on from). Returns the
+    /// rows kept, by file id.
     /// </summary>
     public static async Task<Dictionary<int, PlaybackState>> SetWatchedAsync(
         SfeDbContext db,
         int userId,
         IReadOnlyCollection<int> fileIds,
-        bool watched,
         DateTime now,
         CancellationToken cancellationToken
     )
     {
-        var rows = db.PlaybackStates.Where(p => p.UserId == userId && fileIds.Contains(p.FileId));
-        if (!watched)
-        {
-            await rows.ExecuteDeleteAsync(cancellationToken);
-            return [];
-        }
-
-        var existing = await rows.ToDictionaryAsync(p => p.FileId, cancellationToken);
+        var existing = await RowsOf(db, userId, fileIds).ToDictionaryAsync(p => p.FileId, cancellationToken);
         foreach (var fileId in fileIds)
         {
             if (!existing.TryGetValue(fileId, out var row))
@@ -43,4 +47,7 @@ internal static class PlaybackRows
         await db.SaveChangesAsync(cancellationToken);
         return existing;
     }
+
+    private static IQueryable<PlaybackState> RowsOf(SfeDbContext db, int userId, IReadOnlyCollection<int> fileIds) =>
+        db.PlaybackStates.Where(p => p.UserId == userId && fileIds.Contains(p.FileId));
 }

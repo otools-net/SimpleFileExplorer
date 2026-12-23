@@ -54,9 +54,7 @@ public static class AccessTokenSecret
             return false;
 
         var secret = new byte[SecretBytes];
-        var isSecret =
-            Base64Url.TryDecodeFromChars(secretPart, secret, out var written)
-            && written == SecretBytes;
+        var isSecret = Base64Url.TryDecodeFromChars(secretPart, secret, out var written) && written == SecretBytes;
         if (!isSecret)
             return false;
 

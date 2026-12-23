@@ -156,8 +156,8 @@ public sealed class FolderOrderTests
     }
 
     /// <summary>
-    /// An install before 2.1 has no FolderOrders table and its built-in groups lack the right: the update adds the table
-    /// to the SQLite file and gives the right to the Administrators and Users groups.
+    /// An install before 2.1 has no FolderOrders table and its built-in groups lack the right: the update adds the
+    /// table to the SQLite file and gives the right to the Administrators and Users groups.
     /// </summary>
     [TestMethod]
     public async Task AnUpdatedInstallGetsTheTableAndTheRight()

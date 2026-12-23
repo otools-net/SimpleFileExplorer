@@ -115,7 +115,9 @@ public static class LibraryEndpoints
             !paths.TryResolve(path, out var source)
             || await pictures.GetAsync(source, cancellationToken) is not { } jpeg
         )
+        {
             return TypedResults.NotFound();
+        }
 
         // As thumbnails: the cache is on disk, an edited file shows its new picture at once.
         context.Response.Headers[HeaderNames.CacheControl] = NoStore;

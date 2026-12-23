@@ -28,7 +28,9 @@ internal sealed class FolderNames(string fullPath, bool showHidden, DateTime ver
     /// <summary>The folder's last write time when they were read.</summary>
     public DateTime Version => version;
 
-    /// <summary>Each name as the file system spells it, found as the host compares names (folder rules' names).</summary>
+    /// <summary>
+    /// Each name as the file system spells it, found as the host compares names (folder rules' names).
+    /// </summary>
     private Dictionary<string, string> ByName =>
         _byName ??= names.DistinctBy(n => n, LibraryPaths.PathComparer).ToDictionary(n => n, LibraryPaths.PathComparer);
 

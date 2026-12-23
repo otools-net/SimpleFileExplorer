@@ -4,9 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Hosting;
 using Otools.Net.Sfe.Api;
-using Otools.Net.Sfe.Api.Endpoints.Webhooks;
 using Otools.Net.Sfe.Core.Connections.Outbound;
 using Otools.Net.Sfe.Core.Webhooks;
 using Otools.Net.Sfe.Tests.Infrastructure;
@@ -22,7 +20,9 @@ public abstract class WebhookTestBase
 {
     protected const string Hooks = $"{V1}/webhooks";
 
-    /// <summary>Waits short enough for a test: files told after 300 ms of quiet, retries after 100 and 200 ms.</summary>
+    /// <summary>
+    /// Waits short enough for a test: files told after 300 ms of quiet, retries after 100 and 200 ms.
+    /// </summary>
     protected static readonly WebhookTimings Quick = new(
         TimeSpan.FromMilliseconds(300),
         TimeSpan.FromSeconds(5),

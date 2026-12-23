@@ -84,7 +84,10 @@
     }
 }
 
-/* Narrow phones (360–400 px) leave the box little room beside the View, notifications and ⋮ buttons: the magnifier goes. */
+/*
+ * Narrow phones (360–400 px) leave the box little room beside the View, notifications and ⋮ buttons: the magnifier
+ * goes.
+ */
 @media (max-width: 400px) {
     .search .search-icon {
         display: none;

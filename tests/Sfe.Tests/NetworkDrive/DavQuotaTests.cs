@@ -90,7 +90,10 @@ public sealed class DavQuotaTests : DavWriteTestBase
                 Token
             )
         )
+        {
             Assert.AreEqual(HttpStatusCode.OK, home.StatusCode);
+        }
+
         using var limit = await world.Admin.PutAsJsonAsync(
             $"{V1}/access/quotas/{world.AdminId}",
             new QuotaLimitInput(megabytes),

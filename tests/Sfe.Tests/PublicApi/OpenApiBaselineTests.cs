@@ -71,11 +71,11 @@ public sealed class OpenApiBaselineTests
     [TestMethod]
     public void TheBaselineIsWrittenWithTheSameLineEndsOnEverySystem()
     {
-        const string written =
+        const string Written =
             "{\r\n  \"description\": \"First\\r\\nsecond\\nthird \\\\r\\\\n as text, \\\\\\r\\nafter a backslash\""
             + "\r\n}";
 
-        var normalised = OpenApiDocuments.Normalise(written);
+        var normalised = OpenApiDocuments.Normalise(Written);
 
         Assert.AreEqual(
             "{\n  \"description\": \"First\\nsecond\\nthird \\\\r\\\\n as text, \\\\\\nafter a backslash\"\n}",

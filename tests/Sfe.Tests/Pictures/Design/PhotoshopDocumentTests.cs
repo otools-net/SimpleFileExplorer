@@ -28,7 +28,7 @@ public sealed class PhotoshopDocumentTests
 
         Assert.AreEqual("rgb24", document.Composite!.PixelFormat);
         Assert.AreEqual(new PixelSize(64, 48), document.Composite.Size);
-        Assert.AreEqual(64 * 48 * 3, pixels.Length, "the alpha channel is left out");
+        Assert.HasCount(64 * 48 * 3, pixels, "the alpha channel is left out");
         CollectionAssert.AreEqual(new byte[] { 255, 0, 0 }, Pixel(pixels, 64, 0, 0), "red, top left");
         CollectionAssert.AreEqual(new byte[] { 0, 255, 0 }, Pixel(pixels, 64, 63, 0), "green, top right");
         CollectionAssert.AreEqual(new byte[] { 0, 0, 255 }, Pixel(pixels, 64, 0, 47), "blue, bottom left");
@@ -43,7 +43,7 @@ public sealed class PhotoshopDocumentTests
 
         Assert.IsTrue(document.Header.IsLarge);
         Assert.AreEqual("gray", document.Composite!.PixelFormat);
-        Assert.AreEqual(40 * 30, pixels.Length);
+        Assert.HasCount(40 * 30, pixels);
         Assert.AreEqual(0, pixels[0]);
         Assert.AreEqual(255, pixels[39]);
     }
@@ -54,7 +54,7 @@ public sealed class PhotoshopDocumentTests
         var document = Read(TestSamples.FormatOf("no-composite.psd"));
 
         Assert.IsNull(document!.Composite);
-        Assert.AreEqual(false, document.Resources.HasRealComposite);
+        Assert.IsFalse(document.Resources.HasRealComposite);
         CollectionAssert.AreEqual(
             File.ReadAllBytes(TestSamples.PathOf("testsrc-160x120.jpg")),
             document.Resources.Thumbnail
@@ -113,7 +113,7 @@ public sealed class PhotoshopDocumentTests
 
         Assert.AreEqual(new PixelSize(2731, 1), document.Composite!.Size, "every third row and column");
         Assert.AreEqual(new PixelSize(8193, 3), document.Composite.Shown);
-        Assert.AreEqual(2731, pixels.Length);
+        Assert.HasCount(2731, pixels);
         Assert.IsTrue(pixels.All(pixel => pixel == 200));
     }
 

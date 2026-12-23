@@ -82,6 +82,7 @@ public sealed class CopiedBytes : IDisposable
         }
     }
 
+    /// <inheritdoc/>
     public void Dispose()
     {
         lock (_gate)

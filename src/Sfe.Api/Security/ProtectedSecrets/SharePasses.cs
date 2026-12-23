@@ -27,7 +27,9 @@ public sealed class SharePasses(IDataProtectionProvider provider)
     public static string CookiePath(HttpRequest request, long id) =>
         $"{request.PathBase}{ApiRoutes.SharedRoutes}/{id.ToString(CultureInfo.InvariantCulture)}";
 
-    /// <summary>Gives the request's visitor a pass for share <paramref name="id"/> at stamp <paramref name="stamp"/>.</summary>
+    /// <summary>
+    /// Gives the request's visitor a pass for share <paramref name="id"/> at stamp <paramref name="stamp"/>.
+    /// </summary>
     public void Give(HttpContext context, long id, int stamp)
     {
         var value = _protector.Protect(Payload(id, stamp), Lifetime);

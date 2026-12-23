@@ -78,6 +78,3 @@ public sealed record GuestShare
     /// <summary>Its download limit is reached (as far as this copy knows).</summary>
     public bool LimitReached => DownloadLimit is { } limit && DownloadCount >= limit;
 }
-
-/// <summary>One item of a share of items: its position (its name in the guests' paths) and its root-relative path.</summary>
-public sealed record GuestShareItem(int Position, string Path);

@@ -21,9 +21,7 @@ namespace Otools.Net.Sfe.Core.Transfers.LibrarySide;
 public sealed class LibraryTransfers(
     LibraryPaths paths,
     WorkFolder work,
-    DirectoryIndexer indexer,
-    LibraryBrowser browser,
-    ScanCoordinator scans,
+    LibraryTransferIndex index,
     Trash trash,
     SpaceQuotas quotas,
     IOptionsMonitor<SfeOptions> options,
@@ -32,12 +30,12 @@ public sealed class LibraryTransfers(
 {
     internal LibraryPaths Paths => paths;
     internal WorkFolder Work => work;
-    internal DirectoryIndexer Indexer => indexer;
-    internal LibraryBrowser Browser => browser;
-    internal ScanCoordinator Scans => scans;
+    internal DirectoryIndexer Indexer => index.Indexer;
+    internal LibraryBrowser Browser => index.Browser;
+    internal ScanCoordinator Scans => index.Scans;
     internal Trash Trash => trash;
     internal SpaceQuotas Quotas => quotas;
-    internal ItemsBeingWritten Writing => browser.Writing;
+    internal ItemsBeingWritten Writing => index.Browser.Writing;
     internal FileManagementOptions Files => options.CurrentValue.Files;
     internal ILogger Logger => logger;
 

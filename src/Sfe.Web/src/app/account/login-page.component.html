@@ -203,7 +203,7 @@
                     i18n
                 >Sign in with a passkey</button>
             }
-            @if (info.singleSignOn != null) {
+            @if (typeof info.singleSignOn === 'string') {
                 <button
                     type="button"
                     class="button account-submit"

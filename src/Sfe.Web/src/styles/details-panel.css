@@ -1,4 +1,6 @@
-/* The details panel's content (DetailsPanelComponent's styleUrl: a chunk of its own). Its frame is in tag-sidebar.css. */
+/*
+ * The details panel's content (DetailsPanelComponent's styleUrl: a chunk of its own). Its frame is in tag-sidebar.css.
+ */
 
 .details-resize {
     position: absolute;

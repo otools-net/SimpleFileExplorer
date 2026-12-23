@@ -62,10 +62,12 @@ public sealed partial class DavRecordedTests : DavWriteTestBase
                 $"step {step}: {request.Method} {request.RequestUri}: {text}"
             );
             if (record.TryGetProperty("lockToken", out var recorded))
+            {
                 tokens[recorded.GetString()!.Trim('<', '>')] = response
                     .Headers.GetValues("Lock-Token")
                     .Single()
                     .Trim('<', '>');
+            }
         }
     }
 

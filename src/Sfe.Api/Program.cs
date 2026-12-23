@@ -149,7 +149,8 @@ app.UseStatusCodePages();
 // WebDAV clients' probes of the server's root (OPTIONS /, Office's /_vti_bin).
 app.UseMiddleware<DavServerRoot>();
 
-// Who asks (a trusted proxy's person signed in), then what the setup, the CSRF header and the documentation pages require, then each route's rights.
+// Who asks (a trusted proxy's person signed in), then what the setup, the CSRF header and the documentation pages
+// require, then each route's rights.
 app.UseAuthentication();
 app.UseMiddleware<ProxySignIn>();
 app.UseMiddleware<AccessTokenAudit>();
@@ -295,7 +296,7 @@ if (
     && (migration.Status == MigrationStatus.Required || code.Recover || await SetupStillRequiredAsync())
 )
 {
-    AnnounceSetupCode(code.Code!, newInstall);
+    SetupCodeBox.Announce(app, code.Code!, newInstall);
 }
 
 await BrowserLauncher.OpenIfWantedAsync(app, noBrowser, migration.IsBlocking, newInstall);
@@ -353,51 +354,6 @@ async Task<bool> NewInstallAsync()
     {
         return false;
     }
-}
-
-// After the start, so that the addresses are known and the box is the last thing in the console. The code goes to the
-// console (the journal under systemd) and never through the logger: the server's log is kept in the database and in
-// files, which administrators read and backups hold.
-void AnnounceSetupCode(string setupCode, bool localWithoutCode)
-{
-    var address = app
-        .Services.GetRequiredService<Microsoft.AspNetCore.Hosting.Server.IServer>()
-        .Features.Get<Microsoft.AspNetCore.Hosting.Server.Features.IServerAddressesFeature>()
-        ?.Addresses.FirstOrDefault();
-    var url = BrowserLauncher.BrowserUrl(address) ?? "SFE's address";
-    var file = app.Services.GetRequiredService<GeneratedSetupCode>().FilePath;
-    var link = app.Services.GetRequiredService<LocalSetupLink>().UrlFor(url);
-    app.Logger.LogWarning("A setup code is needed: it is shown in the console and kept in {File}", file);
-    Console.Out.WriteLine(
-        localWithoutCode
-            ? $"""
-
-            ==============================================================
-              To set SFE up, open this link in a browser on this computer
-              (no code needed with it; it works until SFE stops):
-
-                  {link}
-
-              Anywhere else, or without the link, open {url}
-              and enter this setup code:
-
-                  {setupCode}
-
-              (also kept in {file})
-            ==============================================================
-            """
-            : $"""
-
-            ==============================================================
-              Open {url} in a browser and enter this setup code:
-
-                  {setupCode}
-
-              (also kept in {file})
-            ==============================================================
-            """
-    );
-    Console.Out.Flush();
 }
 
 /// <summary>Entry point marker for integration tests.</summary>

@@ -43,11 +43,13 @@ public sealed class LibraryShareEndings(
                 CancellationToken.None
             );
             if (ended > 0)
+            {
                 logger.LogInformation(
                     "Public shares: {Count} ended, collection #{Id} was deleted",
                     ended,
                     collectionId
                 );
+            }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

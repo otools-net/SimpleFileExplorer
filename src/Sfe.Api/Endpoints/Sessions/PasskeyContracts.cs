@@ -80,7 +80,8 @@ public sealed record PasskeySignIn(PasskeyCredential? Credential, bool Remember 
 public sealed record PasskeySecondStepStart(string? Ticket);
 
 /// <param name="Ticket">The <c>secondStep</c> of the sign-in's answer.</param>
-/// <param name="Credential">The browser's answer to the challenge of <c>POST session/second-step/passkey/options</c>.</param>
+/// <param name="Credential">The browser's answer to the challenge of <c>POST
+/// session/second-step/passkey/options</c>.</param>
 public sealed record PasskeySecondStep(string? Ticket, PasskeyCredential? Credential);
 
 /// <param name="Password">The account's password, typed again.</param>

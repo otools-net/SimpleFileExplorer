@@ -16,9 +16,10 @@ namespace Otools.Net.Sfe.Api.Endpoints.Sharing;
 /// What one guest request of a public share may reach (agents/docs/features/public-shares.md, §3): the share's target
 /// in its space, as its owner may view and share it now. A path a guest sends is relative to the target (a folder), or
 /// starts with an item's position (a share of items), or is a file's id in the index (a link to a collection, whose
-/// files are read from the collection at each request: <see cref="ResolveAsync"/>); it must stay at or below that target both as the file system
-/// names it and where it really is (links, junctions, 8.3 names), never reach the server's files or a work folder, and
-/// go into sub-folders only when the share shows them. Anything else answers as missing.
+/// files are read from the collection at each request: <see cref="ResolveAsync"/>); it must stay at or below that
+/// target both as the file system names it and where it really is (links, junctions, 8.3 names), never reach the
+/// server's files or a work folder, and go into sub-folders only when the share shows them. Anything else answers as
+/// missing.
 /// </summary>
 internal sealed class SharedScope(
     GuestShare share,
@@ -119,7 +120,9 @@ internal sealed class SharedScope(
         return Place(target, string.Empty, string.Empty);
     }
 
-    /// <summary>The place of <paramref name="item"/> of a share of items, checked as any path; null otherwise.</summary>
+    /// <summary>
+    /// The place of <paramref name="item"/> of a share of items, checked as any path; null otherwise.
+    /// </summary>
     public SharedPlace? Item(GuestShareItem item) =>
         share.Kind == PublicShareKind.Items ? Place(item.Path, PositionOf(item), string.Empty) : null;
 
@@ -132,7 +135,9 @@ internal sealed class SharedScope(
         && Target(out _) is { IsFolder: true } target
         && owner.Check(paths, target.Relative, Rights.UploadFiles) == PathVerdict.Allowed;
 
-    /// <summary>Whether the owner may download at <paramref name="place"/> and the share lets guests download.</summary>
+    /// <summary>
+    /// Whether the owner may download at <paramref name="place"/> and the share lets guests download.
+    /// </summary>
     public bool MayDownload(SharedPlace place) =>
         share.AllowDownload && owner.Check(paths, place.Relative, Rights.Download) == PathVerdict.Allowed;
 
@@ -216,16 +221,10 @@ internal sealed class SharedScope(
         return !isFolder && !below.Contains('/') && !realBelow.Contains(Path.DirectorySeparatorChar);
     }
 
-    /// <summary>The owner may still view and share at <paramref name="relative"/> (folder rules as they are now).</summary>
+    /// <summary>
+    /// The owner may still view and share at <paramref name="relative"/> (folder rules as they are now).
+    /// </summary>
     private bool OwnerShares(string relative) =>
         owner.Check(paths, relative, Rights.ViewFiles) == PathVerdict.Allowed
         && owner.Check(paths, relative, Rights.Share) == PathVerdict.Allowed;
 }
-
-/// <summary>A place a guest may reach in a public share.</summary>
-/// <param name="Relative">Its path from the space's root, as the file system names it.</param>
-/// <param name="FullPath">Its full path on the disk.</param>
-/// <param name="IsFolder">A folder (else a file).</param>
-/// <param name="Shown">Its path as the guest names it: from the share's folder, or from an item's position.</param>
-/// <param name="IsTarget">The share's own file or folder, or one of its items, itself.</param>
-internal sealed record SharedPlace(string Relative, string FullPath, bool IsFolder, string Shown, bool IsTarget);

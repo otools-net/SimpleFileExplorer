@@ -22,10 +22,14 @@ public sealed class DavLocks(TimeProvider time)
     /// <summary>Now, as the locks count time.</summary>
     public DateTimeOffset Now => time.GetUtcNow();
 
-    /// <summary>Takes <paramref name="candidate"/> in <paramref name="space"/> unless it conflicts or a cap is full.</summary>
+    /// <summary>
+    /// Takes <paramref name="candidate"/> in <paramref name="space"/> unless it conflicts or a cap is full.
+    /// </summary>
     public DavLockTaking Take(int space, DavLock candidate) => Of(space).Take(candidate, Caps, Swept());
 
-    /// <summary>The locks holding <paramref name="path"/>: its own, and those of everything below a folder above.</summary>
+    /// <summary>
+    /// The locks holding <paramref name="path"/>: its own, and those of everything below a folder above.
+    /// </summary>
     public IReadOnlyList<DavLock> Covering(int space, string path) => Of(space).Covering(path, Swept());
 
     /// <summary>The locks of items below <paramref name="path"/>.</summary>

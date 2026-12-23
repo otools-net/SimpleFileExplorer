@@ -7,6 +7,7 @@ import { Rights } from '../core/rights';
 import { FileTransfers, pasteTitle } from '../files/transfers/file-transfers';
 import { ItemCommands } from '../files/commands/item-commands';
 import { MenuEntry, MenuTarget } from '../menus/context-menu';
+import { ShareCommands } from '../sharing/share-commands';
 import { Dialogs } from './dialogs.service';
 import { ListingStore } from './listing.store';
 
@@ -25,6 +26,7 @@ export class FolderLinkMenu {
     private readonly transfers = inject(FileTransfers);
     private readonly commands = inject(ItemCommands);
     private readonly router = inject(Router);
+    private readonly sharing = inject(ShareCommands);
 
     /** The folder at `path`, as an item (Properties, the menu's title). */
     folderItem(path: string): LibraryItem {
@@ -109,6 +111,11 @@ export class FolderLinkMenu {
             const entry = this.commands.entry(id, scope);
             return entry ? [{ ...entry, group: SHARED_GROUPS[id] ?? 'organise' }] : [];
         });
+    }
+
+    /** Sharing the folder: a public link to it, when the space allows it (ShareCommands). */
+    share(path: string): MenuEntry[] {
+        return this.sharing.folderEntry(path);
     }
 
     /** A folder's properties: its dates and what it holds (no key: Alt+Enter is the selected item's). */

@@ -48,7 +48,9 @@ internal static class PictureMatcher
         return links.Groups();
     }
 
-    /// <summary>The bucket values within <paramref name="radius"/> bits of 0: XORed with a value, its neighbours.</summary>
+    /// <summary>
+    /// The bucket values within <paramref name="radius"/> bits of 0: XORed with a value, its neighbours.
+    /// </summary>
     internal static int[] Masks(int radius) =>
         [.. Enumerable.Range(0, Buckets).Where(m => BitOperations.PopCount((uint)m) <= radius)];
 

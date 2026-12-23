@@ -151,9 +151,7 @@ describe('Passkeys', () => {
         const element = await render(PasskeysComponent);
 
         expect(element.querySelector('[data-passkey]')!.textContent).toContain('Phone');
-        expect(element.querySelector('[data-passkeys-unavailable]')!.textContent).toContain(
-            'https://example.com/',
-        );
+        expect(element.querySelector('[data-passkeys-unavailable]')!.textContent).toContain('https://example.com/');
         expect(element.querySelector('#passkey-password')).toBeNull();
     });
 });

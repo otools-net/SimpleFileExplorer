@@ -78,7 +78,10 @@ public sealed class VideoMarkerTests : VideoTestBase
         using (
             var open = await admin.PutAsJsonAsync($"{V1}/access/tenant/guest-access", new { guestAccess = true }, Token)
         )
+        {
             Assert.AreEqual(HttpStatusCode.OK, open.StatusCode);
+        }
+
         var visitor = ApiClients.Create(factory);
 
         Assert.AreEqual(HttpStatusCode.Forbidden, await StatusOfAddAsync(admin, new(Film, 1, null, true)));
@@ -117,7 +120,10 @@ public sealed class VideoMarkerTests : VideoTestBase
                 Token
             )
         )
+        {
             Assert.AreEqual(HttpStatusCode.OK, renamed.StatusCode);
+        }
+
         Assert.AreEqual("Kept", (await ListAsync(admin, "Media/Kept.mkv")).Single().Label);
 
         var accounts = factory.Services.GetRequiredService<AccessService>();
@@ -135,7 +141,10 @@ public sealed class VideoMarkerTests : VideoTestBase
                 Token
             )
         )
+        {
             Assert.AreEqual(HttpStatusCode.OK, deleted.StatusCode);
+        }
+
         Library.AddFile("Media/Kept.mkv", 10);
         Assert.IsEmpty(await ListAsync(admin, "Media/Kept.mkv"), "A new file of the same name has none");
     }

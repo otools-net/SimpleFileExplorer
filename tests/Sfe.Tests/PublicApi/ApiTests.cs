@@ -265,16 +265,16 @@ public sealed class ApiTests
     }
 
     /// <summary>
-    /// Absolute URLs (scripts, styles, fonts, fetches) in the files of <paramref name="root"/>, except XML namespaces,
-    /// which are identifiers, not requests, and those starting with one of <paramref name="allowed"/>.
-    /// </summary>
-    /// <summary>
     /// A <c>.local</c> name (RFC 6762) is found by mDNS on the local network, never on the internet: the name SFE
     /// announces (<c>http://sfe.local:5080</c>).
     /// </summary>
     private static bool IsOnTheLocalNetwork(string url) =>
         url.TrimEnd('/').EndsWith(".local", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// Absolute URLs (scripts, styles, fonts, fetches) in the files of <paramref name="root"/>, except XML namespaces,
+    /// which are identifiers, not requests, and those starting with one of <paramref name="allowed"/>.
+    /// </summary>
     private static IEnumerable<string> ExternalUrls(string root, string[] extensions, string[] allowed)
     {
         var external = new System.Text.RegularExpressions.Regex(

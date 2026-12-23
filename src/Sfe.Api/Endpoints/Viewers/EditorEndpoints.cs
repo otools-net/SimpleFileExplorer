@@ -105,12 +105,7 @@ public static class EditorEndpoints
 
         var state = await current.GetAsync();
         if (state.Check(paths, path, Rights.ViewFiles) != PathVerdict.Allowed)
-        {
-            return TypedResults.Problem(
-                "The original picture was not found.",
-                statusCode: StatusCodes.Status404NotFound
-            );
-        }
+            return OriginalNotFound();
         // The new file goes to a folder of its own (Editor:OutputFolder): its files must be the subject's to change.
         var folder = LibraryPaths.NormalizeRelative(path) is { } source ? editor.TargetFolder(source, copyPlace) : null;
         if (folder is not null && state.Check(paths, folder, Rights.EditImages) != PathVerdict.Allowed)
@@ -154,6 +149,9 @@ public static class EditorEndpoints
             _ => TypedResults.Problem(result.Message, statusCode: StatusCodes.Status500InternalServerError),
         };
     }
+
+    private static ProblemHttpResult OriginalNotFound() =>
+        TypedResults.Problem("The original picture was not found.", statusCode: StatusCodes.Status404NotFound);
 
     private static async Task<Results<Ok<EditedImageAccess>, NotFound>> AccessAsync(
         [AsParameters] EditorServices services,

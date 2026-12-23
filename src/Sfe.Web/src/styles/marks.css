@@ -73,7 +73,9 @@
     color: var(--favourite);
 }
 
-/* Touch screens: no hover to show an empty heart, and a tap on one next to the item would be easy to make by mistake. */
+/*
+ * Touch screens: no hover to show an empty heart, and a tap on one next to the item would be easy to make by mistake.
+ */
 @media (hover: none) {
     .tile .favourite-button:not(.on),
     .row .favourite-button:not(.on) {

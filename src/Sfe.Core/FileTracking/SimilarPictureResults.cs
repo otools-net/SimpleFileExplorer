@@ -8,8 +8,10 @@ namespace Otools.Net.Sfe.Core.FileTracking;
 /// <param name="Next">Value of the <c>after</c> parameter that requests the next page; null on the last page.</param>
 /// <param name="ThumbnailsAvailable">Thumbnails are on and ffmpeg is found: pictures get the hashes compared
 /// here.</param>
-/// <param name="CanRemove">A picture can be removed in favour of one of its group (<c>POST
-/// /api/similar-pictures/remove</c>, turned on with the duplicates' <c>FileTracking:Duplicates:AllowRemove</c>).</param>
+/// <param name="CanRemove">
+/// A picture can be removed in favour of one of its group (<c>POST /api/similar-pictures/remove</c>, turned on with
+/// the duplicates' <c>FileTracking:Duplicates:AllowRemove</c>).
+/// </param>
 /// <param name="RemovesPermanently">A picture removed is deleted for good, not moved to the trash
 /// (<c>Files:DeletePermanently</c>).</param>
 public sealed record SimilarPictureResults(

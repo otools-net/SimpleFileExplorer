@@ -121,8 +121,8 @@ public static class OwnPasskeyEndpoints
         if (await store.AddAsync(user.Id, row, context.RequestAborted) is not { } added)
         {
             return Problem(
-                $"SFE could not add this passkey. It is already saved, or your account has {PasskeyStore.MaxPerAccount} "
-                    + "passkeys, which is the most it can have."
+                "SFE could not add this passkey. It is already saved, or your account has "
+                    + $"{PasskeyStore.MaxPerAccount} passkeys, which is the most it can have."
             );
         }
         Logger(context).LogSecurityWarning("Passkey {Passkey} added by {User}", added.Name, user.UserName);

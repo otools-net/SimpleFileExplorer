@@ -77,8 +77,8 @@ internal static class FileNoteRows
     }
 
     /// <summary>
-    /// The description of the file <paramref name="fromId"/>, given to the file <paramref name="fileId"/> (the copy kept
-    /// of a duplicate).
+    /// The description of the file <paramref name="fromId"/>, given to the file <paramref name="fileId"/> (the copy
+    /// kept of a duplicate).
     /// </summary>
     public static async Task GiveFromFileAsync(
         SfeDbContext db,

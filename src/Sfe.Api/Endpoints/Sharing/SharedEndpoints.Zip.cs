@@ -95,7 +95,9 @@ public static partial class SharedEndpoints
         return scope.Share.Kind == PublicShareKind.Items ? "Shared files.zip" : plan.FileName;
     }
 
-    /// <summary>The zip written into the response; a failure half-way cuts the connection (the download fails).</summary>
+    /// <summary>
+    /// The zip written into the response; a failure half-way cuts the connection (the download fails).
+    /// </summary>
     private static async Task SendAsync(
         HttpContext context,
         Archives archives,

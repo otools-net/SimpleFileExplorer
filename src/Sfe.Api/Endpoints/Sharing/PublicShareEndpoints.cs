@@ -201,8 +201,8 @@ public static class PublicShareEndpoints
     /// <summary>The total of a link that receives files when none is given: 1 GB, or the space's maximum.</summary>
     private static long DefaultDropLimit(ShareOptions shares)
     {
-        const long gigabyte = 1024L * 1024 * 1024;
-        return shares.MaxDropMegabytes > 0 ? Math.Min(gigabyte, shares.MaxDropMegabytes * 1024L * 1024) : gigabyte;
+        const long Gigabyte = 1024L * 1024 * 1024;
+        return shares.MaxDropMegabytes > 0 ? Math.Min(Gigabyte, shares.MaxDropMegabytes * 1024L * 1024) : Gigabyte;
     }
 
     private static PublicShareChange Change(PublicShareUpdate update) =>

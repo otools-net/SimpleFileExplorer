@@ -84,7 +84,9 @@ public sealed class PictureHashReader(
         await HashAllAsync(pictures[half..], first + half, hashes, cancellationToken);
     }
 
-    /// <summary>The 9×8 grey pixels of each picture, one after the other; null when ffmpeg failed or gave fewer.</summary>
+    /// <summary>
+    /// The 9×8 grey pixels of each picture, one after the other; null when ffmpeg failed or gave fewer.
+    /// </summary>
     private async Task<byte[]?> ShrinkAsync(List<byte[]> pictures, CancellationToken cancellationToken)
     {
         var settings = options.CurrentValue.Thumbnails;

@@ -6,7 +6,8 @@ namespace Otools.Net.Sfe.Core.Marking;
 /// </summary>
 /// <param name="Path">The file, relative to the library.</param>
 /// <param name="Position">Where it is, in seconds from the start; a PDF's page; the percentage read of a book.</param>
-/// <param name="Duration">The file's length in seconds, when the player knows it; a PDF's pages; 100 for a book.</param>
+/// <param name="Duration">The file's length in seconds, when the player knows it; a PDF's pages; 100 for a
+/// book.</param>
 /// <param name="Ended">It played the file to its end, or reached the last page.</param>
 /// <param name="Place">A book's exact place (its EPUB CFI); null for other files.</param>
 public sealed record PlaybackReport(

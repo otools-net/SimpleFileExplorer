@@ -10,7 +10,9 @@ using Otools.Net.Sfe.Tests.Infrastructure;
 
 namespace Otools.Net.Sfe.Tests.Browsing;
 
-/// <summary>The folder tree's route (<c>GET api/browse/folders</c>): sub-folders only, by pages, and their arrows.</summary>
+/// <summary>
+/// The folder tree's route (<c>GET api/browse/folders</c>): sub-folders only, by pages, and their arrows.
+/// </summary>
 [TestClass]
 public sealed class FolderTreeRouteTests
 {

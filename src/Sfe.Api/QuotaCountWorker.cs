@@ -53,7 +53,9 @@ public sealed class QuotaCountWorker(
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
     }
 
-    /// <summary>Counts the home folders due now; a failure is logged, and they are counted at the next change.</summary>
+    /// <summary>
+    /// Counts the home folders due now; a failure is logged, and they are counted at the next change.
+    /// </summary>
     private async Task CountDueAsync(int tenantId, CancellationToken stoppingToken)
     {
         try

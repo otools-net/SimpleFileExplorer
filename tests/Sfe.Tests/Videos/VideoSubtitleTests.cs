@@ -43,10 +43,12 @@ public sealed class VideoSubtitleTests : VideoTestBase
             TestContext.CancellationToken
         );
         using (var cached = await GetTextAsync(admin, "Films/film.mkv", 0))
+        {
             StringAssert.Contains(
                 await cached.Content.ReadAsStringAsync(TestContext.CancellationToken),
                 "From the cache"
             );
+        }
 
         File.SetLastWriteTimeUtc(Library.FullPath("Films/film.mkv"), DateTime.UtcNow.AddMinutes(-5));
         using (var changed = await GetTextAsync(admin, "Films/film.mkv", 0))

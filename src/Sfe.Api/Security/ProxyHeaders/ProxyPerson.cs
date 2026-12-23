@@ -40,7 +40,9 @@ public sealed record ProxyPerson(string Name, string? Email, string? DisplayName
         );
     }
 
-    /// <summary>The header's one value, trimmed; null when absent, empty, repeated or holding a control character.</summary>
+    /// <summary>
+    /// The header's one value, trimmed; null when absent, empty, repeated or holding a control character.
+    /// </summary>
     private static string? Single(IHeaderDictionary headers, string? header)
     {
         if (string.IsNullOrWhiteSpace(header) || !headers.TryGetValue(header, out var values) || values.Count != 1)

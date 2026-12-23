@@ -152,6 +152,3 @@ public static class QuotaEndpoints
             )
             : null;
 }
-
-/// <summary>What the storage limits' routes take from the container (bound with <c>[AsParameters]</c>).</summary>
-internal sealed record QuotaServices(CurrentAccess Current, StorageQuotas Quotas);

@@ -1,8 +1,6 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { ConfigService } from '../core/config.service';
-import { copyText } from '../core/copy-path.service';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/feedback/toast.service';
 import { FileTransfers, pasteTitle } from '../files/transfers/file-transfers';
 import { pickedFiles } from '../files/uploads/picked-files';
 import { UploadQueue } from '../files/uploads/uploads';
@@ -12,12 +10,10 @@ import { Dialogs } from './dialogs.service';
 import { FolderLinkMenu } from './folder-link-menu';
 import { routeParams } from './library-route';
 import { ListingStore } from './listing.store';
+import { SearchPageMenu } from './search-page-menu';
 import { FolderOrderService } from './folder-order/folder-order.service';
 import { placeRefusal, readOnlyText } from './read-only';
-import { saveSearchEntry } from './quick-links/save-search';
-import { SearchScopeMenu } from './topbar/search-scope-menu';
 import { slideshowAccepts } from './viewer/slideshow/slideshow-items';
-import { ShareCommands } from '../sharing/share-commands';
 
 /**
  * What can be done to the folder listed, or the search: the buttons of the location header and the menu of the
@@ -30,11 +26,9 @@ export class FolderMenu {
     private readonly config = inject(ConfigService);
     private readonly uploads = inject(UploadQueue);
     private readonly transfers = inject(FileTransfers);
-    private readonly toasts = inject(ToastService);
-    private readonly scopeMenu = inject(SearchScopeMenu);
+    private readonly searchPage = inject(SearchPageMenu);
     private readonly links = inject(FolderLinkMenu);
     private readonly order = inject(FolderOrderService);
-    private readonly sharing = inject(ShareCommands);
 
     /**
      * Folders and files are made in the folder browsed (not in a search, nor in a folder shown only on the way to
@@ -264,29 +258,7 @@ another order.`,
                 run: () => this.openScopeTags(),
                 group: 'organise',
             });
-        const searchIn = this.scopeMenu.entry();
-        if (searchIn) entries.push({ ...searchIn, group: 'organise' });
-        // The filter panel's own button gives way to others on narrow phones.
-        if (this.dialogs.searchFilters())
-            entries.push({
-                id: 'filters',
-                label: $localize`Filters…`,
-                icon: 'filter',
-                title: $localize`Filter this search by type, date, size, tags and more, and count what it finds.`,
-                run: () => this.dialogs.searchFilters()?.open(),
-                group: 'organise',
-            });
-        const href = this.store.pageUrl(routeParams(this.store.route()));
-        entries.push(...saveSearchEntry(this.store.route(), this.config, this.dialogs));
-        entries.push(...this.sharing.searchEntry(this.store.route().q, this.store.route().path));
-        entries.push({
-            id: 'copyLink',
-            label: $localize`Copy link`,
-            icon: 'copy',
-            title: $localize`Copy the address of this search.`,
-            run: () => void this.copyLink(href),
-            group: 'save',
-        });
+        entries.push(...this.searchPage.entries());
         return entries;
     }
 
@@ -325,7 +297,7 @@ for everyone using this space.`,
                 run: () => this.openExclusions(),
                 group: 'organise',
             });
-        entries.push(...this.links.shared(path), ...this.sharing.folderEntry(path), ...this.links.properties(path));
+        entries.push(...this.links.shared(path), ...this.links.share(path), ...this.links.properties(path));
         return this.onDisk(entries);
     }
 
@@ -381,14 +353,5 @@ for everyone using this space.`,
                 },
             );
         return entries;
-    }
-
-    private async copyLink(href: string): Promise<void> {
-        try {
-            await copyText(new URL(href, document.baseURI).href);
-            this.toasts.show($localize`Link copied.`);
-        } catch {
-            this.toasts.show($localize`Could not copy the link.`, { level: 'error' });
-        }
     }
 }

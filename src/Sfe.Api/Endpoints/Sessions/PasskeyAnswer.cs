@@ -3,7 +3,9 @@ using Otools.Net.Sfe.Core.Access.Passkeys;
 
 namespace Otools.Net.Sfe.Api.Endpoints.Sessions;
 
-/// <summary>A browser's <see cref="PasskeyCredential"/>, its base64url fields decoded and its client data read.</summary>
+/// <summary>
+/// A browser's <see cref="PasskeyCredential"/>, its base64url fields decoded and its client data read.
+/// </summary>
 /// <param name="Id">The credential's id.</param>
 /// <param name="ClientDataJson">The browser's client data, as it was signed.</param>
 /// <param name="Client">The client data, read.</param>

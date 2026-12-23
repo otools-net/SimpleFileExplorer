@@ -61,9 +61,12 @@
             <li class="access-row webhook-row" [attr.data-webhook]="hook.id">
                 <div class="access-row-main">
                     <strong>{{ hook.name }}</strong>
-                    <span class="access-badge" [class.accent]="hook.enabled" [class.warning]="!!hook.turnedOffByFailures">{{
-                        stateText(hook)
-                    }}</span>
+                    <span
+                        class="access-badge"
+                        [class.accent]="hook.enabled"
+                        [class.warning]="!!hook.turnedOffByFailures"
+                        >{{ stateText(hook) }}</span
+                    >
                 </div>
                 <div class="access-row-detail"><code class="webhook-url">{{ hook.url }}</code></div>
                 <div class="access-row-detail muted">{{ eventList(hook) }}</div>

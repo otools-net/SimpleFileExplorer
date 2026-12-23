@@ -19,7 +19,9 @@ public sealed class PublicShareGuests(
     /// <summary>How long a share read by id is kept before it is read again.</summary>
     public static readonly TimeSpan CacheLife = TimeSpan.FromSeconds(10);
 
-    /// <summary>Shares kept at most; past it, the cache starts again (only shares opened with a pass are kept).</summary>
+    /// <summary>
+    /// Shares kept at most; past it, the cache starts again (only shares opened with a pass are kept).
+    /// </summary>
     private const int MaxCached = 4096;
 
     /// <summary>How often a share's opens are written at most.</summary>

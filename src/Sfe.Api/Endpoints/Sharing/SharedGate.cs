@@ -9,7 +9,8 @@ namespace Otools.Net.Sfe.Api.Endpoints.Sharing;
 /// Whether a public share answers its guests now (agents/docs/features/public-shares.md, §3), asked at every request:
 /// the request's pass of the share at its current stamp; the share neither ended nor expired; its space and owner as
 /// <see cref="SharedSpaces"/> checks them; its file or folder still there, which its owner may still view and share,
-/// folder rules as they are now, or its collection still there and its owner's. A target found gone ends the share. Every refusal is the same: no scope.
+/// folder rules as they are now, or its collection still there and its owner's. A target found gone ends the share.
+/// Every refusal is the same: no scope.
 /// </summary>
 public sealed class SharedGate(
     PublicShareGuests guests,
@@ -80,11 +81,14 @@ public sealed class SharedGate(
             cancellationToken
         );
         if (ended > 0)
+        {
             logger.LogInformation(
                 "Public shares: share #{Id} ended, its collection #{Collection} is gone",
                 share.Id,
                 id
             );
+        }
+
         return false;
     }
 

@@ -5,7 +5,9 @@ using static Otools.Net.Sfe.Tests.Infrastructure.TokenClients;
 
 namespace Otools.Net.Sfe.Tests.Sharing;
 
-/// <summary>A visitor without an account using the guests' routes of public shares (it keeps its pass cookies).</summary>
+/// <summary>
+/// A visitor without an account using the guests' routes of public shares (it keeps its pass cookies).
+/// </summary>
 public sealed class GuestClient(HttpClient client, CancellationToken cancellationToken)
 {
     private const string Shared = $"{V1}/shared";

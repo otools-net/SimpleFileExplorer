@@ -6,7 +6,9 @@ using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Api.Endpoints.Browsing;
 
-/// <summary>The folder tree's route: a folder's sub-folders, page by page (agents/docs/features/folder-tree.md).</summary>
+/// <summary>
+/// The folder tree's route: a folder's sub-folders, page by page (agents/docs/features/folder-tree.md).
+/// </summary>
 internal static class FolderTreeEndpoints
 {
     /// <summary>Sub-folders in a page when the request doesn't say.</summary>

@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Otools.Net.Sfe.Api.Endpoints.FolderRights;
 using Otools.Net.Sfe.Api.Endpoints.Sharing;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Access.FolderPolicies;

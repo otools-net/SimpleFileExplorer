@@ -8,7 +8,9 @@ namespace Otools.Net.Sfe.Core.Access.RightSets;
 /// </summary>
 internal static class LibraryRights
 {
-    /// <summary>The revision giving the file management rights to the Administrators group of existing spaces.</summary>
+    /// <summary>
+    /// The revision giving the file management rights to the Administrators group of existing spaces.
+    /// </summary>
     private const int AdministratorsChangeFiles = 28;
 
     public static IReadOnlyList<RightDefinition> All { get; } =

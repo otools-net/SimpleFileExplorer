@@ -97,7 +97,7 @@ public sealed class WebhookPayloadTests
         );
 
         Assert.IsTrue(Infrastructure.WebhookReceiver.Verify(received, secret));
-        Assert.AreEqual(32, WebhookSecrets.KeyOf(secret).Length);
+        Assert.HasCount(32, WebhookSecrets.KeyOf(secret));
         Assert.AreNotEqual(secret, WebhookSecrets.New());
     }
 

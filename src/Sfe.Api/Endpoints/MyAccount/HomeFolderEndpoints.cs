@@ -125,11 +125,3 @@ public static class HomeFolderEndpoints
         );
     }
 }
-
-/// <summary>What choosing a home folder takes from the container (bound with <c>[AsParameters]</c>).</summary>
-internal sealed record HomeFolderServices(
-    HomeFolderService Service,
-    StorageQuotas Quotas,
-    CurrentAccess Current,
-    LibraryPaths Paths
-);

@@ -114,7 +114,7 @@ public sealed class RawPreviewTests
 
         var again = JpegOrientation.Apply(turned, 3);
         Assert.AreEqual(3, JpegOrientation.Read(again));
-        Assert.AreEqual(turned.Length, again.Length, "one EXIF block, replaced");
+        Assert.HasCount(turned.Length, again, "one EXIF block, replaced");
 
         var upright = JpegOrientation.Apply(turned, 1);
         CollectionAssert.AreEqual(RawFiles.Preview, upright, "no EXIF block left: the JPEG as it was");

@@ -1,0 +1,43 @@
+    <div class="sidebar-heading">
+        <h2 i18n>Collections</h2>
+        @if (state.canMake()) {
+            <button
+                type="button"
+                class="icon-button ghost small collection-new"
+                aria-label="New collection"
+                i18n-aria-label
+                title="Make a new, empty collection. You can also add files to a new collection from their menu."
+                i18n-title
+                [disabled]="!dialogs.collection()"
+                (click)="dialogs.collection()?.create()"
+            >
+                <svg sfeIcon="plus"></svg>
+            </button>
+        }
+    </div>
+    <ul class="quick-link-list">
+        @for (collection of state.list() ?? []; track collection.id) {
+            <li class="quick-link" [class.current]="isCurrent(collection)">
+                <a
+                    class="quick-link-target"
+                    routerLink="/"
+                    [queryParams]="params(collection)"
+                    draggable="false"
+                    [attr.aria-current]="isCurrent(collection) ? 'page' : null"
+                    [title]="hint(collection)"
+                    (click)="sidebar.closeIfOverlay()"
+                >
+                    <svg sfeIcon="album"></svg><span class="quick-link-name">{{ collection.name }}</span>
+                    @if (collection.shared) {
+                        <svg sfeIcon="group" class="collection-shared-mark"></svg>
+                    }
+                </a>
+            </li>
+        } @empty {
+            @if (state.list()) {
+                <li class="sidebar-empty" i18n>
+                    No collections yet. Right-click a file and choose Add to collection.
+                </li>
+            }
+        }
+    </ul>

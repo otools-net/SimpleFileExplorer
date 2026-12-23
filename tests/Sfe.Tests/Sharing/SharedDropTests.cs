@@ -39,7 +39,7 @@ public sealed class SharedDropTests : SharedTestBase
         Assert.AreEqual((PublicShareKind.Drop, 1024L), (summary.Kind, summary.MaxFileBytes!.Value));
         Assert.AreEqual((0, (SharedItem?)null), (summary.ItemCount, summary.File));
         Assert.AreEqual(HttpStatusCode.NoContent, status, body);
-        Assert.AreEqual(Hello.Length, File.ReadAllBytes(Library.FullPath("Media/letter.txt")).Length);
+        Assert.HasCount(Hello.Length, File.ReadAllBytes(Library.FullPath("Media/letter.txt")));
         Assert.AreEqual((1, (long)Hello.Length), (listed.DroppedFiles, listed.DroppedBytes));
         Assert.IsNotNull(listed.LastDropped);
     }
@@ -130,7 +130,7 @@ public sealed class SharedDropTests : SharedTestBase
             Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode, $"“{name}”");
             Assert.DoesNotContain(Library.Root, await guest.TextAsync(response), "No path of the server");
         }
-        Assert.AreEqual(outside, Directory.GetFiles(Library.Root, "*", SearchOption.AllDirectories).Length);
+        Assert.HasCount(outside, Directory.GetFiles(Library.Root, "*", SearchOption.AllDirectories));
         Assert.IsEmpty(await UnfinishedAsync(factory, made.Id), "Nothing started");
     }
 

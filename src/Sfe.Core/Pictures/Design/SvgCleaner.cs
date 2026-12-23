@@ -92,7 +92,10 @@ internal static class SvgCleaner
                 || reader.LocalName != "svg"
                 || reader.NamespaceURI != SvgNamespace
             )
+            {
                 return null;
+            }
+
             while (!reader.EOF)
             {
                 if (!Step())

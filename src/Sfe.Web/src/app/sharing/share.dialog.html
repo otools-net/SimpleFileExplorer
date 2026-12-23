@@ -4,7 +4,10 @@
             <p class="share-made" i18n>Send this link to the people who should send you files. Anyone who has the link
             can send files into “{{ name() }}”, without an account. They can't see the files that are there.</p>
         } @else {
-            <p class="share-made" i18n>Send this link to the people who should see “{{ name() }}”. Anyone who has the
+            <p
+                class="share-made"
+                i18n
+            >Send this link to the people who should see “{{ name() }}”. Anyone who has the
             link can open it, without an account.</p>
         }
         @if (share.link; as link) {
@@ -51,7 +54,10 @@
             <span i18n>The link stops working</span>
             <select data-share-expiry (change)="set('expiry', $any(value($event)))">
                 @for (choice of choices(); track choice.value) {
-                    <option [value]="choice.value" [selected]="choice.value === form().expiry">{{ choice.text }}</option>
+                    <option
+                        [value]="choice.value"
+                        [selected]="choice.value === form().expiry"
+                    >{{ choice.text }}</option>
                 }
             </select>
         </label>

@@ -51,7 +51,7 @@ export interface LibraryItem {
     described?: boolean | null;
 }
 
-/** A file's description, the same for everyone in the space (`GET file-notes`, agents/docs/features/descriptions.md). */
+/** A file's description, the same for everyone in the space (`GET file-notes`, features/descriptions.md). */
 export interface FileNote {
     path: string;
     /** The description, in Markdown; null when the file has none. */

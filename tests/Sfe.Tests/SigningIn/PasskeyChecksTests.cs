@@ -6,8 +6,9 @@ using Otools.Net.Sfe.Tests.Infrastructure;
 namespace Otools.Net.Sfe.Tests.SigningIn;
 
 /// <summary>
-/// WebAuthn's checks on their own (<see cref="WebAuthnChecks"/>, <see cref="CborDecoder"/>, <see cref="SignCounters"/>):
-/// each refusal of the routes for the reason it names (the routes answer the same sentence to every refusal).
+/// WebAuthn's checks on their own (<see cref="WebAuthnChecks"/>, <see cref="CborDecoder"/>,
+/// <see cref="SignCounters"/>): each refusal of the routes for the reason it names (the routes answer the same sentence
+/// to every refusal).
 /// </summary>
 [TestClass]
 public sealed class PasskeyChecksTests

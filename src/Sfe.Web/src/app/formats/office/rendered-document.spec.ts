@@ -12,7 +12,8 @@ describe('sanitiseRendered', () => {
     it('removes what runs, loads or sends something', () => {
         const root = rendered(
             '<p>Text</p><script>alert(1)</script><iframe src="https://example.com/"></iframe>' +
-                '<object data="https://example.com/x"></object><link rel="stylesheet" href="https://example.com/a.css">' +
+                '<object data="https://example.com/x"></object>' +
+                '<link rel="stylesheet" href="https://example.com/a.css">' +
                 '<form action="https://example.com/"><input name="x"></form><base href="https://example.com/">',
         );
         expect(root.innerHTML).toBe('<p>Text</p>');
@@ -34,7 +35,8 @@ describe('sanitiseRendered', () => {
     it('takes event handlers and outside addresses out of styles', () => {
         const root = rendered(
             '<p id="p" onclick="alert(1)" style="color: red; background: url(https://example.com/x.png)">x</p>' +
-                '<style>@import url("https://example.com/f.css"); .a { background: url(\'data:image/png;base64,AA\') }' +
+                '<style>@import url("https://example.com/f.css"); ' +
+                ".a { background: url('data:image/png;base64,AA') }" +
                 '@font-face { src: url(https://example.com/f.woff) }</style>',
         );
         const p = root.querySelector('#p')!;

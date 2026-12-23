@@ -168,7 +168,10 @@ public sealed class PlaybackTests
         using (
             var deleted = await PostAsync(admin, $"{V1}/files/delete", new DeleteRequest(["Media/Holiday 2020.mp4"]))
         )
+        {
             Assert.AreEqual(HttpStatusCode.OK, deleted.StatusCode, await deleted.Content.ReadAsStringAsync(Token));
+        }
+
         _library.AddFile("Media/Holiday 2020.mp4", 10);
 
         var media = await GetAsync<DirectoryListing>(admin, $"{V1}/browse?path=Media");

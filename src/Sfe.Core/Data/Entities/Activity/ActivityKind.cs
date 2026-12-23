@@ -1,6 +1,8 @@
 namespace Otools.Net.Sfe.Core.Data;
 
-/// <summary>What a line of the activity tells (<see cref="ActivityEntry"/>). Stored as its number: never renumber.</summary>
+/// <summary>
+/// What a line of the activity tells (<see cref="ActivityEntry"/>). Stored as its number: never renumber.
+/// </summary>
 public enum ActivityKind
 {
     /// <summary>New items: uploaded, made, extracted, written over the network drive, or found by a scan.</summary>

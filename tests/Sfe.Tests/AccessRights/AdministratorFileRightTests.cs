@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Otools.Net.Sfe.Api.Endpoints.AppSettings;
-using Otools.Net.Sfe.Api.Endpoints.UserAccounts;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Data;
@@ -56,9 +55,7 @@ public sealed class AdministratorFileRightTests
     [TestMethod]
     public void TheFileManagementRightsAreTheAdministratorsOnly()
     {
-        var changesFiles = RightCatalog
-            .TenantRights.Where(r => r.ChangesFiles && r.Area == "File management")
-            .ToList();
+        var changesFiles = RightCatalog.TenantRights.Where(r => r.ChangesFiles && r.Area == "File management").ToList();
 
         CollectionAssert.AreEquivalent(FileRights, changesFiles.Select(r => r.Id).ToList());
         foreach (var right in changesFiles)
@@ -121,7 +118,11 @@ public sealed class AdministratorFileRightTests
         var restarted = Keep(ApiClients.CreateFactory(_library));
         var after = await GroupsAsync(restarted);
 
-        Assert.DoesNotContain(Rights.DeletePermanently, after[BuiltInGroup.Administrators], "Taken away: not given back");
+        Assert.DoesNotContain(
+            Rights.DeletePermanently,
+            after[BuiltInGroup.Administrators],
+            "Taken away: not given back"
+        );
         Assert.Contains(Rights.UploadFiles, after[BuiltInGroup.Administrators]);
     }
 

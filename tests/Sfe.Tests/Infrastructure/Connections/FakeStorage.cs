@@ -27,10 +27,7 @@ public sealed class FakeStorage(FakeAccount account, string root, ProviderCapabi
                 .OrderBy(e => e.Id, StringComparer.Ordinal)
                 .ToList();
             var page = items.Take(account.PageSize).ToList();
-            return new RemotePage(
-                [.. page.Select(ToItem)],
-                items.Count > page.Count ? page[^1].Id : null
-            );
+            return new RemotePage([.. page.Select(ToItem)], items.Count > page.Count ? page[^1].Id : null);
         });
 
     public Task<RemoteItem?> GetAsync(string path, CancellationToken cancellationToken) =>

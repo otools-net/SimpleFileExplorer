@@ -125,7 +125,9 @@ public sealed class CurrentAccess(
         return reachable.Contains(wanted.Value) ? tenants.FirstOrDefault(t => t.Id == wanted) : null;
     }
 
-    /// <summary>The space named by <see cref="UseSpace"/>, when the token is for it and the account reaches it.</summary>
+    /// <summary>
+    /// The space named by <see cref="UseSpace"/>, when the token is for it and the account reaches it.
+    /// </summary>
     private async Task<TenantInfo?> NamedSpaceAsync(
         SessionUser user,
         PresentedAccessToken? token,

@@ -1,7 +1,7 @@
 namespace Otools.Net.Sfe.Core.Access.SingleSignOn;
 
 /// <summary>
-/// A sign-in started (<see cref="OidcSignIns.Begin"/>): where the browser goes, what the server keeps.
+/// A sign-in started (<see cref="OidcSignIns.BeginAsync"/>): where the browser goes, what the server keeps.
 /// </summary>
 /// <param name="AuthorizationUrl">The provider's sign-in page with the request.</param>
 /// <param name="State">The random state binding the provider's answer to this sign-in.</param>

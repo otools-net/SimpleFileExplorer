@@ -6,7 +6,9 @@ using Otools.Net.Sfe.Core.Options.Server;
 
 namespace Otools.Net.Sfe.Tests.Upgrading;
 
-/// <summary>The SQLite copies of <see cref="BackupWriter"/> (the routes' backups: <see cref="MigrationTests"/>).</summary>
+/// <summary>
+/// The SQLite copies of <see cref="BackupWriter"/> (the routes' backups: <see cref="MigrationTests"/>).
+/// </summary>
 [TestClass]
 public sealed class BackupWriterTests
 {

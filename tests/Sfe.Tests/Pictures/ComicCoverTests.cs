@@ -1,4 +1,3 @@
-using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Pictures;
 using Otools.Net.Sfe.Core.Pictures.Comics;

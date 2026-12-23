@@ -12,7 +12,8 @@ public sealed partial class SimilarPictureFinder
 
     /// <param name="relativeDirectory">Only groups with a picture in this folder (or below) are listed; empty for
     /// all.</param>
-    /// <param name="after"><see cref="SimilarPictureResults.Next"/> of the previous page; null for the first one.</param>
+    /// <param name="after"><see cref="SimilarPictureResults.Next"/> of the previous page; null for the first
+    /// one.</param>
     /// <param name="limit">Groups per page; null for the default.</param>
     /// <param name="cancellationToken">Stops the reading.</param>
     /// <param name="visible">

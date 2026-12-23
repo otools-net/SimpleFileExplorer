@@ -1,6 +1,5 @@
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
-using static Otools.Net.Sfe.Tests.Infrastructure.TokenClients;
 
 namespace Otools.Net.Sfe.Tests.Sharing;
 

@@ -1,13 +1,10 @@
 using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Otools.Net.Sfe.Api.Endpoints.Collections;
 using Otools.Net.Sfe.Api.Endpoints.Sharing;
 using Otools.Net.Sfe.Core.Access.Sharing;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Files.ZipArchives;
-using Otools.Net.Sfe.Tests.Infrastructure;
 using static Otools.Net.Sfe.Tests.Infrastructure.TokenClients;
 
 namespace Otools.Net.Sfe.Tests.Sharing;
@@ -94,7 +91,7 @@ public sealed class SharedCollectionTests : SharedTestBase
         using var container = await guest.GetAsync(made.Id, book);
 
         Assert.AreEqual(HttpStatusCode.OK, text.StatusCode);
-        Assert.AreEqual(10, (await text.Content.ReadAsByteArrayAsync(Token)).Length);
+        Assert.HasCount(10, await text.Content.ReadAsByteArrayAsync(Token));
         Assert.AreEqual(HttpStatusCode.OK, one.StatusCode);
         Assert.AreEqual(HttpStatusCode.OK, container.StatusCode);
     }

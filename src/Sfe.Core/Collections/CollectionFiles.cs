@@ -52,7 +52,9 @@ public sealed class CollectionFiles(IDbContextFactory<SfeDbContext> dbFactory, L
         return new CollectionFilePage([.. shown.Select(r => new CollectionFile(r.FileId, r.FullName))], next);
     }
 
-    /// <summary>The full path of the collection's file <paramref name="fileId"/>; null when it isn't one it gives.</summary>
+    /// <summary>
+    /// The full path of the collection's file <paramref name="fileId"/>; null when it isn't one it gives.
+    /// </summary>
     public async Task<string?> FullPathAsync(
         int collectionId,
         int fileId,

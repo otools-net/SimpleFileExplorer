@@ -6,8 +6,7 @@
         <button
             type="button"
             class="button small"
-            title="Give the tags, rating and favourites of each missing file that has exactly one likely new place to that file."
-            i18n-title
+            [title]="relinkAllTitle"
             [sfeBusy]="relinking()"
             [disabled]="relinking() || !enabled() || !total()"
             (click)="relinkAll()"

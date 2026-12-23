@@ -60,7 +60,9 @@ public abstract class DavTestBase
         return factory;
     }
 
-    /// <summary>The server administrator's client, id, the first space's slug, and a token of the administrator.</summary>
+    /// <summary>
+    /// The server administrator's client, id, the first space's slug, and a token of the administrator.
+    /// </summary>
     protected async Task<DavWorld> WorldAsync(WebApplicationFactory<Program> factory)
     {
         var admin = Keep(await ApiClients.SetUpAsync(factory, Token));

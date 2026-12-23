@@ -98,11 +98,14 @@ public sealed class MdnsSession(
         for (var i = 0; i < Probes; i++)
         {
             foreach (var via in Host.Interfaces)
+            {
                 await SendAsync(
                     new MdnsReply(responder.Probe(via), MdnsResponder.GroupEndPoint),
                     via,
                     cancellationToken
                 );
+            }
+
             await Task.Delay(timing.ProbeInterval, cancellationToken);
         }
     }

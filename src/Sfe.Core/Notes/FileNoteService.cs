@@ -13,8 +13,8 @@ namespace Otools.Net.Sfe.Core.Notes;
 public sealed class FileNoteService(IDbContextFactory<SfeDbContext> dbFactory, LibraryPaths paths, MarkTargets targets)
 {
     /// <summary>
-    /// The files among <paramref name="items"/> that have a description, marked so (<see cref="LibraryItem.Described"/>),
-    /// read in one query; the others as they were.
+    /// The files among <paramref name="items"/> that have a description, marked so
+    /// (<see cref="LibraryItem.Described"/>), read in one query; the others as they were.
     /// </summary>
     public async Task<IReadOnlyList<LibraryItem>> AttachAsync(
         IReadOnlyList<LibraryItem> items,
@@ -102,8 +102,8 @@ public sealed class FileNoteService(IDbContextFactory<SfeDbContext> dbFactory, L
     }
 
     /// <summary>
-    /// The text as it is kept: line ends as <c>\n</c>, no blank lines nor spaces at the end, no blank lines at the start
-    /// (the first line's spaces stay: they may start a block of code).
+    /// The text as it is kept: line ends as <c>\n</c>, no blank lines nor spaces at the end, no blank lines at the
+    /// start (the first line's spaces stay: they may start a block of code).
     /// </summary>
     internal static string Clean(string? text)
     {

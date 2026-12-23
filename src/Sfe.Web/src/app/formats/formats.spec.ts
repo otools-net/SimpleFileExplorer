@@ -212,7 +212,7 @@ describe('formats', () => {
         expect(formatOf(folder, { asComic: true })).toBeNull();
     });
 
-    it('shows Photoshop, Illustrator and EPS files by their picture, SVG drawings as text, none on a connection', () => {
+    it('shows Photoshop, Illustrator and EPS files by their picture, SVG as text, none on a connection', () => {
         for (const name of ['poster.psd', 'huge.PSB', 'logo.ai', 'logo.eps', 'old.epsf'])
             expect(formatOf(item(`a/${name}`, { kind: 'file' })), name).toBe(DESIGN_FORMAT);
         expect(formatOf(item('a/drawing.svg', { kind: 'file' }))).not.toBe(DESIGN_FORMAT);

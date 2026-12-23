@@ -87,8 +87,8 @@ public sealed class WebhookSender(OutboundPolicy outbound, WebhookTimings timing
                 WebhookVerdict.GiveUp,
                 status,
                 duration,
-                "The receiver answered with a redirect. SFE doesn't follow redirects, so use the address that the redirect "
-                    + "leads to."
+                "The receiver answered with a redirect. SFE doesn't follow redirects, so use the address that the "
+                    + "redirect leads to."
             ),
             (int)HttpStatusCode.Gone => new(
                 WebhookVerdict.Gone,

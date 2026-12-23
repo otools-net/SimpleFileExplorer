@@ -2,21 +2,27 @@ using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Activity;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Files.FileChanges;
+using Otools.Net.Sfe.Core.Files.Quotas;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Library;
 
 namespace Otools.Net.Sfe.Core.Files.ChunkedUploads;
 
 /// <summary>
-/// A finished upload announced: indexed at once, the listings told, the upload logged and kept in the activity.
+/// A finished upload announced: counted in its home folder, indexed at once, the listings told, the upload logged and
+/// kept in the activity.
 /// </summary>
 public sealed class UploadArrivals(
     DirectoryIndexer indexer,
     LibraryBrowser browser,
     ActivityRecorder activity,
+    SpaceQuotas quotas,
     ILogger<Uploads> logger
 )
 {
+    /// <summary>The upload counted in the home folder that holds <paramref name="destination"/>.</summary>
+    internal void Counted(UploadInfo upload, string destination) => quotas.Wrote(destination, upload.Size);
+
     /// <summary>
     /// Indexed at once (with the folders made on the way), so that it shows as indexed and can be tagged; best effort:
     /// the next scan does it otherwise.

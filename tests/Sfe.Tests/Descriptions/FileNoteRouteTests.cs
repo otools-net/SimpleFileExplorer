@@ -124,7 +124,9 @@ public sealed class FileNoteRouteTests
                 Token
             )
         )
+        {
             Assert.AreEqual(HttpStatusCode.OK, open.StatusCode);
+        }
 
         var visitor = ApiClients.Create(factory);
         _disposables.Add(visitor);

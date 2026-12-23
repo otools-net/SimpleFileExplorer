@@ -98,7 +98,9 @@ public sealed class EditableSettings
     /// <summary>Signing in with an OpenID Connect provider: the provider, its client, accounts and groups.</summary>
     public SingleSignOnSettings SingleSignOn { get; set; } = new();
 
-    /// <summary>Signing in by a trusted reverse proxy's header: the headers, and whether accounts are created.</summary>
+    /// <summary>
+    /// Signing in by a trusted reverse proxy's header: the headers, and whether accounts are created.
+    /// </summary>
     public ProxySignInSettings ProxySignIn { get; set; } = new();
 
     /// <summary>The values of <paramref name="options"/>.</summary>

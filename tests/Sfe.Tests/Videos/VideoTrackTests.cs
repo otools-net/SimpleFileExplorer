@@ -82,7 +82,7 @@ public sealed class VideoTrackTests : VideoTestBase
         Assert.AreEqual(VideoTracksParser.MaxTitleLength, tracks.Chapters[0].Title!.Length);
         Assert.IsNull(tracks.Duration);
         Assert.HasCount(1, tracks.Audio);
-        Assert.AreEqual(VideoTracks.None.Chapters.Count, VideoTracksParser.Parse("garbage").Chapters.Count);
+        Assert.HasCount(VideoTracks.None.Chapters.Count, VideoTracksParser.Parse("garbage").Chapters);
     }
 
     [TestMethod]

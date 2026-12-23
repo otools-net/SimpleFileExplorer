@@ -21,15 +21,23 @@ internal static class S3Listings
     /// <param name="folders">Stops at the next <c>/</c>: the folder's own items and its folders.</param>
     /// <param name="token">The previous page's <see cref="S3ListPage.Next"/>; null for the first.</param>
     /// <param name="cancellationToken">Ends the wait.</param>
-    /// <param name="size">Keys asked for, at most <see cref="PageSize"/>.</param>
-    public static async Task<S3ListPage> ListAsync(
+    public static Task<S3ListPage> ListAsync(
         S3Api api,
         string prefix,
         bool folders,
         string? token,
-        CancellationToken cancellationToken,
-        int size = PageSize
-    )
+        CancellationToken cancellationToken
+    ) => PageAsync(api, QueryOf(prefix, folders, token, PageSize), cancellationToken);
+
+    /// <summary>Whether anything is under <paramref name="prefix"/> (a folder, by its marker or its items).</summary>
+    public static async Task<bool> AnyAsync(S3Api api, string prefix, CancellationToken cancellationToken)
+    {
+        var page = await PageAsync(api, QueryOf(prefix, false, null, 1), cancellationToken);
+        return page.Objects.Count > 0 || page.Prefixes.Count > 0;
+    }
+
+    /// <summary>The query of a page: <paramref name="size"/> keys at most (up to <see cref="PageSize"/>).</summary>
+    private static Dictionary<string, string> QueryOf(string prefix, bool folders, string? token, int size)
     {
         var query = new Dictionary<string, string>
         {
@@ -42,15 +50,17 @@ internal static class S3Listings
             query["delimiter"] = "/";
         if (token is not null)
             query["continuation-token"] = token;
-        using var response = await api.SendAsync(HttpMethod.Get, api.AddressOf("", query), cancellationToken);
-        return Read(await S3Api.XmlOfAsync(response, cancellationToken));
+        return query;
     }
 
-    /// <summary>Whether anything is under <paramref name="prefix"/> (a folder, by its marker or its items).</summary>
-    public static async Task<bool> AnyAsync(S3Api api, string prefix, CancellationToken cancellationToken)
+    private static async Task<S3ListPage> PageAsync(
+        S3Api api,
+        Dictionary<string, string> query,
+        CancellationToken cancellationToken
+    )
     {
-        var page = await ListAsync(api, prefix, false, null, cancellationToken, size: 1);
-        return page.Objects.Count > 0 || page.Prefixes.Count > 0;
+        using var response = await api.SendAsync(HttpMethod.Get, api.AddressOf("", query), cancellationToken);
+        return Read(await S3Api.XmlOfAsync(response, cancellationToken));
     }
 
     /// <summary>A <c>ListBucketResult</c>, whatever namespace the service writes it in.</summary>

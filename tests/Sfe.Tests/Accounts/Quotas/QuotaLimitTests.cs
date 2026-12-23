@@ -130,7 +130,10 @@ public sealed class QuotaLimitTests : QuotaTestBase
         using (
             var free = await Alice.PutAsJsonAsync($"{V1}/me/home-folder", new HomeFolderInput("ChildDir"), Json, Token)
         )
+        {
             Assert.AreEqual(HttpStatusCode.OK, free.StatusCode, "Without a limit, any folder");
+        }
+
         using (var back = await Alice.DeleteAsync($"{V1}/me/home-folder", Token))
             Assert.AreEqual(HttpStatusCode.OK, back.StatusCode);
         await LimitAliceAsync(5);

@@ -5,7 +5,6 @@ using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Files.FileChanges;
 using Otools.Net.Sfe.Core.Files.Jobs;
-using Otools.Net.Sfe.Core.Files.Quotas;
 using Otools.Net.Sfe.Core.Files.TrashBin;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Paths;
@@ -24,7 +23,6 @@ public sealed class UploadFinisher(
     ScanCoordinator scans,
     Trash trash,
     UploadArrivals arrivals,
-    SpaceQuotas quotas,
     ILogger<Uploads> logger
 )
 {
@@ -94,7 +92,7 @@ public sealed class UploadFinisher(
         if (MoveIntoPlace(upload, landing, request.Actor) is { } failed)
             return failed;
         // Counted in its home folder before its reservation goes, so that it is never in neither.
-        quotas.Wrote(landing.Destination, upload.Size);
+        arrivals.Counted(upload, landing.Destination);
         records.Remove(upload);
         await arrivals.TryIndexAsync(landing.Destination, cancellationToken);
         return arrivals.Landed(upload, landing.Destination, landing.Created, request.Actor);

@@ -6,9 +6,9 @@ namespace Otools.Net.Sfe.Api.Endpoints.AppSettings;
 
 /// <summary>
 /// The style sheet of the accent colour (agents/docs/features/branding.md, <c>/branding.css</c>), linked by
-/// <c>index.html</c> before the app's own styles load, so that the first paint already has the server's colour: no script, nothing inline (the
-/// CSP's <c>style-src 'self'</c>). Its rules are a step more specific than <c>styles/base/colors.css</c>, so they win
-/// in whichever order the sheets arrive. Empty without an accent.
+/// <c>index.html</c> before the app's own styles load, so that the first paint already has the server's colour: no
+/// script, nothing inline (the CSP's <c>style-src 'self'</c>). Its rules are a step more specific than
+/// <c>styles/base/colors.css</c>, so they win in whichever order the sheets arrive. Empty without an accent.
 /// </summary>
 public static class BrandingStyleSheet
 {

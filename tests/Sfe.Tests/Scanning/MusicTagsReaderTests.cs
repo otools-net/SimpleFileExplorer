@@ -97,7 +97,7 @@ public sealed class MusicTagsReaderTests
         var body = Unsynchronise(frame);
         var file = new MemoryStream([.. Header(3, 0x80, body.Length), .. body]);
 
-        Assert.AreEqual(frame.Length + 1, body.Length);
+        Assert.HasCount(frame.Length + 1, body);
         Assert.AreEqual("Aÿé", Reader().Parse(file).Title);
     }
 

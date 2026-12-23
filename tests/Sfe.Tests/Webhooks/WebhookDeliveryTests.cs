@@ -59,7 +59,7 @@ public sealed class WebhookDeliveryTests : WebhookTestBase
         Assert.AreEqual((1, 0, 1, 0, 1, 0), (first, early, second, early2, third, after));
         var delivery = (await DeliveriesAsync(_admin, hook.Id)).Single();
         Assert.AreEqual((WebhookDeliveryState.Failed, 3, 429), (delivery.State, delivery.Attempts, delivery.Status));
-        Assert.AreEqual(3, Receiver.Requests.Count);
+        Assert.HasCount(3, Receiver.Requests);
         Assert.AreEqual(1, Receiver.Requests.Select(r => r.Headers["webhook-id"]).Distinct().Count(), "Same id");
     }
 
@@ -82,7 +82,7 @@ public sealed class WebhookDeliveryTests : WebhookTestBase
         Assert.IsFalse(row.Enabled);
         Assert.IsNotNull(row.TurnedOffByFailures);
         Assert.AreEqual(Quick.TurnOffAfter, row.FailuresInARow);
-        Assert.AreEqual(Quick.TurnOffAfter, Receiver.Requests.Count, "Nothing sent once turned off");
+        Assert.HasCount(Quick.TurnOffAfter, Receiver.Requests, "Nothing sent once turned off");
         Assert.IsTrue(deliveries.All(d => d.State == WebhookDeliveryState.Failed));
     }
 
@@ -125,7 +125,7 @@ public sealed class WebhookDeliveryTests : WebhookTestBase
         var delivery = (await DeliveriesAsync(_admin, hook.Id)).Single();
         Assert.AreEqual((WebhookDeliveryState.Failed, 1), (delivery.State, delivery.Attempts));
         Assert.Contains(reason, delivery.Error!);
-        Assert.AreEqual(1, Receiver.Requests.Count, "The redirect's address is never called");
+        Assert.HasCount(1, Receiver.Requests, "The redirect's address is never called");
     }
 
     [TestMethod]
@@ -171,7 +171,7 @@ public sealed class WebhookDeliveryTests : WebhookTestBase
 
         await using var db = Library.AccessContext();
         Assert.AreEqual(WebhookStore.KeptDeliveries, await db.WebhookDeliveries.CountAsync(Token));
-        Assert.AreEqual(WebhookStore.KeptDeliveries + 5, Receiver.Requests.Count);
+        Assert.HasCount(WebhookStore.KeptDeliveries + 5, Receiver.Requests);
     }
 
     private async Task QueueFilesAsync(WebhookInfo hook, int times)
