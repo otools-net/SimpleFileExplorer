@@ -1,0 +1,50 @@
+@if (allowed()) {
+    @if (naming()) {
+        <form class="transfer-new-folder" novalidate (submit)="submit($event)">
+            <svg sfeIcon="folder-plus"></svg>
+            <input
+                #field
+                type="text"
+                name="name"
+                maxlength="255"
+                autocomplete="off"
+                spellcheck="false"
+                aria-label="Name of the new folder"
+                i18n-aria-label
+                [value]="name()"
+                (input)="changed($event)"
+                (keydown.escape)="escape($event)"
+            >
+            <button
+                type="submit"
+                class="button small primary"
+                title="Make the folder, then open it (Enter)."
+                i18n-title
+                [sfeBusy]="busy()"
+                [disabled]="busy() || !name().trim()"
+                i18n
+            >Create</button>
+            <button
+                type="button"
+                class="icon-button small ghost"
+                title="Close the field without making a folder (Esc)."
+                i18n-title
+                aria-label="Don't make a folder"
+                i18n-aria-label
+                (click)="cancel()"
+            ><svg sfeIcon="close"></svg></button>
+        </form>
+        @if (error(); as error) {
+            <p class="form-error" role="alert">{{ error }}</p>
+        }
+    } @else {
+        <button
+            #startButton
+            type="button"
+            class="button small transfer-new-folder-button"
+            title="Make a new folder in “{{ folderName() }}”, then open it."
+            i18n-title
+            (click)="start()"
+        ><svg sfeIcon="folder-plus"></svg><ng-container i18n>New folder</ng-container></button>
+    }
+}

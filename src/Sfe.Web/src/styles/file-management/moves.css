@@ -67,6 +67,33 @@
 .transfer-folder span {
     overflow-wrap: anywhere;
 }
+/* New folder under the picker's folders: the button, then the field naming the folder in its place. */
+.transfer-new-folder-button,
+.transfer-new-folder {
+    margin: -4px 0 12px;
+}
+.transfer-new-folder-button .icon {
+    width: 16px;
+    height: 16px;
+}
+.transfer-new-folder {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.transfer-new-folder > .icon {
+    flex: none;
+    width: 17px;
+    height: 17px;
+    color: var(--text-muted);
+}
+.transfer-new-folder input {
+    flex: 1;
+    min-width: 0;
+}
+.transfer-new-folder + .form-error {
+    margin: -6px 0 12px;
+}
 .transfer-gains {
     margin: 0 0 12px;
     padding-left: 20px;

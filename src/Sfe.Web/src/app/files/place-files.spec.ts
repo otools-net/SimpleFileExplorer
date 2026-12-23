@@ -175,6 +175,16 @@ describe('PlaceFiles', () => {
         expect(api.deleteItems).not.toHaveBeenCalled();
     });
 
+    it('makes a folder in the place named rather than the place listed (the folder picker)', async () => {
+        config.place.set(place());
+        await files.createFolder('Trips', 'New', null);
+        expect(api.createFolder).toHaveBeenCalledWith('Trips', 'New');
+
+        config.place.set(null);
+        await files.createFolder('Saved', 'New', 9);
+        expect(api.connectionFiles).toHaveBeenCalledWith(9, 'folders', { path: 'Saved', name: 'New' });
+    });
+
     it('fails a delete answered by a problem (409: sign in again)', async () => {
         config.place.set(place());
         api.connectionFiles.mockResolvedValue({ type: 'connection-needs-reconnecting', detail: 'Sign in again.' });

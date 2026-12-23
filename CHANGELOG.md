@@ -3,6 +3,16 @@
 What each version of SFE added or fixed. What an upgrade changes for an existing install (database, settings, first
 scan) is in [docs/upgrading.md](docs/upgrading.md).
 
+## Unreleased
+
+### Added
+
+- **A new folder while you move or copy**: the folder picker of **Move to…** and **Copy to…** has a **New folder**
+  button under the list of folders. It makes a folder in the folder that the picker shows, then opens the new folder,
+  so that **Move here** or **Copy here** puts the items into it. The button shows only in folders where you may
+  create folders, in the library and in connections. See
+  [Move and copy](docs/user-guide/managing-files.md#move-and-copy).
+
 ## 2.1.0-rc.1
 
 ### Added

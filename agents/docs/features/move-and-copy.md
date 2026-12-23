@@ -101,5 +101,8 @@ Extractions are jobs of the same kind: [archive-extraction](archive-extraction.m
 - The picker is `FolderBrowser` + `<sfe-folder-browser>` (`files/folder-browser.component.ts`), shared with Extract…
   and Compress…: the dialog holds the state (`folderBrowser()`: target, listing, `allows(right)` from the folder's
   `access`), the component shows the way and the subfolders (`closedBecause`: a folder moved can't take itself).
-- Not done: merging folders inside a connection, dropping onto a quick link, "new folder" inside
-  the picker, cancelling SFE's own work on a file in use.
+- New folder in the picker (2026-12-23): `<sfe-new-folder-row>` (`files/new-folder-row.component.ts`), shown by
+  `[creates]="true"` (Move to… and Copy to… only; the other pickers don't ask for it) where `allows(createFolders)`.
+  It calls `PlaceFiles.createFolder(path, name, connection)` with the picker's place (not the listing's), adds the
+  folder to the listing when it is the place listed, then browses into it. Esc closes the field, not the dialog.
+- Not done: merging folders inside a connection, dropping onto a quick link, cancelling SFE's own work on a file in use.

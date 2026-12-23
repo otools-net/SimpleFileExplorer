@@ -187,6 +187,14 @@ There are several ways to move or copy files and folders, as in a file browser o
 - **Move to…** or **Copy to…**, in the item menu or in the selection bar (**Copy to…** is under its **⋯**), opens a folder picker:
   click through the folders (the names at the top go back up), then **Move here** or **Copy here**. Folders where you
   may not move or copy are refused, and a folder can't go into itself.
+
+  To put the items into a folder that doesn't exist yet, open the folder that should hold it, then click **New
+  folder** under the list of folders. Type the name and press Enter, or click **Create**. SFE makes the folder and
+  opens it in the picker, so **Move here** or **Copy here** puts the items into it. Press Esc or click **×** next to
+  the name to close the field without making a folder. **New folder** shows only in folders where you may create
+  folders.
+
+  ![Naming a new folder in the folder picker](../images/move-new-folder.png)
 - **Cut** (Ctrl+X) or **Copy** (Ctrl+C) keeps the selection, or the item with the keyboard focus; open the folder
   they should go to and press **Ctrl+V**, or use **Paste here** in the panel at the bottom right, or **Paste into …**
   in a folder's menu. Cut items look faded until they are pasted. What was copied can be pasted again elsewhere.

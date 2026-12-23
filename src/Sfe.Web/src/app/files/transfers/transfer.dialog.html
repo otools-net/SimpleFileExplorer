@@ -1,7 +1,7 @@
 <sfe-sheet #sheet [heading]="heading()" variant="transfer-dialog">
     @if (step() === 'pick') {
         <p>{{ what() }}</p>
-        <sfe-folder-browser [browser]="browser" [closedBecause]="closedBecause" />
+        <sfe-folder-browser [browser]="browser" [closedBecause]="closedBecause" [creates]="true" />
         @if (refusal(); as refusal) {
             <p class="field-hint">{{ refusal }}</p>
         }

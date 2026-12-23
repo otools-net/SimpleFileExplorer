@@ -4,6 +4,7 @@ import { ConfigService } from '../core/config.service';
 import { FolderLevelName, UsableConnection } from '../core/models/connection.models';
 import { DirectoryListing } from '../core/models/models';
 import { IconComponent } from '../shared/icon.component';
+import { NewFolderRowComponent } from './new-folder-row.component';
 
 /** Folders listed at most in a folder of the picker (open one to go further). */
 export const FOLDERS_SHOWN = 200;
@@ -140,10 +141,13 @@ export function folderBrowser(): FolderBrowser {
     return new FolderBrowser(inject(Api), inject(ConfigService));
 }
 
-/** The way to the folder chosen (each step goes back to it) and its subfolders (each opens), or the places. */
+/**
+ * The way to the folder chosen (each step goes back to it) and its subfolders (each opens), or the places; with
+ * `creates`, New folder under them.
+ */
 @Component({
     selector: 'sfe-folder-browser',
-    imports: [IconComponent],
+    imports: [IconComponent, NewFolderRowComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './folder-browser.component.html',
 })
@@ -152,6 +156,8 @@ export class FolderBrowserComponent {
     readonly browser = input.required<FolderBrowser>();
     /** Why a folder can't be opened (a folder moved can't take itself); null when it can. */
     readonly closedBecause = input<(path: string) => string | null>(() => null);
+    /** Offers New folder under the folders, where the session may create one (Move to…, Copy to…). */
+    readonly creates = input(false);
     protected readonly shown = FOLDERS_SHOWN;
 
     /** The icon of a connection's kind (`config.connections.kinds`). */

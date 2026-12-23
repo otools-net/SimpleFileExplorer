@@ -30,11 +30,17 @@ export class PlaceFiles {
     private readonly config = inject(ConfigService);
     private readonly writes = inject(OwnWrites);
 
-    /** Creates the folder `name` in `path`; resolves with the conflict (409) as `Api.createFolder`. */
-    createFolder(path: string, name: string): Promise<FileOperationResult> {
-        const place = this.config.place();
-        return place
-            ? this.api.connectionFiles<FileOperationResult>(place.id, 'folders', { path, name })
+    /**
+     * Creates the folder `name` in `path`, on `connection` (null: the library; the place listed when not given);
+     * resolves with the conflict (409) as `Api.createFolder`.
+     */
+    createFolder(
+        path: string,
+        name: string,
+        connection: number | null = this.config.place()?.id ?? null,
+    ): Promise<FileOperationResult> {
+        return connection !== null
+            ? this.api.connectionFiles<FileOperationResult>(connection, 'folders', { path, name })
             : this.api.createFolder(path, name);
     }
 

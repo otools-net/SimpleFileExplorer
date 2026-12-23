@@ -184,6 +184,74 @@ describe('TransferDialog', () => {
         });
         expect(TestBed.inject(FileTransfers).clipboard(), 'A copy can be pasted again').not.toBeNull();
     });
+
+    it('makes a new folder in the folder shown, opens it and copies there', async () => {
+        await setUp();
+        const { element } = create();
+        api.startFileJob.mockResolvedValue(job({ kind: 'copy' }));
+        api.fileJobs.mockResolvedValue([]);
+        const made = item('Media/Final', { kind: 'directory' });
+        api.createFolder.mockResolvedValueOnce({ type: 'file-exists', detail: 'Something is called “Final” already.' });
+        api.createFolder.mockResolvedValueOnce(made);
+
+        TestBed.inject(FileTransfers).pick('copy', [photo]);
+        await settle();
+        const start = buttonNamed(element, 'New folder')!;
+        expect(start.title).toBe('Make a new folder in “Media”, then open it.');
+        start.click();
+        await settle();
+        const field = element.querySelector<HTMLInputElement>('.transfer-new-folder input')!;
+        expect(field.value).toBe('New folder');
+        field.value = 'Final';
+        field.dispatchEvent(new Event('input'));
+        buttonNamed(element, 'Create')!.click();
+        await settle();
+        expect(element.querySelector('.transfer-new-folder + .form-error')!.textContent).toContain('already');
+
+        api.browse.mockResolvedValue(listing('Media/Final', []));
+        buttonNamed(element, 'Create')!.click();
+        await settle();
+        expect(api.createFolder).toHaveBeenLastCalledWith('Media', 'Final');
+        expect(api.browse.mock.lastCall![0]).toMatchObject({ path: 'Media/Final' });
+        expect(element.querySelector('.transfer-crumbs strong')!.textContent).toContain('Final');
+        expect(element.querySelector('.transfer-new-folder'), 'the field closes').toBeNull();
+        expect(
+            store.items().map((i) => i.path),
+            'the listing shows the folder made',
+        ).toContain('Media/Final');
+
+        buttonNamed(element, 'Copy here')!.click();
+        await settle();
+        expect(api.startFileJob).toHaveBeenCalledWith(
+            expect.objectContaining({ kind: 'copy', paths: [photo.path], target: 'Media/Final' }),
+        );
+    });
+
+    it('offers no new folder where the session may not create one, and Esc closes only the field', async () => {
+        await setUp();
+        const { element } = create();
+        api.browse.mockResolvedValue(
+            listing('Media', [folder], { rights: [Rights.browse, Rights.moveFiles], pathOnly: false }),
+        );
+        TestBed.inject(FileTransfers).pick('move', [photo]);
+        await settle();
+        expect(buttonNamed(element, 'New folder')).toBeUndefined();
+
+        api.browse.mockResolvedValue(listing('Media', [folder]));
+        TestBed.inject(FileTransfers).pick('move', [photo]);
+        await settle();
+        buttonNamed(element, 'New folder')!.click();
+        await settle();
+        const field = element.querySelector<HTMLInputElement>('.transfer-new-folder input')!;
+        field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        await settle();
+        expect(element.querySelector('.transfer-new-folder')).toBeNull();
+        expect(element.querySelector('dialog')!.open).toBe(true);
+        expect(document.activeElement, 'the next Esc closes the dialog, not the selection').toBe(
+            buttonNamed(element, 'New folder'),
+        );
+        expect(api.createFolder).not.toHaveBeenCalled();
+    });
 });
 
 describe('FileTransfers', () => {

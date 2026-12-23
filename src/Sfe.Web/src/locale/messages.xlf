@@ -633,6 +633,7 @@
         <note category="location">src/app/access/group-editor.component.html:210</note>
         <note category="location">src/app/access/space-editor.component.html:203</note>
         <note category="location">src/app/files/name.dialog.ts:94</note>
+        <note category="location">src/app/files/new-folder-row.component.html:26,27</note>
         <note category="location">src/app/tokens/token-create.component.html:187,188</note>
       </notes>
       <segment>
@@ -15095,7 +15096,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1397512334982372726">
       <notes>
-        <note category="location">src/app/files/folder-browser.component.ts:47</note>
+        <note category="location">src/app/files/folder-browser.component.ts:48</note>
         <note category="description">the library and the connections</note>
       </notes>
       <segment>
@@ -15104,7 +15105,7 @@ Space “Holiday photos”
     </unit>
     <unit id="48933372648722203">
       <notes>
-        <note category="location">src/app/files/folder-browser.component.ts:164</note>
+        <note category="location">src/app/files/folder-browser.component.ts:170</note>
       </notes>
       <segment>
         <source>This connection needs signing in again.</source>
@@ -15112,7 +15113,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2227350844019325741">
       <notes>
-        <note category="location">src/app/files/folder-browser.component.ts:165</note>
+        <note category="location">src/app/files/folder-browser.component.ts:171</note>
       </notes>
       <segment>
         <source>Open “<ph id="0" equiv="connection" disp="connection.name"/>”.</source>
@@ -15120,7 +15121,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7970053994742517789">
       <notes>
-        <note category="location">src/app/files/folder-browser.component.ts:169</note>
+        <note category="location">src/app/files/folder-browser.component.ts:175</note>
         <note category="location">src/app/files/uploads/upload-texts.ts:118</note>
         <note category="location">src/app/library/scan/exclusions-section.component.ts:67</note>
       </notes>
@@ -15132,6 +15133,8 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/files/name.dialog.ts:22</note>
         <note category="location">src/app/files/name.dialog.ts:117</note>
+        <note category="location">src/app/files/new-folder-row.component.html:48</note>
+        <note category="location">src/app/files/new-folder-row.component.ts:65</note>
         <note category="description">dialog title</note>
       </notes>
       <segment>
@@ -15234,6 +15237,62 @@ Space “Holiday photos”
       </notes>
       <segment>
         <source>Give it back its name <ph id="0" equiv="name" disp="quoted(mode.item.name)"/>.</source>
+      </segment>
+    </unit>
+    <unit id="8219508685771519441">
+      <notes>
+        <note category="location">src/app/files/new-folder-row.component.html:12,13</note>
+      </notes>
+      <segment>
+        <source>Name of the new folder</source>
+      </segment>
+    </unit>
+    <unit id="3965199343120262904">
+      <notes>
+        <note category="location">src/app/files/new-folder-row.component.html:21,22</note>
+      </notes>
+      <segment>
+        <source>Make the folder, then open it (Enter).</source>
+      </segment>
+    </unit>
+    <unit id="5399672902808711959">
+      <notes>
+        <note category="location">src/app/files/new-folder-row.component.html:30,31</note>
+      </notes>
+      <segment>
+        <source>Close the field without making a folder (Esc).</source>
+      </segment>
+    </unit>
+    <unit id="3570003055459162936">
+      <notes>
+        <note category="location">src/app/files/new-folder-row.component.html:32,33</note>
+      </notes>
+      <segment>
+        <source>Don&apos;t make a folder</source>
+      </segment>
+    </unit>
+    <unit id="3466564920975771457">
+      <notes>
+        <note category="location">src/app/files/new-folder-row.component.html:45,46</note>
+      </notes>
+      <segment>
+        <source>Make a new folder in “<ph id="0" equiv="INTERPOLATION" disp="{{ folderName() }}"/>”, then open it.</source>
+      </segment>
+    </unit>
+    <unit id="1671625860372447194">
+      <notes>
+        <note category="location">src/app/files/new-folder-row.component.ts:113</note>
+      </notes>
+      <segment>
+        <source>The folder could not be made.</source>
+      </segment>
+    </unit>
+    <unit id="106177100295493441">
+      <notes>
+        <note category="location">src/app/files/new-folder-row.component.ts:122</note>
+      </notes>
+      <segment>
+        <source>This folder isn&apos;t there any more. It may have been moved or deleted.</source>
       </segment>
     </unit>
     <unit id="5909616277857609581">
