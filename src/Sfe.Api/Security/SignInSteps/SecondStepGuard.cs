@@ -47,6 +47,9 @@ public sealed class SecondStepGuard(RequestDelegate next)
             && context.User.ProxyKey() is null
             && context.Request.Path.StartsWithSegments(ApiRoutes.Base)
             && !Open.Any(path => context.Request.Path.StartsWithSegments(path))
+            // The update page acts with the setup code, and answers before the update: the tables read here may not
+            // exist yet (Passkeys, after 2.0.0).
+            && !ApiRoutes.IsMigration(context.Request.Path)
             && await IsMissingAsync(requirement, userId, steps, accounts, context.RequestAborted)
         )
         {

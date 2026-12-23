@@ -11,6 +11,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Otools.Net.Sfe.Api.Endpoints.Installing;
 using Otools.Net.Sfe.Api.Maintenance;
+using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Upgrades;
@@ -248,6 +249,61 @@ public sealed class MigrationTests
             new byte[] { 0xFF, 0xD8, 0xFF, 0x01 },
             await thumbnail.Content.ReadAsByteArrayAsync(TestContext.CancellationToken)
         );
+    }
+
+    [TestMethod]
+    public async Task ASessionOfTheEarlierVersionCanStillUpdateAnInstallWithoutItsNewTables()
+    {
+        TestLibrary.RequireSqlite();
+        // A browser still signed in to 2.0.0, whose database had no Passkeys table yet (read by the second step).
+        string cookie;
+        await using (var first = ApiClients.CreateFactory(_library))
+        {
+            await ApiClients.SetUpAsync(first, TestContext.CancellationToken);
+            cookie = await SessionCookieAsync(first);
+        }
+        await InstallAsync("2.0.0", "DROP TABLE \"Passkeys\"");
+
+        var factory = Factory();
+        var browser = ApiClients.Create(factory);
+        browser.DefaultRequestHeaders.Add("Cookie", cookie);
+        var waiting = await MigrationAsync(browser);
+        using var started = await browser.PostAsJsonAsync(
+            $"{V1}/migration",
+            new MigrationInput(TestLibrary.SetupCode),
+            TestContext.CancellationToken
+        );
+        Assert.AreEqual(
+            HttpStatusCode.OK,
+            started.StatusCode,
+            await started.Content.ReadAsStringAsync(TestContext.CancellationToken)
+        );
+        var timeout = DateTime.UtcNow.AddSeconds(60);
+        MigrationInfo done;
+        while ((done = await MigrationAsync(browser, TestLibrary.SetupCode)).Status == MigrationStatus.Running)
+        {
+            Assert.IsLessThan(timeout, DateTime.UtcNow, "The update takes too long");
+            await Task.Delay(50, TestContext.CancellationToken);
+        }
+        using var config = await browser.GetAsync($"{V1}/config", TestContext.CancellationToken);
+
+        Assert.AreEqual(MigrationStatus.Required, waiting.Status);
+        Assert.AreEqual(MigrationStatus.None, done.Status, done.Error);
+        Assert.AreEqual(HttpStatusCode.OK, config.StatusCode, "The session goes on after the update");
+    }
+
+    /// <summary>The cookies of a sign-in as the administrator, as a browser keeps them across a restart.</summary>
+    private async Task<string> SessionCookieAsync(WebApplicationFactory<Program> factory)
+    {
+        var client = factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
+        client.DefaultRequestHeaders.Add(RequestGuard.Header, "1");
+        using var response = await client.PostAsJsonAsync(
+            $"{V1}/session/login",
+            new { userName = ApiClients.AdminName, password = ApiClients.AdminPassword },
+            TestContext.CancellationToken
+        );
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        return string.Join("; ", response.Headers.GetValues("Set-Cookie").Select(c => c.Split(';')[0]));
     }
 
     [TestMethod]
@@ -533,14 +589,24 @@ public sealed class MigrationTests
     /// An install as an earlier version left it: set up and stopped, its recorded version replaced (null: none, as
     /// before 1.37.0, whose databases have no ServerProperties table).
     /// </summary>
-    private async Task InstallAsync(string? version)
+    /// <param name="version">The version recorded.</param>
+    /// <param name="older">SQL taking out what came after that version; the install is then set up already.</param>
+    private async Task InstallAsync(string? version, string? older = null)
     {
-        await using (var factory = ApiClients.CreateFactory(_library))
+        if (older is null)
+        {
+            await using var factory = ApiClients.CreateFactory(_library);
             await ApiClients.SetUpAsync(factory, TestContext.CancellationToken);
+        }
 
         await using var connection = new SqliteConnection(_library.ConnectionString);
         await connection.OpenAsync(TestContext.CancellationToken);
         await using var command = connection.CreateCommand();
+        if (older is not null)
+        {
+            command.CommandText = older;
+            await command.ExecuteNonQueryAsync(TestContext.CancellationToken);
+        }
         command.CommandText = version is null
             ? $"DROP TABLE \"{AccessDbContext.ServerPropertiesTable}\""
             : $"UPDATE \"{AccessDbContext.ServerPropertiesTable}\" SET Value = $version WHERE Key = "

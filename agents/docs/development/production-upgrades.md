@@ -15,6 +15,10 @@ path in the same change, and that path is tested:
   update is confirmed: steps run at each start go in `MigrationCoordinator.UpdateAsync` (not Program.cs), and a new
   root hosted service checks `IsBlocking` first (the one exception: `data/setup-code.txt`, a new file the update page
   itself needs, `GeneratedSetupCode.Ensure`).
+- **The update page runs on the old schema:** `RequestGuard` lets `/api/v1/migration` through while the update waits,
+  with the browser's old session cookie; any middleware after it (`SecondStepGuard`, `PasswordChangeGuard`) skips
+  `ApiRoutes.IsMigration`, or reads only tables and columns the oldest supported install has (2.0.0 sessions failed
+  on `Passkeys`: `ASessionOfTheEarlierVersionCanStillUpdateAnInstallWithoutItsNewTables`).
 - **Settings:** never rename or remove a key of `SfeOptions`/`EditableSettings` silently (saved `settings.json` files
   and appsettings use it); a new key needs no step (`SettingsStore` keeps the configured value for keys missing from
   the file); per-browser keys (`core/browser/preferences.ts`, `sfe.*`) are read in their old form too, or dropped

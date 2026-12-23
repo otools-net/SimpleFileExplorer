@@ -13,6 +13,13 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   create folders, in the library and in connections. See
   [Move and copy](docs/user-guide/managing-files.md#move-and-copy).
 
+### Fixed
+
+- **Updating from 2.0.0 while you were still signed in**: if your browser was still signed in to SFE 2.0.0, the
+  update page showed an error and the update couldn't start. This happened because SFE looked for your passkeys
+  before the update had made the place where it keeps them. The update page now works whether you are signed in or
+  not.
+
 ## 2.1.0-rc.1
 
 ### Added

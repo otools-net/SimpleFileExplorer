@@ -29,6 +29,8 @@ public sealed class PasswordChangeGuard(RequestDelegate next)
             && context.User.SessionId() is not null
             && context.Request.Path.StartsWithSegments(ApiRoutes.Base)
             && !Open.Any(path => context.Request.Path.StartsWithSegments(path))
+            // The update page acts with the setup code, and answers before the update (whose schema may be older).
+            && !ApiRoutes.IsMigration(context.Request.Path)
             && await accounts.GetSessionUserAsync(userId, context.RequestAborted) is { PasswordChangeRequired: true }
         )
         {
