@@ -2,7 +2,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { launch, sleep } from './cdp.mjs';
+import { closeAll, launch, sleep } from './cdp.mjs';
+import { libraryPattern } from './library-path.mjs';
 import { datePhotos } from './photo-dates.mjs';
 import { writeZip } from './make-zip.mjs';
 import { officeSamples } from '../samples/make-office.mjs';
@@ -32,6 +33,12 @@ async function session({ user = 'admin', password = 'admin-password-1', ...opts 
         throw new Error(`no ${selector} with ${text}; there: ${JSON.stringify(found)}`);
     };
     b.clickTitle = async title => { await b.click(`[title^="${title}"]`); await sleep(800); };
+    // Menus name their entries (`data-entry`): the selection bar's ⋯, the search box's options, the sort button.
+    b.entry = async id => { await b.click(`[data-entry="${id}"]`); await sleep(800); };
+    b.selectionMore = async id => { await b.click('.selection-more'); await sleep(400); await b.entry(id); };
+    b.searchOption = async id => { await b.click('.search-options-button'); await sleep(400); await b.entry(id); };
+    b.folderMenu = async id => { await b.click('section.location .location-more'); await sleep(400); await b.entry(id); };
+    b.keepOrder = async () => { await b.click('section.location .sort-button'); await sleep(400); await b.entry('keepOrder'); };
     return b;
 }
 
@@ -58,7 +65,7 @@ async function operations() {
 /** Replaces this machine's scratch library path with a neutral one, in text and inputs. */
 async function mask(b) {
     await b.eval(`(() => {
-        const re = /[A-Z]:[\\\\/]Users[\\\\/][^\\s"']*?[\\\\/]library/gi;
+        const re = new RegExp(${JSON.stringify(libraryPattern(process.env.SFE_LIBRARY))}, 'gi');
         const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
         for (let n; (n = walker.nextNode());) n.nodeValue = n.nodeValue.replace(re, 'D:\\\\Media');
         for (const i of document.querySelectorAll('input, textarea')) i.value = i.value.replace(re, 'D:\\\\Media');
@@ -204,11 +211,10 @@ const scenes = {
         await b.shot(OUT + 'library-folders.png');
         // An order per folder: a folder of photos by date, newest first, kept (then forgotten, for the other scenes).
         await b.open('?path=Photos%2F2024%20Beach%20trip&sort=modified&desc=1');
-        await b.click('section.location .sort-keep');
-        await sleep(1500);
+        await b.keepOrder();
+        await sleep(700);
         await b.shot(OUT + 'folder-order.png', { x: 0, y: 0, width: 1280, height: 420 });
-        await b.click('section.location .sort-keep');
-        await sleep(800);
+        await b.keepOrder();
         await b.close();
     },
     /** The folder filter (folder-filter.md): the beach photos whose name contains "un", "2 of 6 items". */
@@ -410,6 +416,9 @@ const scenes = {
         await b.eval(api('PUT', `api/v1/access/quotas/${me}`, { limitMegabytes: megabytes }));
         await b.eval(api('PUT', 'api/v1/access/quotas/default', { megabytes: 51200 }));
         await b.open('?path=Photos%2F2025%20Mountains', 2500);
+        // The sidebar is taller than the window: its end (the bar and its numbers) scrolled into view first.
+        await b.eval(`document.querySelector('.storage-bar').scrollIntoView({ block: 'end' }); 1`);
+        await sleep(300);
         const bar = await b.rect('.storage-bar');
         await b.shot(OUT + 'storage-limit.png', { x: 0, y: bar.y - 40, width: 260, height: bar.height + 80 });
         await b.open(admin('access', 'accounts'), 2500);
@@ -1112,8 +1121,8 @@ const scenes = {
             await b.realClick(`input[aria-label="Select “${name}.jpg”"]`);
         await sleep(600);
         await b.shot(OUT + 'selection-bar.png');
-        await b.clickText('.selection-bar button, [class*=selection] button', 'Tags');
-        await sleep(1500);
+        await b.selectionMore('tags');
+        await sleep(700);
         await b.shot(OUT + 'files-tags-dialog.png');
         await b.key('Escape', 'Escape', 27);
         await sleep(600);
@@ -1137,8 +1146,8 @@ const scenes = {
         await phone.open('?path=Photos');
         await phone.eval(`document.querySelector('.select-box input').click(); 1`);
         await sleep(400);
-        await phone.clickText('.selection-bar button', 'Select all');
-        await phone.click('.selection-bar > .overflow-more.shown');
+        await phone.selectionMore('selectAll');
+        await phone.click('.selection-more');
         await sleep(600);
         await phone.shot(OUT + 'selection-bar-phone.png');
         await phone.close();
@@ -1146,16 +1155,16 @@ const scenes = {
     async scopeTags() {
         const b = await session();
         await b.open('?path=Photos');
-        await b.click('button.scope-tags-button');
-        await sleep(2000);
+        await b.folderMenu('tags');
+        await sleep(1200);
         await b.shot(OUT + 'scope-tags-dialog.png');
         await b.close();
     },
     async defaultTags() {
         const b = await session();
         await b.open('?path=Photos%2FFamily');
-        await b.click('button.scope-tags-button');
-        await sleep(2000);
+        await b.folderMenu('tags');
+        await sleep(1200);
         await b.realClick('.default-picker input');
         await b.type('Sunset');
         await sleep(1200);
@@ -1184,14 +1193,13 @@ const scenes = {
     },
     async search() {
         const b = await session();
-        await b.open('');
+        await b.open('?path=');
         await b.realClick('input[aria-label="Search"], .search-box input');
         await b.type('t:places -e:png s:>50kb');
         await b.key('Enter', 'Enter', 13);
         await sleep(3000);
         await b.shot(OUT + 'search-results.png');
-        await b.clickTitle('Explain');
-        await sleep(800);
+        await b.searchOption('explainSearch');
         await b.shot(OUT + 'search-explain.png');
         await b.close();
     },
@@ -1263,7 +1271,7 @@ const scenes = {
     async health() {
         const b = await session({ height: 900 });
         const junk = ['Holiday video.mp4.part', '~$Budget.xlsx', 'notes.tmp'];
-        await b.open('');
+        await b.open('?path=');
         for (const name of junk) await b.eval(api('POST', 'api/v1/files/new-file', { path: 'Documents', name }));
         await b.open('?path=Documents', 4000);
         await b.open('health', 1500);
@@ -1276,8 +1284,7 @@ const scenes = {
     async savedSearch() {
         const b = await session();
         await b.open('?path=Photos&q=e%3Ajpg&sort=modified&desc=1', 3000);
-        await b.clickTitle('Save this search in the quick links');
-        await sleep(800);
+        await b.searchOption('saveSearch');
         await b.shot(OUT + 'search-save.png');
         await b.eval(`(() => {
             const input = document.querySelector('sfe-search-link-dialog input[name="name"]');
@@ -1311,8 +1318,7 @@ const scenes = {
         await b.shot(OUT + 'search-history.png', { x: 0, y: 0, width: 1280, height: 420 });
         await b.key('Escape', 'Escape', 27);
         await b.open('?path=Photos');
-        await b.clickTitle('Show the search syntax and tips');
-        await sleep(800);
+        await b.searchOption('searchSyntax');
         await b.shot(OUT + 'search-help.png');
         await b.close();
     },
@@ -1330,7 +1336,7 @@ const scenes = {
         await b.shot(OUT + 'search-suggestions.png', { x: 0, y: 0, width: 1280, height: 420 });
         await b.key('Escape', 'Escape', 27);
         await b.open('?path=Photos');
-        await b.clickTitle('Filter the search by type');
+        await b.searchOption('searchFilters');
         await b.clickText('dialog.search-filters label.check', 'Photos');
         await b.clickText('dialog.search-filters button', 'Show counts');
         await sleep(1500);
@@ -1341,8 +1347,7 @@ const scenes = {
         await b.close();
         const phone = await session({ width: 390, height: 844, mobile: true });
         await phone.open('?path=Photos');
-        await phone.clickTitle('Filter the search by type');
-        await sleep(800);
+        await phone.searchOption('searchFilters');
         await phone.shot(OUT + 'phone-search-filters.png');
         await phone.close();
     },
@@ -1387,7 +1392,7 @@ const scenes = {
         await b.goto(BASE, 1500);
         await b.eval(api('PUT', 'api/v1/index/exclusions', { path: 'Inbox', scan: true }));
         await b.eval(api('PUT', 'api/v1/index/exclusions', { path: 'Music', trickplay: true, thumbnails: true }));
-        await b.open('');
+        await b.open('?path=');
         await b.shot(OUT + 'excluded-folders.png');
         await b.open('?path=Inbox');
         await b.clickTitle('Kept out of scans');
@@ -1404,7 +1409,7 @@ const scenes = {
     async history() {
         const b = await session();
         await b.eval(`localStorage.setItem('sfe.searchHistory', JSON.stringify(['t:beach -t:sea', 'd:>5s e:webm', 'sunset', 'r:hr', '*2024 lighthouse'])); 1`);
-        await b.open('');
+        await b.open('?path=');
         await b.realClick('input[aria-label="Search"]');
         await sleep(1200);
         await b.shot(OUT + 'search-history.png', { x: 0, y: 0, width: 1280, height: 420 });
@@ -1462,7 +1467,7 @@ const scenes = {
     },
     async options() {
         const b = await session();
-        await b.open('');
+        await b.open('?path=');
         const toggle = on => b.eval(`(async () => {
             const h = { 'Content-Type': 'application/json', 'X-SFE-Request': '1' };
             const view = await (await fetch('api/v1/settings?level=tenant')).json();
@@ -1514,8 +1519,7 @@ const scenes = {
         for (const name of ['Dunes', 'Harbour', 'Night swim'])
             await b.realClick(`input[aria-label="Select “${name}.jpg”"]`);
         await sleep(400);
-        await b.clickTitle('Rename the selected items together');
-        await sleep(800);
+        await b.selectionMore('rename');
         await b.eval(`(() => {
             document.querySelector('sfe-batch-rename-dialog input[value="number"]').click();
             return 1;
@@ -1594,7 +1598,8 @@ const scenes = {
             await b.clickTitle('Show the items as a grid');
             await b.close();
         } finally {
-            fs.rmSync(source, { recursive: true, force: true });
+            // Retried: the app may still hold a file of it (EPERM on Windows) for a moment after the copy stops.
+            fs.rmSync(source, { recursive: true, force: true, maxRetries: 20, retryDelay: 500 });
         }
     },
     async files() {
@@ -1613,8 +1618,9 @@ const scenes = {
         await b.shot(OUT + 'rename-dialog.png');
         await b.key('Escape', 'Escape', 27);
         await sleep(400);
-        await b.clickTitle('Make a new folder in this folder');
-        await sleep(600);
+        await b.click('section.location .location-new');
+        await sleep(400);
+        await b.entry('newFolder');
         await b.shot(OUT + 'new-folder-dialog.png');
         await b.key('Escape', 'Escape', 27);
         await sleep(400);
@@ -1633,20 +1639,30 @@ const scenes = {
         await sleep(600);
         await b.shot(OUT + 'selection-folders.png');
         // Move: the folder picker, from the selection bar.
-        await b.clickTitle('Move the selected items to another folder');
+        await b.click('.selection-bar .selection-move');
         await sleep(1000);
         await b.clickTitle('Open “Family”');
         await sleep(1000);
         await b.shot(OUT + 'move-dialog.png');
+        // New folder in the picker: the field named, not created (the library stays as it was).
+        await b.clickTitle('Make a new folder in');
+        await b.type('2026');
+        await sleep(400);
+        await b.shot(OUT + 'move-new-folder.png');
+        await b.key('Escape', 'Escape', 27);
+        await sleep(300);
         await b.key('Escape', 'Escape', 27);
         await sleep(400);
         // Deleted to the trash (the selection), then put back below so that the other scenes find them.
-        await b.clickTitle('Move the selected items to the trash');
+        await b.click('.selection-bar .selection-delete');
+        await sleep(200);
         await sleep(600);
         await b.shot(OUT + 'delete-dialog.png');
         await b.eval(`[...document.querySelectorAll('sfe-delete-dialog button')].find(x => x.textContent.trim() === 'Delete').click(); 1`);
         await sleep(1500);
         // The sidebar's Trash link, told by the change feed: the full icon and the number of items.
+        await b.eval(`document.querySelector('.sidebar-footer').scrollIntoView({ block: 'end' }); 1`);
+        await sleep(300);
         const footer = await b.rect('.sidebar-footer');
         await b.shot(OUT + 'sidebar-trash.png', { x: 0, y: footer.y - 12, width: 250, height: footer.height + 24 });
         await b.close();
@@ -1693,14 +1709,22 @@ const scenes = {
             .replace("'X-SFE-Request': '1'", "'X-SFE-Request': '1', 'If-Match': '*'");
         await b.open('?path=Documents');
         await b.eval(api('POST', 'api/v1/files/new-file', { path: 'Documents', name: 'Shopping list.txt' }));
-        await b.eval(save('Bread\nCheese\n', 'docs-1'));
+        // A version is kept once per editing session: names of this run's own, or a second run keeps none.
+        const run = Date.now();
+        await b.eval(save('Bread\nCheese\n', `docs-${run}-1`));
         await sleep(1500);
-        await b.eval(save('Bread\nCheese\nApples\n', 'docs-2'));
+        await b.eval(save('Bread\nCheese\nApples\n', `docs-${run}-2`));
         await sleep(1500);
-        await b.eval(save('Bread\nCheese\nApples\nTea\n', 'docs-3'));
-        // The oldest version is the new file's empty content: not worth showing.
-        const versions = `fetch('api/v1/files/versions?${query}').then(r => r.json()).then(v => v.items.map(i => i.id))`;
-        await b.eval(api('DELETE', `api/v1/files/trash/${(await b.eval(versions)).at(-1)}`));
+        await b.eval(save('Bread\nCheese\nApples\nTea\n', `docs-${run}-3`));
+        // A new file's empty content may be kept as a version too: not worth showing (removed below).
+        const listed = `fetch('api/v1/files/versions?${query}').then(r => r.json()).then(v => v.items)`;
+        const versions = `${listed}.then(items => items.map(i => i.id))`;
+        // The contents before the second and third saves, at least; slower in a full run, so waited for.
+        let kept = [];
+        for (let i = 0; i < 40 && kept.length < 2; i++, await sleep(250)) kept = await b.eval(listed);
+        if (kept.length < 2) throw new Error(`only ${kept.length} versions of ${file} were kept`);
+        for (const empty of kept.filter(version => version.size === 0))
+            await b.eval(api('DELETE', `api/v1/files/trash/${empty.id}`));
         await b.open('?path=Documents', 2000);
         await b.eval(`document.querySelector('[data-path="${file}"]').scrollIntoView({ block: 'center' }); 1`);
         await sleep(500);
@@ -1710,7 +1734,7 @@ const scenes = {
         await b.mouse('mousePressed', x, y, { button: 'right' });
         await b.mouse('mouseReleased', x, y, { button: 'right' });
         await sleep(500);
-        await b.eval(`document.querySelector('.item-menu [data-entry="versions"]').click(); 1`);
+        await b.click('.item-menu [data-entry="versions"]');
         await sleep(1500);
         await b.shot(OUT + 'previous-versions.png');
         for (const id of await b.eval(versions)) await b.eval(api('DELETE', `api/v1/files/trash/${id}`));
@@ -1721,6 +1745,9 @@ const scenes = {
         const b = await session();
         /** Right click on the item `selector`, then Properties in its menu. */
         const properties = async selector => {
+            // In view first: a click below the window lands on the listing's background (the folder's menu).
+            await b.eval(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({ block: 'center' }); 1`);
+            await sleep(400);
             const box = await b.rect(selector);
             const x = box.x + box.width / 2, y = box.y + box.height / 3;
             await b.mouse('mouseMoved', x, y);
@@ -2219,6 +2246,17 @@ const scenes = {
         await b.clickTitle('Make a passkey');
         await sleep(2500);
         await b.shot(OUT + 'admin-account-passkeys.png');
+        // Removed after: with a passkey, every sign-in asks for it as a second step, and the next scenes sign in with
+        // the password only (they would all fail).
+        const removed = await b.eval(`fetch('api/v1/me/passkeys', { headers: { 'X-SFE-Request': '1' } })
+            .then(r => r.json())
+            .then(own => Promise.all(own.passkeys.map(key => fetch('api/v1/me/passkeys/' + key.id, {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json', 'X-SFE-Request': '1' },
+                body: JSON.stringify({ password: 'admin-password-1' }),
+            }).then(r => r.status))))`);
+        if (!removed.length || removed.some(status => status >= 300))
+            throw new Error(`the passkey wasn't removed (${JSON.stringify(removed)}): the next scenes can't sign in`);
         await b.close();
     },
     /** My account › Share links: three links given to the external player, one of them revoked. */
@@ -2368,7 +2406,7 @@ const scenes = {
      * "Open on your phone" on the overview. The app runs in Local mode on localhost, where the card shows no code: the
      * browser's answers say External mode and two addresses on a home network instead (CDP's Fetch domain).
      */
-    async phone() {
+    async phoneInstall() {
         // Tall enough for the whole overview's top: the card is below Getting started and the exposure check.
         const b = await session({ height: 1600 });
         await b.send('Fetch.enable', {
@@ -2611,3 +2649,5 @@ for (const name of names.length ? names : Object.keys(scenes)) {
     console.log('--', name);
     try { await scenes[name](); } catch (e) { console.error(name, 'failed:', e.message); }
 }
+// A scene that failed leaves its browser open, which would keep this script running.
+await closeAll();

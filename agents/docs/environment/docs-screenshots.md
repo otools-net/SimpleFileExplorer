@@ -30,6 +30,17 @@ Tool: `agents/tools/docs-screenshots/` (how to add a scene: its `README.md`).
   real connection, its account's e-mail replaced.
 - `local-only.png` is not made by the tool (its app is set up for this computer): taken by hand by opening a Local
   server through this machine's LAN address (any non-loopback IPv4) in headless Edge.
+- The library path shown in shots (setup page, `mask(b)`) is replaced with `D:\Media` by matching the run's own
+  library folder (`library-path.mjs`): until 2026-12-23 it matched only paths under `<drive>:\Users\`, so a run with
+  `--work` elsewhere showed the machine's path in `setup-page.png`.
+- A scene that leaves the admin account changed breaks every scene after it: they all sign in with the password.
+  Until 2026-12-23 `passkeys` left its passkey, so every later sign-in asked for it as a second step (`link: 401`,
+  `token used: 401`, then "no element" everywhere): undo such changes in the scene, and suspect this first when many
+  scenes in a row fail.
+- The address alone opens the dashboard (no search box): scenes open `?path=` for the top of the library.
+- A scene that fails can leave its headless Edge open, so `shots.mjs` doesn't exit until the stall watchdog stops it.
+- `--serve` keeps the app up on the last run's data for working on a scene (`node shots.mjs <scene>` against it);
+  most scenes take 10–60 s alone, far quicker than a run.
 - `check-links.mjs` checks the links of `README.md`, `AGENTS.md`, `agents/docs/` and `docs/`.
 
 ## Gotchas met in the 2.0 work

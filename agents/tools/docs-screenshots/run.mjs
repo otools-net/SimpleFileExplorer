@@ -9,6 +9,8 @@
 //               --shots-only
 // --shots-only  reuses the library and database of an earlier run: starts the app and takes the shots only (refused
 //               when that database belongs to an earlier version of SFE: the app would wait on its update page)
+// --serve       starts the app on the last run's data (as --shots-only) and waits until stopped, taking no shots:
+//               run `node shots.mjs <scene>` against it with SFE_URL and SFE_LIBRARY while working on a scene
 // --stall       minutes without a new screenshot, nor output, before seeding or a scene counts as stuck: the step is
 //               stopped and the run fails, naming the last screenshot (default 5; 0: never)
 // scene...      only these scenes of shots.mjs (default: all), or `update-page`: the update page, on a copy of the
@@ -33,7 +35,8 @@ const ffmpeg = option('--ffmpeg') ?? process.env.FFMPEG ?? onPath('ffmpeg');
 const work = path.resolve(option('--work') ?? path.join(os.tmpdir(), 'sfe-docs'));
 const port = option('--port') ?? '5093';
 const skipBuild = flag('--skip-build');
-const shotsOnly = flag('--shots-only');
+const serve = flag('--serve');
+const shotsOnly = flag('--shots-only') || serve;
 const stallMinutes = Number(option('--stall') ?? '5');
 const images = path.join(repo, 'docs/images');
 const updatePage = args.length === 0 || args.includes('update-page');
@@ -348,13 +351,8 @@ async function shootDropPage(launch, address) {
     await b.close();
 }
 
-step(`app on ${url}`);
-const app = await startApp(url, data, 'app');
-try {
-    // An earlier run's database made by an earlier version: the app only shows its update page, and every scene waits.
-    const migration = await (await fetch(url + 'api/v1/migration')).json();
-    if (migration.status !== 'none')
-        throw new Error(`the database of the earlier run belongs to SFE ${migration.databaseVersion}, this is ${migration.appVersion}: run without --shots-only`);
+/** Seeding (unless --shots-only), the scenes, the update and share pages, then the link check. */
+async function shoot() {
     if (!shotsOnly) {
         step('seed');
         await node('seed.mjs', library);
@@ -373,7 +371,23 @@ try {
     }
     step('links');
     await node('check-links.mjs');
+}
+
+step(`app on ${url}`);
+const app = await startApp(url, data, 'app');
+try {
+    // An earlier run's database made by an earlier version: the app only shows its update page, and every scene waits.
+    const migration = await (await fetch(url + 'api/v1/migration')).json();
+    if (migration.status !== 'none')
+        throw new Error(`the database of the earlier run belongs to SFE ${migration.databaseVersion}, this is ${migration.appVersion}: run without --shots-only`);
+    if (serve) {
+        // For working on a scene: `node shots.mjs <scene>` (or a probe with cdp.mjs) against this app, until stopped.
+        console.log(`serving the last run's data; run scenes with SFE_URL=${url} SFE_LIBRARY=${library}; Ctrl+C stops`);
+        await new Promise(resolve => process.once('SIGINT', resolve));
+    } else {
+        await shoot();
+    }
 } finally {
     app.kill();
 }
-console.log(`\ndone: ${path.join(repo, 'docs/images')} (work folder ${work})`);
+if (!serve) console.log(`\ndone: ${path.join(repo, 'docs/images')} (work folder ${work})`);

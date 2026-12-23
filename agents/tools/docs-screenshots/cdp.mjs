@@ -19,6 +19,16 @@ function onPath(program) {
 }
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+/** The browsers launched and not closed yet. */
+const open = new Set();
+
+/**
+ * Closes every browser still open: one left by a script that failed keeps its connection, so node would never exit.
+ */
+export async function closeAll() {
+    for (const browser of [...open]) await browser.close();
+}
+
 export async function launch({ width = 1280, height = 800, mobile = false, scale = 1, colorScheme = 'dark', scrollbars = false } = {}) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sfe-edge-'));
     const proc = spawn(EDGE, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`,
@@ -135,11 +145,13 @@ export async function launch({ width = 1280, height = 800, mobile = false, scale
             console.log('saved', file);
         },
         async close() {
+            open.delete(api);
             try { ws.close(); } catch { }
             proc.kill();
             await sleep(500);
             try { fs.rmSync(dir, { recursive: true, force: true }); } catch { }
         },
     };
+    open.add(api);
     return api;
 }

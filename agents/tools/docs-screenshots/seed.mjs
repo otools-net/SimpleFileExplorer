@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { launch, sleep } from './cdp.mjs';
+import { libraryPattern } from './library-path.mjs';
 
 const BASE = process.env.SFE_URL ?? 'http://localhost:5093/';
 const OUT = fileURLToPath(new URL('../../../docs/images/', import.meta.url));
@@ -22,8 +23,8 @@ if (await b.eval(`!!document.querySelector('#setup-code')`)) {
 await b.waitFor('sfe-installation-form .folder-picker li');
 await sleep(1500);
 await b.eval(`(() => {
-    // This machine's paths: the scratch library and ffmpeg.
-    const re = /[A-Z]:[\\\\/]Users[\\\\/][^\\s"']*?[\\\\/]library[\\\\/]?/gi;
+    // This machine's paths: the scratch library (with its trailing slash) and ffmpeg.
+    const re = new RegExp(${JSON.stringify(libraryPattern(process.argv[2]) + '[\\\\/]?')}, 'gi');
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let n; (n = walker.nextNode());) n.nodeValue = n.nodeValue.replace(re, 'D:\\\\Media');
     for (const c of document.querySelectorAll('.system-ffmpeg code')) c.textContent = 'C:\\\\Program Files\\\\ffmpeg\\\\bin\\\\ffmpeg.exe';
