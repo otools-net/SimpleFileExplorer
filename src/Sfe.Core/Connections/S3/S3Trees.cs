@@ -39,7 +39,7 @@ internal sealed class S3Trees(S3Objects objects, S3Copies copies, S3Limits limit
 
     /// <summary>
     /// Copies <paramref name="items"/> (all under <paramref name="from"/>) to the same keys under
-    /// <paramref name="to"/>, a few at once; on a failure, the copies made are deleted again.
+    /// <paramref name="to"/>, a few at once; on a failure, the copies made or started are deleted again.
     /// </summary>
     public async Task CopyAsync(
         IReadOnlyList<S3Object> items,
@@ -61,8 +61,10 @@ internal sealed class S3Trees(S3Objects objects, S3Copies copies, S3Limits limit
                 async (item, token) =>
                 {
                     var key = to + item.Key[from.Length..];
-                    await copies.CopyAsync(item, key, token);
+                    // Counted before it is asked for: a copy called off while its answer is on the way may be made
+                    // all the same. Deleting a key that was never made does nothing.
                     made.Add(key);
+                    await copies.CopyAsync(item, key, token);
                 }
             );
         }

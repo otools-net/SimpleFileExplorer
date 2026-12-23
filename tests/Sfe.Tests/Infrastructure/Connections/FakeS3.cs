@@ -14,7 +14,7 @@ namespace Otools.Net.Sfe.Tests.Infrastructure.Connections;
 /// pages of <see cref="PageSize"/> and URL-encoded keys (spaces as <c>+</c>, as AWS writes them), <c>HEAD</c>,
 /// <c>GET</c> with ranges; writes in FakeS3.Writes.cs. The access key and region of the <c>Authorization</c> header
 /// are checked (the signature itself by <c>S3ProviderTests</c> and the live tests). Keeps every request;
-/// <see cref="Failures"/> answers an error instead for a key.
+/// <see cref="Failures"/> answers an error instead for a key, <see cref="Held"/> holds an answer back once done.
 /// </summary>
 public sealed partial class FakeS3 : HttpMessageHandler
 {
@@ -33,6 +33,12 @@ public sealed partial class FakeS3 : HttpMessageHandler
     /// request through.
     /// </summary>
     public Dictionary<string, Func<HttpResponseMessage?>> Failures { get; } = [];
+
+    /// <summary>
+    /// Waits by key before answering, the request already carried out (<c>Copy/1</c>): a request cancelled while it
+    /// waits was done all the same, as when SFE gives up on an answer still on its way.
+    /// </summary>
+    public Dictionary<string, Func<CancellationToken, Task>> Held { get; } = [];
 
     /// <summary>The most keys a listing answers at once.</summary>
     public int PageSize { get; set; } = 1000;
@@ -79,14 +85,23 @@ public sealed partial class FakeS3 : HttpMessageHandler
     )
     {
         var body = request.Content is null ? [] : await request.Content.ReadAsByteArrayAsync(cancellationToken);
+        HttpResponseMessage answer;
         // A folder's objects are copied a few at once.
         lock (_objects)
         {
             Requests.Add(request);
-            var answer = Answer(request, body);
+            answer = Answer(request, body);
             answer.RequestMessage = request;
-            return answer;
         }
+        if (Held.TryGetValue(KeyOf(request.RequestUri!), out var hold))
+            await hold(cancellationToken);
+        return answer;
+    }
+
+    private static string KeyOf(Uri uri)
+    {
+        var parts = uri.AbsolutePath.Split('/', 3);
+        return parts.Length == 3 ? string.Join('/', parts[2].Split('/').Select(Uri.UnescapeDataString)) : "";
     }
 
     private HttpResponseMessage Answer(HttpRequestMessage request, byte[] body)
@@ -97,7 +112,7 @@ public sealed partial class FakeS3 : HttpMessageHandler
         var parts = uri.AbsolutePath.Split('/', 3);
         if (uri.Host != "s3.example" || parts.Length < 2 || Uri.UnescapeDataString(parts[1]) != Bucket)
             return Error(HttpStatusCode.NotFound, "NoSuchBucket");
-        var key = parts.Length == 3 ? string.Join('/', parts[2].Split('/').Select(Uri.UnescapeDataString)) : "";
+        var key = KeyOf(uri);
         if (Failures.TryGetValue(key, out var failure) && failure() is { } failed)
             return failed;
         var query = HttpUtility.ParseQueryString(uri.Query);

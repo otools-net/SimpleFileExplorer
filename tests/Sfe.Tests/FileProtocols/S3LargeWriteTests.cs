@@ -124,7 +124,7 @@ public sealed class S3LargeWriteTests
         Assert.AreEqual((RemoteErrorKind.Refused, RemoteErrorKind.Refused), (move.Kind, delete.Kind));
         StringAssert.Contains(move.Message, "more than 3 items");
         CollectionAssert.AreEqual(new[] { "Big/1", "Big/2", "Big/3" }, _s3.Keys.ToArray());
-        Assert.IsTrue(keys.Count > _s3.Keys.Count);
+        Assert.IsGreaterThan(_s3.Keys.Count, keys.Count);
         Assert.IsEmpty(_s3.Sent(HttpMethod.Put));
     }
 
@@ -142,6 +142,23 @@ public sealed class S3LargeWriteTests
         Assert.AreEqual(RemoteErrorKind.Refused, failure.Kind);
         Assert.IsFalse(_s3.Keys.Any(k => k.StartsWith("Copy/", StringComparison.Ordinal)));
         Assert.AreEqual(3, _s3.Keys.Count(k => k.StartsWith("Trip/", StringComparison.Ordinal)));
+    }
+
+    [TestMethod]
+    public async Task ACopyMadeWhileTheFolderCopyFailsIsDeletedToo()
+    {
+        // Copy/1 is made, but its answer comes only once the failure of Copy/2 has called the other copies off.
+        _s3.File("Trip/1", "1").File("Trip/2", "2");
+        _s3.Failures["Copy/2"] = () => FakeS3.Error(HttpStatusCode.Forbidden, "AccessDenied");
+        _s3.Held["Copy/1"] = token => Task.Delay(Timeout.Infinite, token);
+        await using var storage = Open();
+
+        await Assert.ThrowsExactlyAsync<RemoteStorageException>(() =>
+            storage.CopyAsync("Trip", "Copy", RemoteConflict.Fail, Token)
+        );
+
+        Assert.IsFalse(_s3.Has("Copy/1"));
+        Assert.AreEqual(2, _s3.Keys.Count(k => k.StartsWith("Trip/", StringComparison.Ordinal)));
     }
 
     /// <summary>Fails the requests on a key's parts <paramref name="times"/> times, then lets them through.</summary>

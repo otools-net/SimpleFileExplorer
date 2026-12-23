@@ -564,6 +564,14 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Fixed
 
+- **A folder copy on an S3 connection that fails no longer leaves copied files behind.** SFE copies several files at
+  once. When one of them failed, SFE stopped the others and deleted the copies that it knew were finished, but a copy
+  that finished while SFE was stopping it could stay in the bucket. SFE now deletes those copies too.
+- **Three packages with security advisories are updated.** CSV files are now read with PapaParse 5.7.2, because the
+  versions before 5.7.1 could take a very long time to read a CSV file with many quoted fields (high,
+  GHSA-2m3w-6mh6-8j3w). The server now uses Microsoft.Bcl.Cryptography 10.0.16 instead of 10.0.2 (high,
+  CVE-2026-128145, GHSA-jhxf-6qff-p2jg). The web client now uses semver 7.8.6, because the versions before it could
+  take a very long time to read some version ranges (moderate, GHSA-rfgr-cjwv-66j6).
 - In the viewer, after a right click on the picture, a click elsewhere on the picture now closes the menu. Before, the
   menu stayed open.
 - A video that is taller than it is wide (1080 × 1920, for example) no longer shows as a small black box while it
