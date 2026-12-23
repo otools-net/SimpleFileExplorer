@@ -54,7 +54,11 @@ public sealed class SearchFacetService(
         if (!paths.TryResolve(ask.Folder, out var directory))
             return null;
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        limit.CancelAfter(Timeout);
+        // CancelAfter(Zero) only starts a timer, which a quick count can beat: no time is no time at all.
+        if (Timeout <= TimeSpan.Zero)
+            await limit.CancelAsync();
+        else
+            limit.CancelAfter(Timeout);
         try
         {
             return await CountAsync(ask, directory, limit.Token);
