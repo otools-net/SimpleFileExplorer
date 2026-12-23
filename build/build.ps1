@@ -34,7 +34,23 @@ param(
 $ErrorActionPreference = 'Stop'
 if ($NoTests) { $SkipTests = $true; $SkipSmokeTest = $true }
 if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { throw 'npm not found: building the web client (src/Sfe.Web) needs Node.js on the PATH' }
-$repo = Split-Path -Parent $PSScriptRoot
+
+# The path with its junctions and symbolic links followed (C:\workspace -> D:\workspace). Started from a linked path,
+# the Angular build mixes both drives (Node resolves the real paths) and fails on "C:\...\Sfe.Web\D:\..." paths.
+function Resolve-RealPath([string] $path) {
+    $item = Get-Item -LiteralPath $path -Force
+    if ($item.LinkType -in 'Junction', 'SymbolicLink') {
+        $target = @($item.Target)[0]
+        if (-not [IO.Path]::IsPathRooted($target)) { $target = Join-Path (Split-Path -Parent $item.FullName) $target }
+        return Resolve-RealPath $target
+    }
+    $parent = Split-Path -Parent $item.FullName
+    if (-not $parent) { return $item.FullName }
+    return Join-Path (Resolve-RealPath $parent) $item.Name
+}
+
+$buildDir = Resolve-RealPath $PSScriptRoot
+$repo = Split-Path -Parent $buildDir
 $artifacts = Join-Path $repo 'artifacts'
 $project = Join-Path $repo 'src\Sfe.Api\Sfe.Api.csproj'
 $clientProject = Join-Path $repo 'src\Sfe.Client\Sfe.Client.csproj'
@@ -109,21 +125,21 @@ if ($Target -in 'all', 'windows') {
 
     if (-not $SkipSmokeTest) {
         Write-Host '==> Smoke test win-x64' -ForegroundColor Cyan
-        & (Join-Path $PSScriptRoot 'windows\smoke-test.ps1') -Zip $zip
+        & (Join-Path $buildDir 'windows\smoke-test.ps1') -Zip $zip
     }
 }
 
 if ($Target -in 'all', 'linux') {
     $publish = Publish-Portable 'linux-x64'
     $appImage = Join-Path $artifacts "SFE-$Version-x86_64.AppImage"
-    $script = ConvertTo-WslPath (Join-Path $PSScriptRoot 'linux\make-appimage.sh')
+    $script = ConvertTo-WslPath (Join-Path $buildDir 'linux\make-appimage.sh')
     Invoke-Native 'AppImage (WSL)' {
         Invoke-Wsl @('bash', $script, (ConvertTo-WslPath $publish), (ConvertTo-WslPath $appImage), $Version)
     }
     $results += $appImage
 
     if (-not $SkipSmokeTest) {
-        $script = ConvertTo-WslPath (Join-Path $PSScriptRoot 'linux\smoke-test.sh')
+        $script = ConvertTo-WslPath (Join-Path $buildDir 'linux\smoke-test.sh')
         Invoke-Native 'Smoke test AppImage (WSL)' { Invoke-Wsl @('bash', $script, (ConvertTo-WslPath $appImage)) }
     }
 }

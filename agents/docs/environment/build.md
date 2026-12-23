@@ -39,3 +39,6 @@ Code: `src/Sfe.Api/Sfe.Api.csproj` (targets), `src/Sfe.Web/package.json`, `angul
 
 - Don't run `npm test` and `dotnet test` at the same time: the client build rewrites `wwwroot` under the server's
   build ("No file exists for the asset").
+- The Angular build fails when started from a path through a junction or symbolic link to another drive (`C:\x` ->
+  `D:\x`): Node resolves the real paths, `ng build` mixes both drives ("not found in TypeScript compilation",
+  `C:\...\Sfe.Web\D:\...` ENOENT). `build/build.ps1` resolves its real path first; run other builds from the real path.
